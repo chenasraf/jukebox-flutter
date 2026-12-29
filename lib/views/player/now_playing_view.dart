@@ -91,6 +91,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   late final TabController _tabs = TabController(length: 2, vsync: this)
     ..addListener(_onTabChanged);
   ScrollController? _scroll;
+  late PlayerSheetAnchors _anchors;
 
   /// The full player's height as laid out, which can be more than the screen
   /// leaves it when the type is large or the screen short.
@@ -103,10 +104,13 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_scroll == null) {
-      final sheet = PlayerSheetScope.maybeOf(context)?.sheet;
-      _scroll = sheet == null
+      final scope = PlayerSheetScope.maybeOf(context);
+      // On the sheet, the spots are shared with it, for the cover and title
+      // to travel from the mini player straight to them.
+      _anchors = scope?.anchors ?? PlayerSheetAnchors();
+      _scroll = scope == null
           ? ScrollController()
-          : PlayerSheetScrollController(sheet);
+          : PlayerSheetScrollController(scope.sheet);
     }
   }
 
@@ -202,13 +206,19 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
             bottom: false,
             child: CustomScrollView(
               controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
+              physics: _SnapToCollapse(
+                collapseOffset: () => _collapseOffset,
+                parent: const AlwaysScrollableScrollPhysics(),
+              ),
               slivers: [
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _PlayerHeader(
                     maxHeight: fullExtent,
                     background: cs.surface,
+                    anchors: _anchors,
+                    view: view,
+                    coverSize: nowPlayingCoverSize(media.size),
                     full: _ReportsHeight(
                       onHeight: _onFullHeight,
                       child: ConstrainedBox(
@@ -256,18 +266,83 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   }
 }
 
-/// The player at the head of Now Playing: full while there is room, fading
-/// into the compact bar over the last stretch before the tabs reach the top,
-/// where the bar then stays pinned.
+/// Keeps Now Playing from resting part way between the full player and its
+/// tabs pinned under the compact bar: a gesture let go in between carries on
+/// to the end it was flung towards, or else the nearer one. Past the pinned
+/// point the queue and notes scroll freely.
+class _SnapToCollapse extends ScrollPhysics {
+  final double Function() collapseOffset;
+
+  /// A release slower than this, in logical pixels a second, goes to the
+  /// nearer end rather than the way it was moving.
+  static const double _flingVelocity = 300;
+
+  const _SnapToCollapse({required this.collapseOffset, super.parent});
+
+  // Pulled down from its top, this scroll moves the sheet, which a short
+  // flick has to be able to close.
+  @override
+  double get minFlingDistance => kSheetFlingDistance;
+
+  @override
+  _SnapToCollapse applyTo(ScrollPhysics? ancestor) => _SnapToCollapse(
+    collapseOffset: collapseOffset,
+    parent: buildParent(ancestor),
+  );
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    final natural = super.createBallisticSimulation(position, velocity);
+    final edge = collapseOffset();
+    if (edge <= 0 || position.outOfRange) return natural;
+    final tolerance = toleranceFor(position);
+    final from = position.pixels;
+    final rest = natural?.x(double.maxFinite) ?? from;
+    final double target;
+    if (from > edge + tolerance.distance) {
+      if (rest >= edge) return natural;
+      target = rest < edge / 2 ? 0 : edge;
+    } else if (velocity.abs() >= _flingVelocity) {
+      target = velocity > 0 ? edge : 0;
+    } else {
+      target = from < edge / 2 ? 0 : edge;
+    }
+    if ((target - from).abs() <= tolerance.distance && natural == null) {
+      return null;
+    }
+    return ScrollSpringSimulation(
+      spring,
+      from,
+      target,
+      velocity,
+      tolerance: tolerance,
+    );
+  }
+}
+
+/// The player at the head of Now Playing: full while there is room, shrinking
+/// into the compact bar as the tabs are scrolled up to the top, where the bar
+/// then stays pinned. On the way the cover and title travel from their spots
+/// in the full player to theirs in the bar, step for step with the scroll,
+/// while the other controls cross-fade.
 class _PlayerHeader extends SliverPersistentHeaderDelegate {
   final double maxHeight;
   final Color background;
+  final PlayerSheetAnchors anchors;
+  final PlayerViewModel view;
+  final double coverSize;
   final Widget full;
   final Widget compact;
 
   _PlayerHeader({
     required this.maxHeight,
     required this.background,
+    required this.anchors,
+    required this.view,
+    required this.coverSize,
     required this.full,
     required this.compact,
   });
@@ -281,14 +356,15 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
     final range = maxExtent - minExtent;
-    final compactIn = ((shrinkOffset - (range - minExtent)) / minExtent).clamp(
-      0.0,
-      1.0,
-    );
+    final collapse = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
+    final theme = Theme.of(context);
+    // The full player scrolls away under the travelling copies, which start
+    // from where its spots sit before any scrolling.
+    final home = Offset(0, shrinkOffset);
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
-        if (compactIn < 1)
+        if (collapse < 1)
           Positioned(
             key: const ValueKey('full'),
             top: -shrinkOffset,
@@ -296,25 +372,88 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
             right: 0,
             height: maxExtent,
             child: Opacity(
-              opacity: 1 - compactIn,
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                minHeight: 0,
-                maxHeight: double.infinity,
-                child: full,
+              opacity: (1 - 1.5 * collapse).clamp(0.0, 1.0),
+              child: PlayerGlideScope(
+                anchors: anchors,
+                hidden: collapse > 0,
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: 0,
+                  maxHeight: double.infinity,
+                  child: full,
+                ),
               ),
             ),
           ),
-        if (compactIn > 0)
+        if (collapse > 0)
           Positioned(
             key: const ValueKey('compact'),
             left: 0,
             right: 0,
-            bottom: 0,
+            top: 0,
             height: minExtent,
-            child: Opacity(
-              opacity: compactIn,
-              child: ColoredBox(color: background, child: compact),
+            child: ColoredBox(
+              color: background.withValues(alpha: collapse),
+              child: Opacity(
+                opacity: collapse,
+                child: PlayerGlideScope(
+                  anchors: anchors,
+                  hidden: collapse < 1,
+                  child: compact,
+                ),
+              ),
+            ),
+          ),
+        if (collapse > 0 && collapse < 1)
+          Positioned.fill(
+            key: const ValueKey('now-playing-hero'),
+            child: GlideLayer(
+              t: collapse,
+              items: [
+                GlideItem(
+                  from: anchors.full.cover,
+                  fromShift: home,
+                  to: anchors.compact.cover,
+                  size: coverSize,
+                  child: PodcastCover(
+                    url: view.coverUrl,
+                    radius: scaledCoverRadius(
+                      from: (20, coverSize),
+                      to: (10, _compactCover),
+                      t: collapse,
+                      drawnAt: coverSize,
+                    ),
+                    iconSize: 96,
+                  ),
+                ),
+                GlideItem(
+                  from: anchors.full.title,
+                  fromShift: home,
+                  to: anchors.compact.title,
+                  child: GlideText(
+                    view.title,
+                    from: NowPlayingTitle.titleStyle(theme),
+                    to: NowPlayingCompactBar.titleStyle(theme),
+                    t: collapse,
+                    fromLines: 2,
+                    toLines: 1,
+                    fromCentered: true,
+                  ),
+                ),
+                if (view.subtitle.isNotEmpty)
+                  GlideItem(
+                    from: anchors.full.subtitle,
+                    fromShift: home,
+                    to: anchors.compact.subtitle,
+                    child: GlideText(
+                      view.subtitle,
+                      from: NowPlayingTitle.subtitleStyle(theme),
+                      to: NowPlayingCompactBar.subtitleStyle(theme),
+                      t: collapse,
+                      fromCentered: true,
+                    ),
+                  ),
+              ],
             ),
           ),
       ],
@@ -340,6 +479,11 @@ class NowPlayingCompactBar extends StatelessWidget {
     required this.onExpand,
   });
 
+  static TextStyle? titleStyle(ThemeData theme) => theme.textTheme.titleSmall;
+
+  static TextStyle? subtitleStyle(ThemeData theme) => theme.textTheme.bodySmall
+      ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -363,7 +507,7 @@ class NowPlayingCompactBar extends StatelessWidget {
                 child: Row(
                   children: [
                     PlayerSheetGlideTarget(
-                      anchor: (a) => a.compactCover,
+                      anchor: (a) => a.compact.cover,
                       child: SizedBox.square(
                         dimension: _compactCover,
                         child: PodcastCover(
@@ -375,29 +519,30 @@ class NowPlayingCompactBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: PlayerSheetGlideTarget(
-                        anchor: (a) => a.compactTitle,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PlayerSheetGlideTarget(
+                            anchor: (a) => a.compact.title,
+                            child: Text(
                               view.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
+                              style: titleStyle(theme),
                             ),
-                            if (view.subtitle.isNotEmpty)
-                              Text(
+                          ),
+                          if (view.subtitle.isNotEmpty)
+                            PlayerSheetGlideTarget(
+                              anchor: (a) => a.compact.subtitle,
+                              child: Text(
                                 view.subtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
+                                style: subtitleStyle(theme),
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
                     ),
                     if (track)
@@ -441,11 +586,7 @@ class NowPlayingCompactBar extends StatelessWidget {
       ),
     );
     if (sheet != null) {
-      bar = GestureDetector(
-        onVerticalDragUpdate: (d) => sheet.dragBy(d.delta.dy),
-        onVerticalDragEnd: (d) => sheet.settle(d.velocity.pixelsPerSecond.dy),
-        child: bar,
-      );
+      bar = PlayerSheetDragArea(sheet: sheet, child: bar);
     }
     return bar;
   }
@@ -494,7 +635,7 @@ class _PlayerSection extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           PlayerSheetGlideTarget(
-            anchor: (a) => a.fullCover,
+            anchor: (a) => a.full.cover,
             child: Container(
               width: coverSize,
               decoration: BoxDecoration(
@@ -513,10 +654,7 @@ class _PlayerSection extends StatelessWidget {
           const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
-            child: PlayerSheetGlideTarget(
-              anchor: (a) => a.fullTitle,
-              child: NowPlayingTitle(view: view),
-            ),
+            child: NowPlayingTitle(view: view),
           ),
           const SizedBox(height: 16),
           Padding(
@@ -557,6 +695,11 @@ class NowPlayingTitle extends StatelessWidget {
 
   const NowPlayingTitle({super.key, required this.view});
 
+  static TextStyle? titleStyle(ThemeData theme) => theme.textTheme.titleLarge;
+
+  static TextStyle? subtitleStyle(ThemeData theme) =>
+      theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -564,24 +707,30 @@ class NowPlayingTitle extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Directionality(
-          textDirection: detectTextDirection(view.title),
-          child: Text(
-            view.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge,
+        PlayerSheetGlideTarget(
+          anchor: (a) => a.full.title,
+          child: Directionality(
+            textDirection: detectTextDirection(view.title),
+            child: Text(
+              view.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: titleStyle(theme),
+            ),
           ),
         ),
         if (view.subtitle.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            view.subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleSmall?.copyWith(color: cs.primary),
+          PlayerSheetGlideTarget(
+            anchor: (a) => a.full.subtitle,
+            child: Text(
+              view.subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: subtitleStyle(theme),
+            ),
           ),
         ],
         if (view.failed) ...[

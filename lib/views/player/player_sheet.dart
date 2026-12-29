@@ -1,4 +1,7 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +19,7 @@ class PlayerSheetController extends ChangeNotifier
 
   /// A release faster than this, in logical pixels a second, settles the way
   /// it was flung, wherever the player was let go.
-  static const double flingVelocity = 700;
+  static const double flingVelocity = 350;
 
   static final SpringDescription _spring = SpringDescription.withDampingRatio(
     mass: 1,
@@ -73,7 +76,10 @@ class PlayerSheetController extends ChangeNotifier
 
   void _go(double target, {double velocity = 0}) {
     final run = ++_run;
-    if (value == target) return;
+    if (value == target) {
+      _motion.stop();
+      return;
+    }
     final TickerFuture motion;
     if (reduceMotion) {
       motion = _motion.animateTo(
@@ -106,16 +112,106 @@ class PlayerSheetController extends ChangeNotifier
   }
 }
 
+/// How far a release has to have travelled for its speed to count as a
+/// flick. A quick flick of the thumb covers less than the touch slop within
+/// the stretch its speed is measured over, which by default makes it no flick
+/// at all, and the sheet would fall back to where it started.
+const double kSheetFlingDistance = 2;
+
+/// Moves [sheet] with vertical drags on [child], a flick counting however
+/// short it is.
+class PlayerSheetDragArea extends StatefulWidget {
+  final PlayerSheetController sheet;
+  final GestureDragStartCallback? onStart;
+  final Widget child;
+
+  const PlayerSheetDragArea({
+    super.key,
+    required this.sheet,
+    this.onStart,
+    required this.child,
+  });
+
+  @override
+  State<PlayerSheetDragArea> createState() => _PlayerSheetDragAreaState();
+}
+
+class _PlayerSheetDragAreaState extends State<PlayerSheetDragArea> {
+  // A tap that wins over the drag cancels it too, and must not settle a
+  // sheet the tap is opening.
+  bool _dragging = false;
+
+  void _end(double velocity) {
+    if (!_dragging) return;
+    _dragging = false;
+    widget.sheet.settle(velocity);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RawGestureDetector(
+      gestures: {
+        VerticalDragGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
+              () => VerticalDragGestureRecognizer(debugOwner: this),
+              (drag) {
+                drag
+                  ..minFlingDistance = kSheetFlingDistance
+                  ..onStart = ((d) {
+                    _dragging = true;
+                    widget.onStart?.call(d);
+                  })
+                  ..onUpdate = ((d) => widget.sheet.dragBy(d.delta.dy))
+                  ..onEnd = ((d) => _end(d.velocity.pixelsPerSecond.dy))
+                  ..onCancel = (() => _end(0));
+              },
+            ),
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Where one layout of the player shows its cover, title and subtitle.
+class GlideSpots {
+  final GlobalKey cover;
+  final GlobalKey title;
+  final GlobalKey subtitle;
+
+  GlideSpots(String name)
+    : cover = GlobalKey(debugLabel: '$name cover'),
+      title = GlobalKey(debugLabel: '$name title'),
+      subtitle = GlobalKey(debugLabel: '$name subtitle');
+}
+
 /// Where the cover and the title sit in the mini player, in Now Playing and
 /// in its compact bar, so they can be carried from one to the other while the
-/// player opens.
+/// player opens or Now Playing collapses.
 class PlayerSheetAnchors {
-  final miniCover = GlobalKey(debugLabel: 'mini cover');
-  final miniTitle = GlobalKey(debugLabel: 'mini title');
-  final fullCover = GlobalKey(debugLabel: 'full cover');
-  final fullTitle = GlobalKey(debugLabel: 'full title');
-  final compactCover = GlobalKey(debugLabel: 'compact cover');
-  final compactTitle = GlobalKey(debugLabel: 'compact title');
+  final mini = GlideSpots('mini');
+  final full = GlideSpots('full');
+  final compact = GlideSpots('compact');
+}
+
+/// The spots under it register in [anchors]; with [hidden] they stay empty,
+/// for a travelling copy drawn over them.
+class PlayerGlideScope extends InheritedWidget {
+  final PlayerSheetAnchors anchors;
+  final bool hidden;
+
+  const PlayerGlideScope({
+    super.key,
+    required this.anchors,
+    this.hidden = false,
+    required super.child,
+  });
+
+  static PlayerGlideScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PlayerGlideScope>();
+
+  @override
+  bool updateShouldNotify(PlayerGlideScope oldWidget) =>
+      oldWidget.anchors != anchors || oldWidget.hidden != hidden;
 }
 
 /// The phone's player sheet, for the mini player and Now Playing under it.
@@ -144,8 +240,9 @@ class PlayerSheetScope extends InheritedWidget {
 bool playerSheetGliding(PlayerSheetController sheet) =>
     !sheet.reduceMotion && sheet.value < 1;
 
-/// A spot the cover or title lands in once Now Playing is open. Hidden while
-/// the travelling copy is on its way, so the two never show at once.
+/// A spot in Now Playing the cover, title or subtitle lands in. Hidden while
+/// a travelling copy is on its way to or from it, so the two never show at
+/// once.
 class PlayerSheetGlideTarget extends StatelessWidget {
   final GlobalKey Function(PlayerSheetAnchors anchors) anchor;
   final Widget child;
@@ -158,20 +255,204 @@ class PlayerSheetGlideTarget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scope = PlayerSheetScope.maybeOf(context);
-    if (scope == null) return child;
+    final glide = PlayerGlideScope.maybeOf(context);
+    if (glide == null) return child;
+    final sheet = PlayerSheetScope.maybeOf(context)?.sheet;
+    Widget hide(bool hidden, Widget child) =>
+        Opacity(opacity: hidden ? 0 : 1, child: child);
     return KeyedSubtree(
-      key: anchor(scope.anchors),
-      child: AnimatedBuilder(
-        animation: scope.sheet,
-        builder: (context, child) => Opacity(
-          opacity: playerSheetGliding(scope.sheet) ? 0 : 1,
-          child: child,
+      key: anchor(glide.anchors),
+      child: sheet == null
+          ? hide(glide.hidden, child)
+          : AnimatedBuilder(
+              animation: sheet,
+              builder: (context, child) =>
+                  hide(glide.hidden || playerSheetGliding(sheet), child!),
+              child: child,
+            ),
+    );
+  }
+}
+
+/// One thing a [GlideLayer] carries between two spots. A [size]d one is
+/// drawn at that size and scaled to the spot (a cover); one without is laid
+/// out at the width its spots allow, its own child already styled part way
+/// between the two (a line of text).
+class GlideItem {
+  final GlobalKey from;
+  final GlobalKey to;
+  final double? size;
+  final Widget child;
+
+  /// Added to where [from] and [to] are found, for a spot that is carried
+  /// off its resting place while the copy travels.
+  final Offset fromShift;
+  final Offset toShift;
+
+  const GlideItem({
+    required this.from,
+    required this.to,
+    required this.child,
+    this.size,
+    this.fromShift = Offset.zero,
+    this.toShift = Offset.zero,
+  });
+}
+
+/// The corner radius a cover drawn at [drawnAt] and scaled down to its
+/// travelling size needs for its corners to come out between [from]'s and
+/// [to]'s, each a radius at a size.
+double scaledCoverRadius({
+  required (double, double) from,
+  required (double, double) to,
+  required double t,
+  required double drawnAt,
+}) => lerpDouble(from.$1, to.$1, t)! * drawnAt / lerpDouble(from.$2, to.$2, t)!;
+
+/// A line of the title [t] of the way from the way one spot sets it to the
+/// way the other does: the size and colour blend, and the line count and
+/// alignment switch at the midpoint.
+class GlideText extends StatelessWidget {
+  final String text;
+  final TextStyle? from;
+  final TextStyle? to;
+  final double t;
+  final int fromLines;
+  final int toLines;
+  final bool fromCentered;
+  final bool toCentered;
+
+  const GlideText(
+    this.text, {
+    super.key,
+    required this.from,
+    required this.to,
+    required this.t,
+    this.fromLines = 1,
+    this.toLines = 1,
+    this.fromCentered = false,
+    this.toCentered = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final first = t < 0.5;
+    final centered = first ? fromCentered : toCentered;
+    return Text(
+      text,
+      style: TextStyle.lerp(from, to, t),
+      maxLines: first ? fromLines : toLines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: centered ? TextAlign.center : null,
+    );
+  }
+}
+
+/// Paints [items] [t] of the way from their `from` spots to their `to` spots,
+/// both read off the screen as it is laid out and painted, so they start and
+/// land exactly on them, whichever way the page is laid out or scrolled.
+class GlideLayer extends StatefulWidget {
+  final double t;
+  final List<GlideItem> items;
+
+  const GlideLayer({super.key, required this.t, required this.items});
+
+  @override
+  State<GlideLayer> createState() => _GlideLayerState();
+}
+
+class _GlideLayerState extends State<GlideLayer> {
+  final _flowKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Flow(
+        key: _flowKey,
+        clipBehavior: Clip.none,
+        delegate: _GlideDelegate(
+          t: widget.t,
+          items: widget.items,
+          flowKey: _flowKey,
         ),
-        child: child,
+        children: [for (final item in widget.items) item.child],
       ),
     );
   }
+}
+
+RenderBox? _boxOf(GlobalKey key) {
+  final box = key.currentContext?.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+  return box;
+}
+
+class _GlideDelegate extends FlowDelegate {
+  final double t;
+  final List<GlideItem> items;
+  final GlobalKey flowKey;
+
+  _GlideDelegate({required this.t, required this.items, required this.flowKey});
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) {
+    final item = items[i];
+    if (item.size case final size?) {
+      return BoxConstraints.tight(Size.square(size));
+    }
+    // The width each spot lets its text take, so the copy wraps and
+    // ellipsizes as the spot's own text does at either end.
+    double? widthAt(GlobalKey key) {
+      final box = _boxOf(key)?.constraints;
+      return box is BoxConstraints && box.hasBoundedWidth ? box.maxWidth : null;
+    }
+
+    final from = widthAt(item.from);
+    final to = widthAt(item.to);
+    if (from == null || to == null) return BoxConstraints.tight(Size.zero);
+    return BoxConstraints(maxWidth: lerpDouble(from, to, t)!);
+  }
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final flow = _boxOf(flowKey);
+    if (flow == null) return;
+    final origin = flow.localToGlobal(Offset.zero);
+    Rect? spot(GlobalKey key) {
+      final box = _boxOf(key);
+      if (box == null) return null;
+      return (box.localToGlobal(Offset.zero) - origin) & box.size;
+    }
+
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      final from = spot(item.from)?.shift(item.fromShift);
+      final to = spot(item.to)?.shift(item.toShift);
+      final drawn = context.getChildSize(i);
+      if (from == null || to == null || drawn == null) continue;
+      final at = Rect.lerp(from, to, t)!;
+      if (item.size case final size?) {
+        final scale = at.width / size;
+        context.paintChild(
+          i,
+          transform: Matrix4.translationValues(at.left, at.top, 0)
+            ..multiply(Matrix4.diagonal3Values(scale, scale, 1)),
+        );
+      } else {
+        final topLeft = at.center - drawn.center(Offset.zero);
+        context.paintChild(
+          i,
+          transform: Matrix4.translationValues(topLeft.dx, topLeft.dy, 0),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRelayout(_GlideDelegate oldDelegate) => true;
+
+  @override
+  bool shouldRepaint(_GlideDelegate oldDelegate) => true;
 }
 
 /// Slides [child] down out of view and fades it as the player opens, by

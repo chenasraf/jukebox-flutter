@@ -68,38 +68,33 @@ class MiniPlayer extends StatelessWidget {
             // Read under CoverTheme, so the controls take the cover's colours.
             final scheme = Theme.of(context).colorScheme;
             final sheet = scope?.sheet;
+            Widget body = Material(
+              color: miniPlayerBackground(scheme),
+              elevation: 3,
+              shadowColor: Colors.black45,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: sheet?.open,
+                child: MiniPlayerRow(
+                  player: player,
+                  view: view,
+                  casting: casting,
+                  anchors: scope?.anchors,
+                ),
+              ),
+            );
+            if (sheet != null) {
+              body = PlayerSheetDragArea(
+                sheet: sheet,
+                onStart: (_) => _beginDrag(context, sheet),
+                child: body,
+              );
+            }
             final card = Semantics(
               container: true,
               label: m.player.miniPlayer,
-              child: _CastMenuArea(
-                child: GestureDetector(
-                  onVerticalDragStart: sheet == null
-                      ? null
-                      : (_) => _beginDrag(context, sheet),
-                  onVerticalDragUpdate: sheet == null
-                      ? null
-                      : (d) => sheet.dragBy(d.delta.dy),
-                  onVerticalDragEnd: sheet == null
-                      ? null
-                      : (d) => sheet.settle(d.velocity.pixelsPerSecond.dy),
-                  child: Material(
-                    color: miniPlayerBackground(scheme),
-                    elevation: 3,
-                    shadowColor: Colors.black45,
-                    borderRadius: BorderRadius.circular(16),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: sheet?.open,
-                      child: MiniPlayerRow(
-                        player: player,
-                        view: view,
-                        casting: casting,
-                        anchors: scope?.anchors,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              child: _CastMenuArea(child: body),
             );
             if (sheet == null) return card;
             // While the sheet is open or on its way, it draws the player; this
@@ -153,7 +148,7 @@ class MiniPlayerRow extends StatelessWidget {
             child: Row(
               children: [
                 art(
-                  anchors?.miniCover,
+                  anchors?.mini.cover,
                   SizedBox.square(
                     dimension: kMiniCoverSize,
                     child: PodcastCover(
@@ -166,8 +161,12 @@ class MiniPlayerRow extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: art(
-                    anchors?.miniTitle,
-                    MiniPlayerTitle(view: view, casting: casting),
+                    null,
+                    MiniPlayerTitle(
+                      view: view,
+                      casting: casting,
+                      spots: anchors?.mini,
+                    ),
                   ),
                 ),
                 PlayPauseButton(
@@ -196,7 +195,28 @@ class MiniPlayerTitle extends StatelessWidget {
   final PlayerViewModel view;
   final String? casting;
 
-  const MiniPlayerTitle({super.key, required this.view, this.casting});
+  /// Where the lines register, for the opening sheet to carry them from.
+  final GlideSpots? spots;
+
+  const MiniPlayerTitle({
+    super.key,
+    required this.view,
+    this.casting,
+    this.spots,
+  });
+
+  /// The second line: the podcast, where it is casting, or that it failed.
+  static String subtitleOf(PlayerViewModel view, String? casting) =>
+      view.failed ? m.player.playFailed : casting ?? view.subtitle;
+
+  static TextStyle? titleStyle(ThemeData theme) => theme.textTheme.titleSmall;
+
+  static TextStyle? subtitleStyle(ThemeData theme, PlayerViewModel view) =>
+      theme.textTheme.bodySmall?.copyWith(
+        color: view.failed
+            ? theme.colorScheme.error
+            : theme.colorScheme.onSurfaceVariant,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -206,20 +226,18 @@ class MiniPlayerTitle extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
+          key: spots?.title,
           view.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall,
+          style: titleStyle(theme),
         ),
         Text(
-          view.failed ? m.player.playFailed : casting ?? view.subtitle,
+          key: spots?.subtitle,
+          subtitleOf(view, casting),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: view.failed
-                ? theme.colorScheme.error
-                : theme.colorScheme.onSurfaceVariant,
-          ),
+          style: subtitleStyle(theme, view),
         ),
       ],
     );

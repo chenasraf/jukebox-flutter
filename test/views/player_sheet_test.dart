@@ -177,7 +177,7 @@ void main() {
     testWidgets('dragging down scrolls the content back before closing', (
       tester,
     ) async {
-      await player.playEpisodes([for (var i = 1; i <= 12; i++) ep(i)]);
+      await player.playEpisodes([for (var i = 1; i <= 30; i++) ep(i)]);
       final sheet = await dock(tester);
       await tester.tap(find.byType(MiniPlayer));
       await settle(tester);
@@ -186,12 +186,27 @@ void main() {
       final scroll = tester
           .widget<CustomScrollView>(find.byType(CustomScrollView))
           .controller!;
-      await tester.drag(find.text('Now playing'), const Offset(0, -400));
+      // Down into the queue, well past where the tabs pin.
+      await tester.timedDrag(
+        find.text('Now playing'),
+        const Offset(0, -700),
+        const Duration(seconds: 1),
+      );
+      await settle(tester);
+      await tester.timedDragFrom(
+        const Offset(200, 600),
+        const Offset(0, -300),
+        const Duration(seconds: 1),
+      );
       await settle(tester);
       final scrolled = scroll.offset;
-      expect(scrolled, greaterThan(300));
+      expect(find.byType(NowPlayingCompactBar), findsOneWidget);
 
-      await tester.dragFrom(const Offset(200, 500), const Offset(0, 120));
+      await tester.timedDragFrom(
+        const Offset(200, 500),
+        const Offset(0, 120),
+        const Duration(seconds: 1),
+      );
       await settle(tester);
       expect(sheet.value, 1);
       expect(scroll.offset, lessThan(scrolled));
@@ -199,9 +214,90 @@ void main() {
       // Back at the top, the same drag takes the sheet down.
       await tester.dragFrom(const Offset(200, 500), Offset(0, scrolled + 100));
       await settle(tester);
+      expect(scroll.offset, 0);
       await tester.dragFrom(const Offset(200, 300), const Offset(0, 400));
       await settle(tester);
       expect(sheet.value, 0);
+    });
+
+    testWidgets('a short quick flick opens and closes it', (tester) async {
+      player.queueEpisode(ep(1));
+      final sheet = await dock(tester);
+
+      await tester.fling(find.text('Episode 1'), const Offset(0, -40), 600);
+      await settle(tester);
+      expect(sheet.value, 1);
+
+      await tester.fling(find.text('Now playing'), const Offset(0, 40), 600);
+      await settle(tester);
+      expect(sheet.value, 0);
+    });
+
+    testWidgets('the title travels from the mini player to the full player', (
+      tester,
+    ) async {
+      player.queueEpisode(ep(1));
+      final sheet = await dock(tester);
+      Finder glided(String text) => find.descendant(
+        of: find.byKey(const ValueKey('player-sheet-glide')),
+        matching: find.text(text),
+      );
+      final miniTitle = tester.getRect(
+        find.descendant(
+          of: find.byType(MiniPlayer),
+          matching: find.text('Episode 1'),
+        ),
+      );
+      final miniSubtitle = tester.getRect(
+        find.descendant(
+          of: find.byType(MiniPlayer),
+          matching: find.text('Show 1'),
+        ),
+      );
+      await tester.tap(find.text('Episode 1'));
+      await settle(tester);
+      Rect inFull(String text) => tester.getRect(
+        find.descendant(
+          of: find.byType(NowPlayingTitle),
+          matching: find.text(text),
+        ),
+      );
+      final fullTitle = inFull('Episode 1');
+      final fullSubtitle = inFull('Show 1');
+
+      void expectNear(Rect actual, Rect expected) {
+        expect(actual.left, closeTo(expected.left, 2));
+        expect(actual.top, closeTo(expected.top, 2));
+        expect(actual.width, closeTo(expected.width, 2));
+        expect(actual.height, closeTo(expected.height, 2));
+      }
+
+      sheet.jumpTo(0.001);
+      await tester.pump();
+      expectNear(tester.getRect(glided('Episode 1')), miniTitle);
+      expectNear(tester.getRect(glided('Show 1')), miniSubtitle);
+
+      sheet.jumpTo(0.5);
+      await tester.pump();
+      final size = tester.widget<Text>(glided('Episode 1')).style!.fontSize!;
+      final theme = Theme.of(tester.element(find.byType(NowPlayingView)));
+      expect(
+        size,
+        inExclusiveRange(
+          theme.textTheme.titleSmall!.fontSize!,
+          theme.textTheme.titleLarge!.fontSize!,
+        ),
+      );
+      final between = tester.getCenter(glided('Episode 1')).dy;
+      expect(
+        between,
+        inExclusiveRange(fullTitle.center.dy, miniTitle.center.dy),
+      );
+
+      sheet.jumpTo(0.999);
+      await tester.pump();
+      expectNear(tester.getRect(glided('Episode 1')), fullTitle);
+      expectNear(tester.getRect(glided('Show 1')), fullSubtitle);
     });
 
     testWidgets('back closes it', (tester) async {
@@ -233,6 +329,115 @@ void main() {
       of: find.byType(NowPlayingCompactBar),
       matching: finder,
     );
+
+    ScrollController scrollOf(WidgetTester tester) => tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!;
+
+    /// Where the tabs pin, found by asking a tab to show its content.
+    Future<double> collapseOffset(WidgetTester tester) async {
+      await tester.tap(find.text('Queue'));
+      await settle(tester);
+      final offset = scrollOf(tester).offset;
+      await tester.tap(inCompact(find.text('Episode 1')));
+      await settle(tester);
+      expect(scrollOf(tester).offset, 0);
+      return offset;
+    }
+
+    testWidgets('never rests between the full player and the pinned tabs', (
+      tester,
+    ) async {
+      await player.playEpisodes([for (var i = 1; i <= 30; i++) ep(i)]);
+      await open(tester);
+      final scroll = scrollOf(tester);
+      final collapse = await collapseOffset(tester);
+      expect(collapse, greaterThan(200));
+
+      // A slow, short scroll falls back to the full player.
+      await tester.timedDragFrom(
+        const Offset(200, 600),
+        Offset(0, -collapse * 0.3),
+        const Duration(seconds: 2),
+      );
+      await settle(tester);
+      expect(scroll.offset, 0);
+
+      // A slow one past halfway goes on to the pinned tabs.
+      await tester.timedDragFrom(
+        const Offset(200, 700),
+        Offset(0, -collapse * 0.7),
+        const Duration(seconds: 2),
+      );
+      await settle(tester);
+      expect(scroll.offset, closeTo(collapse, 0.5));
+
+      // A short flick goes the way it was flung.
+      await tester.flingFrom(const Offset(200, 500), const Offset(0, 60), 1000);
+      await settle(tester);
+      expect(scroll.offset, 0);
+      await tester.flingFrom(
+        const Offset(200, 600),
+        const Offset(0, -60),
+        1000,
+      );
+      await settle(tester);
+      expect(scroll.offset, closeTo(collapse, 0.5));
+
+      // Once pinned, the queue scrolls freely.
+      await tester.timedDragFrom(
+        const Offset(200, 600),
+        const Offset(0, -150),
+        const Duration(seconds: 2),
+      );
+      await settle(tester);
+      expect(scroll.offset, closeTo(collapse + 150, 20));
+    });
+
+    testWidgets('the cover and title travel into the compact bar', (
+      tester,
+    ) async {
+      await player.playEpisodes([for (var i = 1; i <= 30; i++) ep(i)]);
+      await open(tester);
+      final collapse = await collapseOffset(tester);
+      final fullCover = tester.getRect(find.byType(PodcastCover).first);
+      final fullTitle = tester.getRect(
+        find.descendant(
+          of: find.byType(NowPlayingTitle),
+          matching: find.text('Episode 1'),
+        ),
+      );
+
+      final gesture = await tester.startGesture(const Offset(200, 700));
+      await gesture.moveBy(const Offset(0, -30));
+      await gesture.moveBy(Offset(0, -(collapse / 2 - 30)));
+      await tester.pump();
+      Finder hero(Finder finder) => find.descendant(
+        of: find.byKey(const ValueKey('now-playing-hero')),
+        matching: finder,
+      );
+      final midCover = tester.getRect(hero(find.byType(PodcastCover)));
+      final midTitle = tester.getRect(hero(find.text('Episode 1')));
+      await gesture.up();
+      await settle(tester);
+      expect(scrollOf(tester).offset, closeTo(collapse, 0.5));
+      final compactCover = tester.getRect(inCompact(find.byType(PodcastCover)));
+      final compactTitle = tester.getRect(inCompact(find.text('Episode 1')));
+
+      expect(
+        midCover.width,
+        inExclusiveRange(compactCover.width, fullCover.width),
+      );
+      expect(midCover.top, inExclusiveRange(compactCover.top, fullCover.top));
+      expect(
+        midTitle.center.dy,
+        inExclusiveRange(compactTitle.center.dy, fullTitle.center.dy),
+      );
+      expect(
+        midTitle.height,
+        inExclusiveRange(compactTitle.height, fullTitle.height),
+      );
+    });
 
     testWidgets('keeps the content clear of the system gesture area', (
       tester,

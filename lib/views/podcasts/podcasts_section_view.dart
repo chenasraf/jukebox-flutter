@@ -281,7 +281,10 @@ class _ContinueCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LiveEpisode(episode: episode, builder: _build);
+
+  Widget _build(BuildContext context, PodcastEpisode episode) {
     final theme = Theme.of(context);
     final progress = episode.progress;
     final timeLeft = formatTimeLeft(episode);

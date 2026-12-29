@@ -492,6 +492,81 @@ void main() {
     });
   });
 
+  group('snapshots and events', () {
+    const eListening = SyncEntity('podcastListening');
+    SyncOp event(String uuid, int episode) => _op(
+      uuid: uuid,
+      entity: eListening,
+      op: SyncOpKind.event,
+      entityId: episode,
+    );
+    SyncOp snapshot(String uuid, int episode) => _op(
+      uuid: uuid,
+      entity: eListening,
+      op: SyncOpKind.snapshot,
+      entityId: episode,
+    );
+
+    test('a run of snapshots for one record keeps only the latest', () {
+      final q = _newQueue()
+        ..enqueue(event('play', 1))
+        ..enqueue(snapshot('p1', 1))
+        ..enqueue(snapshot('p2', 1))
+        ..enqueue(snapshot('p3', 1));
+      expect(q.all().map((o) => o.uuid), ['play', 'p3']);
+    });
+
+    test('events keep their order and the snapshots between them', () {
+      final q = _newQueue()
+        ..enqueue(event('play', 1))
+        ..enqueue(snapshot('p1', 1))
+        ..enqueue(event('pause', 1))
+        ..enqueue(event('resume', 1))
+        ..enqueue(snapshot('p2', 1))
+        ..enqueue(snapshot('p3', 1))
+        ..enqueue(event('complete', 1));
+      q.merge();
+      expect(q.all().map((o) => o.uuid), [
+        'play',
+        'p1',
+        'pause',
+        'resume',
+        'p3',
+        'complete',
+      ]);
+    });
+
+    test('another record\'s ops do not break a run', () {
+      final q = _newQueue()
+        ..enqueue(snapshot('a1', 1))
+        ..enqueue(event('b-play', 2))
+        ..enqueue(snapshot('a2', 1));
+      expect(q.all().map((o) => o.uuid), ['b-play', 'a2']);
+    });
+
+    test('a queue loaded with a run collapses it on merge', () {
+      final q = _newQueue()
+        ..replaceAll([
+          event('play', 1),
+          snapshot('p1', 1),
+          snapshot('p2', 1),
+          event('x-play', 2),
+          snapshot('p3', 1),
+          event('pause', 1),
+        ]);
+      q.merge();
+      expect(q.all().map((o) => o.uuid), ['play', 'x-play', 'p3', 'pause']);
+    });
+
+    test('events never merge with each other', () {
+      final q = _newQueue()
+        ..enqueue(event('pause', 1))
+        ..enqueue(event('pause2', 1));
+      q.merge();
+      expect(q.length, 2);
+    });
+  });
+
   group('resetAttempts', () {
     test('zeroes retry counters on every queued op', () {
       final q = _newQueue();

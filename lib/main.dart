@@ -34,6 +34,7 @@ import 'package:jukebox_core/services/theming_service.dart';
 import 'services/window_service.dart';
 import 'theme/app_theme.dart';
 import 'player/audio_handler.dart';
+import 'player/listening_sync.dart';
 import 'player/player_controller.dart';
 import 'views/player/player_scope.dart';
 import 'package:jukebox_core/sync/sync_drop_notices.dart';
@@ -127,6 +128,7 @@ void main(List<String> args) async {
   // day of week are available on first frame without waiting for the network.
   AuthService.instance.hydrateFromCache();
   ThemingService.instance.loadCached();
+  registerListeningSync();
 
   if (AuthService.instance.isLoggedIn) {
     // Awaited: the home view needs these on first frame to avoid an empty flash.

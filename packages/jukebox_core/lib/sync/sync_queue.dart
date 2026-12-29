@@ -31,10 +31,24 @@ class SyncQueue {
 
   SyncOp? peek() => _ops.isEmpty ? null : _ops.first;
 
+  /// Adds [op] at the end. A [SyncOpKind.snapshot] takes the place of one
+  /// for the same record that nothing else for it has followed, so a stream
+  /// of them made offline keeps one op rather than piling up.
   void enqueue(SyncOp op) {
+    if (op.op == SyncOpKind.snapshot) {
+      final last = _ops.lastIndexWhere((o) => _sameRecord(o, op));
+      if (last >= 0 && _ops[last].op == SyncOpKind.snapshot) {
+        _ops.removeAt(last);
+      }
+    }
     _ops.add(op);
     _persist();
   }
+
+  static bool _sameRecord(SyncOp a, SyncOp b) =>
+      a.entity == b.entity &&
+      a.parentId == b.parentId &&
+      a.effectiveEntityId == b.effectiveEntityId;
 
   void pop(String uuid) {
     _ops.removeWhere((o) => o.uuid == uuid);
@@ -106,6 +120,7 @@ class SyncQueue {
       changed = _applyUpdateCollapse(result) || changed;
       changed = _applyReorderCollapse(result) || changed;
       changed = _applyCreateFolds(result) || changed;
+      changed = _applySnapshotRuns(result) || changed;
     }
 
     _ops
@@ -368,6 +383,26 @@ class SyncQueue {
       byParent.putIfAbsent(k, () => []).add(i);
     }
     return _collapseGroups(ops, byParent.values);
+  }
+
+  /// Drops every snapshot whose record's next op is another snapshot. One
+  /// followed by any other kind stays: it is where the record stood when that
+  /// op happened.
+  bool _applySnapshotRuns(List<SyncOp> ops) {
+    final drop = <int>{};
+    for (var i = 0; i < ops.length; i++) {
+      if (ops[i].op != SyncOpKind.snapshot) continue;
+      for (var j = i + 1; j < ops.length; j++) {
+        if (!_sameRecord(ops[i], ops[j])) continue;
+        if (ops[j].op == SyncOpKind.snapshot) drop.add(i);
+        break;
+      }
+    }
+    if (drop.isEmpty) return false;
+    for (final i in drop.toList()..sort((a, b) => b.compareTo(a))) {
+      ops.removeAt(i);
+    }
+    return true;
   }
 
   bool _applyCreateFolds(List<SyncOp> ops) {

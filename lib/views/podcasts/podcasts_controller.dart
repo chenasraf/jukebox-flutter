@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
@@ -10,7 +12,21 @@ class PodcastsController extends ChangeNotifier {
   PodcastService get service => _service;
 
   PodcastsController({PodcastService? service})
-    : _service = service ?? PodcastService.instance;
+    : _service = service ?? PodcastService.instance {
+    _listening = _service.listeningChanges.listen(_onListening);
+  }
+
+  late final StreamSubscription<ListeningChange> _listening;
+
+  void _onListening(ListeningChange change) {
+    if (change.onServer) {
+      unawaited(refresh());
+      return;
+    }
+    final cachedNext = _service.cachedNextEpisodes();
+    if (cachedNext != null) _continue = selectContinueEpisodes(cachedNext);
+    _notify();
+  }
 
   List<PodcastSubscription>? _subscriptions;
 
@@ -87,6 +103,7 @@ class PodcastsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_listening.cancel());
     super.dispose();
   }
 }

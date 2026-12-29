@@ -102,6 +102,10 @@ class PodcastSubscription {
 /// One episode of a podcast, with the user's progress through it.
 class PodcastEpisode {
   final int id;
+
+  /// The feed's own id for the episode, which the server files listening
+  /// under and hands on to gpodder.
+  final String? guid;
   final int? subscriptionId;
   final String? title;
   final DateTime? pubDate;
@@ -130,6 +134,7 @@ class PodcastEpisode {
 
   const PodcastEpisode({
     required this.id,
+    this.guid,
     this.subscriptionId,
     this.title,
     this.pubDate,
@@ -145,6 +150,7 @@ class PodcastEpisode {
 
   factory PodcastEpisode.fromJson(Map<String, dynamic> json) => PodcastEpisode(
     id: _int(json['id']) ?? 0,
+    guid: json['guid'] as String?,
     subscriptionId: _int(json['subscription_id']),
     title: json['title'] as String?,
     pubDate: DateTime.tryParse(json['pub_date'] as String? ?? ''),
@@ -160,6 +166,7 @@ class PodcastEpisode {
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'guid': guid,
     'subscription_id': subscriptionId,
     'title': title,
     'pub_date': pubDate?.toIso8601String(),
@@ -172,6 +179,23 @@ class PodcastEpisode {
     'last_played_at': lastPlayedAt,
     'downloaded': downloaded,
   };
+
+  PodcastEpisode copyWith({bool? played, int? position, int? lastPlayedAt}) =>
+      PodcastEpisode(
+        id: id,
+        guid: guid,
+        subscriptionId: subscriptionId,
+        title: title,
+        pubDate: pubDate,
+        duration: duration,
+        description: description,
+        image: image,
+        podcastTitle: podcastTitle,
+        played: played ?? this.played,
+        position: position ?? this.position,
+        lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+        downloaded: downloaded,
+      );
 
   /// Started and not finished. An episode marked unplayed has position 0, so
   /// it reads as not started rather than in progress.

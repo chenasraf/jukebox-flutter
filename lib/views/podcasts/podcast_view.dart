@@ -409,7 +409,10 @@ class EpisodeRow extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LiveEpisode(episode: episode, builder: _build);
+
+  Widget _build(BuildContext context, PodcastEpisode episode) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final playState = episodePlayState(context, episode.id);

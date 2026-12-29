@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/api_client.dart';
 import 'package:jukebox_core/services/auth_service.dart';
@@ -37,6 +39,76 @@ class PodcastService {
 
   List<PodcastEpisode>? cachedEpisodes(int subscriptionId) =>
       cache.getList(_episodesKey(subscriptionId), PodcastEpisode.fromJson);
+
+  final _listening = StreamController<ListeningChange>.broadcast();
+
+  /// An episode's listening changed: on this device as it plays, or on the
+  /// server once a pause or a finish has reached it.
+  Stream<ListeningChange> get listeningChanges => _listening.stream;
+
+  /// [episode] as the cached lists have it, for a copy kept elsewhere — a
+  /// saved queue — that lacks fields the lists carry, such as its guid.
+  PodcastEpisode? cachedEpisode(PodcastEpisode episode) {
+    final sub = episode.subscriptionId;
+    for (final list in [
+      if (sub != null) cachedEpisodes(sub),
+      cachedNextEpisodes(),
+    ]) {
+      for (final e in list ?? const <PodcastEpisode>[]) {
+        if (e.id == episode.id) return e;
+      }
+    }
+    return null;
+  }
+
+  /// Writes listening this device did into the cached lists, so they show it
+  /// before the server is asked again, and offline.
+  ///
+  /// An episode started and not finished also takes its podcast's place in
+  /// the continue list, which is the server's own first pick for it.
+  void recordListening(
+    PodcastEpisode episode, {
+    required int position,
+    required bool played,
+    required int at,
+  }) {
+    PodcastEpisode update(PodcastEpisode e) =>
+        e.copyWith(position: position, played: played, lastPlayedAt: at);
+    final sub = episode.subscriptionId;
+    if (sub != null) {
+      final list = cachedEpisodes(sub);
+      if (list != null) {
+        cache.setList(_episodesKey(sub), [
+          for (final e in list) e.id == episode.id ? update(e) : e,
+        ], (e) => e.toJson());
+      }
+    }
+    final next = cachedNextEpisodes();
+    if (next != null) {
+      final inProgress = !played && position > 0;
+      final listed = next.any((e) => e.id == episode.id);
+      final updated = [
+        for (final e in next)
+          if (e.id == episode.id)
+            update(e)
+          else if (inProgress &&
+              !listed &&
+              sub != null &&
+              e.subscriptionId == sub)
+            update(episode)
+          else
+            e,
+      ];
+      cache.setList(_key('next'), updated, (e) => e.toJson());
+    }
+    _listening.add(ListeningChange(episode.id, sub, onServer: false));
+  }
+
+  /// The server has taken [episodeId]'s latest listening.
+  void listeningReachedServer(int episodeId, {int? subscriptionId}) =>
+      _listening.add(
+        ListeningChange(episodeId, subscriptionId, onServer: true),
+      );
 
   Future<List<PodcastSubscription>> fetchSubscriptions() async {
     final subs = await _api
@@ -104,6 +176,22 @@ class PodcastService {
     for (final e in (data['episodes'] as List?) ?? const [])
       PodcastEpisode.fromJson(e as Map<String, dynamic>),
   ];
+}
+
+/// An episode whose listening changed, and whether the server has it yet.
+class ListeningChange {
+  final int episodeId;
+  final int? subscriptionId;
+
+  /// True once the server has it, so lists drawn from the server are worth
+  /// reading again; false while only the cached lists do.
+  final bool onServer;
+
+  const ListeningChange(
+    this.episodeId,
+    this.subscriptionId, {
+    required this.onServer,
+  });
 }
 
 /// [url] pointed at the signed-in server's address. The server builds cover

@@ -131,6 +131,58 @@ void main() {
     expect(updated.episodeOrder, EpisodeOrder.newest);
   });
 
+  group('recordListening', () {
+    const a = PodcastEpisode(id: 1, guid: 'a', subscriptionId: 4, duration: 90);
+    const b = PodcastEpisode(id: 2, guid: 'b', subscriptionId: 4, duration: 90);
+    const other = PodcastEpisode(id: 9, subscriptionId: 5, position: 10);
+
+    PodcastService seeded(String file) {
+      final service = PodcastService(cache: CacheStore(file));
+      service.cache.setList('episodes:ada@https://cloud.example:4', [
+        a,
+        b,
+      ], (e) => e.toJson());
+      service.cache.setList('next:ada@https://cloud.example', [
+        b,
+        other,
+      ], (e) => e.toJson());
+      return service;
+    }
+
+    test('moves the episode on in its podcast\'s cached list', () async {
+      final service = seeded('podcast_service_d.json');
+      final changes = <ListeningChange>[];
+      service.listeningChanges.listen(changes.add);
+      service.recordListening(a, position: 30, played: false, at: 500);
+      await pumpEventQueue();
+      final listed = service.cachedEpisodes(4)!.firstWhere((e) => e.id == 1);
+      expect(listed.position, 30);
+      expect(listed.lastPlayedAt, 500);
+      expect(changes.single.onServer, isFalse);
+      expect(changes.single.subscriptionId, 4);
+    });
+
+    test('an episode in progress takes its podcast\'s continue place', () {
+      final service = seeded('podcast_service_e.json');
+      service.recordListening(a, position: 30, played: false, at: 500);
+      expect(service.cachedNextEpisodes()!.map((e) => e.id), [1, 9]);
+      expect(selectContinueEpisodes(service.cachedNextEpisodes()!).first.id, 1);
+    });
+
+    test('a finished episode leaves the continue row', () {
+      final service = seeded('podcast_service_f.json');
+      service.recordListening(b, position: 90, played: true, at: 500);
+      final next = service.cachedNextEpisodes()!;
+      expect(selectContinueEpisodes(next).map((e) => e.id), [9]);
+    });
+
+    test('finds a fuller cached copy of a kept episode', () {
+      final service = seeded('podcast_service_g.json');
+      const kept = PodcastEpisode(id: 2, subscriptionId: 4);
+      expect(service.cachedEpisode(kept)?.guid, 'b');
+    });
+  });
+
   group('coverUrlOnServer', () {
     test('points the cover at the signed-in address', () {
       expect(

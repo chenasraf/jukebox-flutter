@@ -283,6 +283,14 @@ class SyncManager {
     return out;
   }
 
+  /// Whether any [entity] op is still waiting to reach the server — for the
+  /// record [entityId] alone when given.
+  bool hasQueued(SyncEntity entity, {int? entityId}) => _queue.all().any(
+    (o) =>
+        o.entity == entity &&
+        (entityId == null || o.effectiveEntityId == entityId),
+  );
+
   /// Every op waiting, oldest first, exactly as enqueued.
   @visibleForTesting
   List<SyncOp> get queuedOps => _queue.all();

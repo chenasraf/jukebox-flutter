@@ -2,17 +2,24 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/widgets.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
+import 'package:jukebox_core/sync/sync_manager.dart';
+import 'package:jukebox_core/sync/sync_op.dart';
 import 'package:jukebox_core/utils/platform_info.dart';
 
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/listening_report.dart';
+import 'package:jukebox/player/listening_reporter.dart';
+import 'package:jukebox/player/listening_sync.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/start_position.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
 /// Carries the player to the system: the lock screen and media notification,
@@ -161,9 +168,85 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
     ..beforeFirstPlay = beforeFirstPlay
     ..restore();
   PlayerController.install(player);
+  _reportListening(player);
   if (AuthService.instance.isLoggedIn) unawaited(player.refreshSettings());
   unawaited(_connectSystem(player));
   return player;
+}
+
+/// Starts episodes where the listener left them on any device, and keeps the
+/// server — and phone apps through gpodder — told where they are.
+void _reportListening(PlayerController player) {
+  final podcasts = PodcastService.instance;
+  final log = ListeningLog(cache: playerCache);
+  final sender = ListeningSender();
+  player.startAt = StartPositionResolver(
+    log: log,
+    hasUnsent: sender.hasUnsent,
+  ).call;
+  final reporter = ListeningReporter(
+    player: player,
+    sender: sender,
+    log: log,
+    device: () => listeningDeviceId(playerCache),
+    guidOf: (e) => e.guid ?? podcasts.cachedEpisode(e)?.guid,
+    onRecorded: (episode, report) => podcasts.recordListening(
+      episode,
+      position: report.action == ListeningAction.complete
+          ? (report.total ?? report.position)
+          : report.position,
+      played: report.action == ListeningAction.complete,
+      at: report.timestamp,
+    ),
+    onDelivered: (report) => _reachedServer(podcasts, player, report),
+  );
+  SyncManager.instance.onApplied.listen((applied) {
+    final op = applied.op;
+    if (op.entity != listeningEntity || op.op != SyncOpKind.event) return;
+    final action = op.body['action'];
+    if (action != ListeningAction.pause.name &&
+        action != ListeningAction.complete.name) {
+      return;
+    }
+    final id = op.entityId;
+    if (id == null) return;
+    podcasts.listeningReachedServer(
+      id,
+      subscriptionId: _subscriptionOf(player, id),
+    );
+  });
+  _ExitWatch(reporter);
+}
+
+void _reachedServer(
+  PodcastService podcasts,
+  PlayerController player,
+  ListeningReport report,
+) => podcasts.listeningReachedServer(
+  report.episodeId,
+  subscriptionId: _subscriptionOf(player, report.episodeId),
+);
+
+int? _subscriptionOf(PlayerController player, int episodeId) {
+  for (final e in player.queue) {
+    if (e.id == episodeId) return e.subscriptionId;
+  }
+  return null;
+}
+
+/// Notes an episode still playing as paused when the process ends, so the
+/// next device to open it starts there rather than at the last progress.
+class _ExitWatch with WidgetsBindingObserver {
+  _ExitWatch(this._reporter) {
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  final ListeningReporter _reporter;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.detached) _reporter.onAppExit();
+  }
 }
 
 Future<void> _connectSystem(PlayerController player) async {

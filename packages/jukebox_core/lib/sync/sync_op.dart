@@ -14,6 +14,15 @@ enum SyncOpKind {
   emptyTrash,
   archive,
   unarchive,
+
+  /// Something that happened to the record, delivered as it was and in order.
+  /// Never merged: each one is a fact the server keeps.
+  event,
+
+  /// Where the record stands right now. Only the newest of a run matters, so
+  /// one followed by another for the same record, with nothing else for it in
+  /// between, is dropped.
+  snapshot,
 }
 
 class SyncOp {

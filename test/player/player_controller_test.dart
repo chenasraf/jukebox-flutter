@@ -25,6 +25,7 @@ void main() {
   late FakeAudioEngine engine;
   late CacheStore cache;
   late PlayerController player;
+  var clock = DateTime.utc(2026, 12, 29, 12);
 
   PlayerController build() => PlayerController(
     engine: engine,
@@ -34,6 +35,7 @@ void main() {
       headers: const {'Authorization': 'Basic abc'},
     ),
     sleepFade: Duration.zero,
+    now: () => clock,
   );
 
   setUp(() {
@@ -264,6 +266,112 @@ void main() {
     engine.emit(status: EngineStatus.ready);
     expect(player.isLoading, isFalse);
     expect(player.isPlaying, isTrue);
+  });
+
+  group('start position', () {
+    test('an episode opened afresh starts where startAt says, '
+        'before it plays', () async {
+      final asked = <(int, Duration)>[];
+      player.startAt = (episode, saved) async {
+        asked.add((episode.id, saved));
+        return const Duration(minutes: 12, seconds: 34);
+      };
+      await player.playEpisode(ep(1));
+      expect(asked, [(1, Duration.zero)]);
+      expect(
+        engine.loads.single.start,
+        const Duration(minutes: 12, seconds: 34),
+      );
+      expect(engine.seeks, isEmpty);
+      expect(engine.plays, 1);
+      expect(player.position.value, const Duration(minutes: 12, seconds: 34));
+    });
+
+    test('resuming the episode already open does not ask again', () async {
+      var asked = 0;
+      player.startAt = (episode, saved) async {
+        asked++;
+        return const Duration(seconds: 30);
+      };
+      await player.playEpisode(ep(1));
+      await player.pause();
+      await player.play();
+      expect(asked, 1);
+      expect(engine.loads, hasLength(1));
+    });
+
+    test('a restored queue hands its kept position to startAt', () async {
+      player.addToQueue(ep(1));
+      await player.seek(const Duration(minutes: 3));
+      Duration? saved;
+      player.startAt = (episode, s) async {
+        saved = s;
+        return s;
+      };
+      await player.play();
+      expect(saved, const Duration(minutes: 3));
+    });
+
+    test('a later tap overtakes one still asking', () async {
+      final slow = Completer<Duration>();
+      player.startAt = (episode, saved) =>
+          episode.id == 1 ? slow.future : Future.value(Duration.zero);
+      final first = player.playEpisode(ep(1));
+      await player.playEpisode(ep(2));
+      slow.complete(const Duration(minutes: 5));
+      await first;
+      expect(engine.loads.map((l) => l.uri.pathSegments.last), ['2']);
+      expect(player.current?.id, 2);
+    });
+  });
+
+  group('ended early', () {
+    void playFor(Duration span, {Duration from = Duration.zero}) {
+      var at = from;
+      final end = from + span;
+      while (at < end) {
+        at += const Duration(milliseconds: 250);
+        clock = clock.add(const Duration(milliseconds: 250));
+        engine.emitPosition(at);
+      }
+    }
+
+    test('a stream that jumps to its end stops where it was heard', () async {
+      final events = <PlayerEvent>[];
+      player.events.listen(events.add);
+      await player.playAll([ep(1), ep(2)]);
+      playFor(const Duration(seconds: 20));
+      engine.emitPosition(const Duration(minutes: 60));
+      engine.finish();
+      await pumpEventQueue();
+      expect(player.current?.id, 1);
+      expect(player.isPlaying, isFalse);
+      expect(player.position.value, const Duration(seconds: 20));
+      expect(events.map((e) => e.kind), [
+        PlayerEventKind.started,
+        PlayerEventKind.paused,
+      ]);
+      expect(events.last.position, const Duration(seconds: 20));
+
+      // The next play opens it afresh from there.
+      await player.play();
+      expect(engine.loads.last.start, const Duration(seconds: 20));
+    });
+
+    test('playing out the end completes and moves on', () async {
+      final events = <PlayerEvent>[];
+      player.events.listen(events.add);
+      await player.playAll([ep(1), ep(2)]);
+      engine.emitPosition(const Duration(minutes: 59, seconds: 50));
+      playFor(
+        const Duration(seconds: 10),
+        from: const Duration(minutes: 59, seconds: 50),
+      );
+      engine.finish();
+      await pumpEventQueue();
+      expect(events.map((e) => e.kind), contains(PlayerEventKind.completed));
+      expect(player.current?.id, 2);
+    });
   });
 }
 

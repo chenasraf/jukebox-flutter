@@ -8,6 +8,7 @@ import 'package:jukebox_core/services/cache_store.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/heard_ranges.dart';
 import 'package:jukebox/player/play_queue.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/sleep_timer.dart';
@@ -44,6 +45,11 @@ class PlayerEvent {
 typedef StreamLocator =
     ({Uri uri, Map<String, String> headers}) Function(PodcastEpisode episode);
 
+/// Where [episode] starts when it is opened afresh, given the position the
+/// player kept for it.
+typedef StartAt =
+    Future<Duration> Function(PodcastEpisode episode, Duration saved);
+
 ({Uri uri, Map<String, String> headers}) serverStream(PodcastEpisode episode) {
   final api = ApiClient.instance;
   return (
@@ -68,9 +74,11 @@ class PlayerController extends ChangeNotifier {
     DateTime Function()? now,
     TimerFactory? createTimer,
     this.sleepFade = const Duration(seconds: 3),
+    this.startAt,
   }) : _engine = engine,
        _settings = settings ?? PlaybackSettingsService(cache: cache),
-       _locate = locate ?? serverStream {
+       _locate = locate ?? serverStream,
+       _now = now ?? DateTime.now {
     sleepTimer = SleepTimer(
       onFire: _fallAsleep,
       now: now,
@@ -102,6 +110,11 @@ class PlayerController extends ChangeNotifier {
   final CacheStore cache;
   final PlaybackSettingsService _settings;
   final StreamLocator _locate;
+  final DateTime Function() _now;
+
+  /// Asked where an episode opened afresh starts, given the position this
+  /// player kept for it (zero when none). Without it, it starts there.
+  StartAt? startAt;
 
   /// How long a timed sleep fades out before pausing, so it doesn't stop with
   /// a jolt.
@@ -129,6 +142,11 @@ class PlayerController extends ChangeNotifier {
   /// The episode the engine has open, or null when nothing is loaded yet — a
   /// restored queue waits for the first play before it opens the stream.
   int? _loadedId;
+  PodcastEpisode? _loaded;
+
+  /// Asking [startAt] where the episode being opened starts.
+  bool _resolving = false;
+  final _heard = HeardRanges();
 
   /// Bumped by every load, so one overtaken by a later tap doesn't start.
   int _loadGeneration = 0;
@@ -148,7 +166,8 @@ class PlayerController extends ChangeNotifier {
   bool get isLoading =>
       !_failed &&
       _loadedId != null &&
-      (_engineState.status == EngineStatus.loading ||
+      (_resolving ||
+          _engineState.status == EngineStatus.loading ||
           _engineState.status == EngineStatus.buffering);
   bool get failed => _failed;
   EngineStatus get status => _engineState.status;
@@ -262,9 +281,10 @@ class PlayerController extends ChangeNotifier {
 
   /// Stops playing and empties the queue.
   Future<void> clear() async {
+    _leave();
     _loadGeneration++;
     _queue.clear();
-    _loadedId = null;
+    _unload();
     _failed = false;
     _engineDuration = null;
     _resetPosition();
@@ -283,6 +303,20 @@ class PlayerController extends ChangeNotifier {
     buffered.value = Duration.zero;
   }
 
+  void _unload() {
+    _loadedId = null;
+    _loaded = null;
+    _resolving = false;
+  }
+
+  /// The episode playing is being put away for another, or for nothing: it
+  /// stops where it is, which is what a listener elsewhere picks up from.
+  void _leave() {
+    final left = _loaded;
+    if (left == null || _completionHandled || !isPlaying) return;
+    _events.add(PlayerEvent(PlayerEventKind.paused, left, position.value));
+  }
+
   // -- Transport --
 
   Future<void> play() async {
@@ -292,6 +326,7 @@ class PlayerController extends ChangeNotifier {
       await _open(autoplay: true, start: position.value);
       return;
     }
+    if (isPlaying || _resolving) return;
     if (_engineState.status == EngineStatus.completed) {
       await _engine.seek(Duration.zero);
     }
@@ -357,8 +392,9 @@ class PlayerController extends ChangeNotifier {
   /// otherwise holding it at its start until the next play opens it.
   Future<void> _switchTo({required bool playing}) async {
     if (playing) return _open(autoplay: true, start: Duration.zero);
+    _leave();
     _loadGeneration++;
-    _loadedId = null;
+    _unload();
     _failed = false;
     _engineDuration = null;
     _resetPosition();
@@ -391,16 +427,30 @@ class PlayerController extends ChangeNotifier {
   Future<void> _open({required bool autoplay, required Duration start}) async {
     final episode = current;
     if (episode == null) return;
+    _leave();
     final generation = ++_loadGeneration;
     _loadedId = episode.id;
+    _loaded = episode;
     _failed = false;
     _engineDuration = null;
     _completionHandled = false;
+    _heard.reset();
     position.value = start;
     buffered.value = Duration.zero;
+    final resolve = startAt;
+    _resolving = resolve != null;
     _changed();
     try {
+      if (resolve != null) {
+        final resolved = await resolve(episode, start);
+        if (generation != _loadGeneration) return;
+        _resolving = false;
+        start = resolved;
+        position.value = start;
+      }
       final source = _locate(episode);
+      // The start goes in with the stream rather than as a seek after it, so
+      // nothing from the top plays before the jump.
       await _engine.load(source.uri, headers: source.headers, start: start);
       if (generation != _loadGeneration) return;
       await _engine.setSpeed(_speed);
@@ -412,7 +462,7 @@ class PlayerController extends ChangeNotifier {
         'Episode ${episode.id} not opened: $e',
       );
       _failed = true;
-      _loadedId = null;
+      _unload();
       notifyListeners();
     }
   }
@@ -429,6 +479,7 @@ class PlayerController extends ChangeNotifier {
   void _onEngineState(EngineState state) {
     final before = _engineState;
     _engineState = state;
+    if (!state.playing) _heard.pause();
     if (state.status == EngineStatus.completed &&
         before.status != EngineStatus.completed) {
       // After this state has reached every listener, since moving on talks
@@ -441,8 +492,9 @@ class PlayerController extends ChangeNotifier {
   }
 
   void _onPosition(Duration at) {
-    if (_loadedId == null || _loadedId != current?.id) return;
+    if (_loadedId == null || _loadedId != current?.id || _resolving) return;
     position.value = at;
+    if (_engineState.playing) _heard.sample(at, _now(), speed: _speed);
     if ((at - _lastSaved).abs() >= const Duration(seconds: 10)) _save();
   }
 
@@ -454,8 +506,12 @@ class PlayerController extends ChangeNotifier {
 
   void _onError(Object error) {
     DiagnosticLog.instance.warning('player', 'Playback error: $error');
+    final episode = _loaded;
+    if (episode != null && isPlaying && !_completionHandled) {
+      _events.add(PlayerEvent(PlayerEventKind.paused, episode, position.value));
+    }
     _failed = true;
-    _loadedId = null;
+    _unload();
     notifyListeners();
   }
 
@@ -463,6 +519,10 @@ class PlayerController extends ChangeNotifier {
     final episode = current;
     if (episode == null || _completionHandled) return;
     _completionHandled = true;
+    final total = duration;
+    if (total != null && _heard.endedEarly(total)) {
+      return _stopShort(episode, _heard.furthestBefore(total));
+    }
     _events.add(
       PlayerEvent(
         PlayerEventKind.completed,
@@ -480,6 +540,23 @@ class PlayerController extends ChangeNotifier {
     }
     _queue.advance();
     await _open(autoplay: true, start: Duration.zero);
+  }
+
+  /// The stream said it ended without its end being heard — it dropped and
+  /// jumped there. That isn't finishing the episode, so it stops at [at],
+  /// as far as the listening reached, and opens afresh on the next play.
+  Future<void> _stopShort(PodcastEpisode episode, Duration at) async {
+    DiagnosticLog.instance.warning(
+      'player',
+      'Episode ${episode.id} jumped to its end; stopping at $at instead',
+    );
+    _loadGeneration++;
+    _unload();
+    await _engine.pause();
+    position.value = at;
+    _events.add(PlayerEvent(PlayerEventKind.paused, episode, at));
+    _save();
+    notifyListeners();
   }
 
   @override

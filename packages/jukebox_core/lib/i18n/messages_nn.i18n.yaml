@@ -1,0 +1,308 @@
+---
+common:
+  appTitle: Jukebox
+  add: Legg til
+  cancel: Avbryt
+  retry: Prøv på nytt
+  refresh: Oppfrisk
+  logout: Logg ut
+  copy: Kopier
+  copied: Kopiert
+  closeDialog: Ferdig
+  dismiss: Lukk
+  selectAll: Vel alle
+  clearSelection: Fjern utvalet
+  search: Søk
+  clear: Tøm
+  more: Meir
+  sort: Sorter
+  permissionDenied: Du har ikkje tilgang til å gjere det
+  sessionExpiredTitle: Innlogginga har gått ut
+  sessionExpiredBody:
+    Tenaren godtek ikkje innlogginga di lenger. Dataa dine er framleis
+    her, og alle endringar ventar til du loggar inn att.
+  signInAgain: Logg inn att
+  serverMovedTitle: "Tenaradressa er endra"
+  serverMovedBody(String address): "Tenaren din svarar no på ${address}. Endringane dine ventar her til appen brukar den nye adressa."
+  serverMovedUnknownBody: "Tenaren din sender endringar vidare til ei anna adresse, så dei kan ikkje lagrast. Dei ventar her til du loggar inn att med den gjeldande adressa til tenaren."
+  useNewAddress: "Bruk ny adresse"
+  undo: Angre
+  searchHint: Skriv for å filtrere…
+  clearSearch: Tøm søket
+login:
+  connectToNextcloud: Koble til Nextcloud-instansen din
+  serverUrl: Tenaradresse
+  serverUrlHint: sky.example.com
+  connect: Koble til
+  waitingForAuth: "Ventar på autentisering...\nFullfør innlogginga i nettlesaren din."
+  couldNotConnect: Kunne ikkje koble til tenaren. Sjekk at adressa er korrekt.
+  loginFailed: Innlogginga mislukkast. Prøv igjen.
+  seeDetails: Sjå detaljar
+  errorDetailsTitle: Feildetaljar
+  untrustedCertTitle: Sertifikat ikkje godkjent
+  untrustedCertBody(String host):
+    "${host} brukar eit sertifikat som ikkje er godkjent
+    av eininga di - som oftast er dette fordi det ikkje er sjølvsignert. Bekreft at
+    fingeravtrykket stemmar med det administratoren av tenaren ga til deg før du vel
+    å stole på det."
+  untrustedCertWarning:
+    Berre stol på sertifikatet viss du kjennar att fingeravtrykket.
+    Å stole på eit sertifikat frå nokon uvedkommande kan la ein angripar lese trafikken
+    din.
+  trustCertificate: Stol på sertifikat
+  certFingerprint: "SHA-256 fingeravtrykk"
+  certSubject: Emne
+  certIssuer: Utstedt av
+  certValidity: Gyldig
+  useAppPassword: Logg inn med eit app-passord i stadenfor
+  useBrowserLogin: Logg inn med nettlesaren i stadenfor
+  username: Brukarnamn
+  appPassword: App passord
+  appPasswordHelp:
+    "Lag eit app passord i Nextcloud under Innstillingar → Sikkerheit
+    → Einingar & sesjonar. Bruk dette viss nettlesaren ikkje vil opne eller tenaren
+    brukar eit sjølvsignert sertifikat."
+  appPasswordMissing: Skriv inn brukarnamn og app passord.
+  signIn: Logg inn
+  couldNotReachServer:
+    Kunne ikkje kople til tenaren. Sjekk adressa og nettverk- eller
+    VPN-tilkoblinga di.
+  connectionTimeout:
+    Tenaren tok for lang tid til å svare. Sjekk adressa og nettverk-
+    eller VPN-tilkoblinga di.
+  couldNotSaveSignIn: "Du er logga inn, men denne eininga klarte ikkje å lagre innlogginga. Tøm lagringa til Jukebox i innstillingane på eininga, og logg inn på nytt."
+  certProbeFailed:
+    Klarte ikkje å lese sertifikatet til tenaren for å bekrefte det.
+    Tilkoblinga kan vere ustabil, eller tenaren kan vere utilgjengeleg.
+home:
+  serverAppMissingTitle: Jukebox er ikkje installert
+  serverAppMissingBody:
+    "Denne appen er ein klient for Jukebox-appen i Nextcloud. Det
+    ser ut til at Jukebox ikkje er installert på tenaren din enno. Spør administratoren
+    om dei kan installere den frå Nextcloud app-butikken, eller installer den sjølv
+    viss du har administratortilgang."
+  openAppStore: Opne Nextcloud appar
+  learnMore: Lær meir
+  emptyTitle: "Velkomen til Jukebox"
+  emptyBody: "Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud."
+nav:
+  home: "Heim"
+
+onboarding:
+  next: Neste
+  back: Tilbake
+  skip: Hopp over
+  stepLabel(int current, int total): "Steg ${current} av ${total}"
+  welcomeUpdateTitle: "Kva er nytt"
+  serverRequirementNote(String version): "* Krev Jukebox for Nextcloud v${version}+"
+  dev:
+    forceAllFeatures: Tving alle funksjonar på
+notificationsIntro:
+  title: Hald deg oppdatert
+  body: "Jukebox kan varsle deg om aktivitet på Nextcloud-kontoen din. Varsla vert henta frå din eigen Nextcloud-tenar — ingenting går gjennom Google eller tredjepartar."
+  bullet1: "Varsel om aktivitet"
+  bullet2: Henta direkte frå tenaren
+  bullet3: Fungerer sjølv om appen er lukka
+  enableButton: Slå på varslingar
+  skipButton: Ikkje no
+  permissionDeniedTitle: Tilgang nekta
+  permissionDeniedBody:
+    Du kan slå på varslingar seinare i innstillingane til appen.
+    Om eininga di blokkerer varslingane må du endre det i innstillingane til eininga
+    di.
+  ok: Ok
+about:
+  title: Om
+  developer: Utviklar
+  documentation: Dokumentasjon
+  whatsNew: "Kva er nytt"
+  repository: Kjeldekode
+  nextcloudApp: Nextcloud-app
+  privacyPolicy: Personvern
+  feedback: Tilbakemelding og problemrapportar
+  serverVersion: Nextcloud tenar
+  jukeboxServerVersion: Jukebox på tenar
+  versionUnknown: Ukjend
+  buyMeACoffee: Kjøp ein kaffi
+settings:
+  title: Innstillingar
+  searchHint: "Søk i innstillingane"
+  searchEmpty: "Ingen innstillingar passar til søket."
+  generalSection: Generelt
+  generalSectionBody: Språk, tema og fargar
+  language: Språk
+  systemLanguage: "Systemstandard"
+  theme: Drakt
+  themeNames:
+    system: "Systemstandard"
+    light: Lys
+    dark: Mørk
+  useServerThemeColor: Bruk Nextcloud-temafarge
+  useServerThemeColorBody: Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar.
+  notificationsSection: Varsel
+  notificationsSectionBody: Varsel og kor ofte det blir sett etter aktivitet
+  enableNotifications: Slå på varsel
+  enableNotificationsBody: "Vis varsel om aktivitet på Nextcloud-kontoen din."
+  pollInterval: Sjå etter ny aktivitet
+  pollInterval15m: Kvart 15. minutt
+  pollInterval30m: Kvart 30. minutt
+  pollInterval1h: Kvar time
+  pollInterval2h: Kvart 2. time
+  pollInterval6h: Kvart 6. time
+  permissionDenied: Tilgang til å sende varslar vart ikkje gitt. Slå det på i systeminnstillingane.
+  delivery: Levering
+  deliveryPolling: Faste kontrollar
+  deliveryUnifiedPush: UnifiedPush
+  deliveryPollingBody: Jukebox ser etter ny aktivitet på tenaren din med faste mellomrom.
+  deliveryConnecting(String distributor): "Koplar til gjennom ${distributor}…"
+  deliveryActive(String distributor): "Varslar kjem med ein gong gjennom ${distributor}."
+  deliveryNoDistributor: Ingen UnifiedPush-distributør er tilgjengeleg. Jukebox ser etter med faste mellomrom til ein er sett opp.
+  deliveryServerUnsupported: Tenaren din tek ikkje imot web push. Jukebox ser etter med faste mellomrom i staden.
+  deliveryFailed: Klarte ikkje å abonnere på push-varslar. Jukebox ser etter med faste mellomrom i staden.
+  noDistributorTitle: Installer ein distributør
+  noDistributorBody: UnifiedPush leverer varslar gjennom ein eigen distributør-app, som ntfy, NextPush eller Sunup. Installer ein, og vel UnifiedPush på nytt.
+  chooseDistributor: Vel ein distributør
+  learnMore: Les meir
+  serverNoWebPush: "Tenaren din tek ikkje imot web push. Han treng Nextcloud 34 eller nyare, med web push tillate under Administrasjonsinnstillingar → Varslar."
+  connectingSlow(String distributor): "Dette tek lengre tid enn vanleg. Sjå til at ${distributor} køyrer og er kopla til tenaren sin."
+  deliveryEnabled: Augneblinksvarsel er slått på.
+  pushSetup: Set opp UnifiedPush
+  pushSetupSubtitle: Kva augneblinksvarsel treng
+  pushSetupStep1: Installer ein UnifiedPush-distributør, som ntfy, NextPush eller Sunup.
+  pushSetupStep2: "Tenaren treng Nextcloud 34 eller nyare, med web push tillate av ein administrator under Administrasjonsinnstillingar → Varslar."
+  pushSetupStep3: Vel UnifiedPush under Levering, og vel så distributøren din.
+  pushSetupNote: Jukebox held fram med å sjekke etter tidsplan til tenaren stadfestar abonnementet.
+  watchSubtitle: Kople til ei Wear OS-klokke og logg henne inn
+  diagnostics:
+    title: Diagnoselogg
+    subtitle: Sjå og del ein anonymisert logg for feilrapportar
+    body: "Jukebox held ein kort logg over førespurnader, synkronisering og feil på denne eininga. Tenaradresser, brukarnamn, passord og token vert maskerte, og innhaldet i biblioteket ditt vert aldri registrert. Del han når du melder frå om eit problem."
+    thisDevice: Denne eininga
+    watch: Klokke
+    problemsOnly: Berre problem
+    empty: Ingenting er logga enno
+    copied: Loggen er kopiert
+    share: Del
+    shareFailed: Klarte ikkje å dele loggen
+    clearTitle: Tøm loggen?
+    clearBody: Dette slettar alt som er logga på denne eininga så langt.
+    watchLoading: Spør klokka…
+    watchUnavailable: Fekk ikkje kontakt med klokka. Opne Jukebox på klokka og prøv igjen.
+notifications:
+  title: Varsel
+  empty: Ingen nye varsel.
+  failedToLoad: Klart ikkje laste varslingar.
+  dismissAll: Avvis alle
+  justNow: nett no
+  dismissed: "Varsel avvist"
+  minutesAgo(int count): "${count}m sidan"
+  hoursAgo(int count): "${count}t sidan"
+  daysAgo(int count): "${count}d sidan"
+
+share:
+  title: Del til Jukebox
+  subscribe: "Abonner"
+  play: "Spel av"
+  addToPlaylist: "Legg til i speleliste"
+sync:
+  offline: Fråkobla
+  syncing: Synkroniserer endringar…
+  synced: "Alle endringar er lagra"
+  pendingChanges(int count):
+    "${_plural(count, one: '1 endring ventar på synkronisering',
+    many: '${count} endringar venter på synkronisering')}"
+  syncError: Kunne ikkje synkronisere endringar
+  refusedNamed(String name, int status): "Kunne ikkje lagre «${name}»: tenaren avviste endringa (${status})."
+  refusedOne(int status): "Kunne ikkje lagre ei endring: tenaren avviste ho (${status})."
+  refusedMany(int count, int status): "Kunne ikkje lagre ${count} endringar: tenaren avviste dei (${status})."
+  refusedNamedSaying(String name, String reason): "Kunne ikkje lagre «${name}». Tenaren svarte: ${reason}"
+  refusedOneSaying(String reason): "Kunne ikkje lagre ei endring. Tenaren svarte: ${reason}"
+  refusedManySaying(int count, String reason): "Kunne ikkje lagre ${count} endringar. Tenaren svarte: ${reason}"
+  failedNamed(String name): "Kunne ikkje lagre «${name}»: tenaren feila gong på gong."
+  failedOne: "Kunne ikkje lagre ei endring: tenaren feila gong på gong."
+  failedMany(int count): "Kunne ikkje lagre ${count} endringar: tenaren feila gong på gong."
+  retry: Prøv igjen no
+wear:
+  signedInAs(String name): "Innlogga som ${name}"
+  notSignedIn: Logg inn på telefonen din
+  account: Konto
+  openOnPhone: Opna på telefonen
+  openedOnPhone: Sjå på telefonen din
+  openOnPhoneFailed: Fekk ikkje kontakt med telefonen
+  queued(int count): "$count ventar"
+  setupTitle: Set opp Jukebox
+  setupBody: Logg inn frå telefonen — ingenting å skrive her.
+  setupNoLink: Inga telefonkopling
+  setupNoLinkBody: Denne klokka når ingen telefon. Jukebox treng ein for å logge inn.
+  setupNoPhone: Kople til telefonen din
+  setupNoPhoneBody: Ha telefonen nærare og lat denne skjermen stå open.
+  setupPhoneSignedOut: Logg inn på telefonen først
+  setupPhoneSignedOutBody: Telefonen din er ikkje logga inn i Jukebox enno.
+  setupSyncing: "Hentar biblioteket ditt"
+  setupSyncingBody: Straks ferdig.
+  signOutPending(int count): "$count ikkje sendt enno"
+  signOutWait: Send fyrst
+  signOutSending: Sender …
+  signOutAnyway: Logg ut likevel
+  signOutTitle: Logge ut?
+  signOutBody: "Denne klokka loggar ut. Telefonen din held fram å vere innlogga."
+  settings: Innstillingar
+  refreshInterval: Oppdater
+  refreshOff: Av
+  refreshSeconds(int count): "$count sekund"
+  refreshMinutes(int count): "$count minutt"
+  allSaved: Alt er lagra
+  syncedAgo(String when): "synkronisert ${when}"
+  agoJustNow: nettopp
+  agoMinutes(int count): "for $count min sidan"
+  agoHours(int count): "for $count t sidan"
+  agoDays(int count): "for $count d sidan"
+  setUpAgain: Set opp på nytt
+  sessionExpiredShort: Telefonen din må logge inn denne klokka på nytt.
+  needsConnection: Treng ei tilkopling
+  needsWifi: Tenaren treng Wi-Fi
+  crown: Krone
+  crownScrollsList: Bla i lista
+  crownTurnsPages: Byt side
+  qrSignIn: Logg inn med QR
+  qrServer: Tenaren din
+  qrShowCode: Vis kode
+  qrUnreachable: Fekk ikkje kontakt med tenaren
+  qrExpired: Koden gjekk ut
+  qrNotSaved: "Klarte ikkje å lagre innlogginga på denne klokka"
+  qrStartOver: Byrj på nytt
+  certUntrustedBody(String host): "${host} sender eit sertifikat denne klokka ikkje kan stadfeste. Stol på det berre om fingeravtrykket er det du ventar."
+  certUntrustedShort: Tenaren er ikkje stadfesta
+  serverMovedShort: "Tenaradressa er endra"
+  trustCertificate: Stol på sertifikatet
+  certTrust: Stol på det
+  certUnreadable: Fekk ikkje lese sertifikatet til tenaren
+  notifications: Varsel
+  notificationsAllowed: Tillate
+  notificationsBlocked: Blokkerte
+  followPhone: Følg telefonen
+  accent: Aksentfarge
+  accentServer: Nextcloud-fargen din
+  accentApp: Jukebox-fargen
+  home: Heim
+  homeEmpty: Ingenting å vise
+
+watch:
+  title: Klokke
+  requestTitle(String name): "${name} vil logge inn"
+  requestBody(String account, String server): "Ho vil bruke kontoen din ${account} på ${server}."
+  requestWarning: "Tillat dette berre om klokka er di. Ho får same tilgang til kontoen din som denne telefonen."
+  allow: Tillat
+  deny: Avslå
+  transferring: Loggar inn klokka di
+  transferringBody: Lat denne skjermen stå open til det er ferdig.
+  pairedSnack: Klokka di er logga inn
+  pairFailedSnack: Fekk ikkje kontakt med klokka
+  waitingBody: Opna Jukebox på klokka og trykk «Opna på telefonen». Førespurnaden dukkar opp her.
+  pairedBody: Klokka di er logga inn og held følgje med denne telefonen.
+  pairedStatus: Logga inn
+  unnamedWatch: Klokka di
+  unpair: Kople frå klokka
+  unpairSubtitle: Logg ut denne klokka og slutt å synkronisere til henne
+  unpairTitle: Kople frå denne klokka?
+  unpairBody: "Klokka loggar ut og gløymer kontoen din. Du kan setje henne opp att når som helst."

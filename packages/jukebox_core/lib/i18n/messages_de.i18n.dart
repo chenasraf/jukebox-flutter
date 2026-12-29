@@ -1,0 +1,1827 @@
+// GENERATED FILE, do not edit!
+// ignore_for_file: annotate_overrides, non_constant_identifier_names, prefer_single_quotes, unused_element, unused_field, unnecessary_string_interpolations, unnecessary_brace_in_string_interps
+import 'package:i18n/i18n.dart' as i18n;
+import 'messages.i18n.dart';
+
+String get _languageCode => 'de';
+String _plural(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.plural(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _ordinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.ordinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _cardinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.cardinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+
+class MessagesDe extends Messages {
+  const MessagesDe();
+  String get locale => "de";
+  String get languageCode => "de";
+  CommonMessagesDe get common => CommonMessagesDe(this);
+  LoginMessagesDe get login => LoginMessagesDe(this);
+  HomeMessagesDe get home => HomeMessagesDe(this);
+  NavMessagesDe get nav => NavMessagesDe(this);
+  OnboardingMessagesDe get onboarding => OnboardingMessagesDe(this);
+  NotificationsIntroMessagesDe get notificationsIntro =>
+      NotificationsIntroMessagesDe(this);
+  AboutMessagesDe get about => AboutMessagesDe(this);
+  SettingsMessagesDe get settings => SettingsMessagesDe(this);
+  NotificationsMessagesDe get notifications => NotificationsMessagesDe(this);
+  ShareMessagesDe get share => ShareMessagesDe(this);
+  SyncMessagesDe get sync => SyncMessagesDe(this);
+  WearMessagesDe get wear => WearMessagesDe(this);
+  WatchMessagesDe get watch => WatchMessagesDe(this);
+}
+
+class CommonMessagesDe extends CommonMessages {
+  final MessagesDe _parent;
+  const CommonMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Jukebox"
+  /// ```
+  String get appTitle => """Jukebox""";
+
+  /// ```dart
+  /// "Hinzufügen"
+  /// ```
+  String get add => """Hinzufügen""";
+
+  /// ```dart
+  /// "Abbrechen"
+  /// ```
+  String get cancel => """Abbrechen""";
+
+  /// ```dart
+  /// "Erneut versuchen"
+  /// ```
+  String get retry => """Erneut versuchen""";
+
+  /// ```dart
+  /// "Aktualisieren"
+  /// ```
+  String get refresh => """Aktualisieren""";
+
+  /// ```dart
+  /// "Abmelden"
+  /// ```
+  String get logout => """Abmelden""";
+
+  /// ```dart
+  /// "Kopieren"
+  /// ```
+  String get copy => """Kopieren""";
+
+  /// ```dart
+  /// "Kopiert"
+  /// ```
+  String get copied => """Kopiert""";
+
+  /// ```dart
+  /// "Fertig"
+  /// ```
+  String get closeDialog => """Fertig""";
+
+  /// ```dart
+  /// "Ausblenden"
+  /// ```
+  String get dismiss => """Ausblenden""";
+
+  /// ```dart
+  /// "Alle auswählen"
+  /// ```
+  String get selectAll => """Alle auswählen""";
+
+  /// ```dart
+  /// "Auswahl aufheben"
+  /// ```
+  String get clearSelection => """Auswahl aufheben""";
+
+  /// ```dart
+  /// "Suchen"
+  /// ```
+  String get search => """Suchen""";
+
+  /// ```dart
+  /// "Leeren"
+  /// ```
+  String get clear => """Leeren""";
+
+  /// ```dart
+  /// "Mehr"
+  /// ```
+  String get more => """Mehr""";
+
+  /// ```dart
+  /// "Sortieren"
+  /// ```
+  String get sort => """Sortieren""";
+
+  /// ```dart
+  /// "Dazu hast du keine Berechtigung"
+  /// ```
+  String get permissionDenied => """Dazu hast du keine Berechtigung""";
+
+  /// ```dart
+  /// "Anmeldung abgelaufen"
+  /// ```
+  String get sessionExpiredTitle => """Anmeldung abgelaufen""";
+
+  /// ```dart
+  /// "Der Server akzeptiert deine Anmeldung nicht mehr. Deine Daten sind weiterhin vorhanden, und alle Änderungen warten, bis du dich erneut anmeldest."
+  /// ```
+  String get sessionExpiredBody =>
+      """Der Server akzeptiert deine Anmeldung nicht mehr. Deine Daten sind weiterhin vorhanden, und alle Änderungen warten, bis du dich erneut anmeldest.""";
+
+  /// ```dart
+  /// "Erneut anmelden"
+  /// ```
+  String get signInAgain => """Erneut anmelden""";
+
+  /// ```dart
+  /// "Serveradresse hat sich geändert"
+  /// ```
+  String get serverMovedTitle => """Serveradresse hat sich geändert""";
+
+  /// ```dart
+  /// "Dein Server antwortet jetzt unter ${address}. Deine Änderungen warten hier, bis die App die neue Adresse verwendet."
+  /// ```
+  String serverMovedBody(String address) =>
+      """Dein Server antwortet jetzt unter ${address}. Deine Änderungen warten hier, bis die App die neue Adresse verwendet.""";
+
+  /// ```dart
+  /// "Dein Server leitet Änderungen an eine andere Adresse weiter, daher können sie nicht gespeichert werden. Sie warten hier, bis du dich mit der aktuellen Serveradresse erneut anmeldest."
+  /// ```
+  String get serverMovedUnknownBody =>
+      """Dein Server leitet Änderungen an eine andere Adresse weiter, daher können sie nicht gespeichert werden. Sie warten hier, bis du dich mit der aktuellen Serveradresse erneut anmeldest.""";
+
+  /// ```dart
+  /// "Neue Adresse verwenden"
+  /// ```
+  String get useNewAddress => """Neue Adresse verwenden""";
+
+  /// ```dart
+  /// "Rückgängig"
+  /// ```
+  String get undo => """Rückgängig""";
+
+  /// ```dart
+  /// "Zum Filtern tippen..."
+  /// ```
+  String get searchHint => """Zum Filtern tippen...""";
+
+  /// ```dart
+  /// "Suche leeren"
+  /// ```
+  String get clearSearch => """Suche leeren""";
+}
+
+class LoginMessagesDe extends LoginMessages {
+  final MessagesDe _parent;
+  const LoginMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Mit deiner Nextcloud-Instanz verbinden"
+  /// ```
+  String get connectToNextcloud => """Mit deiner Nextcloud-Instanz verbinden""";
+
+  /// ```dart
+  /// "Server-URL"
+  /// ```
+  String get serverUrl => """Server-URL""";
+
+  /// ```dart
+  /// "cloud.example.com"
+  /// ```
+  String get serverUrlHint => """cloud.example.com""";
+
+  /// ```dart
+  /// "Verbinden"
+  /// ```
+  String get connect => """Verbinden""";
+
+  /// ```dart
+  /// """
+  /// Warte auf Authentifizierung...
+  /// Bitte melde dich in deinem Browser an.
+  /// """
+  /// ```
+  String get waitingForAuth => """Warte auf Authentifizierung...
+Bitte melde dich in deinem Browser an.""";
+
+  /// ```dart
+  /// "Verbindung zum Server fehlgeschlagen. Bitte überprüfe die URL."
+  /// ```
+  String get couldNotConnect =>
+      """Verbindung zum Server fehlgeschlagen. Bitte überprüfe die URL.""";
+
+  /// ```dart
+  /// "Anmeldung fehlgeschlagen. Bitte versuche es erneut."
+  /// ```
+  String get loginFailed =>
+      """Anmeldung fehlgeschlagen. Bitte versuche es erneut.""";
+
+  /// ```dart
+  /// "Details anzeigen"
+  /// ```
+  String get seeDetails => """Details anzeigen""";
+
+  /// ```dart
+  /// "Fehlerdetails"
+  /// ```
+  String get errorDetailsTitle => """Fehlerdetails""";
+
+  /// ```dart
+  /// "Nicht vertrauenswürdiges Zertifikat"
+  /// ```
+  String get untrustedCertTitle => """Nicht vertrauenswürdiges Zertifikat""";
+
+  /// ```dart
+  /// "${host} verwendet ein Zertifikat, dem dein Gerät nicht vertraut — meist weil es selbst signiert ist. Vergleiche den Fingerabdruck mit dem, den dir dein Server-Admin gegeben hat, bevor du ihm vertraust."
+  /// ```
+  String untrustedCertBody(String host) =>
+      """${host} verwendet ein Zertifikat, dem dein Gerät nicht vertraut — meist weil es selbst signiert ist. Vergleiche den Fingerabdruck mit dem, den dir dein Server-Admin gegeben hat, bevor du ihm vertraust.""";
+
+  /// ```dart
+  /// "Vertraue diesem Zertifikat nur, wenn du den Fingerabdruck wiedererkennst. Einem unerwarteten Zertifikat zu vertrauen kann es einem Angreifer ermöglichen, deinen Datenverkehr mitzulesen."
+  /// ```
+  String get untrustedCertWarning =>
+      """Vertraue diesem Zertifikat nur, wenn du den Fingerabdruck wiedererkennst. Einem unerwarteten Zertifikat zu vertrauen kann es einem Angreifer ermöglichen, deinen Datenverkehr mitzulesen.""";
+
+  /// ```dart
+  /// "Zertifikat vertrauen"
+  /// ```
+  String get trustCertificate => """Zertifikat vertrauen""";
+
+  /// ```dart
+  /// "SHA-256-Fingerabdruck"
+  /// ```
+  String get certFingerprint => """SHA-256-Fingerabdruck""";
+
+  /// ```dart
+  /// "Inhaber"
+  /// ```
+  String get certSubject => """Inhaber""";
+
+  /// ```dart
+  /// "Aussteller"
+  /// ```
+  String get certIssuer => """Aussteller""";
+
+  /// ```dart
+  /// "Gültig"
+  /// ```
+  String get certValidity => """Gültig""";
+
+  /// ```dart
+  /// "Stattdessen mit App-Passwort anmelden"
+  /// ```
+  String get useAppPassword => """Stattdessen mit App-Passwort anmelden""";
+
+  /// ```dart
+  /// "Stattdessen im Browser anmelden"
+  /// ```
+  String get useBrowserLogin => """Stattdessen im Browser anmelden""";
+
+  /// ```dart
+  /// "Benutzername"
+  /// ```
+  String get username => """Benutzername""";
+
+  /// ```dart
+  /// "App-Passwort"
+  /// ```
+  String get appPassword => """App-Passwort""";
+
+  /// ```dart
+  /// "Erstelle ein App-Passwort in Nextcloud unter Einstellungen → Sicherheit → Geräte & Sitzungen. Nutze dies, wenn die Browser-Anmeldung nicht startet oder dein Server ein selbstsigniertes Zertifikat verwendet."
+  /// ```
+  String get appPasswordHelp =>
+      """Erstelle ein App-Passwort in Nextcloud unter Einstellungen → Sicherheit → Geräte & Sitzungen. Nutze dies, wenn die Browser-Anmeldung nicht startet oder dein Server ein selbstsigniertes Zertifikat verwendet.""";
+
+  /// ```dart
+  /// "Bitte gib deinen Benutzernamen und dein App-Passwort ein."
+  /// ```
+  String get appPasswordMissing =>
+      """Bitte gib deinen Benutzernamen und dein App-Passwort ein.""";
+
+  /// ```dart
+  /// "Anmelden"
+  /// ```
+  String get signIn => """Anmelden""";
+
+  /// ```dart
+  /// "Server nicht erreichbar. Prüfe die Adresse sowie deine Netzwerk- oder VPN-Verbindung."
+  /// ```
+  String get couldNotReachServer =>
+      """Server nicht erreichbar. Prüfe die Adresse sowie deine Netzwerk- oder VPN-Verbindung.""";
+
+  /// ```dart
+  /// "Der Server hat zu lange nicht geantwortet. Prüfe deine Netzwerk- oder VPN-Verbindung und versuche es erneut."
+  /// ```
+  String get connectionTimeout =>
+      """Der Server hat zu lange nicht geantwortet. Prüfe deine Netzwerk- oder VPN-Verbindung und versuche es erneut.""";
+
+  /// ```dart
+  /// "Angemeldet, aber dieses Gerät konnte deine Anmeldung nicht speichern. Lösche den Speicher von Jukebox in den Geräteeinstellungen und melde dich erneut an."
+  /// ```
+  String get couldNotSaveSignIn =>
+      """Angemeldet, aber dieses Gerät konnte deine Anmeldung nicht speichern. Lösche den Speicher von Jukebox in den Geräteeinstellungen und melde dich erneut an.""";
+
+  /// ```dart
+  /// "Das Zertifikat des Servers konnte nicht zur Überprüfung gelesen werden. Die Verbindung ist möglicherweise instabil oder der Server nicht erreichbar."
+  /// ```
+  String get certProbeFailed =>
+      """Das Zertifikat des Servers konnte nicht zur Überprüfung gelesen werden. Die Verbindung ist möglicherweise instabil oder der Server nicht erreichbar.""";
+}
+
+class HomeMessagesDe extends HomeMessages {
+  final MessagesDe _parent;
+  const HomeMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Jukebox ist nicht installiert"
+  /// ```
+  String get serverAppMissingTitle => """Jukebox ist nicht installiert""";
+
+  /// ```dart
+  /// "Diese App ist ein Client für die Jukebox-App auf Nextcloud. Es scheint, dass Jukebox noch nicht auf deinem Server installiert ist. Bitte deinen Administrator, es aus dem Nextcloud App Store zu installieren, oder installiere es selbst, wenn du Administratorzugang hast."
+  /// ```
+  String get serverAppMissingBody =>
+      """Diese App ist ein Client für die Jukebox-App auf Nextcloud. Es scheint, dass Jukebox noch nicht auf deinem Server installiert ist. Bitte deinen Administrator, es aus dem Nextcloud App Store zu installieren, oder installiere es selbst, wenn du Administratorzugang hast.""";
+
+  /// ```dart
+  /// "Nextcloud-Apps öffnen"
+  /// ```
+  String get openAppStore => """Nextcloud-Apps öffnen""";
+
+  /// ```dart
+  /// "Mehr erfahren"
+  /// ```
+  String get learnMore => """Mehr erfahren""";
+
+  /// ```dart
+  /// "Willkommen bei Jukebox"
+  /// ```
+  String get emptyTitle => """Willkommen bei Jukebox""";
+
+  /// ```dart
+  /// "Deine Musik, Podcasts, Hörbücher, Radiosender und Videos aus Nextcloud."
+  /// ```
+  String get emptyBody =>
+      """Deine Musik, Podcasts, Hörbücher, Radiosender und Videos aus Nextcloud.""";
+}
+
+class NavMessagesDe extends NavMessages {
+  final MessagesDe _parent;
+  const NavMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Startseite"
+  /// ```
+  String get home => """Startseite""";
+}
+
+class OnboardingMessagesDe extends OnboardingMessages {
+  final MessagesDe _parent;
+  const OnboardingMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Weiter"
+  /// ```
+  String get next => """Weiter""";
+
+  /// ```dart
+  /// "Zurück"
+  /// ```
+  String get back => """Zurück""";
+
+  /// ```dart
+  /// "Überspringen"
+  /// ```
+  String get skip => """Überspringen""";
+
+  /// ```dart
+  /// "Schritt ${current} von ${total}"
+  /// ```
+  String stepLabel(int current, int total) =>
+      """Schritt ${current} von ${total}""";
+
+  /// ```dart
+  /// "Was ist neu"
+  /// ```
+  String get welcomeUpdateTitle => """Was ist neu""";
+
+  /// ```dart
+  /// "* Erfordert Jukebox für Nextcloud v${version}+"
+  /// ```
+  String serverRequirementNote(String version) =>
+      """* Erfordert Jukebox für Nextcloud v${version}+""";
+  DevOnboardingMessagesDe get dev => DevOnboardingMessagesDe(this);
+}
+
+class DevOnboardingMessagesDe extends DevOnboardingMessages {
+  final OnboardingMessagesDe _parent;
+  const DevOnboardingMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Alle Funktionen erzwingen"
+  /// ```
+  String get forceAllFeatures => """Alle Funktionen erzwingen""";
+}
+
+class NotificationsIntroMessagesDe extends NotificationsIntroMessages {
+  final MessagesDe _parent;
+  const NotificationsIntroMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Bleib auf dem Laufenden"
+  /// ```
+  String get title => """Bleib auf dem Laufenden""";
+
+  /// ```dart
+  /// "Jukebox kann dich über Aktivitäten in deinem Nextcloud-Konto benachrichtigen. Benachrichtigungen werden direkt von deinem Nextcloud-Server abgerufen — nichts geht über Google oder Drittanbieter."
+  /// ```
+  String get body =>
+      """Jukebox kann dich über Aktivitäten in deinem Nextcloud-Konto benachrichtigen. Benachrichtigungen werden direkt von deinem Nextcloud-Server abgerufen — nichts geht über Google oder Drittanbieter.""";
+
+  /// ```dart
+  /// "Benachrichtigungen über Aktivitäten"
+  /// ```
+  String get bullet1 => """Benachrichtigungen über Aktivitäten""";
+
+  /// ```dart
+  /// "Direkt von deinem Server abgerufen"
+  /// ```
+  String get bullet2 => """Direkt von deinem Server abgerufen""";
+
+  /// ```dart
+  /// "Funktioniert auch bei geschlossener App"
+  /// ```
+  String get bullet3 => """Funktioniert auch bei geschlossener App""";
+
+  /// ```dart
+  /// "Benachrichtigungen aktivieren"
+  /// ```
+  String get enableButton => """Benachrichtigungen aktivieren""";
+
+  /// ```dart
+  /// "Nicht jetzt"
+  /// ```
+  String get skipButton => """Nicht jetzt""";
+
+  /// ```dart
+  /// "Berechtigung verweigert"
+  /// ```
+  String get permissionDeniedTitle => """Berechtigung verweigert""";
+
+  /// ```dart
+  /// "Du kannst Benachrichtigungen später in den App-Einstellungen aktivieren. Wenn dein Gerät sie blockiert, musst du sie zuerst in den Systemeinstellungen erlauben."
+  /// ```
+  String get permissionDeniedBody =>
+      """Du kannst Benachrichtigungen später in den App-Einstellungen aktivieren. Wenn dein Gerät sie blockiert, musst du sie zuerst in den Systemeinstellungen erlauben.""";
+
+  /// ```dart
+  /// "OK"
+  /// ```
+  String get ok => """OK""";
+}
+
+class AboutMessagesDe extends AboutMessages {
+  final MessagesDe _parent;
+  const AboutMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Über"
+  /// ```
+  String get title => """Über""";
+
+  /// ```dart
+  /// "Entwickler"
+  /// ```
+  String get developer => """Entwickler""";
+
+  /// ```dart
+  /// "Dokumentation"
+  /// ```
+  String get documentation => """Dokumentation""";
+
+  /// ```dart
+  /// "Was ist neu"
+  /// ```
+  String get whatsNew => """Was ist neu""";
+
+  /// ```dart
+  /// "Quellcode"
+  /// ```
+  String get repository => """Quellcode""";
+
+  /// ```dart
+  /// "Nextcloud-App"
+  /// ```
+  String get nextcloudApp => """Nextcloud-App""";
+
+  /// ```dart
+  /// "Datenschutzerklärung"
+  /// ```
+  String get privacyPolicy => """Datenschutzerklärung""";
+
+  /// ```dart
+  /// "Feedback & Probleme"
+  /// ```
+  String get feedback => """Feedback & Probleme""";
+
+  /// ```dart
+  /// "Nextcloud-Server"
+  /// ```
+  String get serverVersion => """Nextcloud-Server""";
+
+  /// ```dart
+  /// "Jukebox auf Server"
+  /// ```
+  String get jukeboxServerVersion => """Jukebox auf Server""";
+
+  /// ```dart
+  /// "Unbekannt"
+  /// ```
+  String get versionUnknown => """Unbekannt""";
+
+  /// ```dart
+  /// "Spendier mir einen Kaffee"
+  /// ```
+  String get buyMeACoffee => """Spendier mir einen Kaffee""";
+}
+
+class SettingsMessagesDe extends SettingsMessages {
+  final MessagesDe _parent;
+  const SettingsMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "App-Einstellungen"
+  /// ```
+  String get title => """App-Einstellungen""";
+
+  /// ```dart
+  /// "Einstellungen durchsuchen"
+  /// ```
+  String get searchHint => """Einstellungen durchsuchen""";
+
+  /// ```dart
+  /// "Keine Einstellung passt zu deiner Suche."
+  /// ```
+  String get searchEmpty => """Keine Einstellung passt zu deiner Suche.""";
+
+  /// ```dart
+  /// "Allgemein"
+  /// ```
+  String get generalSection => """Allgemein""";
+
+  /// ```dart
+  /// "Sprache, Design und Farben"
+  /// ```
+  String get generalSectionBody => """Sprache, Design und Farben""";
+
+  /// ```dart
+  /// "Sprache"
+  /// ```
+  String get language => """Sprache""";
+
+  /// ```dart
+  /// "Systemstandard"
+  /// ```
+  String get systemLanguage => """Systemstandard""";
+
+  /// ```dart
+  /// "Design"
+  /// ```
+  String get theme => """Design""";
+  ThemeNamesSettingsMessagesDe get themeNames =>
+      ThemeNamesSettingsMessagesDe(this);
+
+  /// ```dart
+  /// "Nextcloud-Designfarbe verwenden"
+  /// ```
+  String get useServerThemeColor => """Nextcloud-Designfarbe verwenden""";
+
+  /// ```dart
+  /// "Färbt die App mit der Designfarbe deines Nextcloud-Benutzers. Ausschalten, um die eigenen Farben der App zu verwenden."
+  /// ```
+  String get useServerThemeColorBody =>
+      """Färbt die App mit der Designfarbe deines Nextcloud-Benutzers. Ausschalten, um die eigenen Farben der App zu verwenden.""";
+
+  /// ```dart
+  /// "Benachrichtigungen"
+  /// ```
+  String get notificationsSection => """Benachrichtigungen""";
+
+  /// ```dart
+  /// "Hinweise und wie oft nach Aktivität gesucht wird"
+  /// ```
+  String get notificationsSectionBody =>
+      """Hinweise und wie oft nach Aktivität gesucht wird""";
+
+  /// ```dart
+  /// "Benachrichtigungen aktivieren"
+  /// ```
+  String get enableNotifications => """Benachrichtigungen aktivieren""";
+
+  /// ```dart
+  /// "Zeige Benachrichtigungen über Aktivitäten in deinem Nextcloud-Konto."
+  /// ```
+  String get enableNotificationsBody =>
+      """Zeige Benachrichtigungen über Aktivitäten in deinem Nextcloud-Konto.""";
+
+  /// ```dart
+  /// "Auf neue Aktivität prüfen"
+  /// ```
+  String get pollInterval => """Auf neue Aktivität prüfen""";
+
+  /// ```dart
+  /// "Alle 15 Minuten"
+  /// ```
+  String get pollInterval15m => """Alle 15 Minuten""";
+
+  /// ```dart
+  /// "Alle 30 Minuten"
+  /// ```
+  String get pollInterval30m => """Alle 30 Minuten""";
+
+  /// ```dart
+  /// "Stündlich"
+  /// ```
+  String get pollInterval1h => """Stündlich""";
+
+  /// ```dart
+  /// "Alle 2 Stunden"
+  /// ```
+  String get pollInterval2h => """Alle 2 Stunden""";
+
+  /// ```dart
+  /// "Alle 6 Stunden"
+  /// ```
+  String get pollInterval6h => """Alle 6 Stunden""";
+
+  /// ```dart
+  /// "Benachrichtigungsberechtigung wurde verweigert. Aktiviere sie in den Systemeinstellungen."
+  /// ```
+  String get permissionDenied =>
+      """Benachrichtigungsberechtigung wurde verweigert. Aktiviere sie in den Systemeinstellungen.""";
+
+  /// ```dart
+  /// "Zustellung"
+  /// ```
+  String get delivery => """Zustellung""";
+
+  /// ```dart
+  /// "Regelmäßige Abfrage"
+  /// ```
+  String get deliveryPolling => """Regelmäßige Abfrage""";
+
+  /// ```dart
+  /// "UnifiedPush"
+  /// ```
+  String get deliveryUnifiedPush => """UnifiedPush""";
+
+  /// ```dart
+  /// "Jukebox fragt deinen Server regelmäßig nach neuen Aktivitäten ab."
+  /// ```
+  String get deliveryPollingBody =>
+      """Jukebox fragt deinen Server regelmäßig nach neuen Aktivitäten ab.""";
+
+  /// ```dart
+  /// "Verbindung über ${distributor} wird hergestellt…"
+  /// ```
+  String deliveryConnecting(String distributor) =>
+      """Verbindung über ${distributor} wird hergestellt…""";
+
+  /// ```dart
+  /// "Benachrichtigungen kommen sofort über ${distributor} an."
+  /// ```
+  String deliveryActive(String distributor) =>
+      """Benachrichtigungen kommen sofort über ${distributor} an.""";
+
+  /// ```dart
+  /// "Kein UnifiedPush-Distributor verfügbar. Jukebox fragt regelmäßig ab, bis einer eingerichtet ist."
+  /// ```
+  String get deliveryNoDistributor =>
+      """Kein UnifiedPush-Distributor verfügbar. Jukebox fragt regelmäßig ab, bis einer eingerichtet ist.""";
+
+  /// ```dart
+  /// "Dein Server unterstützt kein Web Push. Jukebox fragt stattdessen regelmäßig ab."
+  /// ```
+  String get deliveryServerUnsupported =>
+      """Dein Server unterstützt kein Web Push. Jukebox fragt stattdessen regelmäßig ab.""";
+
+  /// ```dart
+  /// "Push-Benachrichtigungen konnten nicht abonniert werden. Jukebox fragt stattdessen regelmäßig ab."
+  /// ```
+  String get deliveryFailed =>
+      """Push-Benachrichtigungen konnten nicht abonniert werden. Jukebox fragt stattdessen regelmäßig ab.""";
+
+  /// ```dart
+  /// "Distributor installieren"
+  /// ```
+  String get noDistributorTitle => """Distributor installieren""";
+
+  /// ```dart
+  /// "UnifiedPush stellt Benachrichtigungen über eine separate Distributor-App zu, etwa ntfy, NextPush oder Sunup. Installiere eine davon und wähle dann erneut UnifiedPush."
+  /// ```
+  String get noDistributorBody =>
+      """UnifiedPush stellt Benachrichtigungen über eine separate Distributor-App zu, etwa ntfy, NextPush oder Sunup. Installiere eine davon und wähle dann erneut UnifiedPush.""";
+
+  /// ```dart
+  /// "Distributor auswählen"
+  /// ```
+  String get chooseDistributor => """Distributor auswählen""";
+
+  /// ```dart
+  /// "Mehr erfahren"
+  /// ```
+  String get learnMore => """Mehr erfahren""";
+
+  /// ```dart
+  /// "Dein Server unterstützt kein Web Push. Dafür ist Nextcloud 34 oder neuer nötig, mit erlaubtem Web Push unter Verwaltungseinstellungen → Benachrichtigungen."
+  /// ```
+  String get serverNoWebPush =>
+      """Dein Server unterstützt kein Web Push. Dafür ist Nextcloud 34 oder neuer nötig, mit erlaubtem Web Push unter Verwaltungseinstellungen → Benachrichtigungen.""";
+
+  /// ```dart
+  /// "Das dauert länger als üblich. Prüfe, ob ${distributor} läuft und mit seinem Server verbunden ist."
+  /// ```
+  String connectingSlow(String distributor) =>
+      """Das dauert länger als üblich. Prüfe, ob ${distributor} läuft und mit seinem Server verbunden ist.""";
+
+  /// ```dart
+  /// "Sofortige Benachrichtigungen sind aktiv."
+  /// ```
+  String get deliveryEnabled => """Sofortige Benachrichtigungen sind aktiv.""";
+
+  /// ```dart
+  /// "UnifiedPush einrichten"
+  /// ```
+  String get pushSetup => """UnifiedPush einrichten""";
+
+  /// ```dart
+  /// "Was sofortige Benachrichtigungen brauchen"
+  /// ```
+  String get pushSetupSubtitle =>
+      """Was sofortige Benachrichtigungen brauchen""";
+
+  /// ```dart
+  /// "Installiere eine UnifiedPush-Distributor-App, etwa ntfy, NextPush oder Sunup."
+  /// ```
+  String get pushSetupStep1 =>
+      """Installiere eine UnifiedPush-Distributor-App, etwa ntfy, NextPush oder Sunup.""";
+
+  /// ```dart
+  /// "Dein Server braucht Nextcloud 34 oder neuer, mit Web Push, das eine Administratorin oder ein Administrator unter Verwaltungseinstellungen → Benachrichtigungen erlaubt hat."
+  /// ```
+  String get pushSetupStep2 =>
+      """Dein Server braucht Nextcloud 34 oder neuer, mit Web Push, das eine Administratorin oder ein Administrator unter Verwaltungseinstellungen → Benachrichtigungen erlaubt hat.""";
+
+  /// ```dart
+  /// "Wähle unter Zustellung UnifiedPush und dann deinen Distributor."
+  /// ```
+  String get pushSetupStep3 =>
+      """Wähle unter Zustellung UnifiedPush und dann deinen Distributor.""";
+
+  /// ```dart
+  /// "Bis dein Server das Abonnement bestätigt, prüft Jukebox weiterhin nach Zeitplan."
+  /// ```
+  String get pushSetupNote =>
+      """Bis dein Server das Abonnement bestätigt, prüft Jukebox weiterhin nach Zeitplan.""";
+
+  /// ```dart
+  /// "Eine Wear OS Uhr koppeln und anmelden"
+  /// ```
+  String get watchSubtitle => """Eine Wear OS Uhr koppeln und anmelden""";
+  DiagnosticsSettingsMessagesDe get diagnostics =>
+      DiagnosticsSettingsMessagesDe(this);
+}
+
+class ThemeNamesSettingsMessagesDe extends ThemeNamesSettingsMessages {
+  final SettingsMessagesDe _parent;
+  const ThemeNamesSettingsMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Systemstandard"
+  /// ```
+  String get system => """Systemstandard""";
+
+  /// ```dart
+  /// "Hell"
+  /// ```
+  String get light => """Hell""";
+
+  /// ```dart
+  /// "Dunkel"
+  /// ```
+  String get dark => """Dunkel""";
+}
+
+class DiagnosticsSettingsMessagesDe extends DiagnosticsSettingsMessages {
+  final SettingsMessagesDe _parent;
+  const DiagnosticsSettingsMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Diagnoseprotokoll"
+  /// ```
+  String get title => """Diagnoseprotokoll""";
+
+  /// ```dart
+  /// "Ein anonymisiertes Protokoll für Fehlerberichte ansehen und teilen"
+  /// ```
+  String get subtitle =>
+      """Ein anonymisiertes Protokoll für Fehlerberichte ansehen und teilen""";
+
+  /// ```dart
+  /// "Jukebox führt auf diesem Gerät ein kurzes Protokoll seiner Anfragen, Synchronisierungen und Fehler. Serveradressen, Benutzernamen, Passwörter und Tokens werden maskiert, und der Inhalt deiner Mediathek wird nie aufgezeichnet. Teile es, wenn du ein Problem meldest."
+  /// ```
+  String get body =>
+      """Jukebox führt auf diesem Gerät ein kurzes Protokoll seiner Anfragen, Synchronisierungen und Fehler. Serveradressen, Benutzernamen, Passwörter und Tokens werden maskiert, und der Inhalt deiner Mediathek wird nie aufgezeichnet. Teile es, wenn du ein Problem meldest.""";
+
+  /// ```dart
+  /// "Dieses Gerät"
+  /// ```
+  String get thisDevice => """Dieses Gerät""";
+
+  /// ```dart
+  /// "Uhr"
+  /// ```
+  String get watch => """Uhr""";
+
+  /// ```dart
+  /// "Nur Probleme"
+  /// ```
+  String get problemsOnly => """Nur Probleme""";
+
+  /// ```dart
+  /// "Noch nichts protokolliert"
+  /// ```
+  String get empty => """Noch nichts protokolliert""";
+
+  /// ```dart
+  /// "Protokoll kopiert"
+  /// ```
+  String get copied => """Protokoll kopiert""";
+
+  /// ```dart
+  /// "Teilen"
+  /// ```
+  String get share => """Teilen""";
+
+  /// ```dart
+  /// "Protokoll konnte nicht geteilt werden"
+  /// ```
+  String get shareFailed => """Protokoll konnte nicht geteilt werden""";
+
+  /// ```dart
+  /// "Protokoll löschen?"
+  /// ```
+  String get clearTitle => """Protokoll löschen?""";
+
+  /// ```dart
+  /// "Dadurch wird alles gelöscht, was bisher auf diesem Gerät protokolliert wurde."
+  /// ```
+  String get clearBody =>
+      """Dadurch wird alles gelöscht, was bisher auf diesem Gerät protokolliert wurde.""";
+
+  /// ```dart
+  /// "Uhr wird abgefragt…"
+  /// ```
+  String get watchLoading => """Uhr wird abgefragt…""";
+
+  /// ```dart
+  /// "Deine Uhr ist nicht erreichbar. Öffne Jukebox auf der Uhr und versuche es erneut."
+  /// ```
+  String get watchUnavailable =>
+      """Deine Uhr ist nicht erreichbar. Öffne Jukebox auf der Uhr und versuche es erneut.""";
+}
+
+class NotificationsMessagesDe extends NotificationsMessages {
+  final MessagesDe _parent;
+  const NotificationsMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Benachrichtigungen"
+  /// ```
+  String get title => """Benachrichtigungen""";
+
+  /// ```dart
+  /// "Keine neuen Benachrichtigungen."
+  /// ```
+  String get empty => """Keine neuen Benachrichtigungen.""";
+
+  /// ```dart
+  /// "Benachrichtigungen konnten nicht geladen werden."
+  /// ```
+  String get failedToLoad =>
+      """Benachrichtigungen konnten nicht geladen werden.""";
+
+  /// ```dart
+  /// "Alle verwerfen"
+  /// ```
+  String get dismissAll => """Alle verwerfen""";
+
+  /// ```dart
+  /// "gerade eben"
+  /// ```
+  String get justNow => """gerade eben""";
+
+  /// ```dart
+  /// "Benachrichtigung verworfen"
+  /// ```
+  String get dismissed => """Benachrichtigung verworfen""";
+
+  /// ```dart
+  /// "vor ${count} Min."
+  /// ```
+  String minutesAgo(int count) => """vor ${count} Min.""";
+
+  /// ```dart
+  /// "vor ${count} Std."
+  /// ```
+  String hoursAgo(int count) => """vor ${count} Std.""";
+
+  /// ```dart
+  /// "vor ${count} T."
+  /// ```
+  String daysAgo(int count) => """vor ${count} T.""";
+}
+
+class ShareMessagesDe extends ShareMessages {
+  final MessagesDe _parent;
+  const ShareMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "An Jukebox senden"
+  /// ```
+  String get title => """An Jukebox senden""";
+
+  /// ```dart
+  /// "Abonnieren"
+  /// ```
+  String get subscribe => """Abonnieren""";
+
+  /// ```dart
+  /// "Abspielen"
+  /// ```
+  String get play => """Abspielen""";
+
+  /// ```dart
+  /// "Zur Playlist hinzufügen"
+  /// ```
+  String get addToPlaylist => """Zur Playlist hinzufügen""";
+}
+
+class SyncMessagesDe extends SyncMessages {
+  final MessagesDe _parent;
+  const SyncMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Offline"
+  /// ```
+  String get offline => """Offline""";
+
+  /// ```dart
+  /// "Änderungen werden synchronisiert…"
+  /// ```
+  String get syncing => """Änderungen werden synchronisiert…""";
+
+  /// ```dart
+  /// "Alle Änderungen gespeichert"
+  /// ```
+  String get synced => """Alle Änderungen gespeichert""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 Änderung wartet auf Synchronisierung', many: '${count} Änderungen warten auf Synchronisierung')}"
+  /// ```
+  String pendingChanges(int count) =>
+      """${_plural(count, one: '1 Änderung wartet auf Synchronisierung', many: '${count} Änderungen warten auf Synchronisierung')}""";
+
+  /// ```dart
+  /// "Synchronisierung fehlgeschlagen"
+  /// ```
+  String get syncError => """Synchronisierung fehlgeschlagen""";
+
+  /// ```dart
+  /// "„${name}“ konnte nicht gespeichert werden: Der Server hat die Änderung abgelehnt (${status})."
+  /// ```
+  String refusedNamed(String name, int status) =>
+      """„${name}“ konnte nicht gespeichert werden: Der Server hat die Änderung abgelehnt (${status}).""";
+
+  /// ```dart
+  /// "Eine Änderung konnte nicht gespeichert werden: Der Server hat sie abgelehnt (${status})."
+  /// ```
+  String refusedOne(int status) =>
+      """Eine Änderung konnte nicht gespeichert werden: Der Server hat sie abgelehnt (${status}).""";
+
+  /// ```dart
+  /// "${count} Änderungen konnten nicht gespeichert werden: Der Server hat sie abgelehnt (${status})."
+  /// ```
+  String refusedMany(int count, int status) =>
+      """${count} Änderungen konnten nicht gespeichert werden: Der Server hat sie abgelehnt (${status}).""";
+
+  /// ```dart
+  /// "„${name}“ konnte nicht gespeichert werden. Der Server meldet: ${reason}"
+  /// ```
+  String refusedNamedSaying(String name, String reason) =>
+      """„${name}“ konnte nicht gespeichert werden. Der Server meldet: ${reason}""";
+
+  /// ```dart
+  /// "Eine Änderung konnte nicht gespeichert werden. Der Server meldet: ${reason}"
+  /// ```
+  String refusedOneSaying(String reason) =>
+      """Eine Änderung konnte nicht gespeichert werden. Der Server meldet: ${reason}""";
+
+  /// ```dart
+  /// "${count} Änderungen konnten nicht gespeichert werden. Der Server meldet: ${reason}"
+  /// ```
+  String refusedManySaying(int count, String reason) =>
+      """${count} Änderungen konnten nicht gespeichert werden. Der Server meldet: ${reason}""";
+
+  /// ```dart
+  /// "„${name}“ konnte nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet."
+  /// ```
+  String failedNamed(String name) =>
+      """„${name}“ konnte nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet.""";
+
+  /// ```dart
+  /// "Eine Änderung konnte nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet."
+  /// ```
+  String get failedOne =>
+      """Eine Änderung konnte nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet.""";
+
+  /// ```dart
+  /// "${count} Änderungen konnten nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet."
+  /// ```
+  String failedMany(int count) =>
+      """${count} Änderungen konnten nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet.""";
+
+  /// ```dart
+  /// "Erneut versuchen"
+  /// ```
+  String get retry => """Erneut versuchen""";
+}
+
+class WearMessagesDe extends WearMessages {
+  final MessagesDe _parent;
+  const WearMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Angemeldet als ${name}"
+  /// ```
+  String signedInAs(String name) => """Angemeldet als ${name}""";
+
+  /// ```dart
+  /// "Melde dich auf deinem Telefon an"
+  /// ```
+  String get notSignedIn => """Melde dich auf deinem Telefon an""";
+
+  /// ```dart
+  /// "Konto"
+  /// ```
+  String get account => """Konto""";
+
+  /// ```dart
+  /// "Auf dem Telefon öffnen"
+  /// ```
+  String get openOnPhone => """Auf dem Telefon öffnen""";
+
+  /// ```dart
+  /// "Schau auf dein Telefon"
+  /// ```
+  String get openedOnPhone => """Schau auf dein Telefon""";
+
+  /// ```dart
+  /// "Telefon nicht erreichbar"
+  /// ```
+  String get openOnPhoneFailed => """Telefon nicht erreichbar""";
+
+  /// ```dart
+  /// "$count wartet"
+  /// ```
+  String queued(int count) => """$count wartet""";
+
+  /// ```dart
+  /// "Jukebox einrichten"
+  /// ```
+  String get setupTitle => """Jukebox einrichten""";
+
+  /// ```dart
+  /// "Melde dich vom Telefon aus an — hier musst du nichts tippen."
+  /// ```
+  String get setupBody =>
+      """Melde dich vom Telefon aus an — hier musst du nichts tippen.""";
+
+  /// ```dart
+  /// "Keine Telefonverbindung"
+  /// ```
+  String get setupNoLink => """Keine Telefonverbindung""";
+
+  /// ```dart
+  /// "Diese Uhr erreicht kein Telefon. Jukebox braucht eins zum Anmelden."
+  /// ```
+  String get setupNoLinkBody =>
+      """Diese Uhr erreicht kein Telefon. Jukebox braucht eins zum Anmelden.""";
+
+  /// ```dart
+  /// "Telefon verbinden"
+  /// ```
+  String get setupNoPhone => """Telefon verbinden""";
+
+  /// ```dart
+  /// "Nimm dein Telefon näher und lass diesen Bildschirm offen."
+  /// ```
+  String get setupNoPhoneBody =>
+      """Nimm dein Telefon näher und lass diesen Bildschirm offen.""";
+
+  /// ```dart
+  /// "Melde dich zuerst auf dem Telefon an"
+  /// ```
+  String get setupPhoneSignedOut => """Melde dich zuerst auf dem Telefon an""";
+
+  /// ```dart
+  /// "Dein Telefon ist noch nicht bei Jukebox angemeldet."
+  /// ```
+  String get setupPhoneSignedOutBody =>
+      """Dein Telefon ist noch nicht bei Jukebox angemeldet.""";
+
+  /// ```dart
+  /// "Deine Mediathek kommt"
+  /// ```
+  String get setupSyncing => """Deine Mediathek kommt""";
+
+  /// ```dart
+  /// "Fast fertig."
+  /// ```
+  String get setupSyncingBody => """Fast fertig.""";
+
+  /// ```dart
+  /// "$count noch nicht gesendet"
+  /// ```
+  String signOutPending(int count) => """$count noch nicht gesendet""";
+
+  /// ```dart
+  /// "Erst senden"
+  /// ```
+  String get signOutWait => """Erst senden""";
+
+  /// ```dart
+  /// "Wird gesendet …"
+  /// ```
+  String get signOutSending => """Wird gesendet …""";
+
+  /// ```dart
+  /// "Trotzdem abmelden"
+  /// ```
+  String get signOutAnyway => """Trotzdem abmelden""";
+
+  /// ```dart
+  /// "Abmelden?"
+  /// ```
+  String get signOutTitle => """Abmelden?""";
+
+  /// ```dart
+  /// "Diese Uhr meldet sich ab. Dein Telefon bleibt angemeldet."
+  /// ```
+  String get signOutBody =>
+      """Diese Uhr meldet sich ab. Dein Telefon bleibt angemeldet.""";
+
+  /// ```dart
+  /// "Einstellungen"
+  /// ```
+  String get settings => """Einstellungen""";
+
+  /// ```dart
+  /// "Aktualisieren"
+  /// ```
+  String get refreshInterval => """Aktualisieren""";
+
+  /// ```dart
+  /// "Aus"
+  /// ```
+  String get refreshOff => """Aus""";
+
+  /// ```dart
+  /// "$count Sekunden"
+  /// ```
+  String refreshSeconds(int count) => """$count Sekunden""";
+
+  /// ```dart
+  /// "$count Minuten"
+  /// ```
+  String refreshMinutes(int count) => """$count Minuten""";
+
+  /// ```dart
+  /// "Alles gesichert"
+  /// ```
+  String get allSaved => """Alles gesichert""";
+
+  /// ```dart
+  /// "synchronisiert ${when}"
+  /// ```
+  String syncedAgo(String when) => """synchronisiert ${when}""";
+
+  /// ```dart
+  /// "gerade eben"
+  /// ```
+  String get agoJustNow => """gerade eben""";
+
+  /// ```dart
+  /// "vor $count Min."
+  /// ```
+  String agoMinutes(int count) => """vor $count Min.""";
+
+  /// ```dart
+  /// "vor $count Std."
+  /// ```
+  String agoHours(int count) => """vor $count Std.""";
+
+  /// ```dart
+  /// "vor $count T."
+  /// ```
+  String agoDays(int count) => """vor $count T.""";
+
+  /// ```dart
+  /// "Neu einrichten"
+  /// ```
+  String get setUpAgain => """Neu einrichten""";
+
+  /// ```dart
+  /// "Dein Telefon muss diese Uhr erneut anmelden."
+  /// ```
+  String get sessionExpiredShort =>
+      """Dein Telefon muss diese Uhr erneut anmelden.""";
+
+  /// ```dart
+  /// "Braucht eine Verbindung"
+  /// ```
+  String get needsConnection => """Braucht eine Verbindung""";
+
+  /// ```dart
+  /// "Server braucht WLAN"
+  /// ```
+  String get needsWifi => """Server braucht WLAN""";
+
+  /// ```dart
+  /// "Krone"
+  /// ```
+  String get crown => """Krone""";
+
+  /// ```dart
+  /// "Liste scrollen"
+  /// ```
+  String get crownScrollsList => """Liste scrollen""";
+
+  /// ```dart
+  /// "Seiten wechseln"
+  /// ```
+  String get crownTurnsPages => """Seiten wechseln""";
+
+  /// ```dart
+  /// "Mit QR anmelden"
+  /// ```
+  String get qrSignIn => """Mit QR anmelden""";
+
+  /// ```dart
+  /// "Dein Server"
+  /// ```
+  String get qrServer => """Dein Server""";
+
+  /// ```dart
+  /// "Code zeigen"
+  /// ```
+  String get qrShowCode => """Code zeigen""";
+
+  /// ```dart
+  /// "Server nicht erreichbar"
+  /// ```
+  String get qrUnreachable => """Server nicht erreichbar""";
+
+  /// ```dart
+  /// "Der Code ist abgelaufen"
+  /// ```
+  String get qrExpired => """Der Code ist abgelaufen""";
+
+  /// ```dart
+  /// "Anmeldung konnte auf dieser Uhr nicht gespeichert werden"
+  /// ```
+  String get qrNotSaved =>
+      """Anmeldung konnte auf dieser Uhr nicht gespeichert werden""";
+
+  /// ```dart
+  /// "Neu beginnen"
+  /// ```
+  String get qrStartOver => """Neu beginnen""";
+
+  /// ```dart
+  /// "${host} sendet ein Zertifikat, das diese Uhr nicht prüfen kann. Vertraue ihm nur, wenn der Fingerabdruck der erwartete ist."
+  /// ```
+  String certUntrustedBody(String host) =>
+      """${host} sendet ein Zertifikat, das diese Uhr nicht prüfen kann. Vertraue ihm nur, wenn der Fingerabdruck der erwartete ist.""";
+
+  /// ```dart
+  /// "Server nicht geprüft"
+  /// ```
+  String get certUntrustedShort => """Server nicht geprüft""";
+
+  /// ```dart
+  /// "Serveradresse geändert"
+  /// ```
+  String get serverMovedShort => """Serveradresse geändert""";
+
+  /// ```dart
+  /// "Zertifikat vertrauen"
+  /// ```
+  String get trustCertificate => """Zertifikat vertrauen""";
+
+  /// ```dart
+  /// "Vertrauen"
+  /// ```
+  String get certTrust => """Vertrauen""";
+
+  /// ```dart
+  /// "Zertifikat des Servers nicht lesbar"
+  /// ```
+  String get certUnreadable => """Zertifikat des Servers nicht lesbar""";
+
+  /// ```dart
+  /// "Mitteilungen"
+  /// ```
+  String get notifications => """Mitteilungen""";
+
+  /// ```dart
+  /// "Erlaubt"
+  /// ```
+  String get notificationsAllowed => """Erlaubt""";
+
+  /// ```dart
+  /// "Blockiert"
+  /// ```
+  String get notificationsBlocked => """Blockiert""";
+
+  /// ```dart
+  /// "Wie auf dem Handy"
+  /// ```
+  String get followPhone => """Wie auf dem Handy""";
+
+  /// ```dart
+  /// "Akzentfarbe"
+  /// ```
+  String get accent => """Akzentfarbe""";
+
+  /// ```dart
+  /// "Deine Nextcloud-Farbe"
+  /// ```
+  String get accentServer => """Deine Nextcloud-Farbe""";
+
+  /// ```dart
+  /// "Jukebox-Farbe"
+  /// ```
+  String get accentApp => """Jukebox-Farbe""";
+
+  /// ```dart
+  /// "Start"
+  /// ```
+  String get home => """Start""";
+
+  /// ```dart
+  /// "Nichts anzuzeigen"
+  /// ```
+  String get homeEmpty => """Nichts anzuzeigen""";
+}
+
+class WatchMessagesDe extends WatchMessages {
+  final MessagesDe _parent;
+  const WatchMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Uhr"
+  /// ```
+  String get title => """Uhr""";
+
+  /// ```dart
+  /// "${name} möchte sich anmelden"
+  /// ```
+  String requestTitle(String name) => """${name} möchte sich anmelden""";
+
+  /// ```dart
+  /// "Dabei wird dein Konto ${account} auf ${server} verwendet."
+  /// ```
+  String requestBody(String account, String server) =>
+      """Dabei wird dein Konto ${account} auf ${server} verwendet.""";
+
+  /// ```dart
+  /// "Erlaube das nur, wenn die Uhr dir gehört. Sie erhält denselben Zugriff auf dein Konto wie dieses Telefon."
+  /// ```
+  String get requestWarning =>
+      """Erlaube das nur, wenn die Uhr dir gehört. Sie erhält denselben Zugriff auf dein Konto wie dieses Telefon.""";
+
+  /// ```dart
+  /// "Erlauben"
+  /// ```
+  String get allow => """Erlauben""";
+
+  /// ```dart
+  /// "Ablehnen"
+  /// ```
+  String get deny => """Ablehnen""";
+
+  /// ```dart
+  /// "Uhr wird angemeldet"
+  /// ```
+  String get transferring => """Uhr wird angemeldet""";
+
+  /// ```dart
+  /// "Lass diesen Bildschirm offen, bis es fertig ist."
+  /// ```
+  String get transferringBody =>
+      """Lass diesen Bildschirm offen, bis es fertig ist.""";
+
+  /// ```dart
+  /// "Deine Uhr ist angemeldet"
+  /// ```
+  String get pairedSnack => """Deine Uhr ist angemeldet""";
+
+  /// ```dart
+  /// "Uhr nicht erreichbar"
+  /// ```
+  String get pairFailedSnack => """Uhr nicht erreichbar""";
+
+  /// ```dart
+  /// "Öffne Jukebox auf deiner Uhr und tippe auf „Auf dem Telefon öffnen“. Die Anfrage erscheint dann hier."
+  /// ```
+  String get waitingBody =>
+      """Öffne Jukebox auf deiner Uhr und tippe auf „Auf dem Telefon öffnen“. Die Anfrage erscheint dann hier.""";
+
+  /// ```dart
+  /// "Deine Uhr ist angemeldet und bleibt mit diesem Telefon im Gleichschritt."
+  /// ```
+  String get pairedBody =>
+      """Deine Uhr ist angemeldet und bleibt mit diesem Telefon im Gleichschritt.""";
+
+  /// ```dart
+  /// "Angemeldet"
+  /// ```
+  String get pairedStatus => """Angemeldet""";
+
+  /// ```dart
+  /// "Deine Uhr"
+  /// ```
+  String get unnamedWatch => """Deine Uhr""";
+
+  /// ```dart
+  /// "Uhr entkoppeln"
+  /// ```
+  String get unpair => """Uhr entkoppeln""";
+
+  /// ```dart
+  /// "Diese Uhr abmelden und nicht mehr mit ihr synchronisieren"
+  /// ```
+  String get unpairSubtitle =>
+      """Diese Uhr abmelden und nicht mehr mit ihr synchronisieren""";
+
+  /// ```dart
+  /// "Diese Uhr entkoppeln?"
+  /// ```
+  String get unpairTitle => """Diese Uhr entkoppeln?""";
+
+  /// ```dart
+  /// "Die Uhr meldet sich ab und vergisst dein Konto. Du kannst sie jederzeit neu einrichten."
+  /// ```
+  String get unpairBody =>
+      """Die Uhr meldet sich ab und vergisst dein Konto. Du kannst sie jederzeit neu einrichten.""";
+}
+
+Map<String, String> get messagesDeMap => {
+  """common.appTitle""": """Jukebox""",
+  """common.add""": """Hinzufügen""",
+  """common.cancel""": """Abbrechen""",
+  """common.retry""": """Erneut versuchen""",
+  """common.refresh""": """Aktualisieren""",
+  """common.logout""": """Abmelden""",
+  """common.copy""": """Kopieren""",
+  """common.copied""": """Kopiert""",
+  """common.closeDialog""": """Fertig""",
+  """common.dismiss""": """Ausblenden""",
+  """common.selectAll""": """Alle auswählen""",
+  """common.clearSelection""": """Auswahl aufheben""",
+  """common.search""": """Suchen""",
+  """common.clear""": """Leeren""",
+  """common.more""": """Mehr""",
+  """common.sort""": """Sortieren""",
+  """common.permissionDenied""": """Dazu hast du keine Berechtigung""",
+  """common.sessionExpiredTitle""": """Anmeldung abgelaufen""",
+  """common.sessionExpiredBody""":
+      """Der Server akzeptiert deine Anmeldung nicht mehr. Deine Daten sind weiterhin vorhanden, und alle Änderungen warten, bis du dich erneut anmeldest.""",
+  """common.signInAgain""": """Erneut anmelden""",
+  """common.serverMovedTitle""": """Serveradresse hat sich geändert""",
+  """common.serverMovedUnknownBody""":
+      """Dein Server leitet Änderungen an eine andere Adresse weiter, daher können sie nicht gespeichert werden. Sie warten hier, bis du dich mit der aktuellen Serveradresse erneut anmeldest.""",
+  """common.useNewAddress""": """Neue Adresse verwenden""",
+  """common.undo""": """Rückgängig""",
+  """common.searchHint""": """Zum Filtern tippen...""",
+  """common.clearSearch""": """Suche leeren""",
+  """login.connectToNextcloud""": """Mit deiner Nextcloud-Instanz verbinden""",
+  """login.serverUrl""": """Server-URL""",
+  """login.serverUrlHint""": """cloud.example.com""",
+  """login.connect""": """Verbinden""",
+  """login.waitingForAuth""": """Warte auf Authentifizierung...
+Bitte melde dich in deinem Browser an.""",
+  """login.couldNotConnect""":
+      """Verbindung zum Server fehlgeschlagen. Bitte überprüfe die URL.""",
+  """login.loginFailed""":
+      """Anmeldung fehlgeschlagen. Bitte versuche es erneut.""",
+  """login.seeDetails""": """Details anzeigen""",
+  """login.errorDetailsTitle""": """Fehlerdetails""",
+  """login.untrustedCertTitle""": """Nicht vertrauenswürdiges Zertifikat""",
+  """login.untrustedCertWarning""":
+      """Vertraue diesem Zertifikat nur, wenn du den Fingerabdruck wiedererkennst. Einem unerwarteten Zertifikat zu vertrauen kann es einem Angreifer ermöglichen, deinen Datenverkehr mitzulesen.""",
+  """login.trustCertificate""": """Zertifikat vertrauen""",
+  """login.certFingerprint""": """SHA-256-Fingerabdruck""",
+  """login.certSubject""": """Inhaber""",
+  """login.certIssuer""": """Aussteller""",
+  """login.certValidity""": """Gültig""",
+  """login.useAppPassword""": """Stattdessen mit App-Passwort anmelden""",
+  """login.useBrowserLogin""": """Stattdessen im Browser anmelden""",
+  """login.username""": """Benutzername""",
+  """login.appPassword""": """App-Passwort""",
+  """login.appPasswordHelp""":
+      """Erstelle ein App-Passwort in Nextcloud unter Einstellungen → Sicherheit → Geräte & Sitzungen. Nutze dies, wenn die Browser-Anmeldung nicht startet oder dein Server ein selbstsigniertes Zertifikat verwendet.""",
+  """login.appPasswordMissing""":
+      """Bitte gib deinen Benutzernamen und dein App-Passwort ein.""",
+  """login.signIn""": """Anmelden""",
+  """login.couldNotReachServer""":
+      """Server nicht erreichbar. Prüfe die Adresse sowie deine Netzwerk- oder VPN-Verbindung.""",
+  """login.connectionTimeout""":
+      """Der Server hat zu lange nicht geantwortet. Prüfe deine Netzwerk- oder VPN-Verbindung und versuche es erneut.""",
+  """login.couldNotSaveSignIn""":
+      """Angemeldet, aber dieses Gerät konnte deine Anmeldung nicht speichern. Lösche den Speicher von Jukebox in den Geräteeinstellungen und melde dich erneut an.""",
+  """login.certProbeFailed""":
+      """Das Zertifikat des Servers konnte nicht zur Überprüfung gelesen werden. Die Verbindung ist möglicherweise instabil oder der Server nicht erreichbar.""",
+  """home.serverAppMissingTitle""": """Jukebox ist nicht installiert""",
+  """home.serverAppMissingBody""":
+      """Diese App ist ein Client für die Jukebox-App auf Nextcloud. Es scheint, dass Jukebox noch nicht auf deinem Server installiert ist. Bitte deinen Administrator, es aus dem Nextcloud App Store zu installieren, oder installiere es selbst, wenn du Administratorzugang hast.""",
+  """home.openAppStore""": """Nextcloud-Apps öffnen""",
+  """home.learnMore""": """Mehr erfahren""",
+  """home.emptyTitle""": """Willkommen bei Jukebox""",
+  """home.emptyBody""":
+      """Deine Musik, Podcasts, Hörbücher, Radiosender und Videos aus Nextcloud.""",
+  """nav.home""": """Startseite""",
+  """onboarding.next""": """Weiter""",
+  """onboarding.back""": """Zurück""",
+  """onboarding.skip""": """Überspringen""",
+  """onboarding.welcomeUpdateTitle""": """Was ist neu""",
+  """onboarding.dev.forceAllFeatures""": """Alle Funktionen erzwingen""",
+  """notificationsIntro.title""": """Bleib auf dem Laufenden""",
+  """notificationsIntro.body""":
+      """Jukebox kann dich über Aktivitäten in deinem Nextcloud-Konto benachrichtigen. Benachrichtigungen werden direkt von deinem Nextcloud-Server abgerufen — nichts geht über Google oder Drittanbieter.""",
+  """notificationsIntro.bullet1""": """Benachrichtigungen über Aktivitäten""",
+  """notificationsIntro.bullet2""": """Direkt von deinem Server abgerufen""",
+  """notificationsIntro.bullet3""":
+      """Funktioniert auch bei geschlossener App""",
+  """notificationsIntro.enableButton""": """Benachrichtigungen aktivieren""",
+  """notificationsIntro.skipButton""": """Nicht jetzt""",
+  """notificationsIntro.permissionDeniedTitle""": """Berechtigung verweigert""",
+  """notificationsIntro.permissionDeniedBody""":
+      """Du kannst Benachrichtigungen später in den App-Einstellungen aktivieren. Wenn dein Gerät sie blockiert, musst du sie zuerst in den Systemeinstellungen erlauben.""",
+  """notificationsIntro.ok""": """OK""",
+  """about.title""": """Über""",
+  """about.developer""": """Entwickler""",
+  """about.documentation""": """Dokumentation""",
+  """about.whatsNew""": """Was ist neu""",
+  """about.repository""": """Quellcode""",
+  """about.nextcloudApp""": """Nextcloud-App""",
+  """about.privacyPolicy""": """Datenschutzerklärung""",
+  """about.feedback""": """Feedback & Probleme""",
+  """about.serverVersion""": """Nextcloud-Server""",
+  """about.jukeboxServerVersion""": """Jukebox auf Server""",
+  """about.versionUnknown""": """Unbekannt""",
+  """about.buyMeACoffee""": """Spendier mir einen Kaffee""",
+  """settings.title""": """App-Einstellungen""",
+  """settings.searchHint""": """Einstellungen durchsuchen""",
+  """settings.searchEmpty""": """Keine Einstellung passt zu deiner Suche.""",
+  """settings.generalSection""": """Allgemein""",
+  """settings.generalSectionBody""": """Sprache, Design und Farben""",
+  """settings.language""": """Sprache""",
+  """settings.systemLanguage""": """Systemstandard""",
+  """settings.theme""": """Design""",
+  """settings.themeNames.system""": """Systemstandard""",
+  """settings.themeNames.light""": """Hell""",
+  """settings.themeNames.dark""": """Dunkel""",
+  """settings.useServerThemeColor""": """Nextcloud-Designfarbe verwenden""",
+  """settings.useServerThemeColorBody""":
+      """Färbt die App mit der Designfarbe deines Nextcloud-Benutzers. Ausschalten, um die eigenen Farben der App zu verwenden.""",
+  """settings.notificationsSection""": """Benachrichtigungen""",
+  """settings.notificationsSectionBody""":
+      """Hinweise und wie oft nach Aktivität gesucht wird""",
+  """settings.enableNotifications""": """Benachrichtigungen aktivieren""",
+  """settings.enableNotificationsBody""":
+      """Zeige Benachrichtigungen über Aktivitäten in deinem Nextcloud-Konto.""",
+  """settings.pollInterval""": """Auf neue Aktivität prüfen""",
+  """settings.pollInterval15m""": """Alle 15 Minuten""",
+  """settings.pollInterval30m""": """Alle 30 Minuten""",
+  """settings.pollInterval1h""": """Stündlich""",
+  """settings.pollInterval2h""": """Alle 2 Stunden""",
+  """settings.pollInterval6h""": """Alle 6 Stunden""",
+  """settings.permissionDenied""":
+      """Benachrichtigungsberechtigung wurde verweigert. Aktiviere sie in den Systemeinstellungen.""",
+  """settings.delivery""": """Zustellung""",
+  """settings.deliveryPolling""": """Regelmäßige Abfrage""",
+  """settings.deliveryUnifiedPush""": """UnifiedPush""",
+  """settings.deliveryPollingBody""":
+      """Jukebox fragt deinen Server regelmäßig nach neuen Aktivitäten ab.""",
+  """settings.deliveryNoDistributor""":
+      """Kein UnifiedPush-Distributor verfügbar. Jukebox fragt regelmäßig ab, bis einer eingerichtet ist.""",
+  """settings.deliveryServerUnsupported""":
+      """Dein Server unterstützt kein Web Push. Jukebox fragt stattdessen regelmäßig ab.""",
+  """settings.deliveryFailed""":
+      """Push-Benachrichtigungen konnten nicht abonniert werden. Jukebox fragt stattdessen regelmäßig ab.""",
+  """settings.noDistributorTitle""": """Distributor installieren""",
+  """settings.noDistributorBody""":
+      """UnifiedPush stellt Benachrichtigungen über eine separate Distributor-App zu, etwa ntfy, NextPush oder Sunup. Installiere eine davon und wähle dann erneut UnifiedPush.""",
+  """settings.chooseDistributor""": """Distributor auswählen""",
+  """settings.learnMore""": """Mehr erfahren""",
+  """settings.serverNoWebPush""":
+      """Dein Server unterstützt kein Web Push. Dafür ist Nextcloud 34 oder neuer nötig, mit erlaubtem Web Push unter Verwaltungseinstellungen → Benachrichtigungen.""",
+  """settings.deliveryEnabled""":
+      """Sofortige Benachrichtigungen sind aktiv.""",
+  """settings.pushSetup""": """UnifiedPush einrichten""",
+  """settings.pushSetupSubtitle""":
+      """Was sofortige Benachrichtigungen brauchen""",
+  """settings.pushSetupStep1""":
+      """Installiere eine UnifiedPush-Distributor-App, etwa ntfy, NextPush oder Sunup.""",
+  """settings.pushSetupStep2""":
+      """Dein Server braucht Nextcloud 34 oder neuer, mit Web Push, das eine Administratorin oder ein Administrator unter Verwaltungseinstellungen → Benachrichtigungen erlaubt hat.""",
+  """settings.pushSetupStep3""":
+      """Wähle unter Zustellung UnifiedPush und dann deinen Distributor.""",
+  """settings.pushSetupNote""":
+      """Bis dein Server das Abonnement bestätigt, prüft Jukebox weiterhin nach Zeitplan.""",
+  """settings.watchSubtitle""": """Eine Wear OS Uhr koppeln und anmelden""",
+  """settings.diagnostics.title""": """Diagnoseprotokoll""",
+  """settings.diagnostics.subtitle""":
+      """Ein anonymisiertes Protokoll für Fehlerberichte ansehen und teilen""",
+  """settings.diagnostics.body""":
+      """Jukebox führt auf diesem Gerät ein kurzes Protokoll seiner Anfragen, Synchronisierungen und Fehler. Serveradressen, Benutzernamen, Passwörter und Tokens werden maskiert, und der Inhalt deiner Mediathek wird nie aufgezeichnet. Teile es, wenn du ein Problem meldest.""",
+  """settings.diagnostics.thisDevice""": """Dieses Gerät""",
+  """settings.diagnostics.watch""": """Uhr""",
+  """settings.diagnostics.problemsOnly""": """Nur Probleme""",
+  """settings.diagnostics.empty""": """Noch nichts protokolliert""",
+  """settings.diagnostics.copied""": """Protokoll kopiert""",
+  """settings.diagnostics.share""": """Teilen""",
+  """settings.diagnostics.shareFailed""":
+      """Protokoll konnte nicht geteilt werden""",
+  """settings.diagnostics.clearTitle""": """Protokoll löschen?""",
+  """settings.diagnostics.clearBody""":
+      """Dadurch wird alles gelöscht, was bisher auf diesem Gerät protokolliert wurde.""",
+  """settings.diagnostics.watchLoading""": """Uhr wird abgefragt…""",
+  """settings.diagnostics.watchUnavailable""":
+      """Deine Uhr ist nicht erreichbar. Öffne Jukebox auf der Uhr und versuche es erneut.""",
+  """notifications.title""": """Benachrichtigungen""",
+  """notifications.empty""": """Keine neuen Benachrichtigungen.""",
+  """notifications.failedToLoad""":
+      """Benachrichtigungen konnten nicht geladen werden.""",
+  """notifications.dismissAll""": """Alle verwerfen""",
+  """notifications.justNow""": """gerade eben""",
+  """notifications.dismissed""": """Benachrichtigung verworfen""",
+  """share.title""": """An Jukebox senden""",
+  """share.subscribe""": """Abonnieren""",
+  """share.play""": """Abspielen""",
+  """share.addToPlaylist""": """Zur Playlist hinzufügen""",
+  """sync.offline""": """Offline""",
+  """sync.syncing""": """Änderungen werden synchronisiert…""",
+  """sync.synced""": """Alle Änderungen gespeichert""",
+  """sync.syncError""": """Synchronisierung fehlgeschlagen""",
+  """sync.failedOne""":
+      """Eine Änderung konnte nicht gespeichert werden: Der Server hat wiederholt Fehler gemeldet.""",
+  """sync.retry""": """Erneut versuchen""",
+  """wear.notSignedIn""": """Melde dich auf deinem Telefon an""",
+  """wear.account""": """Konto""",
+  """wear.openOnPhone""": """Auf dem Telefon öffnen""",
+  """wear.openedOnPhone""": """Schau auf dein Telefon""",
+  """wear.openOnPhoneFailed""": """Telefon nicht erreichbar""",
+  """wear.setupTitle""": """Jukebox einrichten""",
+  """wear.setupBody""":
+      """Melde dich vom Telefon aus an — hier musst du nichts tippen.""",
+  """wear.setupNoLink""": """Keine Telefonverbindung""",
+  """wear.setupNoLinkBody""":
+      """Diese Uhr erreicht kein Telefon. Jukebox braucht eins zum Anmelden.""",
+  """wear.setupNoPhone""": """Telefon verbinden""",
+  """wear.setupNoPhoneBody""":
+      """Nimm dein Telefon näher und lass diesen Bildschirm offen.""",
+  """wear.setupPhoneSignedOut""": """Melde dich zuerst auf dem Telefon an""",
+  """wear.setupPhoneSignedOutBody""":
+      """Dein Telefon ist noch nicht bei Jukebox angemeldet.""",
+  """wear.setupSyncing""": """Deine Mediathek kommt""",
+  """wear.setupSyncingBody""": """Fast fertig.""",
+  """wear.signOutWait""": """Erst senden""",
+  """wear.signOutSending""": """Wird gesendet …""",
+  """wear.signOutAnyway""": """Trotzdem abmelden""",
+  """wear.signOutTitle""": """Abmelden?""",
+  """wear.signOutBody""":
+      """Diese Uhr meldet sich ab. Dein Telefon bleibt angemeldet.""",
+  """wear.settings""": """Einstellungen""",
+  """wear.refreshInterval""": """Aktualisieren""",
+  """wear.refreshOff""": """Aus""",
+  """wear.allSaved""": """Alles gesichert""",
+  """wear.agoJustNow""": """gerade eben""",
+  """wear.setUpAgain""": """Neu einrichten""",
+  """wear.sessionExpiredShort""":
+      """Dein Telefon muss diese Uhr erneut anmelden.""",
+  """wear.needsConnection""": """Braucht eine Verbindung""",
+  """wear.needsWifi""": """Server braucht WLAN""",
+  """wear.crown""": """Krone""",
+  """wear.crownScrollsList""": """Liste scrollen""",
+  """wear.crownTurnsPages""": """Seiten wechseln""",
+  """wear.qrSignIn""": """Mit QR anmelden""",
+  """wear.qrServer""": """Dein Server""",
+  """wear.qrShowCode""": """Code zeigen""",
+  """wear.qrUnreachable""": """Server nicht erreichbar""",
+  """wear.qrExpired""": """Der Code ist abgelaufen""",
+  """wear.qrNotSaved""":
+      """Anmeldung konnte auf dieser Uhr nicht gespeichert werden""",
+  """wear.qrStartOver""": """Neu beginnen""",
+  """wear.certUntrustedShort""": """Server nicht geprüft""",
+  """wear.serverMovedShort""": """Serveradresse geändert""",
+  """wear.trustCertificate""": """Zertifikat vertrauen""",
+  """wear.certTrust""": """Vertrauen""",
+  """wear.certUnreadable""": """Zertifikat des Servers nicht lesbar""",
+  """wear.notifications""": """Mitteilungen""",
+  """wear.notificationsAllowed""": """Erlaubt""",
+  """wear.notificationsBlocked""": """Blockiert""",
+  """wear.followPhone""": """Wie auf dem Handy""",
+  """wear.accent""": """Akzentfarbe""",
+  """wear.accentServer""": """Deine Nextcloud-Farbe""",
+  """wear.accentApp""": """Jukebox-Farbe""",
+  """wear.home""": """Start""",
+  """wear.homeEmpty""": """Nichts anzuzeigen""",
+  """watch.title""": """Uhr""",
+  """watch.requestWarning""":
+      """Erlaube das nur, wenn die Uhr dir gehört. Sie erhält denselben Zugriff auf dein Konto wie dieses Telefon.""",
+  """watch.allow""": """Erlauben""",
+  """watch.deny""": """Ablehnen""",
+  """watch.transferring""": """Uhr wird angemeldet""",
+  """watch.transferringBody""":
+      """Lass diesen Bildschirm offen, bis es fertig ist.""",
+  """watch.pairedSnack""": """Deine Uhr ist angemeldet""",
+  """watch.pairFailedSnack""": """Uhr nicht erreichbar""",
+  """watch.waitingBody""":
+      """Öffne Jukebox auf deiner Uhr und tippe auf „Auf dem Telefon öffnen“. Die Anfrage erscheint dann hier.""",
+  """watch.pairedBody""":
+      """Deine Uhr ist angemeldet und bleibt mit diesem Telefon im Gleichschritt.""",
+  """watch.pairedStatus""": """Angemeldet""",
+  """watch.unnamedWatch""": """Deine Uhr""",
+  """watch.unpair""": """Uhr entkoppeln""",
+  """watch.unpairSubtitle""":
+      """Diese Uhr abmelden und nicht mehr mit ihr synchronisieren""",
+  """watch.unpairTitle""": """Diese Uhr entkoppeln?""",
+  """watch.unpairBody""":
+      """Die Uhr meldet sich ab und vergisst dein Konto. Du kannst sie jederzeit neu einrichten.""",
+};

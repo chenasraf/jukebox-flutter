@@ -1,0 +1,288 @@
+common:
+  appTitle: Jukebox
+  add: הוספה
+  cancel: ביטול
+  retry: נסה שוב
+  refresh: רענון
+  logout: התנתקות
+  copy: העתק
+  copied: הועתק
+  closeDialog: סיום
+  dismiss: סגור
+  selectAll: בחר הכל
+  clearSelection: נקה בחירה
+  search: חיפוש
+  clear: נקה
+  more: עוד
+  sort: מיון
+  permissionDenied: אין לך הרשאה לבצע פעולה זו
+  sessionExpiredTitle: ההתחברות פגה
+  sessionExpiredBody: השרת כבר לא מקבל את ההתחברות שלך. הנתונים שלך עדיין כאן, וכל שינוי ימתין עד שתתחבר מחדש.
+  signInAgain: התחברות מחדש
+  serverMovedTitle: "כתובת השרת השתנתה"
+  serverMovedBody(String address): "השרת שלך עונה עכשיו בכתובת ${address}. השינויים שלך ממתינים כאן עד שהאפליקציה תשתמש בכתובת החדשה."
+  serverMovedUnknownBody: "השרת שלך מפנה שינויים לכתובת אחרת, ולכן אי אפשר לשמור אותם. הם ממתינים כאן עד להתחברות מחדש עם הכתובת הנוכחית של השרת."
+  useNewAddress: "שימוש בכתובת החדשה"
+  undo: בטל
+  searchHint: הקלד לסינון...
+  clearSearch: נקה חיפוש
+
+login:
+  connectToNextcloud: התחבר לשרת ה-Nextcloud שלך
+  serverUrl: כתובת השרת
+  serverUrlHint: cloud.example.com
+  connect: התחבר
+  waitingForAuth: "ממתין לאימות...\nאנא השלם את ההתחברות בדפדפן."
+  couldNotConnect: לא ניתן להתחבר לשרת. אנא בדוק את הכתובת.
+  loginFailed: ההתחברות נכשלה. אנא נסה שוב.
+  seeDetails: הצג פרטים
+  errorDetailsTitle: פרטי השגיאה
+  untrustedCertTitle: "תעודה לא מהימנה"
+  untrustedCertBody(String host): "${host} משתמש בתעודה שהמכשיר שלך לא סומך עליה — בדרך כלל מפני שהיא חתומה עצמית. ודא שהטביעה הדיגיטלית תואמת לזו שמנהל השרת שלך נתן לך לפני שתאשר אותה."
+  untrustedCertWarning: "סמוך על התעודה הזו רק אם אתה מזהה את הטביעה הדיגיטלית. סמיכה על תעודה לא צפויה עלולה לאפשר לתוקף לקרוא את התעבורה שלך."
+  trustCertificate: סמוך על התעודה
+  certFingerprint: "טביעה דיגיטלית SHA-256"
+  certSubject: נושא
+  certIssuer: מנפיק
+  certValidity: בתוקף
+  useAppPassword: התחברות באמצעות סיסמת יישום
+  useBrowserLogin: התחברות באמצעות הדפדפן
+  username: שם משתמש
+  appPassword: סיסמת יישום
+  appPasswordHelp: "צרו סיסמת יישום ב‑Nextcloud תחת הגדרות → אבטחה → מכשירים והפעלות. השתמשו בזה אם התחברות הדפדפן לא נפתחת או שהשרת שלכם משתמש באישור בחתימה עצמית."
+  appPasswordMissing: אנא הזינו שם משתמש וסיסמת יישום.
+  signIn: התחברות
+  couldNotReachServer: לא ניתן להגיע לשרת. בדקו את הכתובת ואת חיבור הרשת או ה‑VPN שלכם.
+  connectionTimeout: השרת לא הגיב בזמן. בדקו את חיבור הרשת או ה‑VPN שלכם ונסו שוב.
+  couldNotSaveSignIn: "ההתחברות הצליחה, אבל המכשיר לא הצליח לשמור אותה. נקו את האחסון של Jukebox בהגדרות המכשיר והתחברו שוב."
+  certProbeFailed: לא ניתן היה לקרוא את אישור השרת כדי לאמת אותו. ייתכן שהחיבור אינו יציב או שהשרת אינו זמין.
+
+home:
+  serverAppMissingTitle: Jukebox לא מותקן
+  serverAppMissingBody: "אפליקציה זו היא לקוח עבור אפליקציית Jukebox ב-Nextcloud. נראה ש-Jukebox עדיין לא מותקן בשרת שלך. בקש ממנהל המערכת להתקין אותו מחנות האפליקציות של Nextcloud, או התקן בעצמך אם יש לך הרשאות מנהל."
+  openAppStore: פתח אפליקציות Nextcloud
+  learnMore: למד עוד
+  emptyTitle: "ברוכים הבאים ל-Jukebox"
+  emptyBody: "המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud."
+
+nav:
+  home: "בית"
+
+onboarding:
+  next: הבא
+  back: חזור
+  skip: דלג
+  stepLabel(int current, int total): "שלב ${current} מתוך ${total}"
+  welcomeUpdateTitle: "מה חדש"
+  serverRequirementNote(String version): "* דורש את Jukebox ל-Nextcloud בגרסה ${version}+"
+  dev:
+    forceAllFeatures: "הפעל את כל התכונות"
+
+notificationsIntro:
+  title: הישאר מעודכן
+  body: "Jukebox יכולה להודיע לך על פעילות בחשבון ה-Nextcloud שלך. ההתראות נשלפות משרת ה-Nextcloud שלך — שום דבר לא עובר דרך Google או צד שלישי."
+  bullet1: "התראות על פעילות"
+  bullet2: נשלפות ישירות מהשרת שלך
+  bullet3: עובד גם כשהאפליקציה סגורה
+  enableButton: הפעל התראות
+  skipButton: לא עכשיו
+  permissionDeniedTitle: ההרשאה נדחתה
+  permissionDeniedBody: "תוכל להפעיל התראות מאוחר יותר בהגדרות האפליקציה. אם המכשיר חוסם אותן, תצטרך לאשר אותן קודם בהגדרות המערכת."
+  ok: אישור
+
+about:
+  title: אודות
+  developer: מפתח
+  documentation: תיעוד
+  whatsNew: "מה חדש"
+  repository: קוד מקור
+  nextcloudApp: אפליקציית Nextcloud
+  privacyPolicy: מדיניות פרטיות
+  feedback: משוב ובעיות
+  serverVersion: שרת Nextcloud
+  jukeboxServerVersion: Jukebox בשרת
+  versionUnknown: לא ידוע
+  buyMeACoffee: קנו לי קפה
+
+settings:
+  title: הגדרות האפליקציה
+  searchHint: "חיפוש בהגדרות"
+  searchEmpty: "אין הגדרות שמתאימות לחיפוש."
+  generalSection: כללי
+  generalSectionBody: שפה, ערכת נושא וצבעים
+  language: שפה
+  systemLanguage: ברירת מחדל (שפת המערכת)
+  theme: ערכת נושא
+  themeNames:
+    system: ברירת מחדל (המערכת)
+    light: בהיר
+    dark: כהה
+  useServerThemeColor: שימוש בצבע ערכת הנושא של Nextcloud
+  useServerThemeColorBody: צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה.
+  notificationsSection: התראות
+  notificationsSectionBody: התראות וכל כמה זמן לבדוק פעילות
+  enableNotifications: הפעל התראות
+  enableNotificationsBody: "הצגת התראות על פעילות בחשבון ה-Nextcloud שלך."
+  pollInterval: בדוק פעילות חדשה
+  pollInterval15m: כל 15 דקות
+  pollInterval30m: כל 30 דקות
+  pollInterval1h: כל שעה
+  pollInterval2h: כל שעתיים
+  pollInterval6h: כל 6 שעות
+  permissionDenied: הרשאת ההתראות נדחתה. הפעל אותה בהגדרות המערכת.
+  delivery: אופן קבלה
+  deliveryPolling: בדיקות תקופתיות
+  deliveryUnifiedPush: UnifiedPush
+  deliveryPollingBody: Jukebox בודקת בשרת שלך פעילות חדשה לפי לוח זמנים.
+  deliveryConnecting(String distributor): "מתחבר דרך ${distributor}…"
+  deliveryActive(String distributor): "התראות מגיעות מיד דרך ${distributor}."
+  deliveryNoDistributor: אין מפיץ UnifiedPush זמין. Jukebox תבדוק לפי לוח זמנים עד שיוגדר מפיץ.
+  deliveryServerUnsupported: השרת שלך לא תומך ב־web push. Jukebox תבדוק לפי לוח זמנים במקום.
+  deliveryFailed: ההרשמה להתראות push נכשלה. Jukebox תבדוק לפי לוח זמנים במקום.
+  noDistributorTitle: התקנת מפיץ
+  noDistributorBody: UnifiedPush מעביר התראות דרך אפליקציית מפיץ נפרדת, כמו ntfy‏, NextPush או Sunup. יש להתקין אחת ולבחור שוב ב־UnifiedPush.
+  chooseDistributor: בחירת מפיץ
+  learnMore: מידע נוסף
+  serverNoWebPush: "השרת שלך לא תומך ב־web push. נדרש Nextcloud 34 ומעלה, עם web push מופעל בהגדרות ניהול ← התראות."
+  connectingSlow(String distributor): "זה לוקח יותר זמן מהרגיל. יש לוודא ש־${distributor} פועלת ומחוברת לשרת שלה."
+  deliveryEnabled: התראות מיידיות פעילות.
+  pushSetup: הגדרת UnifiedPush
+  pushSetupSubtitle: מה נדרש להתראות מיידיות
+  pushSetupStep1: יש להתקין אפליקציית מפיץ של UnifiedPush, כמו ntfy‏, NextPush או Sunup.
+  pushSetupStep2: "השרת צריך Nextcloud 34 ומעלה, עם web push שמנהל המערכת אישר בהגדרות ניהול ← התראות."
+  pushSetupStep3: יש לבחור UnifiedPush תחת אופן קבלה, ואז את המפיץ.
+  pushSetupNote: Jukebox ממשיכה לבדוק לפי לוח זמנים עד שהשרת מאשר את המינוי.
+  watchSubtitle: חיבור שעון Wear OS והתחברות בו
+  diagnostics:
+    title: יומני אבחון
+    subtitle: צפייה ושיתוף של יומן אנונימי לדיווח על תקלות
+    body: "Jukebox שומרת במכשיר הזה יומן קצר של הבקשות, הסנכרונים והשגיאות שלה. כתובות שרת, שמות משתמש, סיסמאות ואסימונים מוסתרים, ותוכן הספרייה שלך לעולם לא נרשם. אפשר לשתף אותו כשמדווחים על בעיה."
+    thisDevice: המכשיר הזה
+    watch: שעון
+    problemsOnly: בעיות בלבד
+    empty: עדיין לא נרשם דבר
+    copied: היומן הועתק
+    share: שיתוף
+    shareFailed: לא ניתן היה לשתף את היומן
+    clearTitle: לנקות את היומן?
+    clearBody: פעולה זו מוחקת את כל מה שנרשם במכשיר הזה עד עכשיו.
+    watchLoading: פונה לשעון…
+    watchUnavailable: לא ניתן היה להתחבר לשעון. יש לפתוח את Jukebox בשעון ולנסות שוב.
+
+notifications:
+  title: התראות
+  empty: אין התראות חדשות.
+  failedToLoad: טעינת ההתראות נכשלה.
+  dismissAll: סגור הכל
+  justNow: הרגע
+  dismissed: "ההתראה נדחתה"
+  minutesAgo(int count): "לפני ${count} ד׳"
+  hoursAgo(int count): "לפני ${count} שע׳"
+  daysAgo(int count): "לפני ${count} י׳"
+
+share:
+  title: שיתוף ל-Jukebox
+  subscribe: "הרשמה"
+  play: "הפעלה"
+  addToPlaylist: "הוספה לרשימת השמעה"
+
+sync:
+  offline: לא מקוון
+  syncing: מסנכרן שינויים…
+  synced: "כל השינויים נשמרו"
+  pendingChanges(int count): "${_plural(count, one: 'שינוי אחד ממתין לסנכרון', two: '2 שינויים ממתינים לסנכרון', many: '${count} שינויים ממתינים לסנכרון')}"
+  syncError: לא ניתן היה לסנכרן את השינויים
+  refusedNamed(String name, int status): "לא ניתן היה לשמור את „${name}”: השרת דחה את השינוי (${status})."
+  refusedOne(int status): "לא ניתן היה לשמור שינוי: השרת דחה אותו (${status})."
+  refusedMany(int count, int status): "לא ניתן היה לשמור ${count} שינויים: השרת דחה אותם (${status})."
+  refusedNamedSaying(String name, String reason): "לא ניתן היה לשמור את „${name}”. השרת השיב: ${reason}"
+  refusedOneSaying(String reason): "לא ניתן היה לשמור שינוי. השרת השיב: ${reason}"
+  refusedManySaying(int count, String reason): "לא ניתן היה לשמור ${count} שינויים. השרת השיב: ${reason}"
+  failedNamed(String name): "לא ניתן היה לשמור את „${name}”: השרת נכשל שוב ושוב."
+  failedOne: "לא ניתן היה לשמור שינוי: השרת נכשל שוב ושוב."
+  failedMany(int count): "לא ניתן היה לשמור ${count} שינויים: השרת נכשל שוב ושוב."
+  retry: נסה שוב
+wear:
+  signedInAs(String name): "מחובר בתור ${name}"
+  notSignedIn: היכנס מהטלפון שלך
+  account: חשבון
+  openOnPhone: פתיחה בטלפון
+  openedOnPhone: בדוק את הטלפון שלך
+  openOnPhoneFailed: לא הצלחנו להגיע לטלפון שלך
+  queued(int count): "$count ממתינים"
+  setupTitle: הגדרת Jukebox
+  setupBody: ההתחברות נעשית מהטלפון — אין מה להקליד כאן.
+  setupNoLink: אין חיבור לטלפון
+  setupNoLinkBody: השעון הזה לא מצליח להגיע לטלפון. Jukebox זקוק לאחד כדי להתחבר.
+  setupNoPhone: חבר את הטלפון שלך
+  setupNoPhoneBody: קרב את הטלפון והשאר את המסך הזה פתוח.
+  setupPhoneSignedOut: היכנס קודם מהטלפון שלך
+  setupPhoneSignedOutBody: הטלפון שלך עדיין לא מחובר ל-Jukebox.
+  setupSyncing: "מביאים את הספרייה שלך"
+  setupSyncingBody: כמעט מוכן.
+  signOutPending(int count): "$count עדיין לא נשלחו"
+  signOutWait: לשלוח קודם
+  signOutSending: שולח…
+  signOutAnyway: להתנתק בכל זאת
+  signOutTitle: להתנתק?
+  signOutBody: "השעון יתנתק. הטלפון שלך יישאר מחובר."
+  settings: הגדרות
+  refreshInterval: רענון
+  refreshOff: כבוי
+  refreshSeconds(int count): "$count שניות"
+  refreshMinutes(int count): "$count דקות"
+  allSaved: הכול נשמר
+  syncedAgo(String when): "סונכרן ${when}"
+  agoJustNow: ממש עכשיו
+  agoMinutes(int count): "לפני $count דק׳"
+  agoHours(int count): "לפני $count ש׳"
+  agoDays(int count): "לפני $count י׳"
+  setUpAgain: הגדרה מחדש
+  sessionExpiredShort: הטלפון שלך צריך לחבר את השעון מחדש.
+  needsConnection: צריך חיבור
+  needsWifi: השרת צריך Wi-Fi
+  crown: כתר
+  crownScrollsList: גלילה ברשימה
+  crownTurnsPages: מעבר בין דפים
+  qrSignIn: "כניסה עם QR"
+  qrServer: השרת שלך
+  qrShowCode: הצגת הקוד
+  qrUnreachable: לא הצלחנו להגיע לשרת הזה
+  qrExpired: הקוד פג
+  qrNotSaved: "לא ניתן לשמור את ההתחברות בשעון הזה"
+  qrStartOver: להתחיל מחדש
+  certUntrustedBody(String host): "‏${host} שלח אישור שהשעון הזה לא יכול לאמת. תנו בו אמון רק אם טביעת האצבע היא זו שציפיתם לה."
+  certUntrustedShort: השרת לא מאומת
+  serverMovedShort: "כתובת השרת השתנתה"
+  trustCertificate: לתת אמון באישור
+  certTrust: לתת אמון
+  certUnreadable: לא הצלחנו לקרוא את האישור של השרת
+  notifications: התראות
+  notificationsAllowed: מותרות
+  notificationsBlocked: חסומות
+  followPhone: לפי הטלפון
+  accent: צבע הדגשה
+  accentServer: צבע ה־Nextcloud שלך
+  accentApp: צבע Jukebox
+  home: בית
+  homeEmpty: אין מה להציג
+
+watch:
+  title: שעון
+  requestTitle(String name): "${name} מבקש להתחבר"
+  requestBody(String account, String server): "הוא ישתמש בחשבון ${account} בשרת ${server}."
+  requestWarning: "יש לאשר רק אם השעון שלך. הוא יקבל לחשבון שלך את אותה גישה שיש לטלפון הזה."
+  allow: אישור
+  deny: דחייה
+  transferring: מחברים את השעון שלך
+  transferringBody: השאר את המסך הזה פתוח עד שיסתיים.
+  pairedSnack: השעון שלך מחובר
+  pairFailedSnack: לא הצלחנו להגיע לשעון שלך
+  waitingBody: פתח את Jukebox בשעון והקש על ״פתיחה בטלפון״. הבקשה תופיע כאן.
+  pairedBody: השעון שלך מחובר ונשאר מסונכרן עם הטלפון הזה.
+  pairedStatus: מחובר
+  unnamedWatch: השעון שלך
+  unpair: ניתוק השעון
+  unpairSubtitle: ניתוק השעון הזה והפסקת הסנכרון אליו
+  unpairTitle: לנתק את השעון הזה?
+  unpairBody: "השעון יתנתק וישכח את החשבון שלך. אפשר להגדיר אותו מחדש בכל עת."

@@ -1,0 +1,288 @@
+common:
+  appTitle: Jukebox
+  add: "Añadir"
+  cancel: Cancelar
+  retry: Reintentar
+  refresh: Actualizar
+  logout: Cerrar sesión
+  copy: Copiar
+  copied: Copiado
+  closeDialog: Listo
+  dismiss: Descartar
+  selectAll: Seleccionar todo
+  clearSelection: Borrar selección
+  search: Buscar
+  clear: Borrar
+  more: Más
+  sort: Ordenar
+  permissionDenied: No tienes permiso para hacer eso
+  sessionExpiredTitle: Sesión caducada
+  sessionExpiredBody: El servidor ya no acepta tu inicio de sesión. Tus datos siguen aquí, y cualquier cambio esperará hasta que vuelvas a iniciar sesión.
+  signInAgain: Iniciar sesión de nuevo
+  serverMovedTitle: "La dirección del servidor ha cambiado"
+  serverMovedBody(String address): "Tu servidor ahora responde en ${address}. Tus cambios esperan aquí hasta que la app use la nueva dirección."
+  serverMovedUnknownBody: "Tu servidor envía los cambios a otra dirección, así que no se pueden guardar. Esperan aquí hasta que vuelvas a iniciar sesión con la dirección actual del servidor."
+  useNewAddress: "Usar la nueva dirección"
+  undo: Deshacer
+  searchHint: Escribe para filtrar...
+  clearSearch: Borrar búsqueda
+
+login:
+  connectToNextcloud: "Conéctate a tu instancia de Nextcloud"
+  serverUrl: URL del servidor
+  serverUrlHint: cloud.example.com
+  connect: Conectar
+  waitingForAuth: "Esperando autenticación...\nPor favor, completa el inicio de sesión en tu navegador."
+  couldNotConnect: No se pudo conectar al servidor. Por favor, verifica la URL.
+  loginFailed: "Inicio de sesión fallido. Por favor, inténtalo de nuevo."
+  seeDetails: Ver detalles
+  errorDetailsTitle: Detalles del error
+  untrustedCertTitle: Certificado no confiable
+  untrustedCertBody(String host): "${host} está usando un certificado que tu dispositivo no reconoce — normalmente porque es autofirmado. Comprueba que la huella digital coincida con la que te dio el administrador del servidor antes de confiar en él."
+  untrustedCertWarning: Confía en este certificado solo si reconoces la huella digital. Confiar en un certificado inesperado puede permitir que un atacante lea tu tráfico.
+  trustCertificate: Confiar en el certificado
+  certFingerprint: "Huella SHA-256"
+  certSubject: Sujeto
+  certIssuer: Emisor
+  certValidity: "Válido"
+  useAppPassword: Iniciar sesión con una contraseña de aplicación
+  useBrowserLogin: Iniciar sesión con el navegador
+  username: Nombre de usuario
+  appPassword: Contraseña de aplicación
+  appPasswordHelp: "Crea una contraseña de aplicación en Nextcloud en Ajustes → Seguridad → Dispositivos y sesiones. Úsala si el inicio de sesión del navegador no se abre o tu servidor usa un certificado autofirmado."
+  appPasswordMissing: Introduce tu nombre de usuario y tu contraseña de aplicación.
+  signIn: Iniciar sesión
+  couldNotReachServer: No se pudo conectar con el servidor. Comprueba la dirección y tu conexión de red o VPN.
+  connectionTimeout: El servidor tardó demasiado en responder. Comprueba tu conexión de red o VPN e inténtalo de nuevo.
+  couldNotSaveSignIn: "Has iniciado sesión, pero este dispositivo no pudo guardarla. Borra el almacenamiento de Jukebox en los ajustes del dispositivo y vuelve a iniciar sesión."
+  certProbeFailed: No se pudo leer el certificado del servidor para verificarlo. La conexión puede ser inestable o el servidor no estar disponible.
+
+home:
+  serverAppMissingTitle: Jukebox no está instalado
+  serverAppMissingBody: "Esta app es un cliente para la app Jukebox en Nextcloud. Parece que Jukebox aún no está instalado en tu servidor. Pide a tu administrador que lo instale desde la tienda de apps de Nextcloud, o instálalo tú mismo si tienes acceso de administrador."
+  openAppStore: Abrir apps de Nextcloud
+  learnMore: "Más información"
+  emptyTitle: "Te damos la bienvenida a Jukebox"
+  emptyBody: "Tu música, pódcasts, audiolibros, radio y vídeos de Nextcloud."
+
+nav:
+  home: "Inicio"
+
+onboarding:
+  next: Siguiente
+  back: Atrás
+  skip: Omitir
+  stepLabel(int current, int total): "Paso ${current} de ${total}"
+  welcomeUpdateTitle: "Novedades"
+  serverRequirementNote(String version): "* Requiere Jukebox para Nextcloud v${version}+"
+  dev:
+    forceAllFeatures: "Forzar todas las funciones"
+
+notificationsIntro:
+  title: "Mantente al día"
+  body: "Jukebox puede avisarte de la actividad de tu cuenta de Nextcloud. Las notificaciones se obtienen de tu propio servidor Nextcloud: nada pasa por Google ni por terceros."
+  bullet1: "Avisos de actividad"
+  bullet2: Obtenidas directamente de tu servidor
+  bullet3: "Funciona incluso con la app cerrada"
+  enableButton: Activar notificaciones
+  skipButton: Ahora no
+  permissionDeniedTitle: Permiso denegado
+  permissionDeniedBody: "Puedes activar las notificaciones más tarde en los ajustes de la app. Si tu dispositivo las bloquea, primero deberás permitirlas en los ajustes del sistema."
+  ok: OK
+
+about:
+  title: Acerca de
+  developer: Desarrollador
+  documentation: "Documentación"
+  whatsNew: "Novedades"
+  repository: "Código fuente"
+  nextcloudApp: App de Nextcloud
+  privacyPolicy: "Política de privacidad"
+  feedback: Comentarios y problemas
+  serverVersion: Servidor Nextcloud
+  jukeboxServerVersion: Jukebox en el servidor
+  versionUnknown: Desconocido
+  buyMeACoffee: "Invítame a un café"
+
+settings:
+  title: Ajustes de la app
+  searchHint: "Buscar en los ajustes"
+  searchEmpty: "Ningún ajuste coincide con tu búsqueda."
+  generalSection: General
+  generalSectionBody: Idioma, tema y colores
+  language: Idioma
+  systemLanguage: Predeterminado del sistema
+  theme: Tema
+  themeNames:
+    system: "Predeterminado del sistema"
+    light: Claro
+    dark: Oscuro
+  useServerThemeColor: Usar el color del tema de Nextcloud
+  useServerThemeColorBody: Colorea la aplicación con el color del tema de tu usuario de Nextcloud. Desactívalo para usar los colores propios de la aplicación.
+  notificationsSection: Notificaciones
+  notificationsSectionBody: Avisos y con qué frecuencia se busca actividad
+  enableNotifications: Activar notificaciones
+  enableNotificationsBody: "Muestra avisos de la actividad de tu cuenta de Nextcloud."
+  pollInterval: Buscar nueva actividad
+  pollInterval15m: Cada 15 minutos
+  pollInterval30m: Cada 30 minutos
+  pollInterval1h: Cada hora
+  pollInterval2h: Cada 2 horas
+  pollInterval6h: Cada 6 horas
+  permissionDenied: "El permiso de notificaciones fue denegado. Actívalo en los ajustes del sistema."
+  delivery: Entrega
+  deliveryPolling: Comprobaciones periódicas
+  deliveryUnifiedPush: UnifiedPush
+  deliveryPollingBody: Jukebox comprueba periódicamente si hay actividad nueva en tu servidor.
+  deliveryConnecting(String distributor): "Conectando a través de ${distributor}…"
+  deliveryActive(String distributor): "Las notificaciones llegan al instante a través de ${distributor}."
+  deliveryNoDistributor: No hay ningún distribuidor de UnifiedPush disponible. Jukebox comprobará periódicamente hasta que configures uno.
+  deliveryServerUnsupported: "Tu servidor no admite web push. Jukebox comprobará periódicamente en su lugar."
+  deliveryFailed: "No se pudo suscribir a las notificaciones push. Jukebox comprobará periódicamente en su lugar."
+  noDistributorTitle: Instala un distribuidor
+  noDistributorBody: "UnifiedPush entrega las notificaciones mediante una app distribuidora aparte, como ntfy, NextPush o Sunup. Instala una y vuelve a elegir UnifiedPush."
+  chooseDistributor: Elige un distribuidor
+  learnMore: Más información
+  serverNoWebPush: "Tu servidor no admite web push. Necesita Nextcloud 34 o posterior, con web push permitido en Configuración de administración → Notificaciones."
+  connectingSlow(String distributor): "Esto está tardando más de lo normal. Comprueba que ${distributor} esté abierto y conectado a su servidor."
+  deliveryEnabled: Las notificaciones instantáneas están activadas.
+  pushSetup: Configurar UnifiedPush
+  pushSetupSubtitle: Qué necesitan las notificaciones instantáneas
+  pushSetupStep1: Instala una app distribuidora de UnifiedPush, como ntfy, NextPush o Sunup.
+  pushSetupStep2: "Tu servidor necesita Nextcloud 34 o posterior, con web push permitido por un administrador en Configuración de administración → Notificaciones."
+  pushSetupStep3: Elige UnifiedPush en Entrega y luego tu distribuidor.
+  pushSetupNote: Jukebox sigue comprobando según la programación hasta que tu servidor confirme la suscripción.
+  watchSubtitle: Vincula un reloj Wear OS e inicia sesión en él
+  diagnostics:
+    title: Registros de diagnóstico
+    subtitle: Ver y compartir un registro anónimo para informar de errores
+    body: "Jukebox guarda en este dispositivo un registro breve de sus solicitudes, sincronizaciones y errores. Las direcciones de servidor, nombres de usuario, contraseñas y tokens se enmascaran, y el contenido de tu biblioteca nunca se registra. Compártelo cuando informes de un problema."
+    thisDevice: Este dispositivo
+    watch: Reloj
+    problemsOnly: Solo problemas
+    empty: Aún no hay nada registrado
+    copied: Registro copiado
+    share: Compartir
+    shareFailed: No se pudo compartir el registro
+    clearTitle: ¿Borrar el registro?
+    clearBody: Esto elimina todo lo registrado hasta ahora en este dispositivo.
+    watchLoading: Consultando tu reloj…
+    watchUnavailable: No se pudo contactar con tu reloj. Abre Jukebox en el reloj e inténtalo de nuevo.
+
+notifications:
+  title: Notificaciones
+  empty: No hay notificaciones nuevas.
+  failedToLoad: No se pudieron cargar las notificaciones.
+  dismissAll: Descartar todas
+  justNow: ahora mismo
+  dismissed: "Notificación descartada"
+  minutesAgo(int count): "hace ${count} min"
+  hoursAgo(int count): "hace ${count} h"
+  daysAgo(int count): "hace ${count} d"
+
+share:
+  title: Compartir con Jukebox
+  subscribe: "Suscribirse"
+  play: "Reproducir"
+  addToPlaylist: "Añadir a la lista de reproducción"
+
+sync:
+  offline: Sin conexión
+  syncing: Sincronizando cambios…
+  synced: "Todos los cambios guardados"
+  pendingChanges(int count): "${_plural(count, one: '1 cambio esperando a sincronizar', many: '${count} cambios esperando a sincronizar')}"
+  syncError: "No se pudieron sincronizar los cambios"
+  refusedNamed(String name, int status): "No se pudo guardar «${name}»: el servidor rechazó el cambio (${status})."
+  refusedOne(int status): "No se pudo guardar un cambio: el servidor lo rechazó (${status})."
+  refusedMany(int count, int status): "No se pudieron guardar ${count} cambios: el servidor los rechazó (${status})."
+  refusedNamedSaying(String name, String reason): "No se pudo guardar «${name}». El servidor respondió: ${reason}"
+  refusedOneSaying(String reason): "No se pudo guardar un cambio. El servidor respondió: ${reason}"
+  refusedManySaying(int count, String reason): "No se pudieron guardar ${count} cambios. El servidor respondió: ${reason}"
+  failedNamed(String name): "No se pudo guardar «${name}»: el servidor siguió fallando."
+  failedOne: "No se pudo guardar un cambio: el servidor siguió fallando."
+  failedMany(int count): "No se pudieron guardar ${count} cambios: el servidor siguió fallando."
+  retry: Reintentar
+wear:
+  signedInAs(String name): "Sesión iniciada como ${name}"
+  notSignedIn: Inicia sesión en tu teléfono
+  account: Cuenta
+  openOnPhone: Abrir en el teléfono
+  openedOnPhone: Mira tu teléfono
+  openOnPhoneFailed: No se pudo contactar con tu teléfono
+  queued(int count): "$count en espera"
+  setupTitle: Configurar Jukebox
+  setupBody: "Inicia sesión desde tu teléfono: aquí no hay que escribir nada."
+  setupNoLink: Sin conexión al teléfono
+  setupNoLinkBody: Este reloj no alcanza ningún teléfono. Jukebox necesita uno para iniciar sesión.
+  setupNoPhone: Conecta tu teléfono
+  setupNoPhoneBody: Acerca tu teléfono y deja esta pantalla abierta.
+  setupPhoneSignedOut: Inicia sesión primero en tu teléfono
+  setupPhoneSignedOutBody: Tu teléfono aún no ha iniciado sesión en Jukebox.
+  setupSyncing: "Cargando tu biblioteca"
+  setupSyncingBody: Casi está.
+  signOutPending(int count): "$count sin enviar"
+  signOutWait: Enviar primero
+  signOutSending: Enviando…
+  signOutAnyway: Cerrar sesión igualmente
+  signOutTitle: "¿Cerrar sesión?"
+  signOutBody: "Este reloj cerrará sesión. Tu teléfono seguirá con la sesión iniciada."
+  settings: Ajustes
+  refreshInterval: Actualizar
+  refreshOff: Desactivado
+  refreshSeconds(int count): "$count segundos"
+  refreshMinutes(int count): "$count minutos"
+  allSaved: Todo guardado
+  syncedAgo(String when): "sincronizado ${when}"
+  agoJustNow: ahora mismo
+  agoMinutes(int count): "hace $count min"
+  agoHours(int count): "hace $count h"
+  agoDays(int count): "hace $count d"
+  setUpAgain: Configurar de nuevo
+  sessionExpiredShort: Tu teléfono debe volver a iniciar sesión en este reloj.
+  needsConnection: Necesita conexión
+  needsWifi: El servidor necesita Wi-Fi
+  crown: Corona
+  crownScrollsList: Desplazar la lista
+  crownTurnsPages: Cambiar de página
+  qrSignIn: Iniciar sesión con QR
+  qrServer: Tu servidor
+  qrShowCode: Mostrar código
+  qrUnreachable: No se pudo contactar con ese servidor
+  qrExpired: El código ha caducado
+  qrNotSaved: "No se pudo guardar el inicio de sesión en este reloj"
+  qrStartOver: Empezar de nuevo
+  certUntrustedBody(String host): "${host} envía un certificado que este reloj no puede verificar. Confía en él solo si la huella es la que esperas."
+  certUntrustedShort: Servidor sin verificar
+  serverMovedShort: "Dirección del servidor cambiada"
+  trustCertificate: Confiar en el certificado
+  certTrust: Confiar
+  certUnreadable: No se pudo leer el certificado del servidor
+  notifications: Notificaciones
+  notificationsAllowed: Permitidas
+  notificationsBlocked: Bloqueadas
+  followPhone: Seguir al teléfono
+  accent: Color de acento
+  accentServer: Tu color de Nextcloud
+  accentApp: Color de Jukebox
+  home: Inicio
+  homeEmpty: Nada que mostrar
+
+watch:
+  title: Reloj
+  requestTitle(String name): "${name} quiere iniciar sesión"
+  requestBody(String account, String server): "Usará tu cuenta ${account} en ${server}."
+  requestWarning: "Permítelo solo si el reloj es tuyo. Tendrá el mismo acceso a tu cuenta que este teléfono."
+  allow: Permitir
+  deny: Denegar
+  transferring: Iniciando sesión en tu reloj
+  transferringBody: Deja esta pantalla abierta hasta que termine.
+  pairedSnack: Tu reloj ha iniciado sesión
+  pairFailedSnack: No se pudo contactar con tu reloj
+  waitingBody: Abre Jukebox en tu reloj y toca Abrir en el teléfono. La solicitud aparecerá aquí.
+  pairedBody: Tu reloj tiene sesión iniciada y se mantiene al día con este teléfono.
+  pairedStatus: Sesión iniciada
+  unnamedWatch: Tu reloj
+  unpair: Desvincular reloj
+  unpairSubtitle: Cerrar la sesión de este reloj y dejar de sincronizar con él
+  unpairTitle: "¿Desvincular este reloj?"
+  unpairBody: "El reloj cerrará sesión y olvidará tu cuenta. Puedes volver a configurarlo cuando quieras."

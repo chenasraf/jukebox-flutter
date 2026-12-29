@@ -1,0 +1,1794 @@
+// GENERATED FILE, do not edit!
+// ignore_for_file: annotate_overrides, non_constant_identifier_names, prefer_single_quotes, unused_element, unused_field, unnecessary_string_interpolations, unnecessary_brace_in_string_interps
+import 'package:i18n/i18n.dart' as i18n;
+import 'messages.i18n.dart';
+
+String get _languageCode => 'he';
+String _plural(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.plural(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _ordinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.ordinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _cardinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.cardinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+
+class MessagesHe extends Messages {
+  const MessagesHe();
+  String get locale => "he";
+  String get languageCode => "he";
+  CommonMessagesHe get common => CommonMessagesHe(this);
+  LoginMessagesHe get login => LoginMessagesHe(this);
+  HomeMessagesHe get home => HomeMessagesHe(this);
+  NavMessagesHe get nav => NavMessagesHe(this);
+  OnboardingMessagesHe get onboarding => OnboardingMessagesHe(this);
+  NotificationsIntroMessagesHe get notificationsIntro =>
+      NotificationsIntroMessagesHe(this);
+  AboutMessagesHe get about => AboutMessagesHe(this);
+  SettingsMessagesHe get settings => SettingsMessagesHe(this);
+  NotificationsMessagesHe get notifications => NotificationsMessagesHe(this);
+  ShareMessagesHe get share => ShareMessagesHe(this);
+  SyncMessagesHe get sync => SyncMessagesHe(this);
+  WearMessagesHe get wear => WearMessagesHe(this);
+  WatchMessagesHe get watch => WatchMessagesHe(this);
+}
+
+class CommonMessagesHe extends CommonMessages {
+  final MessagesHe _parent;
+  const CommonMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Jukebox"
+  /// ```
+  String get appTitle => """Jukebox""";
+
+  /// ```dart
+  /// "הוספה"
+  /// ```
+  String get add => """הוספה""";
+
+  /// ```dart
+  /// "ביטול"
+  /// ```
+  String get cancel => """ביטול""";
+
+  /// ```dart
+  /// "נסה שוב"
+  /// ```
+  String get retry => """נסה שוב""";
+
+  /// ```dart
+  /// "רענון"
+  /// ```
+  String get refresh => """רענון""";
+
+  /// ```dart
+  /// "התנתקות"
+  /// ```
+  String get logout => """התנתקות""";
+
+  /// ```dart
+  /// "העתק"
+  /// ```
+  String get copy => """העתק""";
+
+  /// ```dart
+  /// "הועתק"
+  /// ```
+  String get copied => """הועתק""";
+
+  /// ```dart
+  /// "סיום"
+  /// ```
+  String get closeDialog => """סיום""";
+
+  /// ```dart
+  /// "סגור"
+  /// ```
+  String get dismiss => """סגור""";
+
+  /// ```dart
+  /// "בחר הכל"
+  /// ```
+  String get selectAll => """בחר הכל""";
+
+  /// ```dart
+  /// "נקה בחירה"
+  /// ```
+  String get clearSelection => """נקה בחירה""";
+
+  /// ```dart
+  /// "חיפוש"
+  /// ```
+  String get search => """חיפוש""";
+
+  /// ```dart
+  /// "נקה"
+  /// ```
+  String get clear => """נקה""";
+
+  /// ```dart
+  /// "עוד"
+  /// ```
+  String get more => """עוד""";
+
+  /// ```dart
+  /// "מיון"
+  /// ```
+  String get sort => """מיון""";
+
+  /// ```dart
+  /// "אין לך הרשאה לבצע פעולה זו"
+  /// ```
+  String get permissionDenied => """אין לך הרשאה לבצע פעולה זו""";
+
+  /// ```dart
+  /// "ההתחברות פגה"
+  /// ```
+  String get sessionExpiredTitle => """ההתחברות פגה""";
+
+  /// ```dart
+  /// "השרת כבר לא מקבל את ההתחברות שלך. הנתונים שלך עדיין כאן, וכל שינוי ימתין עד שתתחבר מחדש."
+  /// ```
+  String get sessionExpiredBody =>
+      """השרת כבר לא מקבל את ההתחברות שלך. הנתונים שלך עדיין כאן, וכל שינוי ימתין עד שתתחבר מחדש.""";
+
+  /// ```dart
+  /// "התחברות מחדש"
+  /// ```
+  String get signInAgain => """התחברות מחדש""";
+
+  /// ```dart
+  /// "כתובת השרת השתנתה"
+  /// ```
+  String get serverMovedTitle => """כתובת השרת השתנתה""";
+
+  /// ```dart
+  /// "השרת שלך עונה עכשיו בכתובת ${address}. השינויים שלך ממתינים כאן עד שהאפליקציה תשתמש בכתובת החדשה."
+  /// ```
+  String serverMovedBody(String address) =>
+      """השרת שלך עונה עכשיו בכתובת ${address}. השינויים שלך ממתינים כאן עד שהאפליקציה תשתמש בכתובת החדשה.""";
+
+  /// ```dart
+  /// "השרת שלך מפנה שינויים לכתובת אחרת, ולכן אי אפשר לשמור אותם. הם ממתינים כאן עד להתחברות מחדש עם הכתובת הנוכחית של השרת."
+  /// ```
+  String get serverMovedUnknownBody =>
+      """השרת שלך מפנה שינויים לכתובת אחרת, ולכן אי אפשר לשמור אותם. הם ממתינים כאן עד להתחברות מחדש עם הכתובת הנוכחית של השרת.""";
+
+  /// ```dart
+  /// "שימוש בכתובת החדשה"
+  /// ```
+  String get useNewAddress => """שימוש בכתובת החדשה""";
+
+  /// ```dart
+  /// "בטל"
+  /// ```
+  String get undo => """בטל""";
+
+  /// ```dart
+  /// "הקלד לסינון..."
+  /// ```
+  String get searchHint => """הקלד לסינון...""";
+
+  /// ```dart
+  /// "נקה חיפוש"
+  /// ```
+  String get clearSearch => """נקה חיפוש""";
+}
+
+class LoginMessagesHe extends LoginMessages {
+  final MessagesHe _parent;
+  const LoginMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "התחבר לשרת ה-Nextcloud שלך"
+  /// ```
+  String get connectToNextcloud => """התחבר לשרת ה-Nextcloud שלך""";
+
+  /// ```dart
+  /// "כתובת השרת"
+  /// ```
+  String get serverUrl => """כתובת השרת""";
+
+  /// ```dart
+  /// "cloud.example.com"
+  /// ```
+  String get serverUrlHint => """cloud.example.com""";
+
+  /// ```dart
+  /// "התחבר"
+  /// ```
+  String get connect => """התחבר""";
+
+  /// ```dart
+  /// """
+  /// ממתין לאימות...
+  /// אנא השלם את ההתחברות בדפדפן.
+  /// """
+  /// ```
+  String get waitingForAuth => """ממתין לאימות...
+אנא השלם את ההתחברות בדפדפן.""";
+
+  /// ```dart
+  /// "לא ניתן להתחבר לשרת. אנא בדוק את הכתובת."
+  /// ```
+  String get couldNotConnect => """לא ניתן להתחבר לשרת. אנא בדוק את הכתובת.""";
+
+  /// ```dart
+  /// "ההתחברות נכשלה. אנא נסה שוב."
+  /// ```
+  String get loginFailed => """ההתחברות נכשלה. אנא נסה שוב.""";
+
+  /// ```dart
+  /// "הצג פרטים"
+  /// ```
+  String get seeDetails => """הצג פרטים""";
+
+  /// ```dart
+  /// "פרטי השגיאה"
+  /// ```
+  String get errorDetailsTitle => """פרטי השגיאה""";
+
+  /// ```dart
+  /// "תעודה לא מהימנה"
+  /// ```
+  String get untrustedCertTitle => """תעודה לא מהימנה""";
+
+  /// ```dart
+  /// "${host} משתמש בתעודה שהמכשיר שלך לא סומך עליה — בדרך כלל מפני שהיא חתומה עצמית. ודא שהטביעה הדיגיטלית תואמת לזו שמנהל השרת שלך נתן לך לפני שתאשר אותה."
+  /// ```
+  String untrustedCertBody(String host) =>
+      """${host} משתמש בתעודה שהמכשיר שלך לא סומך עליה — בדרך כלל מפני שהיא חתומה עצמית. ודא שהטביעה הדיגיטלית תואמת לזו שמנהל השרת שלך נתן לך לפני שתאשר אותה.""";
+
+  /// ```dart
+  /// "סמוך על התעודה הזו רק אם אתה מזהה את הטביעה הדיגיטלית. סמיכה על תעודה לא צפויה עלולה לאפשר לתוקף לקרוא את התעבורה שלך."
+  /// ```
+  String get untrustedCertWarning =>
+      """סמוך על התעודה הזו רק אם אתה מזהה את הטביעה הדיגיטלית. סמיכה על תעודה לא צפויה עלולה לאפשר לתוקף לקרוא את התעבורה שלך.""";
+
+  /// ```dart
+  /// "סמוך על התעודה"
+  /// ```
+  String get trustCertificate => """סמוך על התעודה""";
+
+  /// ```dart
+  /// "טביעה דיגיטלית SHA-256"
+  /// ```
+  String get certFingerprint => """טביעה דיגיטלית SHA-256""";
+
+  /// ```dart
+  /// "נושא"
+  /// ```
+  String get certSubject => """נושא""";
+
+  /// ```dart
+  /// "מנפיק"
+  /// ```
+  String get certIssuer => """מנפיק""";
+
+  /// ```dart
+  /// "בתוקף"
+  /// ```
+  String get certValidity => """בתוקף""";
+
+  /// ```dart
+  /// "התחברות באמצעות סיסמת יישום"
+  /// ```
+  String get useAppPassword => """התחברות באמצעות סיסמת יישום""";
+
+  /// ```dart
+  /// "התחברות באמצעות הדפדפן"
+  /// ```
+  String get useBrowserLogin => """התחברות באמצעות הדפדפן""";
+
+  /// ```dart
+  /// "שם משתמש"
+  /// ```
+  String get username => """שם משתמש""";
+
+  /// ```dart
+  /// "סיסמת יישום"
+  /// ```
+  String get appPassword => """סיסמת יישום""";
+
+  /// ```dart
+  /// "צרו סיסמת יישום ב‑Nextcloud תחת הגדרות → אבטחה → מכשירים והפעלות. השתמשו בזה אם התחברות הדפדפן לא נפתחת או שהשרת שלכם משתמש באישור בחתימה עצמית."
+  /// ```
+  String get appPasswordHelp =>
+      """צרו סיסמת יישום ב‑Nextcloud תחת הגדרות → אבטחה → מכשירים והפעלות. השתמשו בזה אם התחברות הדפדפן לא נפתחת או שהשרת שלכם משתמש באישור בחתימה עצמית.""";
+
+  /// ```dart
+  /// "אנא הזינו שם משתמש וסיסמת יישום."
+  /// ```
+  String get appPasswordMissing => """אנא הזינו שם משתמש וסיסמת יישום.""";
+
+  /// ```dart
+  /// "התחברות"
+  /// ```
+  String get signIn => """התחברות""";
+
+  /// ```dart
+  /// "לא ניתן להגיע לשרת. בדקו את הכתובת ואת חיבור הרשת או ה‑VPN שלכם."
+  /// ```
+  String get couldNotReachServer =>
+      """לא ניתן להגיע לשרת. בדקו את הכתובת ואת חיבור הרשת או ה‑VPN שלכם.""";
+
+  /// ```dart
+  /// "השרת לא הגיב בזמן. בדקו את חיבור הרשת או ה‑VPN שלכם ונסו שוב."
+  /// ```
+  String get connectionTimeout =>
+      """השרת לא הגיב בזמן. בדקו את חיבור הרשת או ה‑VPN שלכם ונסו שוב.""";
+
+  /// ```dart
+  /// "ההתחברות הצליחה, אבל המכשיר לא הצליח לשמור אותה. נקו את האחסון של Jukebox בהגדרות המכשיר והתחברו שוב."
+  /// ```
+  String get couldNotSaveSignIn =>
+      """ההתחברות הצליחה, אבל המכשיר לא הצליח לשמור אותה. נקו את האחסון של Jukebox בהגדרות המכשיר והתחברו שוב.""";
+
+  /// ```dart
+  /// "לא ניתן היה לקרוא את אישור השרת כדי לאמת אותו. ייתכן שהחיבור אינו יציב או שהשרת אינו זמין."
+  /// ```
+  String get certProbeFailed =>
+      """לא ניתן היה לקרוא את אישור השרת כדי לאמת אותו. ייתכן שהחיבור אינו יציב או שהשרת אינו זמין.""";
+}
+
+class HomeMessagesHe extends HomeMessages {
+  final MessagesHe _parent;
+  const HomeMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Jukebox לא מותקן"
+  /// ```
+  String get serverAppMissingTitle => """Jukebox לא מותקן""";
+
+  /// ```dart
+  /// "אפליקציה זו היא לקוח עבור אפליקציית Jukebox ב-Nextcloud. נראה ש-Jukebox עדיין לא מותקן בשרת שלך. בקש ממנהל המערכת להתקין אותו מחנות האפליקציות של Nextcloud, או התקן בעצמך אם יש לך הרשאות מנהל."
+  /// ```
+  String get serverAppMissingBody =>
+      """אפליקציה זו היא לקוח עבור אפליקציית Jukebox ב-Nextcloud. נראה ש-Jukebox עדיין לא מותקן בשרת שלך. בקש ממנהל המערכת להתקין אותו מחנות האפליקציות של Nextcloud, או התקן בעצמך אם יש לך הרשאות מנהל.""";
+
+  /// ```dart
+  /// "פתח אפליקציות Nextcloud"
+  /// ```
+  String get openAppStore => """פתח אפליקציות Nextcloud""";
+
+  /// ```dart
+  /// "למד עוד"
+  /// ```
+  String get learnMore => """למד עוד""";
+
+  /// ```dart
+  /// "ברוכים הבאים ל-Jukebox"
+  /// ```
+  String get emptyTitle => """ברוכים הבאים ל-Jukebox""";
+
+  /// ```dart
+  /// "המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud."
+  /// ```
+  String get emptyBody =>
+      """המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud.""";
+}
+
+class NavMessagesHe extends NavMessages {
+  final MessagesHe _parent;
+  const NavMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "בית"
+  /// ```
+  String get home => """בית""";
+}
+
+class OnboardingMessagesHe extends OnboardingMessages {
+  final MessagesHe _parent;
+  const OnboardingMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "הבא"
+  /// ```
+  String get next => """הבא""";
+
+  /// ```dart
+  /// "חזור"
+  /// ```
+  String get back => """חזור""";
+
+  /// ```dart
+  /// "דלג"
+  /// ```
+  String get skip => """דלג""";
+
+  /// ```dart
+  /// "שלב ${current} מתוך ${total}"
+  /// ```
+  String stepLabel(int current, int total) =>
+      """שלב ${current} מתוך ${total}""";
+
+  /// ```dart
+  /// "מה חדש"
+  /// ```
+  String get welcomeUpdateTitle => """מה חדש""";
+
+  /// ```dart
+  /// "* דורש את Jukebox ל-Nextcloud בגרסה ${version}+"
+  /// ```
+  String serverRequirementNote(String version) =>
+      """* דורש את Jukebox ל-Nextcloud בגרסה ${version}+""";
+  DevOnboardingMessagesHe get dev => DevOnboardingMessagesHe(this);
+}
+
+class DevOnboardingMessagesHe extends DevOnboardingMessages {
+  final OnboardingMessagesHe _parent;
+  const DevOnboardingMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "הפעל את כל התכונות"
+  /// ```
+  String get forceAllFeatures => """הפעל את כל התכונות""";
+}
+
+class NotificationsIntroMessagesHe extends NotificationsIntroMessages {
+  final MessagesHe _parent;
+  const NotificationsIntroMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "הישאר מעודכן"
+  /// ```
+  String get title => """הישאר מעודכן""";
+
+  /// ```dart
+  /// "Jukebox יכולה להודיע לך על פעילות בחשבון ה-Nextcloud שלך. ההתראות נשלפות משרת ה-Nextcloud שלך — שום דבר לא עובר דרך Google או צד שלישי."
+  /// ```
+  String get body =>
+      """Jukebox יכולה להודיע לך על פעילות בחשבון ה-Nextcloud שלך. ההתראות נשלפות משרת ה-Nextcloud שלך — שום דבר לא עובר דרך Google או צד שלישי.""";
+
+  /// ```dart
+  /// "התראות על פעילות"
+  /// ```
+  String get bullet1 => """התראות על פעילות""";
+
+  /// ```dart
+  /// "נשלפות ישירות מהשרת שלך"
+  /// ```
+  String get bullet2 => """נשלפות ישירות מהשרת שלך""";
+
+  /// ```dart
+  /// "עובד גם כשהאפליקציה סגורה"
+  /// ```
+  String get bullet3 => """עובד גם כשהאפליקציה סגורה""";
+
+  /// ```dart
+  /// "הפעל התראות"
+  /// ```
+  String get enableButton => """הפעל התראות""";
+
+  /// ```dart
+  /// "לא עכשיו"
+  /// ```
+  String get skipButton => """לא עכשיו""";
+
+  /// ```dart
+  /// "ההרשאה נדחתה"
+  /// ```
+  String get permissionDeniedTitle => """ההרשאה נדחתה""";
+
+  /// ```dart
+  /// "תוכל להפעיל התראות מאוחר יותר בהגדרות האפליקציה. אם המכשיר חוסם אותן, תצטרך לאשר אותן קודם בהגדרות המערכת."
+  /// ```
+  String get permissionDeniedBody =>
+      """תוכל להפעיל התראות מאוחר יותר בהגדרות האפליקציה. אם המכשיר חוסם אותן, תצטרך לאשר אותן קודם בהגדרות המערכת.""";
+
+  /// ```dart
+  /// "אישור"
+  /// ```
+  String get ok => """אישור""";
+}
+
+class AboutMessagesHe extends AboutMessages {
+  final MessagesHe _parent;
+  const AboutMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "אודות"
+  /// ```
+  String get title => """אודות""";
+
+  /// ```dart
+  /// "מפתח"
+  /// ```
+  String get developer => """מפתח""";
+
+  /// ```dart
+  /// "תיעוד"
+  /// ```
+  String get documentation => """תיעוד""";
+
+  /// ```dart
+  /// "מה חדש"
+  /// ```
+  String get whatsNew => """מה חדש""";
+
+  /// ```dart
+  /// "קוד מקור"
+  /// ```
+  String get repository => """קוד מקור""";
+
+  /// ```dart
+  /// "אפליקציית Nextcloud"
+  /// ```
+  String get nextcloudApp => """אפליקציית Nextcloud""";
+
+  /// ```dart
+  /// "מדיניות פרטיות"
+  /// ```
+  String get privacyPolicy => """מדיניות פרטיות""";
+
+  /// ```dart
+  /// "משוב ובעיות"
+  /// ```
+  String get feedback => """משוב ובעיות""";
+
+  /// ```dart
+  /// "שרת Nextcloud"
+  /// ```
+  String get serverVersion => """שרת Nextcloud""";
+
+  /// ```dart
+  /// "Jukebox בשרת"
+  /// ```
+  String get jukeboxServerVersion => """Jukebox בשרת""";
+
+  /// ```dart
+  /// "לא ידוע"
+  /// ```
+  String get versionUnknown => """לא ידוע""";
+
+  /// ```dart
+  /// "קנו לי קפה"
+  /// ```
+  String get buyMeACoffee => """קנו לי קפה""";
+}
+
+class SettingsMessagesHe extends SettingsMessages {
+  final MessagesHe _parent;
+  const SettingsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "הגדרות האפליקציה"
+  /// ```
+  String get title => """הגדרות האפליקציה""";
+
+  /// ```dart
+  /// "חיפוש בהגדרות"
+  /// ```
+  String get searchHint => """חיפוש בהגדרות""";
+
+  /// ```dart
+  /// "אין הגדרות שמתאימות לחיפוש."
+  /// ```
+  String get searchEmpty => """אין הגדרות שמתאימות לחיפוש.""";
+
+  /// ```dart
+  /// "כללי"
+  /// ```
+  String get generalSection => """כללי""";
+
+  /// ```dart
+  /// "שפה, ערכת נושא וצבעים"
+  /// ```
+  String get generalSectionBody => """שפה, ערכת נושא וצבעים""";
+
+  /// ```dart
+  /// "שפה"
+  /// ```
+  String get language => """שפה""";
+
+  /// ```dart
+  /// "ברירת מחדל (שפת המערכת)"
+  /// ```
+  String get systemLanguage => """ברירת מחדל (שפת המערכת)""";
+
+  /// ```dart
+  /// "ערכת נושא"
+  /// ```
+  String get theme => """ערכת נושא""";
+  ThemeNamesSettingsMessagesHe get themeNames =>
+      ThemeNamesSettingsMessagesHe(this);
+
+  /// ```dart
+  /// "שימוש בצבע ערכת הנושא של Nextcloud"
+  /// ```
+  String get useServerThemeColor => """שימוש בצבע ערכת הנושא של Nextcloud""";
+
+  /// ```dart
+  /// "צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה."
+  /// ```
+  String get useServerThemeColorBody =>
+      """צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה.""";
+
+  /// ```dart
+  /// "התראות"
+  /// ```
+  String get notificationsSection => """התראות""";
+
+  /// ```dart
+  /// "התראות וכל כמה זמן לבדוק פעילות"
+  /// ```
+  String get notificationsSectionBody => """התראות וכל כמה זמן לבדוק פעילות""";
+
+  /// ```dart
+  /// "הפעל התראות"
+  /// ```
+  String get enableNotifications => """הפעל התראות""";
+
+  /// ```dart
+  /// "הצגת התראות על פעילות בחשבון ה-Nextcloud שלך."
+  /// ```
+  String get enableNotificationsBody =>
+      """הצגת התראות על פעילות בחשבון ה-Nextcloud שלך.""";
+
+  /// ```dart
+  /// "בדוק פעילות חדשה"
+  /// ```
+  String get pollInterval => """בדוק פעילות חדשה""";
+
+  /// ```dart
+  /// "כל 15 דקות"
+  /// ```
+  String get pollInterval15m => """כל 15 דקות""";
+
+  /// ```dart
+  /// "כל 30 דקות"
+  /// ```
+  String get pollInterval30m => """כל 30 דקות""";
+
+  /// ```dart
+  /// "כל שעה"
+  /// ```
+  String get pollInterval1h => """כל שעה""";
+
+  /// ```dart
+  /// "כל שעתיים"
+  /// ```
+  String get pollInterval2h => """כל שעתיים""";
+
+  /// ```dart
+  /// "כל 6 שעות"
+  /// ```
+  String get pollInterval6h => """כל 6 שעות""";
+
+  /// ```dart
+  /// "הרשאת ההתראות נדחתה. הפעל אותה בהגדרות המערכת."
+  /// ```
+  String get permissionDenied =>
+      """הרשאת ההתראות נדחתה. הפעל אותה בהגדרות המערכת.""";
+
+  /// ```dart
+  /// "אופן קבלה"
+  /// ```
+  String get delivery => """אופן קבלה""";
+
+  /// ```dart
+  /// "בדיקות תקופתיות"
+  /// ```
+  String get deliveryPolling => """בדיקות תקופתיות""";
+
+  /// ```dart
+  /// "UnifiedPush"
+  /// ```
+  String get deliveryUnifiedPush => """UnifiedPush""";
+
+  /// ```dart
+  /// "Jukebox בודקת בשרת שלך פעילות חדשה לפי לוח זמנים."
+  /// ```
+  String get deliveryPollingBody =>
+      """Jukebox בודקת בשרת שלך פעילות חדשה לפי לוח זמנים.""";
+
+  /// ```dart
+  /// "מתחבר דרך ${distributor}…"
+  /// ```
+  String deliveryConnecting(String distributor) =>
+      """מתחבר דרך ${distributor}…""";
+
+  /// ```dart
+  /// "התראות מגיעות מיד דרך ${distributor}."
+  /// ```
+  String deliveryActive(String distributor) =>
+      """התראות מגיעות מיד דרך ${distributor}.""";
+
+  /// ```dart
+  /// "אין מפיץ UnifiedPush זמין. Jukebox תבדוק לפי לוח זמנים עד שיוגדר מפיץ."
+  /// ```
+  String get deliveryNoDistributor =>
+      """אין מפיץ UnifiedPush זמין. Jukebox תבדוק לפי לוח זמנים עד שיוגדר מפיץ.""";
+
+  /// ```dart
+  /// "השרת שלך לא תומך ב־web push. Jukebox תבדוק לפי לוח זמנים במקום."
+  /// ```
+  String get deliveryServerUnsupported =>
+      """השרת שלך לא תומך ב־web push. Jukebox תבדוק לפי לוח זמנים במקום.""";
+
+  /// ```dart
+  /// "ההרשמה להתראות push נכשלה. Jukebox תבדוק לפי לוח זמנים במקום."
+  /// ```
+  String get deliveryFailed =>
+      """ההרשמה להתראות push נכשלה. Jukebox תבדוק לפי לוח זמנים במקום.""";
+
+  /// ```dart
+  /// "התקנת מפיץ"
+  /// ```
+  String get noDistributorTitle => """התקנת מפיץ""";
+
+  /// ```dart
+  /// "UnifiedPush מעביר התראות דרך אפליקציית מפיץ נפרדת, כמו ntfy‏, NextPush או Sunup. יש להתקין אחת ולבחור שוב ב־UnifiedPush."
+  /// ```
+  String get noDistributorBody =>
+      """UnifiedPush מעביר התראות דרך אפליקציית מפיץ נפרדת, כמו ntfy‏, NextPush או Sunup. יש להתקין אחת ולבחור שוב ב־UnifiedPush.""";
+
+  /// ```dart
+  /// "בחירת מפיץ"
+  /// ```
+  String get chooseDistributor => """בחירת מפיץ""";
+
+  /// ```dart
+  /// "מידע נוסף"
+  /// ```
+  String get learnMore => """מידע נוסף""";
+
+  /// ```dart
+  /// "השרת שלך לא תומך ב־web push. נדרש Nextcloud 34 ומעלה, עם web push מופעל בהגדרות ניהול ← התראות."
+  /// ```
+  String get serverNoWebPush =>
+      """השרת שלך לא תומך ב־web push. נדרש Nextcloud 34 ומעלה, עם web push מופעל בהגדרות ניהול ← התראות.""";
+
+  /// ```dart
+  /// "זה לוקח יותר זמן מהרגיל. יש לוודא ש־${distributor} פועלת ומחוברת לשרת שלה."
+  /// ```
+  String connectingSlow(String distributor) =>
+      """זה לוקח יותר זמן מהרגיל. יש לוודא ש־${distributor} פועלת ומחוברת לשרת שלה.""";
+
+  /// ```dart
+  /// "התראות מיידיות פעילות."
+  /// ```
+  String get deliveryEnabled => """התראות מיידיות פעילות.""";
+
+  /// ```dart
+  /// "הגדרת UnifiedPush"
+  /// ```
+  String get pushSetup => """הגדרת UnifiedPush""";
+
+  /// ```dart
+  /// "מה נדרש להתראות מיידיות"
+  /// ```
+  String get pushSetupSubtitle => """מה נדרש להתראות מיידיות""";
+
+  /// ```dart
+  /// "יש להתקין אפליקציית מפיץ של UnifiedPush, כמו ntfy‏, NextPush או Sunup."
+  /// ```
+  String get pushSetupStep1 =>
+      """יש להתקין אפליקציית מפיץ של UnifiedPush, כמו ntfy‏, NextPush או Sunup.""";
+
+  /// ```dart
+  /// "השרת צריך Nextcloud 34 ומעלה, עם web push שמנהל המערכת אישר בהגדרות ניהול ← התראות."
+  /// ```
+  String get pushSetupStep2 =>
+      """השרת צריך Nextcloud 34 ומעלה, עם web push שמנהל המערכת אישר בהגדרות ניהול ← התראות.""";
+
+  /// ```dart
+  /// "יש לבחור UnifiedPush תחת אופן קבלה, ואז את המפיץ."
+  /// ```
+  String get pushSetupStep3 =>
+      """יש לבחור UnifiedPush תחת אופן קבלה, ואז את המפיץ.""";
+
+  /// ```dart
+  /// "Jukebox ממשיכה לבדוק לפי לוח זמנים עד שהשרת מאשר את המינוי."
+  /// ```
+  String get pushSetupNote =>
+      """Jukebox ממשיכה לבדוק לפי לוח זמנים עד שהשרת מאשר את המינוי.""";
+
+  /// ```dart
+  /// "חיבור שעון Wear OS והתחברות בו"
+  /// ```
+  String get watchSubtitle => """חיבור שעון Wear OS והתחברות בו""";
+  DiagnosticsSettingsMessagesHe get diagnostics =>
+      DiagnosticsSettingsMessagesHe(this);
+}
+
+class ThemeNamesSettingsMessagesHe extends ThemeNamesSettingsMessages {
+  final SettingsMessagesHe _parent;
+  const ThemeNamesSettingsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "ברירת מחדל (המערכת)"
+  /// ```
+  String get system => """ברירת מחדל (המערכת)""";
+
+  /// ```dart
+  /// "בהיר"
+  /// ```
+  String get light => """בהיר""";
+
+  /// ```dart
+  /// "כהה"
+  /// ```
+  String get dark => """כהה""";
+}
+
+class DiagnosticsSettingsMessagesHe extends DiagnosticsSettingsMessages {
+  final SettingsMessagesHe _parent;
+  const DiagnosticsSettingsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "יומני אבחון"
+  /// ```
+  String get title => """יומני אבחון""";
+
+  /// ```dart
+  /// "צפייה ושיתוף של יומן אנונימי לדיווח על תקלות"
+  /// ```
+  String get subtitle => """צפייה ושיתוף של יומן אנונימי לדיווח על תקלות""";
+
+  /// ```dart
+  /// "Jukebox שומרת במכשיר הזה יומן קצר של הבקשות, הסנכרונים והשגיאות שלה. כתובות שרת, שמות משתמש, סיסמאות ואסימונים מוסתרים, ותוכן הספרייה שלך לעולם לא נרשם. אפשר לשתף אותו כשמדווחים על בעיה."
+  /// ```
+  String get body =>
+      """Jukebox שומרת במכשיר הזה יומן קצר של הבקשות, הסנכרונים והשגיאות שלה. כתובות שרת, שמות משתמש, סיסמאות ואסימונים מוסתרים, ותוכן הספרייה שלך לעולם לא נרשם. אפשר לשתף אותו כשמדווחים על בעיה.""";
+
+  /// ```dart
+  /// "המכשיר הזה"
+  /// ```
+  String get thisDevice => """המכשיר הזה""";
+
+  /// ```dart
+  /// "שעון"
+  /// ```
+  String get watch => """שעון""";
+
+  /// ```dart
+  /// "בעיות בלבד"
+  /// ```
+  String get problemsOnly => """בעיות בלבד""";
+
+  /// ```dart
+  /// "עדיין לא נרשם דבר"
+  /// ```
+  String get empty => """עדיין לא נרשם דבר""";
+
+  /// ```dart
+  /// "היומן הועתק"
+  /// ```
+  String get copied => """היומן הועתק""";
+
+  /// ```dart
+  /// "שיתוף"
+  /// ```
+  String get share => """שיתוף""";
+
+  /// ```dart
+  /// "לא ניתן היה לשתף את היומן"
+  /// ```
+  String get shareFailed => """לא ניתן היה לשתף את היומן""";
+
+  /// ```dart
+  /// "לנקות את היומן?"
+  /// ```
+  String get clearTitle => """לנקות את היומן?""";
+
+  /// ```dart
+  /// "פעולה זו מוחקת את כל מה שנרשם במכשיר הזה עד עכשיו."
+  /// ```
+  String get clearBody =>
+      """פעולה זו מוחקת את כל מה שנרשם במכשיר הזה עד עכשיו.""";
+
+  /// ```dart
+  /// "פונה לשעון…"
+  /// ```
+  String get watchLoading => """פונה לשעון…""";
+
+  /// ```dart
+  /// "לא ניתן היה להתחבר לשעון. יש לפתוח את Jukebox בשעון ולנסות שוב."
+  /// ```
+  String get watchUnavailable =>
+      """לא ניתן היה להתחבר לשעון. יש לפתוח את Jukebox בשעון ולנסות שוב.""";
+}
+
+class NotificationsMessagesHe extends NotificationsMessages {
+  final MessagesHe _parent;
+  const NotificationsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "התראות"
+  /// ```
+  String get title => """התראות""";
+
+  /// ```dart
+  /// "אין התראות חדשות."
+  /// ```
+  String get empty => """אין התראות חדשות.""";
+
+  /// ```dart
+  /// "טעינת ההתראות נכשלה."
+  /// ```
+  String get failedToLoad => """טעינת ההתראות נכשלה.""";
+
+  /// ```dart
+  /// "סגור הכל"
+  /// ```
+  String get dismissAll => """סגור הכל""";
+
+  /// ```dart
+  /// "הרגע"
+  /// ```
+  String get justNow => """הרגע""";
+
+  /// ```dart
+  /// "ההתראה נדחתה"
+  /// ```
+  String get dismissed => """ההתראה נדחתה""";
+
+  /// ```dart
+  /// "לפני ${count} ד׳"
+  /// ```
+  String minutesAgo(int count) => """לפני ${count} ד׳""";
+
+  /// ```dart
+  /// "לפני ${count} שע׳"
+  /// ```
+  String hoursAgo(int count) => """לפני ${count} שע׳""";
+
+  /// ```dart
+  /// "לפני ${count} י׳"
+  /// ```
+  String daysAgo(int count) => """לפני ${count} י׳""";
+}
+
+class ShareMessagesHe extends ShareMessages {
+  final MessagesHe _parent;
+  const ShareMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "שיתוף ל-Jukebox"
+  /// ```
+  String get title => """שיתוף ל-Jukebox""";
+
+  /// ```dart
+  /// "הרשמה"
+  /// ```
+  String get subscribe => """הרשמה""";
+
+  /// ```dart
+  /// "הפעלה"
+  /// ```
+  String get play => """הפעלה""";
+
+  /// ```dart
+  /// "הוספה לרשימת השמעה"
+  /// ```
+  String get addToPlaylist => """הוספה לרשימת השמעה""";
+}
+
+class SyncMessagesHe extends SyncMessages {
+  final MessagesHe _parent;
+  const SyncMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "לא מקוון"
+  /// ```
+  String get offline => """לא מקוון""";
+
+  /// ```dart
+  /// "מסנכרן שינויים…"
+  /// ```
+  String get syncing => """מסנכרן שינויים…""";
+
+  /// ```dart
+  /// "כל השינויים נשמרו"
+  /// ```
+  String get synced => """כל השינויים נשמרו""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'שינוי אחד ממתין לסנכרון', two: '2 שינויים ממתינים לסנכרון', many: '${count} שינויים ממתינים לסנכרון')}"
+  /// ```
+  String pendingChanges(int count) =>
+      """${_plural(count, one: 'שינוי אחד ממתין לסנכרון', two: '2 שינויים ממתינים לסנכרון', many: '${count} שינויים ממתינים לסנכרון')}""";
+
+  /// ```dart
+  /// "לא ניתן היה לסנכרן את השינויים"
+  /// ```
+  String get syncError => """לא ניתן היה לסנכרן את השינויים""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור את „${name}”: השרת דחה את השינוי (${status})."
+  /// ```
+  String refusedNamed(String name, int status) =>
+      """לא ניתן היה לשמור את „${name}”: השרת דחה את השינוי (${status}).""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור שינוי: השרת דחה אותו (${status})."
+  /// ```
+  String refusedOne(int status) =>
+      """לא ניתן היה לשמור שינוי: השרת דחה אותו (${status}).""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור ${count} שינויים: השרת דחה אותם (${status})."
+  /// ```
+  String refusedMany(int count, int status) =>
+      """לא ניתן היה לשמור ${count} שינויים: השרת דחה אותם (${status}).""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור את „${name}”. השרת השיב: ${reason}"
+  /// ```
+  String refusedNamedSaying(String name, String reason) =>
+      """לא ניתן היה לשמור את „${name}”. השרת השיב: ${reason}""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור שינוי. השרת השיב: ${reason}"
+  /// ```
+  String refusedOneSaying(String reason) =>
+      """לא ניתן היה לשמור שינוי. השרת השיב: ${reason}""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור ${count} שינויים. השרת השיב: ${reason}"
+  /// ```
+  String refusedManySaying(int count, String reason) =>
+      """לא ניתן היה לשמור ${count} שינויים. השרת השיב: ${reason}""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור את „${name}”: השרת נכשל שוב ושוב."
+  /// ```
+  String failedNamed(String name) =>
+      """לא ניתן היה לשמור את „${name}”: השרת נכשל שוב ושוב.""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור שינוי: השרת נכשל שוב ושוב."
+  /// ```
+  String get failedOne => """לא ניתן היה לשמור שינוי: השרת נכשל שוב ושוב.""";
+
+  /// ```dart
+  /// "לא ניתן היה לשמור ${count} שינויים: השרת נכשל שוב ושוב."
+  /// ```
+  String failedMany(int count) =>
+      """לא ניתן היה לשמור ${count} שינויים: השרת נכשל שוב ושוב.""";
+
+  /// ```dart
+  /// "נסה שוב"
+  /// ```
+  String get retry => """נסה שוב""";
+}
+
+class WearMessagesHe extends WearMessages {
+  final MessagesHe _parent;
+  const WearMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "מחובר בתור ${name}"
+  /// ```
+  String signedInAs(String name) => """מחובר בתור ${name}""";
+
+  /// ```dart
+  /// "היכנס מהטלפון שלך"
+  /// ```
+  String get notSignedIn => """היכנס מהטלפון שלך""";
+
+  /// ```dart
+  /// "חשבון"
+  /// ```
+  String get account => """חשבון""";
+
+  /// ```dart
+  /// "פתיחה בטלפון"
+  /// ```
+  String get openOnPhone => """פתיחה בטלפון""";
+
+  /// ```dart
+  /// "בדוק את הטלפון שלך"
+  /// ```
+  String get openedOnPhone => """בדוק את הטלפון שלך""";
+
+  /// ```dart
+  /// "לא הצלחנו להגיע לטלפון שלך"
+  /// ```
+  String get openOnPhoneFailed => """לא הצלחנו להגיע לטלפון שלך""";
+
+  /// ```dart
+  /// "$count ממתינים"
+  /// ```
+  String queued(int count) => """$count ממתינים""";
+
+  /// ```dart
+  /// "הגדרת Jukebox"
+  /// ```
+  String get setupTitle => """הגדרת Jukebox""";
+
+  /// ```dart
+  /// "ההתחברות נעשית מהטלפון — אין מה להקליד כאן."
+  /// ```
+  String get setupBody => """ההתחברות נעשית מהטלפון — אין מה להקליד כאן.""";
+
+  /// ```dart
+  /// "אין חיבור לטלפון"
+  /// ```
+  String get setupNoLink => """אין חיבור לטלפון""";
+
+  /// ```dart
+  /// "השעון הזה לא מצליח להגיע לטלפון. Jukebox זקוק לאחד כדי להתחבר."
+  /// ```
+  String get setupNoLinkBody =>
+      """השעון הזה לא מצליח להגיע לטלפון. Jukebox זקוק לאחד כדי להתחבר.""";
+
+  /// ```dart
+  /// "חבר את הטלפון שלך"
+  /// ```
+  String get setupNoPhone => """חבר את הטלפון שלך""";
+
+  /// ```dart
+  /// "קרב את הטלפון והשאר את המסך הזה פתוח."
+  /// ```
+  String get setupNoPhoneBody => """קרב את הטלפון והשאר את המסך הזה פתוח.""";
+
+  /// ```dart
+  /// "היכנס קודם מהטלפון שלך"
+  /// ```
+  String get setupPhoneSignedOut => """היכנס קודם מהטלפון שלך""";
+
+  /// ```dart
+  /// "הטלפון שלך עדיין לא מחובר ל-Jukebox."
+  /// ```
+  String get setupPhoneSignedOutBody =>
+      """הטלפון שלך עדיין לא מחובר ל-Jukebox.""";
+
+  /// ```dart
+  /// "מביאים את הספרייה שלך"
+  /// ```
+  String get setupSyncing => """מביאים את הספרייה שלך""";
+
+  /// ```dart
+  /// "כמעט מוכן."
+  /// ```
+  String get setupSyncingBody => """כמעט מוכן.""";
+
+  /// ```dart
+  /// "$count עדיין לא נשלחו"
+  /// ```
+  String signOutPending(int count) => """$count עדיין לא נשלחו""";
+
+  /// ```dart
+  /// "לשלוח קודם"
+  /// ```
+  String get signOutWait => """לשלוח קודם""";
+
+  /// ```dart
+  /// "שולח…"
+  /// ```
+  String get signOutSending => """שולח…""";
+
+  /// ```dart
+  /// "להתנתק בכל זאת"
+  /// ```
+  String get signOutAnyway => """להתנתק בכל זאת""";
+
+  /// ```dart
+  /// "להתנתק?"
+  /// ```
+  String get signOutTitle => """להתנתק?""";
+
+  /// ```dart
+  /// "השעון יתנתק. הטלפון שלך יישאר מחובר."
+  /// ```
+  String get signOutBody => """השעון יתנתק. הטלפון שלך יישאר מחובר.""";
+
+  /// ```dart
+  /// "הגדרות"
+  /// ```
+  String get settings => """הגדרות""";
+
+  /// ```dart
+  /// "רענון"
+  /// ```
+  String get refreshInterval => """רענון""";
+
+  /// ```dart
+  /// "כבוי"
+  /// ```
+  String get refreshOff => """כבוי""";
+
+  /// ```dart
+  /// "$count שניות"
+  /// ```
+  String refreshSeconds(int count) => """$count שניות""";
+
+  /// ```dart
+  /// "$count דקות"
+  /// ```
+  String refreshMinutes(int count) => """$count דקות""";
+
+  /// ```dart
+  /// "הכול נשמר"
+  /// ```
+  String get allSaved => """הכול נשמר""";
+
+  /// ```dart
+  /// "סונכרן ${when}"
+  /// ```
+  String syncedAgo(String when) => """סונכרן ${when}""";
+
+  /// ```dart
+  /// "ממש עכשיו"
+  /// ```
+  String get agoJustNow => """ממש עכשיו""";
+
+  /// ```dart
+  /// "לפני $count דק׳"
+  /// ```
+  String agoMinutes(int count) => """לפני $count דק׳""";
+
+  /// ```dart
+  /// "לפני $count ש׳"
+  /// ```
+  String agoHours(int count) => """לפני $count ש׳""";
+
+  /// ```dart
+  /// "לפני $count י׳"
+  /// ```
+  String agoDays(int count) => """לפני $count י׳""";
+
+  /// ```dart
+  /// "הגדרה מחדש"
+  /// ```
+  String get setUpAgain => """הגדרה מחדש""";
+
+  /// ```dart
+  /// "הטלפון שלך צריך לחבר את השעון מחדש."
+  /// ```
+  String get sessionExpiredShort => """הטלפון שלך צריך לחבר את השעון מחדש.""";
+
+  /// ```dart
+  /// "צריך חיבור"
+  /// ```
+  String get needsConnection => """צריך חיבור""";
+
+  /// ```dart
+  /// "השרת צריך Wi-Fi"
+  /// ```
+  String get needsWifi => """השרת צריך Wi-Fi""";
+
+  /// ```dart
+  /// "כתר"
+  /// ```
+  String get crown => """כתר""";
+
+  /// ```dart
+  /// "גלילה ברשימה"
+  /// ```
+  String get crownScrollsList => """גלילה ברשימה""";
+
+  /// ```dart
+  /// "מעבר בין דפים"
+  /// ```
+  String get crownTurnsPages => """מעבר בין דפים""";
+
+  /// ```dart
+  /// "כניסה עם QR"
+  /// ```
+  String get qrSignIn => """כניסה עם QR""";
+
+  /// ```dart
+  /// "השרת שלך"
+  /// ```
+  String get qrServer => """השרת שלך""";
+
+  /// ```dart
+  /// "הצגת הקוד"
+  /// ```
+  String get qrShowCode => """הצגת הקוד""";
+
+  /// ```dart
+  /// "לא הצלחנו להגיע לשרת הזה"
+  /// ```
+  String get qrUnreachable => """לא הצלחנו להגיע לשרת הזה""";
+
+  /// ```dart
+  /// "הקוד פג"
+  /// ```
+  String get qrExpired => """הקוד פג""";
+
+  /// ```dart
+  /// "לא ניתן לשמור את ההתחברות בשעון הזה"
+  /// ```
+  String get qrNotSaved => """לא ניתן לשמור את ההתחברות בשעון הזה""";
+
+  /// ```dart
+  /// "להתחיל מחדש"
+  /// ```
+  String get qrStartOver => """להתחיל מחדש""";
+
+  /// ```dart
+  /// "‏${host} שלח אישור שהשעון הזה לא יכול לאמת. תנו בו אמון רק אם טביעת האצבע היא זו שציפיתם לה."
+  /// ```
+  String certUntrustedBody(String host) =>
+      """‏${host} שלח אישור שהשעון הזה לא יכול לאמת. תנו בו אמון רק אם טביעת האצבע היא זו שציפיתם לה.""";
+
+  /// ```dart
+  /// "השרת לא מאומת"
+  /// ```
+  String get certUntrustedShort => """השרת לא מאומת""";
+
+  /// ```dart
+  /// "כתובת השרת השתנתה"
+  /// ```
+  String get serverMovedShort => """כתובת השרת השתנתה""";
+
+  /// ```dart
+  /// "לתת אמון באישור"
+  /// ```
+  String get trustCertificate => """לתת אמון באישור""";
+
+  /// ```dart
+  /// "לתת אמון"
+  /// ```
+  String get certTrust => """לתת אמון""";
+
+  /// ```dart
+  /// "לא הצלחנו לקרוא את האישור של השרת"
+  /// ```
+  String get certUnreadable => """לא הצלחנו לקרוא את האישור של השרת""";
+
+  /// ```dart
+  /// "התראות"
+  /// ```
+  String get notifications => """התראות""";
+
+  /// ```dart
+  /// "מותרות"
+  /// ```
+  String get notificationsAllowed => """מותרות""";
+
+  /// ```dart
+  /// "חסומות"
+  /// ```
+  String get notificationsBlocked => """חסומות""";
+
+  /// ```dart
+  /// "לפי הטלפון"
+  /// ```
+  String get followPhone => """לפי הטלפון""";
+
+  /// ```dart
+  /// "צבע הדגשה"
+  /// ```
+  String get accent => """צבע הדגשה""";
+
+  /// ```dart
+  /// "צבע ה־Nextcloud שלך"
+  /// ```
+  String get accentServer => """צבע ה־Nextcloud שלך""";
+
+  /// ```dart
+  /// "צבע Jukebox"
+  /// ```
+  String get accentApp => """צבע Jukebox""";
+
+  /// ```dart
+  /// "בית"
+  /// ```
+  String get home => """בית""";
+
+  /// ```dart
+  /// "אין מה להציג"
+  /// ```
+  String get homeEmpty => """אין מה להציג""";
+}
+
+class WatchMessagesHe extends WatchMessages {
+  final MessagesHe _parent;
+  const WatchMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "שעון"
+  /// ```
+  String get title => """שעון""";
+
+  /// ```dart
+  /// "${name} מבקש להתחבר"
+  /// ```
+  String requestTitle(String name) => """${name} מבקש להתחבר""";
+
+  /// ```dart
+  /// "הוא ישתמש בחשבון ${account} בשרת ${server}."
+  /// ```
+  String requestBody(String account, String server) =>
+      """הוא ישתמש בחשבון ${account} בשרת ${server}.""";
+
+  /// ```dart
+  /// "יש לאשר רק אם השעון שלך. הוא יקבל לחשבון שלך את אותה גישה שיש לטלפון הזה."
+  /// ```
+  String get requestWarning =>
+      """יש לאשר רק אם השעון שלך. הוא יקבל לחשבון שלך את אותה גישה שיש לטלפון הזה.""";
+
+  /// ```dart
+  /// "אישור"
+  /// ```
+  String get allow => """אישור""";
+
+  /// ```dart
+  /// "דחייה"
+  /// ```
+  String get deny => """דחייה""";
+
+  /// ```dart
+  /// "מחברים את השעון שלך"
+  /// ```
+  String get transferring => """מחברים את השעון שלך""";
+
+  /// ```dart
+  /// "השאר את המסך הזה פתוח עד שיסתיים."
+  /// ```
+  String get transferringBody => """השאר את המסך הזה פתוח עד שיסתיים.""";
+
+  /// ```dart
+  /// "השעון שלך מחובר"
+  /// ```
+  String get pairedSnack => """השעון שלך מחובר""";
+
+  /// ```dart
+  /// "לא הצלחנו להגיע לשעון שלך"
+  /// ```
+  String get pairFailedSnack => """לא הצלחנו להגיע לשעון שלך""";
+
+  /// ```dart
+  /// "פתח את Jukebox בשעון והקש על ״פתיחה בטלפון״. הבקשה תופיע כאן."
+  /// ```
+  String get waitingBody =>
+      """פתח את Jukebox בשעון והקש על ״פתיחה בטלפון״. הבקשה תופיע כאן.""";
+
+  /// ```dart
+  /// "השעון שלך מחובר ונשאר מסונכרן עם הטלפון הזה."
+  /// ```
+  String get pairedBody => """השעון שלך מחובר ונשאר מסונכרן עם הטלפון הזה.""";
+
+  /// ```dart
+  /// "מחובר"
+  /// ```
+  String get pairedStatus => """מחובר""";
+
+  /// ```dart
+  /// "השעון שלך"
+  /// ```
+  String get unnamedWatch => """השעון שלך""";
+
+  /// ```dart
+  /// "ניתוק השעון"
+  /// ```
+  String get unpair => """ניתוק השעון""";
+
+  /// ```dart
+  /// "ניתוק השעון הזה והפסקת הסנכרון אליו"
+  /// ```
+  String get unpairSubtitle => """ניתוק השעון הזה והפסקת הסנכרון אליו""";
+
+  /// ```dart
+  /// "לנתק את השעון הזה?"
+  /// ```
+  String get unpairTitle => """לנתק את השעון הזה?""";
+
+  /// ```dart
+  /// "השעון יתנתק וישכח את החשבון שלך. אפשר להגדיר אותו מחדש בכל עת."
+  /// ```
+  String get unpairBody =>
+      """השעון יתנתק וישכח את החשבון שלך. אפשר להגדיר אותו מחדש בכל עת.""";
+}
+
+Map<String, String> get messagesHeMap => {
+  """common.appTitle""": """Jukebox""",
+  """common.add""": """הוספה""",
+  """common.cancel""": """ביטול""",
+  """common.retry""": """נסה שוב""",
+  """common.refresh""": """רענון""",
+  """common.logout""": """התנתקות""",
+  """common.copy""": """העתק""",
+  """common.copied""": """הועתק""",
+  """common.closeDialog""": """סיום""",
+  """common.dismiss""": """סגור""",
+  """common.selectAll""": """בחר הכל""",
+  """common.clearSelection""": """נקה בחירה""",
+  """common.search""": """חיפוש""",
+  """common.clear""": """נקה""",
+  """common.more""": """עוד""",
+  """common.sort""": """מיון""",
+  """common.permissionDenied""": """אין לך הרשאה לבצע פעולה זו""",
+  """common.sessionExpiredTitle""": """ההתחברות פגה""",
+  """common.sessionExpiredBody""":
+      """השרת כבר לא מקבל את ההתחברות שלך. הנתונים שלך עדיין כאן, וכל שינוי ימתין עד שתתחבר מחדש.""",
+  """common.signInAgain""": """התחברות מחדש""",
+  """common.serverMovedTitle""": """כתובת השרת השתנתה""",
+  """common.serverMovedUnknownBody""":
+      """השרת שלך מפנה שינויים לכתובת אחרת, ולכן אי אפשר לשמור אותם. הם ממתינים כאן עד להתחברות מחדש עם הכתובת הנוכחית של השרת.""",
+  """common.useNewAddress""": """שימוש בכתובת החדשה""",
+  """common.undo""": """בטל""",
+  """common.searchHint""": """הקלד לסינון...""",
+  """common.clearSearch""": """נקה חיפוש""",
+  """login.connectToNextcloud""": """התחבר לשרת ה-Nextcloud שלך""",
+  """login.serverUrl""": """כתובת השרת""",
+  """login.serverUrlHint""": """cloud.example.com""",
+  """login.connect""": """התחבר""",
+  """login.waitingForAuth""": """ממתין לאימות...
+אנא השלם את ההתחברות בדפדפן.""",
+  """login.couldNotConnect""": """לא ניתן להתחבר לשרת. אנא בדוק את הכתובת.""",
+  """login.loginFailed""": """ההתחברות נכשלה. אנא נסה שוב.""",
+  """login.seeDetails""": """הצג פרטים""",
+  """login.errorDetailsTitle""": """פרטי השגיאה""",
+  """login.untrustedCertTitle""": """תעודה לא מהימנה""",
+  """login.untrustedCertWarning""":
+      """סמוך על התעודה הזו רק אם אתה מזהה את הטביעה הדיגיטלית. סמיכה על תעודה לא צפויה עלולה לאפשר לתוקף לקרוא את התעבורה שלך.""",
+  """login.trustCertificate""": """סמוך על התעודה""",
+  """login.certFingerprint""": """טביעה דיגיטלית SHA-256""",
+  """login.certSubject""": """נושא""",
+  """login.certIssuer""": """מנפיק""",
+  """login.certValidity""": """בתוקף""",
+  """login.useAppPassword""": """התחברות באמצעות סיסמת יישום""",
+  """login.useBrowserLogin""": """התחברות באמצעות הדפדפן""",
+  """login.username""": """שם משתמש""",
+  """login.appPassword""": """סיסמת יישום""",
+  """login.appPasswordHelp""":
+      """צרו סיסמת יישום ב‑Nextcloud תחת הגדרות → אבטחה → מכשירים והפעלות. השתמשו בזה אם התחברות הדפדפן לא נפתחת או שהשרת שלכם משתמש באישור בחתימה עצמית.""",
+  """login.appPasswordMissing""": """אנא הזינו שם משתמש וסיסמת יישום.""",
+  """login.signIn""": """התחברות""",
+  """login.couldNotReachServer""":
+      """לא ניתן להגיע לשרת. בדקו את הכתובת ואת חיבור הרשת או ה‑VPN שלכם.""",
+  """login.connectionTimeout""":
+      """השרת לא הגיב בזמן. בדקו את חיבור הרשת או ה‑VPN שלכם ונסו שוב.""",
+  """login.couldNotSaveSignIn""":
+      """ההתחברות הצליחה, אבל המכשיר לא הצליח לשמור אותה. נקו את האחסון של Jukebox בהגדרות המכשיר והתחברו שוב.""",
+  """login.certProbeFailed""":
+      """לא ניתן היה לקרוא את אישור השרת כדי לאמת אותו. ייתכן שהחיבור אינו יציב או שהשרת אינו זמין.""",
+  """home.serverAppMissingTitle""": """Jukebox לא מותקן""",
+  """home.serverAppMissingBody""":
+      """אפליקציה זו היא לקוח עבור אפליקציית Jukebox ב-Nextcloud. נראה ש-Jukebox עדיין לא מותקן בשרת שלך. בקש ממנהל המערכת להתקין אותו מחנות האפליקציות של Nextcloud, או התקן בעצמך אם יש לך הרשאות מנהל.""",
+  """home.openAppStore""": """פתח אפליקציות Nextcloud""",
+  """home.learnMore""": """למד עוד""",
+  """home.emptyTitle""": """ברוכים הבאים ל-Jukebox""",
+  """home.emptyBody""":
+      """המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud.""",
+  """nav.home""": """בית""",
+  """onboarding.next""": """הבא""",
+  """onboarding.back""": """חזור""",
+  """onboarding.skip""": """דלג""",
+  """onboarding.welcomeUpdateTitle""": """מה חדש""",
+  """onboarding.dev.forceAllFeatures""": """הפעל את כל התכונות""",
+  """notificationsIntro.title""": """הישאר מעודכן""",
+  """notificationsIntro.body""":
+      """Jukebox יכולה להודיע לך על פעילות בחשבון ה-Nextcloud שלך. ההתראות נשלפות משרת ה-Nextcloud שלך — שום דבר לא עובר דרך Google או צד שלישי.""",
+  """notificationsIntro.bullet1""": """התראות על פעילות""",
+  """notificationsIntro.bullet2""": """נשלפות ישירות מהשרת שלך""",
+  """notificationsIntro.bullet3""": """עובד גם כשהאפליקציה סגורה""",
+  """notificationsIntro.enableButton""": """הפעל התראות""",
+  """notificationsIntro.skipButton""": """לא עכשיו""",
+  """notificationsIntro.permissionDeniedTitle""": """ההרשאה נדחתה""",
+  """notificationsIntro.permissionDeniedBody""":
+      """תוכל להפעיל התראות מאוחר יותר בהגדרות האפליקציה. אם המכשיר חוסם אותן, תצטרך לאשר אותן קודם בהגדרות המערכת.""",
+  """notificationsIntro.ok""": """אישור""",
+  """about.title""": """אודות""",
+  """about.developer""": """מפתח""",
+  """about.documentation""": """תיעוד""",
+  """about.whatsNew""": """מה חדש""",
+  """about.repository""": """קוד מקור""",
+  """about.nextcloudApp""": """אפליקציית Nextcloud""",
+  """about.privacyPolicy""": """מדיניות פרטיות""",
+  """about.feedback""": """משוב ובעיות""",
+  """about.serverVersion""": """שרת Nextcloud""",
+  """about.jukeboxServerVersion""": """Jukebox בשרת""",
+  """about.versionUnknown""": """לא ידוע""",
+  """about.buyMeACoffee""": """קנו לי קפה""",
+  """settings.title""": """הגדרות האפליקציה""",
+  """settings.searchHint""": """חיפוש בהגדרות""",
+  """settings.searchEmpty""": """אין הגדרות שמתאימות לחיפוש.""",
+  """settings.generalSection""": """כללי""",
+  """settings.generalSectionBody""": """שפה, ערכת נושא וצבעים""",
+  """settings.language""": """שפה""",
+  """settings.systemLanguage""": """ברירת מחדל (שפת המערכת)""",
+  """settings.theme""": """ערכת נושא""",
+  """settings.themeNames.system""": """ברירת מחדל (המערכת)""",
+  """settings.themeNames.light""": """בהיר""",
+  """settings.themeNames.dark""": """כהה""",
+  """settings.useServerThemeColor""": """שימוש בצבע ערכת הנושא של Nextcloud""",
+  """settings.useServerThemeColorBody""":
+      """צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה.""",
+  """settings.notificationsSection""": """התראות""",
+  """settings.notificationsSectionBody""":
+      """התראות וכל כמה זמן לבדוק פעילות""",
+  """settings.enableNotifications""": """הפעל התראות""",
+  """settings.enableNotificationsBody""":
+      """הצגת התראות על פעילות בחשבון ה-Nextcloud שלך.""",
+  """settings.pollInterval""": """בדוק פעילות חדשה""",
+  """settings.pollInterval15m""": """כל 15 דקות""",
+  """settings.pollInterval30m""": """כל 30 דקות""",
+  """settings.pollInterval1h""": """כל שעה""",
+  """settings.pollInterval2h""": """כל שעתיים""",
+  """settings.pollInterval6h""": """כל 6 שעות""",
+  """settings.permissionDenied""":
+      """הרשאת ההתראות נדחתה. הפעל אותה בהגדרות המערכת.""",
+  """settings.delivery""": """אופן קבלה""",
+  """settings.deliveryPolling""": """בדיקות תקופתיות""",
+  """settings.deliveryUnifiedPush""": """UnifiedPush""",
+  """settings.deliveryPollingBody""":
+      """Jukebox בודקת בשרת שלך פעילות חדשה לפי לוח זמנים.""",
+  """settings.deliveryNoDistributor""":
+      """אין מפיץ UnifiedPush זמין. Jukebox תבדוק לפי לוח זמנים עד שיוגדר מפיץ.""",
+  """settings.deliveryServerUnsupported""":
+      """השרת שלך לא תומך ב־web push. Jukebox תבדוק לפי לוח זמנים במקום.""",
+  """settings.deliveryFailed""":
+      """ההרשמה להתראות push נכשלה. Jukebox תבדוק לפי לוח זמנים במקום.""",
+  """settings.noDistributorTitle""": """התקנת מפיץ""",
+  """settings.noDistributorBody""":
+      """UnifiedPush מעביר התראות דרך אפליקציית מפיץ נפרדת, כמו ntfy‏, NextPush או Sunup. יש להתקין אחת ולבחור שוב ב־UnifiedPush.""",
+  """settings.chooseDistributor""": """בחירת מפיץ""",
+  """settings.learnMore""": """מידע נוסף""",
+  """settings.serverNoWebPush""":
+      """השרת שלך לא תומך ב־web push. נדרש Nextcloud 34 ומעלה, עם web push מופעל בהגדרות ניהול ← התראות.""",
+  """settings.deliveryEnabled""": """התראות מיידיות פעילות.""",
+  """settings.pushSetup""": """הגדרת UnifiedPush""",
+  """settings.pushSetupSubtitle""": """מה נדרש להתראות מיידיות""",
+  """settings.pushSetupStep1""":
+      """יש להתקין אפליקציית מפיץ של UnifiedPush, כמו ntfy‏, NextPush או Sunup.""",
+  """settings.pushSetupStep2""":
+      """השרת צריך Nextcloud 34 ומעלה, עם web push שמנהל המערכת אישר בהגדרות ניהול ← התראות.""",
+  """settings.pushSetupStep3""":
+      """יש לבחור UnifiedPush תחת אופן קבלה, ואז את המפיץ.""",
+  """settings.pushSetupNote""":
+      """Jukebox ממשיכה לבדוק לפי לוח זמנים עד שהשרת מאשר את המינוי.""",
+  """settings.watchSubtitle""": """חיבור שעון Wear OS והתחברות בו""",
+  """settings.diagnostics.title""": """יומני אבחון""",
+  """settings.diagnostics.subtitle""":
+      """צפייה ושיתוף של יומן אנונימי לדיווח על תקלות""",
+  """settings.diagnostics.body""":
+      """Jukebox שומרת במכשיר הזה יומן קצר של הבקשות, הסנכרונים והשגיאות שלה. כתובות שרת, שמות משתמש, סיסמאות ואסימונים מוסתרים, ותוכן הספרייה שלך לעולם לא נרשם. אפשר לשתף אותו כשמדווחים על בעיה.""",
+  """settings.diagnostics.thisDevice""": """המכשיר הזה""",
+  """settings.diagnostics.watch""": """שעון""",
+  """settings.diagnostics.problemsOnly""": """בעיות בלבד""",
+  """settings.diagnostics.empty""": """עדיין לא נרשם דבר""",
+  """settings.diagnostics.copied""": """היומן הועתק""",
+  """settings.diagnostics.share""": """שיתוף""",
+  """settings.diagnostics.shareFailed""": """לא ניתן היה לשתף את היומן""",
+  """settings.diagnostics.clearTitle""": """לנקות את היומן?""",
+  """settings.diagnostics.clearBody""":
+      """פעולה זו מוחקת את כל מה שנרשם במכשיר הזה עד עכשיו.""",
+  """settings.diagnostics.watchLoading""": """פונה לשעון…""",
+  """settings.diagnostics.watchUnavailable""":
+      """לא ניתן היה להתחבר לשעון. יש לפתוח את Jukebox בשעון ולנסות שוב.""",
+  """notifications.title""": """התראות""",
+  """notifications.empty""": """אין התראות חדשות.""",
+  """notifications.failedToLoad""": """טעינת ההתראות נכשלה.""",
+  """notifications.dismissAll""": """סגור הכל""",
+  """notifications.justNow""": """הרגע""",
+  """notifications.dismissed""": """ההתראה נדחתה""",
+  """share.title""": """שיתוף ל-Jukebox""",
+  """share.subscribe""": """הרשמה""",
+  """share.play""": """הפעלה""",
+  """share.addToPlaylist""": """הוספה לרשימת השמעה""",
+  """sync.offline""": """לא מקוון""",
+  """sync.syncing""": """מסנכרן שינויים…""",
+  """sync.synced""": """כל השינויים נשמרו""",
+  """sync.syncError""": """לא ניתן היה לסנכרן את השינויים""",
+  """sync.failedOne""": """לא ניתן היה לשמור שינוי: השרת נכשל שוב ושוב.""",
+  """sync.retry""": """נסה שוב""",
+  """wear.notSignedIn""": """היכנס מהטלפון שלך""",
+  """wear.account""": """חשבון""",
+  """wear.openOnPhone""": """פתיחה בטלפון""",
+  """wear.openedOnPhone""": """בדוק את הטלפון שלך""",
+  """wear.openOnPhoneFailed""": """לא הצלחנו להגיע לטלפון שלך""",
+  """wear.setupTitle""": """הגדרת Jukebox""",
+  """wear.setupBody""": """ההתחברות נעשית מהטלפון — אין מה להקליד כאן.""",
+  """wear.setupNoLink""": """אין חיבור לטלפון""",
+  """wear.setupNoLinkBody""":
+      """השעון הזה לא מצליח להגיע לטלפון. Jukebox זקוק לאחד כדי להתחבר.""",
+  """wear.setupNoPhone""": """חבר את הטלפון שלך""",
+  """wear.setupNoPhoneBody""": """קרב את הטלפון והשאר את המסך הזה פתוח.""",
+  """wear.setupPhoneSignedOut""": """היכנס קודם מהטלפון שלך""",
+  """wear.setupPhoneSignedOutBody""":
+      """הטלפון שלך עדיין לא מחובר ל-Jukebox.""",
+  """wear.setupSyncing""": """מביאים את הספרייה שלך""",
+  """wear.setupSyncingBody""": """כמעט מוכן.""",
+  """wear.signOutWait""": """לשלוח קודם""",
+  """wear.signOutSending""": """שולח…""",
+  """wear.signOutAnyway""": """להתנתק בכל זאת""",
+  """wear.signOutTitle""": """להתנתק?""",
+  """wear.signOutBody""": """השעון יתנתק. הטלפון שלך יישאר מחובר.""",
+  """wear.settings""": """הגדרות""",
+  """wear.refreshInterval""": """רענון""",
+  """wear.refreshOff""": """כבוי""",
+  """wear.allSaved""": """הכול נשמר""",
+  """wear.agoJustNow""": """ממש עכשיו""",
+  """wear.setUpAgain""": """הגדרה מחדש""",
+  """wear.sessionExpiredShort""": """הטלפון שלך צריך לחבר את השעון מחדש.""",
+  """wear.needsConnection""": """צריך חיבור""",
+  """wear.needsWifi""": """השרת צריך Wi-Fi""",
+  """wear.crown""": """כתר""",
+  """wear.crownScrollsList""": """גלילה ברשימה""",
+  """wear.crownTurnsPages""": """מעבר בין דפים""",
+  """wear.qrSignIn""": """כניסה עם QR""",
+  """wear.qrServer""": """השרת שלך""",
+  """wear.qrShowCode""": """הצגת הקוד""",
+  """wear.qrUnreachable""": """לא הצלחנו להגיע לשרת הזה""",
+  """wear.qrExpired""": """הקוד פג""",
+  """wear.qrNotSaved""": """לא ניתן לשמור את ההתחברות בשעון הזה""",
+  """wear.qrStartOver""": """להתחיל מחדש""",
+  """wear.certUntrustedShort""": """השרת לא מאומת""",
+  """wear.serverMovedShort""": """כתובת השרת השתנתה""",
+  """wear.trustCertificate""": """לתת אמון באישור""",
+  """wear.certTrust""": """לתת אמון""",
+  """wear.certUnreadable""": """לא הצלחנו לקרוא את האישור של השרת""",
+  """wear.notifications""": """התראות""",
+  """wear.notificationsAllowed""": """מותרות""",
+  """wear.notificationsBlocked""": """חסומות""",
+  """wear.followPhone""": """לפי הטלפון""",
+  """wear.accent""": """צבע הדגשה""",
+  """wear.accentServer""": """צבע ה־Nextcloud שלך""",
+  """wear.accentApp""": """צבע Jukebox""",
+  """wear.home""": """בית""",
+  """wear.homeEmpty""": """אין מה להציג""",
+  """watch.title""": """שעון""",
+  """watch.requestWarning""":
+      """יש לאשר רק אם השעון שלך. הוא יקבל לחשבון שלך את אותה גישה שיש לטלפון הזה.""",
+  """watch.allow""": """אישור""",
+  """watch.deny""": """דחייה""",
+  """watch.transferring""": """מחברים את השעון שלך""",
+  """watch.transferringBody""": """השאר את המסך הזה פתוח עד שיסתיים.""",
+  """watch.pairedSnack""": """השעון שלך מחובר""",
+  """watch.pairFailedSnack""": """לא הצלחנו להגיע לשעון שלך""",
+  """watch.waitingBody""":
+      """פתח את Jukebox בשעון והקש על ״פתיחה בטלפון״. הבקשה תופיע כאן.""",
+  """watch.pairedBody""": """השעון שלך מחובר ונשאר מסונכרן עם הטלפון הזה.""",
+  """watch.pairedStatus""": """מחובר""",
+  """watch.unnamedWatch""": """השעון שלך""",
+  """watch.unpair""": """ניתוק השעון""",
+  """watch.unpairSubtitle""": """ניתוק השעון הזה והפסקת הסנכרון אליו""",
+  """watch.unpairTitle""": """לנתק את השעון הזה?""",
+  """watch.unpairBody""":
+      """השעון יתנתק וישכח את החשבון שלך. אפשר להגדיר אותו מחדש בכל עת.""",
+};

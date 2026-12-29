@@ -1,0 +1,1815 @@
+// GENERATED FILE, do not edit!
+// ignore_for_file: annotate_overrides, non_constant_identifier_names, prefer_single_quotes, unused_element, unused_field, unnecessary_string_interpolations, unnecessary_brace_in_string_interps
+import 'package:i18n/i18n.dart' as i18n;
+import 'messages.i18n.dart';
+
+String get _languageCode => 'nn';
+String _plural(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.plural(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _ordinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.ordinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _cardinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.cardinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+
+class MessagesNn extends Messages {
+  const MessagesNn();
+  String get locale => "nn";
+  String get languageCode => "nn";
+  CommonMessagesNn get common => CommonMessagesNn(this);
+  LoginMessagesNn get login => LoginMessagesNn(this);
+  HomeMessagesNn get home => HomeMessagesNn(this);
+  NavMessagesNn get nav => NavMessagesNn(this);
+  OnboardingMessagesNn get onboarding => OnboardingMessagesNn(this);
+  NotificationsIntroMessagesNn get notificationsIntro =>
+      NotificationsIntroMessagesNn(this);
+  AboutMessagesNn get about => AboutMessagesNn(this);
+  SettingsMessagesNn get settings => SettingsMessagesNn(this);
+  NotificationsMessagesNn get notifications => NotificationsMessagesNn(this);
+  ShareMessagesNn get share => ShareMessagesNn(this);
+  SyncMessagesNn get sync => SyncMessagesNn(this);
+  WearMessagesNn get wear => WearMessagesNn(this);
+  WatchMessagesNn get watch => WatchMessagesNn(this);
+}
+
+class CommonMessagesNn extends CommonMessages {
+  final MessagesNn _parent;
+  const CommonMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Jukebox"
+  /// ```
+  String get appTitle => """Jukebox""";
+
+  /// ```dart
+  /// "Legg til"
+  /// ```
+  String get add => """Legg til""";
+
+  /// ```dart
+  /// "Avbryt"
+  /// ```
+  String get cancel => """Avbryt""";
+
+  /// ```dart
+  /// "Prøv på nytt"
+  /// ```
+  String get retry => """Prøv på nytt""";
+
+  /// ```dart
+  /// "Oppfrisk"
+  /// ```
+  String get refresh => """Oppfrisk""";
+
+  /// ```dart
+  /// "Logg ut"
+  /// ```
+  String get logout => """Logg ut""";
+
+  /// ```dart
+  /// "Kopier"
+  /// ```
+  String get copy => """Kopier""";
+
+  /// ```dart
+  /// "Kopiert"
+  /// ```
+  String get copied => """Kopiert""";
+
+  /// ```dart
+  /// "Ferdig"
+  /// ```
+  String get closeDialog => """Ferdig""";
+
+  /// ```dart
+  /// "Lukk"
+  /// ```
+  String get dismiss => """Lukk""";
+
+  /// ```dart
+  /// "Vel alle"
+  /// ```
+  String get selectAll => """Vel alle""";
+
+  /// ```dart
+  /// "Fjern utvalet"
+  /// ```
+  String get clearSelection => """Fjern utvalet""";
+
+  /// ```dart
+  /// "Søk"
+  /// ```
+  String get search => """Søk""";
+
+  /// ```dart
+  /// "Tøm"
+  /// ```
+  String get clear => """Tøm""";
+
+  /// ```dart
+  /// "Meir"
+  /// ```
+  String get more => """Meir""";
+
+  /// ```dart
+  /// "Sorter"
+  /// ```
+  String get sort => """Sorter""";
+
+  /// ```dart
+  /// "Du har ikkje tilgang til å gjere det"
+  /// ```
+  String get permissionDenied => """Du har ikkje tilgang til å gjere det""";
+
+  /// ```dart
+  /// "Innlogginga har gått ut"
+  /// ```
+  String get sessionExpiredTitle => """Innlogginga har gått ut""";
+
+  /// ```dart
+  /// "Tenaren godtek ikkje innlogginga di lenger. Dataa dine er framleis her, og alle endringar ventar til du loggar inn att."
+  /// ```
+  String get sessionExpiredBody =>
+      """Tenaren godtek ikkje innlogginga di lenger. Dataa dine er framleis her, og alle endringar ventar til du loggar inn att.""";
+
+  /// ```dart
+  /// "Logg inn att"
+  /// ```
+  String get signInAgain => """Logg inn att""";
+
+  /// ```dart
+  /// "Tenaradressa er endra"
+  /// ```
+  String get serverMovedTitle => """Tenaradressa er endra""";
+
+  /// ```dart
+  /// "Tenaren din svarar no på ${address}. Endringane dine ventar her til appen brukar den nye adressa."
+  /// ```
+  String serverMovedBody(String address) =>
+      """Tenaren din svarar no på ${address}. Endringane dine ventar her til appen brukar den nye adressa.""";
+
+  /// ```dart
+  /// "Tenaren din sender endringar vidare til ei anna adresse, så dei kan ikkje lagrast. Dei ventar her til du loggar inn att med den gjeldande adressa til tenaren."
+  /// ```
+  String get serverMovedUnknownBody =>
+      """Tenaren din sender endringar vidare til ei anna adresse, så dei kan ikkje lagrast. Dei ventar her til du loggar inn att med den gjeldande adressa til tenaren.""";
+
+  /// ```dart
+  /// "Bruk ny adresse"
+  /// ```
+  String get useNewAddress => """Bruk ny adresse""";
+
+  /// ```dart
+  /// "Angre"
+  /// ```
+  String get undo => """Angre""";
+
+  /// ```dart
+  /// "Skriv for å filtrere…"
+  /// ```
+  String get searchHint => """Skriv for å filtrere…""";
+
+  /// ```dart
+  /// "Tøm søket"
+  /// ```
+  String get clearSearch => """Tøm søket""";
+}
+
+class LoginMessagesNn extends LoginMessages {
+  final MessagesNn _parent;
+  const LoginMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Koble til Nextcloud-instansen din"
+  /// ```
+  String get connectToNextcloud => """Koble til Nextcloud-instansen din""";
+
+  /// ```dart
+  /// "Tenaradresse"
+  /// ```
+  String get serverUrl => """Tenaradresse""";
+
+  /// ```dart
+  /// "sky.example.com"
+  /// ```
+  String get serverUrlHint => """sky.example.com""";
+
+  /// ```dart
+  /// "Koble til"
+  /// ```
+  String get connect => """Koble til""";
+
+  /// ```dart
+  /// """
+  /// Ventar på autentisering...
+  /// Fullfør innlogginga i nettlesaren din.
+  /// """
+  /// ```
+  String get waitingForAuth => """Ventar på autentisering...
+Fullfør innlogginga i nettlesaren din.""";
+
+  /// ```dart
+  /// "Kunne ikkje koble til tenaren. Sjekk at adressa er korrekt."
+  /// ```
+  String get couldNotConnect =>
+      """Kunne ikkje koble til tenaren. Sjekk at adressa er korrekt.""";
+
+  /// ```dart
+  /// "Innlogginga mislukkast. Prøv igjen."
+  /// ```
+  String get loginFailed => """Innlogginga mislukkast. Prøv igjen.""";
+
+  /// ```dart
+  /// "Sjå detaljar"
+  /// ```
+  String get seeDetails => """Sjå detaljar""";
+
+  /// ```dart
+  /// "Feildetaljar"
+  /// ```
+  String get errorDetailsTitle => """Feildetaljar""";
+
+  /// ```dart
+  /// "Sertifikat ikkje godkjent"
+  /// ```
+  String get untrustedCertTitle => """Sertifikat ikkje godkjent""";
+
+  /// ```dart
+  /// "${host} brukar eit sertifikat som ikkje er godkjent av eininga di - som oftast er dette fordi det ikkje er sjølvsignert. Bekreft at fingeravtrykket stemmar med det administratoren av tenaren ga til deg før du vel å stole på det."
+  /// ```
+  String untrustedCertBody(String host) =>
+      """${host} brukar eit sertifikat som ikkje er godkjent av eininga di - som oftast er dette fordi det ikkje er sjølvsignert. Bekreft at fingeravtrykket stemmar med det administratoren av tenaren ga til deg før du vel å stole på det.""";
+
+  /// ```dart
+  /// "Berre stol på sertifikatet viss du kjennar att fingeravtrykket. Å stole på eit sertifikat frå nokon uvedkommande kan la ein angripar lese trafikken din."
+  /// ```
+  String get untrustedCertWarning =>
+      """Berre stol på sertifikatet viss du kjennar att fingeravtrykket. Å stole på eit sertifikat frå nokon uvedkommande kan la ein angripar lese trafikken din.""";
+
+  /// ```dart
+  /// "Stol på sertifikat"
+  /// ```
+  String get trustCertificate => """Stol på sertifikat""";
+
+  /// ```dart
+  /// "SHA-256 fingeravtrykk"
+  /// ```
+  String get certFingerprint => """SHA-256 fingeravtrykk""";
+
+  /// ```dart
+  /// "Emne"
+  /// ```
+  String get certSubject => """Emne""";
+
+  /// ```dart
+  /// "Utstedt av"
+  /// ```
+  String get certIssuer => """Utstedt av""";
+
+  /// ```dart
+  /// "Gyldig"
+  /// ```
+  String get certValidity => """Gyldig""";
+
+  /// ```dart
+  /// "Logg inn med eit app-passord i stadenfor"
+  /// ```
+  String get useAppPassword => """Logg inn med eit app-passord i stadenfor""";
+
+  /// ```dart
+  /// "Logg inn med nettlesaren i stadenfor"
+  /// ```
+  String get useBrowserLogin => """Logg inn med nettlesaren i stadenfor""";
+
+  /// ```dart
+  /// "Brukarnamn"
+  /// ```
+  String get username => """Brukarnamn""";
+
+  /// ```dart
+  /// "App passord"
+  /// ```
+  String get appPassword => """App passord""";
+
+  /// ```dart
+  /// "Lag eit app passord i Nextcloud under Innstillingar → Sikkerheit → Einingar & sesjonar. Bruk dette viss nettlesaren ikkje vil opne eller tenaren brukar eit sjølvsignert sertifikat."
+  /// ```
+  String get appPasswordHelp =>
+      """Lag eit app passord i Nextcloud under Innstillingar → Sikkerheit → Einingar & sesjonar. Bruk dette viss nettlesaren ikkje vil opne eller tenaren brukar eit sjølvsignert sertifikat.""";
+
+  /// ```dart
+  /// "Skriv inn brukarnamn og app passord."
+  /// ```
+  String get appPasswordMissing => """Skriv inn brukarnamn og app passord.""";
+
+  /// ```dart
+  /// "Logg inn"
+  /// ```
+  String get signIn => """Logg inn""";
+
+  /// ```dart
+  /// "Kunne ikkje kople til tenaren. Sjekk adressa og nettverk- eller VPN-tilkoblinga di."
+  /// ```
+  String get couldNotReachServer =>
+      """Kunne ikkje kople til tenaren. Sjekk adressa og nettverk- eller VPN-tilkoblinga di.""";
+
+  /// ```dart
+  /// "Tenaren tok for lang tid til å svare. Sjekk adressa og nettverk- eller VPN-tilkoblinga di."
+  /// ```
+  String get connectionTimeout =>
+      """Tenaren tok for lang tid til å svare. Sjekk adressa og nettverk- eller VPN-tilkoblinga di.""";
+
+  /// ```dart
+  /// "Du er logga inn, men denne eininga klarte ikkje å lagre innlogginga. Tøm lagringa til Jukebox i innstillingane på eininga, og logg inn på nytt."
+  /// ```
+  String get couldNotSaveSignIn =>
+      """Du er logga inn, men denne eininga klarte ikkje å lagre innlogginga. Tøm lagringa til Jukebox i innstillingane på eininga, og logg inn på nytt.""";
+
+  /// ```dart
+  /// "Klarte ikkje å lese sertifikatet til tenaren for å bekrefte det. Tilkoblinga kan vere ustabil, eller tenaren kan vere utilgjengeleg."
+  /// ```
+  String get certProbeFailed =>
+      """Klarte ikkje å lese sertifikatet til tenaren for å bekrefte det. Tilkoblinga kan vere ustabil, eller tenaren kan vere utilgjengeleg.""";
+}
+
+class HomeMessagesNn extends HomeMessages {
+  final MessagesNn _parent;
+  const HomeMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Jukebox er ikkje installert"
+  /// ```
+  String get serverAppMissingTitle => """Jukebox er ikkje installert""";
+
+  /// ```dart
+  /// "Denne appen er ein klient for Jukebox-appen i Nextcloud. Det ser ut til at Jukebox ikkje er installert på tenaren din enno. Spør administratoren om dei kan installere den frå Nextcloud app-butikken, eller installer den sjølv viss du har administratortilgang."
+  /// ```
+  String get serverAppMissingBody =>
+      """Denne appen er ein klient for Jukebox-appen i Nextcloud. Det ser ut til at Jukebox ikkje er installert på tenaren din enno. Spør administratoren om dei kan installere den frå Nextcloud app-butikken, eller installer den sjølv viss du har administratortilgang.""";
+
+  /// ```dart
+  /// "Opne Nextcloud appar"
+  /// ```
+  String get openAppStore => """Opne Nextcloud appar""";
+
+  /// ```dart
+  /// "Lær meir"
+  /// ```
+  String get learnMore => """Lær meir""";
+
+  /// ```dart
+  /// "Velkomen til Jukebox"
+  /// ```
+  String get emptyTitle => """Velkomen til Jukebox""";
+
+  /// ```dart
+  /// "Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud."
+  /// ```
+  String get emptyBody =>
+      """Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud.""";
+}
+
+class NavMessagesNn extends NavMessages {
+  final MessagesNn _parent;
+  const NavMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Heim"
+  /// ```
+  String get home => """Heim""";
+}
+
+class OnboardingMessagesNn extends OnboardingMessages {
+  final MessagesNn _parent;
+  const OnboardingMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Neste"
+  /// ```
+  String get next => """Neste""";
+
+  /// ```dart
+  /// "Tilbake"
+  /// ```
+  String get back => """Tilbake""";
+
+  /// ```dart
+  /// "Hopp over"
+  /// ```
+  String get skip => """Hopp over""";
+
+  /// ```dart
+  /// "Steg ${current} av ${total}"
+  /// ```
+  String stepLabel(int current, int total) => """Steg ${current} av ${total}""";
+
+  /// ```dart
+  /// "Kva er nytt"
+  /// ```
+  String get welcomeUpdateTitle => """Kva er nytt""";
+
+  /// ```dart
+  /// "* Krev Jukebox for Nextcloud v${version}+"
+  /// ```
+  String serverRequirementNote(String version) =>
+      """* Krev Jukebox for Nextcloud v${version}+""";
+  DevOnboardingMessagesNn get dev => DevOnboardingMessagesNn(this);
+}
+
+class DevOnboardingMessagesNn extends DevOnboardingMessages {
+  final OnboardingMessagesNn _parent;
+  const DevOnboardingMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Tving alle funksjonar på"
+  /// ```
+  String get forceAllFeatures => """Tving alle funksjonar på""";
+}
+
+class NotificationsIntroMessagesNn extends NotificationsIntroMessages {
+  final MessagesNn _parent;
+  const NotificationsIntroMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Hald deg oppdatert"
+  /// ```
+  String get title => """Hald deg oppdatert""";
+
+  /// ```dart
+  /// "Jukebox kan varsle deg om aktivitet på Nextcloud-kontoen din. Varsla vert henta frå din eigen Nextcloud-tenar — ingenting går gjennom Google eller tredjepartar."
+  /// ```
+  String get body =>
+      """Jukebox kan varsle deg om aktivitet på Nextcloud-kontoen din. Varsla vert henta frå din eigen Nextcloud-tenar — ingenting går gjennom Google eller tredjepartar.""";
+
+  /// ```dart
+  /// "Varsel om aktivitet"
+  /// ```
+  String get bullet1 => """Varsel om aktivitet""";
+
+  /// ```dart
+  /// "Henta direkte frå tenaren"
+  /// ```
+  String get bullet2 => """Henta direkte frå tenaren""";
+
+  /// ```dart
+  /// "Fungerer sjølv om appen er lukka"
+  /// ```
+  String get bullet3 => """Fungerer sjølv om appen er lukka""";
+
+  /// ```dart
+  /// "Slå på varslingar"
+  /// ```
+  String get enableButton => """Slå på varslingar""";
+
+  /// ```dart
+  /// "Ikkje no"
+  /// ```
+  String get skipButton => """Ikkje no""";
+
+  /// ```dart
+  /// "Tilgang nekta"
+  /// ```
+  String get permissionDeniedTitle => """Tilgang nekta""";
+
+  /// ```dart
+  /// "Du kan slå på varslingar seinare i innstillingane til appen. Om eininga di blokkerer varslingane må du endre det i innstillingane til eininga di."
+  /// ```
+  String get permissionDeniedBody =>
+      """Du kan slå på varslingar seinare i innstillingane til appen. Om eininga di blokkerer varslingane må du endre det i innstillingane til eininga di.""";
+
+  /// ```dart
+  /// "Ok"
+  /// ```
+  String get ok => """Ok""";
+}
+
+class AboutMessagesNn extends AboutMessages {
+  final MessagesNn _parent;
+  const AboutMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Om"
+  /// ```
+  String get title => """Om""";
+
+  /// ```dart
+  /// "Utviklar"
+  /// ```
+  String get developer => """Utviklar""";
+
+  /// ```dart
+  /// "Dokumentasjon"
+  /// ```
+  String get documentation => """Dokumentasjon""";
+
+  /// ```dart
+  /// "Kva er nytt"
+  /// ```
+  String get whatsNew => """Kva er nytt""";
+
+  /// ```dart
+  /// "Kjeldekode"
+  /// ```
+  String get repository => """Kjeldekode""";
+
+  /// ```dart
+  /// "Nextcloud-app"
+  /// ```
+  String get nextcloudApp => """Nextcloud-app""";
+
+  /// ```dart
+  /// "Personvern"
+  /// ```
+  String get privacyPolicy => """Personvern""";
+
+  /// ```dart
+  /// "Tilbakemelding og problemrapportar"
+  /// ```
+  String get feedback => """Tilbakemelding og problemrapportar""";
+
+  /// ```dart
+  /// "Nextcloud tenar"
+  /// ```
+  String get serverVersion => """Nextcloud tenar""";
+
+  /// ```dart
+  /// "Jukebox på tenar"
+  /// ```
+  String get jukeboxServerVersion => """Jukebox på tenar""";
+
+  /// ```dart
+  /// "Ukjend"
+  /// ```
+  String get versionUnknown => """Ukjend""";
+
+  /// ```dart
+  /// "Kjøp ein kaffi"
+  /// ```
+  String get buyMeACoffee => """Kjøp ein kaffi""";
+}
+
+class SettingsMessagesNn extends SettingsMessages {
+  final MessagesNn _parent;
+  const SettingsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Innstillingar"
+  /// ```
+  String get title => """Innstillingar""";
+
+  /// ```dart
+  /// "Søk i innstillingane"
+  /// ```
+  String get searchHint => """Søk i innstillingane""";
+
+  /// ```dart
+  /// "Ingen innstillingar passar til søket."
+  /// ```
+  String get searchEmpty => """Ingen innstillingar passar til søket.""";
+
+  /// ```dart
+  /// "Generelt"
+  /// ```
+  String get generalSection => """Generelt""";
+
+  /// ```dart
+  /// "Språk, tema og fargar"
+  /// ```
+  String get generalSectionBody => """Språk, tema og fargar""";
+
+  /// ```dart
+  /// "Språk"
+  /// ```
+  String get language => """Språk""";
+
+  /// ```dart
+  /// "Systemstandard"
+  /// ```
+  String get systemLanguage => """Systemstandard""";
+
+  /// ```dart
+  /// "Drakt"
+  /// ```
+  String get theme => """Drakt""";
+  ThemeNamesSettingsMessagesNn get themeNames =>
+      ThemeNamesSettingsMessagesNn(this);
+
+  /// ```dart
+  /// "Bruk Nextcloud-temafarge"
+  /// ```
+  String get useServerThemeColor => """Bruk Nextcloud-temafarge""";
+
+  /// ```dart
+  /// "Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar."
+  /// ```
+  String get useServerThemeColorBody =>
+      """Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar.""";
+
+  /// ```dart
+  /// "Varsel"
+  /// ```
+  String get notificationsSection => """Varsel""";
+
+  /// ```dart
+  /// "Varsel og kor ofte det blir sett etter aktivitet"
+  /// ```
+  String get notificationsSectionBody =>
+      """Varsel og kor ofte det blir sett etter aktivitet""";
+
+  /// ```dart
+  /// "Slå på varsel"
+  /// ```
+  String get enableNotifications => """Slå på varsel""";
+
+  /// ```dart
+  /// "Vis varsel om aktivitet på Nextcloud-kontoen din."
+  /// ```
+  String get enableNotificationsBody =>
+      """Vis varsel om aktivitet på Nextcloud-kontoen din.""";
+
+  /// ```dart
+  /// "Sjå etter ny aktivitet"
+  /// ```
+  String get pollInterval => """Sjå etter ny aktivitet""";
+
+  /// ```dart
+  /// "Kvart 15. minutt"
+  /// ```
+  String get pollInterval15m => """Kvart 15. minutt""";
+
+  /// ```dart
+  /// "Kvart 30. minutt"
+  /// ```
+  String get pollInterval30m => """Kvart 30. minutt""";
+
+  /// ```dart
+  /// "Kvar time"
+  /// ```
+  String get pollInterval1h => """Kvar time""";
+
+  /// ```dart
+  /// "Kvart 2. time"
+  /// ```
+  String get pollInterval2h => """Kvart 2. time""";
+
+  /// ```dart
+  /// "Kvart 6. time"
+  /// ```
+  String get pollInterval6h => """Kvart 6. time""";
+
+  /// ```dart
+  /// "Tilgang til å sende varslar vart ikkje gitt. Slå det på i systeminnstillingane."
+  /// ```
+  String get permissionDenied =>
+      """Tilgang til å sende varslar vart ikkje gitt. Slå det på i systeminnstillingane.""";
+
+  /// ```dart
+  /// "Levering"
+  /// ```
+  String get delivery => """Levering""";
+
+  /// ```dart
+  /// "Faste kontrollar"
+  /// ```
+  String get deliveryPolling => """Faste kontrollar""";
+
+  /// ```dart
+  /// "UnifiedPush"
+  /// ```
+  String get deliveryUnifiedPush => """UnifiedPush""";
+
+  /// ```dart
+  /// "Jukebox ser etter ny aktivitet på tenaren din med faste mellomrom."
+  /// ```
+  String get deliveryPollingBody =>
+      """Jukebox ser etter ny aktivitet på tenaren din med faste mellomrom.""";
+
+  /// ```dart
+  /// "Koplar til gjennom ${distributor}…"
+  /// ```
+  String deliveryConnecting(String distributor) =>
+      """Koplar til gjennom ${distributor}…""";
+
+  /// ```dart
+  /// "Varslar kjem med ein gong gjennom ${distributor}."
+  /// ```
+  String deliveryActive(String distributor) =>
+      """Varslar kjem med ein gong gjennom ${distributor}.""";
+
+  /// ```dart
+  /// "Ingen UnifiedPush-distributør er tilgjengeleg. Jukebox ser etter med faste mellomrom til ein er sett opp."
+  /// ```
+  String get deliveryNoDistributor =>
+      """Ingen UnifiedPush-distributør er tilgjengeleg. Jukebox ser etter med faste mellomrom til ein er sett opp.""";
+
+  /// ```dart
+  /// "Tenaren din tek ikkje imot web push. Jukebox ser etter med faste mellomrom i staden."
+  /// ```
+  String get deliveryServerUnsupported =>
+      """Tenaren din tek ikkje imot web push. Jukebox ser etter med faste mellomrom i staden.""";
+
+  /// ```dart
+  /// "Klarte ikkje å abonnere på push-varslar. Jukebox ser etter med faste mellomrom i staden."
+  /// ```
+  String get deliveryFailed =>
+      """Klarte ikkje å abonnere på push-varslar. Jukebox ser etter med faste mellomrom i staden.""";
+
+  /// ```dart
+  /// "Installer ein distributør"
+  /// ```
+  String get noDistributorTitle => """Installer ein distributør""";
+
+  /// ```dart
+  /// "UnifiedPush leverer varslar gjennom ein eigen distributør-app, som ntfy, NextPush eller Sunup. Installer ein, og vel UnifiedPush på nytt."
+  /// ```
+  String get noDistributorBody =>
+      """UnifiedPush leverer varslar gjennom ein eigen distributør-app, som ntfy, NextPush eller Sunup. Installer ein, og vel UnifiedPush på nytt.""";
+
+  /// ```dart
+  /// "Vel ein distributør"
+  /// ```
+  String get chooseDistributor => """Vel ein distributør""";
+
+  /// ```dart
+  /// "Les meir"
+  /// ```
+  String get learnMore => """Les meir""";
+
+  /// ```dart
+  /// "Tenaren din tek ikkje imot web push. Han treng Nextcloud 34 eller nyare, med web push tillate under Administrasjonsinnstillingar → Varslar."
+  /// ```
+  String get serverNoWebPush =>
+      """Tenaren din tek ikkje imot web push. Han treng Nextcloud 34 eller nyare, med web push tillate under Administrasjonsinnstillingar → Varslar.""";
+
+  /// ```dart
+  /// "Dette tek lengre tid enn vanleg. Sjå til at ${distributor} køyrer og er kopla til tenaren sin."
+  /// ```
+  String connectingSlow(String distributor) =>
+      """Dette tek lengre tid enn vanleg. Sjå til at ${distributor} køyrer og er kopla til tenaren sin.""";
+
+  /// ```dart
+  /// "Augneblinksvarsel er slått på."
+  /// ```
+  String get deliveryEnabled => """Augneblinksvarsel er slått på.""";
+
+  /// ```dart
+  /// "Set opp UnifiedPush"
+  /// ```
+  String get pushSetup => """Set opp UnifiedPush""";
+
+  /// ```dart
+  /// "Kva augneblinksvarsel treng"
+  /// ```
+  String get pushSetupSubtitle => """Kva augneblinksvarsel treng""";
+
+  /// ```dart
+  /// "Installer ein UnifiedPush-distributør, som ntfy, NextPush eller Sunup."
+  /// ```
+  String get pushSetupStep1 =>
+      """Installer ein UnifiedPush-distributør, som ntfy, NextPush eller Sunup.""";
+
+  /// ```dart
+  /// "Tenaren treng Nextcloud 34 eller nyare, med web push tillate av ein administrator under Administrasjonsinnstillingar → Varslar."
+  /// ```
+  String get pushSetupStep2 =>
+      """Tenaren treng Nextcloud 34 eller nyare, med web push tillate av ein administrator under Administrasjonsinnstillingar → Varslar.""";
+
+  /// ```dart
+  /// "Vel UnifiedPush under Levering, og vel så distributøren din."
+  /// ```
+  String get pushSetupStep3 =>
+      """Vel UnifiedPush under Levering, og vel så distributøren din.""";
+
+  /// ```dart
+  /// "Jukebox held fram med å sjekke etter tidsplan til tenaren stadfestar abonnementet."
+  /// ```
+  String get pushSetupNote =>
+      """Jukebox held fram med å sjekke etter tidsplan til tenaren stadfestar abonnementet.""";
+
+  /// ```dart
+  /// "Kople til ei Wear OS-klokke og logg henne inn"
+  /// ```
+  String get watchSubtitle =>
+      """Kople til ei Wear OS-klokke og logg henne inn""";
+  DiagnosticsSettingsMessagesNn get diagnostics =>
+      DiagnosticsSettingsMessagesNn(this);
+}
+
+class ThemeNamesSettingsMessagesNn extends ThemeNamesSettingsMessages {
+  final SettingsMessagesNn _parent;
+  const ThemeNamesSettingsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Systemstandard"
+  /// ```
+  String get system => """Systemstandard""";
+
+  /// ```dart
+  /// "Lys"
+  /// ```
+  String get light => """Lys""";
+
+  /// ```dart
+  /// "Mørk"
+  /// ```
+  String get dark => """Mørk""";
+}
+
+class DiagnosticsSettingsMessagesNn extends DiagnosticsSettingsMessages {
+  final SettingsMessagesNn _parent;
+  const DiagnosticsSettingsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Diagnoselogg"
+  /// ```
+  String get title => """Diagnoselogg""";
+
+  /// ```dart
+  /// "Sjå og del ein anonymisert logg for feilrapportar"
+  /// ```
+  String get subtitle =>
+      """Sjå og del ein anonymisert logg for feilrapportar""";
+
+  /// ```dart
+  /// "Jukebox held ein kort logg over førespurnader, synkronisering og feil på denne eininga. Tenaradresser, brukarnamn, passord og token vert maskerte, og innhaldet i biblioteket ditt vert aldri registrert. Del han når du melder frå om eit problem."
+  /// ```
+  String get body =>
+      """Jukebox held ein kort logg over førespurnader, synkronisering og feil på denne eininga. Tenaradresser, brukarnamn, passord og token vert maskerte, og innhaldet i biblioteket ditt vert aldri registrert. Del han når du melder frå om eit problem.""";
+
+  /// ```dart
+  /// "Denne eininga"
+  /// ```
+  String get thisDevice => """Denne eininga""";
+
+  /// ```dart
+  /// "Klokke"
+  /// ```
+  String get watch => """Klokke""";
+
+  /// ```dart
+  /// "Berre problem"
+  /// ```
+  String get problemsOnly => """Berre problem""";
+
+  /// ```dart
+  /// "Ingenting er logga enno"
+  /// ```
+  String get empty => """Ingenting er logga enno""";
+
+  /// ```dart
+  /// "Loggen er kopiert"
+  /// ```
+  String get copied => """Loggen er kopiert""";
+
+  /// ```dart
+  /// "Del"
+  /// ```
+  String get share => """Del""";
+
+  /// ```dart
+  /// "Klarte ikkje å dele loggen"
+  /// ```
+  String get shareFailed => """Klarte ikkje å dele loggen""";
+
+  /// ```dart
+  /// "Tøm loggen?"
+  /// ```
+  String get clearTitle => """Tøm loggen?""";
+
+  /// ```dart
+  /// "Dette slettar alt som er logga på denne eininga så langt."
+  /// ```
+  String get clearBody =>
+      """Dette slettar alt som er logga på denne eininga så langt.""";
+
+  /// ```dart
+  /// "Spør klokka…"
+  /// ```
+  String get watchLoading => """Spør klokka…""";
+
+  /// ```dart
+  /// "Fekk ikkje kontakt med klokka. Opne Jukebox på klokka og prøv igjen."
+  /// ```
+  String get watchUnavailable =>
+      """Fekk ikkje kontakt med klokka. Opne Jukebox på klokka og prøv igjen.""";
+}
+
+class NotificationsMessagesNn extends NotificationsMessages {
+  final MessagesNn _parent;
+  const NotificationsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Varsel"
+  /// ```
+  String get title => """Varsel""";
+
+  /// ```dart
+  /// "Ingen nye varsel."
+  /// ```
+  String get empty => """Ingen nye varsel.""";
+
+  /// ```dart
+  /// "Klart ikkje laste varslingar."
+  /// ```
+  String get failedToLoad => """Klart ikkje laste varslingar.""";
+
+  /// ```dart
+  /// "Avvis alle"
+  /// ```
+  String get dismissAll => """Avvis alle""";
+
+  /// ```dart
+  /// "nett no"
+  /// ```
+  String get justNow => """nett no""";
+
+  /// ```dart
+  /// "Varsel avvist"
+  /// ```
+  String get dismissed => """Varsel avvist""";
+
+  /// ```dart
+  /// "${count}m sidan"
+  /// ```
+  String minutesAgo(int count) => """${count}m sidan""";
+
+  /// ```dart
+  /// "${count}t sidan"
+  /// ```
+  String hoursAgo(int count) => """${count}t sidan""";
+
+  /// ```dart
+  /// "${count}d sidan"
+  /// ```
+  String daysAgo(int count) => """${count}d sidan""";
+}
+
+class ShareMessagesNn extends ShareMessages {
+  final MessagesNn _parent;
+  const ShareMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Del til Jukebox"
+  /// ```
+  String get title => """Del til Jukebox""";
+
+  /// ```dart
+  /// "Abonner"
+  /// ```
+  String get subscribe => """Abonner""";
+
+  /// ```dart
+  /// "Spel av"
+  /// ```
+  String get play => """Spel av""";
+
+  /// ```dart
+  /// "Legg til i speleliste"
+  /// ```
+  String get addToPlaylist => """Legg til i speleliste""";
+}
+
+class SyncMessagesNn extends SyncMessages {
+  final MessagesNn _parent;
+  const SyncMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Fråkobla"
+  /// ```
+  String get offline => """Fråkobla""";
+
+  /// ```dart
+  /// "Synkroniserer endringar…"
+  /// ```
+  String get syncing => """Synkroniserer endringar…""";
+
+  /// ```dart
+  /// "Alle endringar er lagra"
+  /// ```
+  String get synced => """Alle endringar er lagra""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 endring ventar på synkronisering', many: '${count} endringar venter på synkronisering')}"
+  /// ```
+  String pendingChanges(int count) =>
+      """${_plural(count, one: '1 endring ventar på synkronisering', many: '${count} endringar venter på synkronisering')}""";
+
+  /// ```dart
+  /// "Kunne ikkje synkronisere endringar"
+  /// ```
+  String get syncError => """Kunne ikkje synkronisere endringar""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre «${name}»: tenaren avviste endringa (${status})."
+  /// ```
+  String refusedNamed(String name, int status) =>
+      """Kunne ikkje lagre «${name}»: tenaren avviste endringa (${status}).""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre ei endring: tenaren avviste ho (${status})."
+  /// ```
+  String refusedOne(int status) =>
+      """Kunne ikkje lagre ei endring: tenaren avviste ho (${status}).""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre ${count} endringar: tenaren avviste dei (${status})."
+  /// ```
+  String refusedMany(int count, int status) =>
+      """Kunne ikkje lagre ${count} endringar: tenaren avviste dei (${status}).""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre «${name}». Tenaren svarte: ${reason}"
+  /// ```
+  String refusedNamedSaying(String name, String reason) =>
+      """Kunne ikkje lagre «${name}». Tenaren svarte: ${reason}""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre ei endring. Tenaren svarte: ${reason}"
+  /// ```
+  String refusedOneSaying(String reason) =>
+      """Kunne ikkje lagre ei endring. Tenaren svarte: ${reason}""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre ${count} endringar. Tenaren svarte: ${reason}"
+  /// ```
+  String refusedManySaying(int count, String reason) =>
+      """Kunne ikkje lagre ${count} endringar. Tenaren svarte: ${reason}""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre «${name}»: tenaren feila gong på gong."
+  /// ```
+  String failedNamed(String name) =>
+      """Kunne ikkje lagre «${name}»: tenaren feila gong på gong.""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre ei endring: tenaren feila gong på gong."
+  /// ```
+  String get failedOne =>
+      """Kunne ikkje lagre ei endring: tenaren feila gong på gong.""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre ${count} endringar: tenaren feila gong på gong."
+  /// ```
+  String failedMany(int count) =>
+      """Kunne ikkje lagre ${count} endringar: tenaren feila gong på gong.""";
+
+  /// ```dart
+  /// "Prøv igjen no"
+  /// ```
+  String get retry => """Prøv igjen no""";
+}
+
+class WearMessagesNn extends WearMessages {
+  final MessagesNn _parent;
+  const WearMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Innlogga som ${name}"
+  /// ```
+  String signedInAs(String name) => """Innlogga som ${name}""";
+
+  /// ```dart
+  /// "Logg inn på telefonen din"
+  /// ```
+  String get notSignedIn => """Logg inn på telefonen din""";
+
+  /// ```dart
+  /// "Konto"
+  /// ```
+  String get account => """Konto""";
+
+  /// ```dart
+  /// "Opna på telefonen"
+  /// ```
+  String get openOnPhone => """Opna på telefonen""";
+
+  /// ```dart
+  /// "Sjå på telefonen din"
+  /// ```
+  String get openedOnPhone => """Sjå på telefonen din""";
+
+  /// ```dart
+  /// "Fekk ikkje kontakt med telefonen"
+  /// ```
+  String get openOnPhoneFailed => """Fekk ikkje kontakt med telefonen""";
+
+  /// ```dart
+  /// "$count ventar"
+  /// ```
+  String queued(int count) => """$count ventar""";
+
+  /// ```dart
+  /// "Set opp Jukebox"
+  /// ```
+  String get setupTitle => """Set opp Jukebox""";
+
+  /// ```dart
+  /// "Logg inn frå telefonen — ingenting å skrive her."
+  /// ```
+  String get setupBody =>
+      """Logg inn frå telefonen — ingenting å skrive her.""";
+
+  /// ```dart
+  /// "Inga telefonkopling"
+  /// ```
+  String get setupNoLink => """Inga telefonkopling""";
+
+  /// ```dart
+  /// "Denne klokka når ingen telefon. Jukebox treng ein for å logge inn."
+  /// ```
+  String get setupNoLinkBody =>
+      """Denne klokka når ingen telefon. Jukebox treng ein for å logge inn.""";
+
+  /// ```dart
+  /// "Kople til telefonen din"
+  /// ```
+  String get setupNoPhone => """Kople til telefonen din""";
+
+  /// ```dart
+  /// "Ha telefonen nærare og lat denne skjermen stå open."
+  /// ```
+  String get setupNoPhoneBody =>
+      """Ha telefonen nærare og lat denne skjermen stå open.""";
+
+  /// ```dart
+  /// "Logg inn på telefonen først"
+  /// ```
+  String get setupPhoneSignedOut => """Logg inn på telefonen først""";
+
+  /// ```dart
+  /// "Telefonen din er ikkje logga inn i Jukebox enno."
+  /// ```
+  String get setupPhoneSignedOutBody =>
+      """Telefonen din er ikkje logga inn i Jukebox enno.""";
+
+  /// ```dart
+  /// "Hentar biblioteket ditt"
+  /// ```
+  String get setupSyncing => """Hentar biblioteket ditt""";
+
+  /// ```dart
+  /// "Straks ferdig."
+  /// ```
+  String get setupSyncingBody => """Straks ferdig.""";
+
+  /// ```dart
+  /// "$count ikkje sendt enno"
+  /// ```
+  String signOutPending(int count) => """$count ikkje sendt enno""";
+
+  /// ```dart
+  /// "Send fyrst"
+  /// ```
+  String get signOutWait => """Send fyrst""";
+
+  /// ```dart
+  /// "Sender …"
+  /// ```
+  String get signOutSending => """Sender …""";
+
+  /// ```dart
+  /// "Logg ut likevel"
+  /// ```
+  String get signOutAnyway => """Logg ut likevel""";
+
+  /// ```dart
+  /// "Logge ut?"
+  /// ```
+  String get signOutTitle => """Logge ut?""";
+
+  /// ```dart
+  /// "Denne klokka loggar ut. Telefonen din held fram å vere innlogga."
+  /// ```
+  String get signOutBody =>
+      """Denne klokka loggar ut. Telefonen din held fram å vere innlogga.""";
+
+  /// ```dart
+  /// "Innstillingar"
+  /// ```
+  String get settings => """Innstillingar""";
+
+  /// ```dart
+  /// "Oppdater"
+  /// ```
+  String get refreshInterval => """Oppdater""";
+
+  /// ```dart
+  /// "Av"
+  /// ```
+  String get refreshOff => """Av""";
+
+  /// ```dart
+  /// "$count sekund"
+  /// ```
+  String refreshSeconds(int count) => """$count sekund""";
+
+  /// ```dart
+  /// "$count minutt"
+  /// ```
+  String refreshMinutes(int count) => """$count minutt""";
+
+  /// ```dart
+  /// "Alt er lagra"
+  /// ```
+  String get allSaved => """Alt er lagra""";
+
+  /// ```dart
+  /// "synkronisert ${when}"
+  /// ```
+  String syncedAgo(String when) => """synkronisert ${when}""";
+
+  /// ```dart
+  /// "nettopp"
+  /// ```
+  String get agoJustNow => """nettopp""";
+
+  /// ```dart
+  /// "for $count min sidan"
+  /// ```
+  String agoMinutes(int count) => """for $count min sidan""";
+
+  /// ```dart
+  /// "for $count t sidan"
+  /// ```
+  String agoHours(int count) => """for $count t sidan""";
+
+  /// ```dart
+  /// "for $count d sidan"
+  /// ```
+  String agoDays(int count) => """for $count d sidan""";
+
+  /// ```dart
+  /// "Set opp på nytt"
+  /// ```
+  String get setUpAgain => """Set opp på nytt""";
+
+  /// ```dart
+  /// "Telefonen din må logge inn denne klokka på nytt."
+  /// ```
+  String get sessionExpiredShort =>
+      """Telefonen din må logge inn denne klokka på nytt.""";
+
+  /// ```dart
+  /// "Treng ei tilkopling"
+  /// ```
+  String get needsConnection => """Treng ei tilkopling""";
+
+  /// ```dart
+  /// "Tenaren treng Wi-Fi"
+  /// ```
+  String get needsWifi => """Tenaren treng Wi-Fi""";
+
+  /// ```dart
+  /// "Krone"
+  /// ```
+  String get crown => """Krone""";
+
+  /// ```dart
+  /// "Bla i lista"
+  /// ```
+  String get crownScrollsList => """Bla i lista""";
+
+  /// ```dart
+  /// "Byt side"
+  /// ```
+  String get crownTurnsPages => """Byt side""";
+
+  /// ```dart
+  /// "Logg inn med QR"
+  /// ```
+  String get qrSignIn => """Logg inn med QR""";
+
+  /// ```dart
+  /// "Tenaren din"
+  /// ```
+  String get qrServer => """Tenaren din""";
+
+  /// ```dart
+  /// "Vis kode"
+  /// ```
+  String get qrShowCode => """Vis kode""";
+
+  /// ```dart
+  /// "Fekk ikkje kontakt med tenaren"
+  /// ```
+  String get qrUnreachable => """Fekk ikkje kontakt med tenaren""";
+
+  /// ```dart
+  /// "Koden gjekk ut"
+  /// ```
+  String get qrExpired => """Koden gjekk ut""";
+
+  /// ```dart
+  /// "Klarte ikkje å lagre innlogginga på denne klokka"
+  /// ```
+  String get qrNotSaved =>
+      """Klarte ikkje å lagre innlogginga på denne klokka""";
+
+  /// ```dart
+  /// "Byrj på nytt"
+  /// ```
+  String get qrStartOver => """Byrj på nytt""";
+
+  /// ```dart
+  /// "${host} sender eit sertifikat denne klokka ikkje kan stadfeste. Stol på det berre om fingeravtrykket er det du ventar."
+  /// ```
+  String certUntrustedBody(String host) =>
+      """${host} sender eit sertifikat denne klokka ikkje kan stadfeste. Stol på det berre om fingeravtrykket er det du ventar.""";
+
+  /// ```dart
+  /// "Tenaren er ikkje stadfesta"
+  /// ```
+  String get certUntrustedShort => """Tenaren er ikkje stadfesta""";
+
+  /// ```dart
+  /// "Tenaradressa er endra"
+  /// ```
+  String get serverMovedShort => """Tenaradressa er endra""";
+
+  /// ```dart
+  /// "Stol på sertifikatet"
+  /// ```
+  String get trustCertificate => """Stol på sertifikatet""";
+
+  /// ```dart
+  /// "Stol på det"
+  /// ```
+  String get certTrust => """Stol på det""";
+
+  /// ```dart
+  /// "Fekk ikkje lese sertifikatet til tenaren"
+  /// ```
+  String get certUnreadable => """Fekk ikkje lese sertifikatet til tenaren""";
+
+  /// ```dart
+  /// "Varsel"
+  /// ```
+  String get notifications => """Varsel""";
+
+  /// ```dart
+  /// "Tillate"
+  /// ```
+  String get notificationsAllowed => """Tillate""";
+
+  /// ```dart
+  /// "Blokkerte"
+  /// ```
+  String get notificationsBlocked => """Blokkerte""";
+
+  /// ```dart
+  /// "Følg telefonen"
+  /// ```
+  String get followPhone => """Følg telefonen""";
+
+  /// ```dart
+  /// "Aksentfarge"
+  /// ```
+  String get accent => """Aksentfarge""";
+
+  /// ```dart
+  /// "Nextcloud-fargen din"
+  /// ```
+  String get accentServer => """Nextcloud-fargen din""";
+
+  /// ```dart
+  /// "Jukebox-fargen"
+  /// ```
+  String get accentApp => """Jukebox-fargen""";
+
+  /// ```dart
+  /// "Heim"
+  /// ```
+  String get home => """Heim""";
+
+  /// ```dart
+  /// "Ingenting å vise"
+  /// ```
+  String get homeEmpty => """Ingenting å vise""";
+}
+
+class WatchMessagesNn extends WatchMessages {
+  final MessagesNn _parent;
+  const WatchMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Klokke"
+  /// ```
+  String get title => """Klokke""";
+
+  /// ```dart
+  /// "${name} vil logge inn"
+  /// ```
+  String requestTitle(String name) => """${name} vil logge inn""";
+
+  /// ```dart
+  /// "Ho vil bruke kontoen din ${account} på ${server}."
+  /// ```
+  String requestBody(String account, String server) =>
+      """Ho vil bruke kontoen din ${account} på ${server}.""";
+
+  /// ```dart
+  /// "Tillat dette berre om klokka er di. Ho får same tilgang til kontoen din som denne telefonen."
+  /// ```
+  String get requestWarning =>
+      """Tillat dette berre om klokka er di. Ho får same tilgang til kontoen din som denne telefonen.""";
+
+  /// ```dart
+  /// "Tillat"
+  /// ```
+  String get allow => """Tillat""";
+
+  /// ```dart
+  /// "Avslå"
+  /// ```
+  String get deny => """Avslå""";
+
+  /// ```dart
+  /// "Loggar inn klokka di"
+  /// ```
+  String get transferring => """Loggar inn klokka di""";
+
+  /// ```dart
+  /// "Lat denne skjermen stå open til det er ferdig."
+  /// ```
+  String get transferringBody =>
+      """Lat denne skjermen stå open til det er ferdig.""";
+
+  /// ```dart
+  /// "Klokka di er logga inn"
+  /// ```
+  String get pairedSnack => """Klokka di er logga inn""";
+
+  /// ```dart
+  /// "Fekk ikkje kontakt med klokka"
+  /// ```
+  String get pairFailedSnack => """Fekk ikkje kontakt med klokka""";
+
+  /// ```dart
+  /// "Opna Jukebox på klokka og trykk «Opna på telefonen». Førespurnaden dukkar opp her."
+  /// ```
+  String get waitingBody =>
+      """Opna Jukebox på klokka og trykk «Opna på telefonen». Førespurnaden dukkar opp her.""";
+
+  /// ```dart
+  /// "Klokka di er logga inn og held følgje med denne telefonen."
+  /// ```
+  String get pairedBody =>
+      """Klokka di er logga inn og held følgje med denne telefonen.""";
+
+  /// ```dart
+  /// "Logga inn"
+  /// ```
+  String get pairedStatus => """Logga inn""";
+
+  /// ```dart
+  /// "Klokka di"
+  /// ```
+  String get unnamedWatch => """Klokka di""";
+
+  /// ```dart
+  /// "Kople frå klokka"
+  /// ```
+  String get unpair => """Kople frå klokka""";
+
+  /// ```dart
+  /// "Logg ut denne klokka og slutt å synkronisere til henne"
+  /// ```
+  String get unpairSubtitle =>
+      """Logg ut denne klokka og slutt å synkronisere til henne""";
+
+  /// ```dart
+  /// "Kople frå denne klokka?"
+  /// ```
+  String get unpairTitle => """Kople frå denne klokka?""";
+
+  /// ```dart
+  /// "Klokka loggar ut og gløymer kontoen din. Du kan setje henne opp att når som helst."
+  /// ```
+  String get unpairBody =>
+      """Klokka loggar ut og gløymer kontoen din. Du kan setje henne opp att når som helst.""";
+}
+
+Map<String, String> get messagesNnMap => {
+  """common.appTitle""": """Jukebox""",
+  """common.add""": """Legg til""",
+  """common.cancel""": """Avbryt""",
+  """common.retry""": """Prøv på nytt""",
+  """common.refresh""": """Oppfrisk""",
+  """common.logout""": """Logg ut""",
+  """common.copy""": """Kopier""",
+  """common.copied""": """Kopiert""",
+  """common.closeDialog""": """Ferdig""",
+  """common.dismiss""": """Lukk""",
+  """common.selectAll""": """Vel alle""",
+  """common.clearSelection""": """Fjern utvalet""",
+  """common.search""": """Søk""",
+  """common.clear""": """Tøm""",
+  """common.more""": """Meir""",
+  """common.sort""": """Sorter""",
+  """common.permissionDenied""": """Du har ikkje tilgang til å gjere det""",
+  """common.sessionExpiredTitle""": """Innlogginga har gått ut""",
+  """common.sessionExpiredBody""":
+      """Tenaren godtek ikkje innlogginga di lenger. Dataa dine er framleis her, og alle endringar ventar til du loggar inn att.""",
+  """common.signInAgain""": """Logg inn att""",
+  """common.serverMovedTitle""": """Tenaradressa er endra""",
+  """common.serverMovedUnknownBody""":
+      """Tenaren din sender endringar vidare til ei anna adresse, så dei kan ikkje lagrast. Dei ventar her til du loggar inn att med den gjeldande adressa til tenaren.""",
+  """common.useNewAddress""": """Bruk ny adresse""",
+  """common.undo""": """Angre""",
+  """common.searchHint""": """Skriv for å filtrere…""",
+  """common.clearSearch""": """Tøm søket""",
+  """login.connectToNextcloud""": """Koble til Nextcloud-instansen din""",
+  """login.serverUrl""": """Tenaradresse""",
+  """login.serverUrlHint""": """sky.example.com""",
+  """login.connect""": """Koble til""",
+  """login.waitingForAuth""": """Ventar på autentisering...
+Fullfør innlogginga i nettlesaren din.""",
+  """login.couldNotConnect""":
+      """Kunne ikkje koble til tenaren. Sjekk at adressa er korrekt.""",
+  """login.loginFailed""": """Innlogginga mislukkast. Prøv igjen.""",
+  """login.seeDetails""": """Sjå detaljar""",
+  """login.errorDetailsTitle""": """Feildetaljar""",
+  """login.untrustedCertTitle""": """Sertifikat ikkje godkjent""",
+  """login.untrustedCertWarning""":
+      """Berre stol på sertifikatet viss du kjennar att fingeravtrykket. Å stole på eit sertifikat frå nokon uvedkommande kan la ein angripar lese trafikken din.""",
+  """login.trustCertificate""": """Stol på sertifikat""",
+  """login.certFingerprint""": """SHA-256 fingeravtrykk""",
+  """login.certSubject""": """Emne""",
+  """login.certIssuer""": """Utstedt av""",
+  """login.certValidity""": """Gyldig""",
+  """login.useAppPassword""": """Logg inn med eit app-passord i stadenfor""",
+  """login.useBrowserLogin""": """Logg inn med nettlesaren i stadenfor""",
+  """login.username""": """Brukarnamn""",
+  """login.appPassword""": """App passord""",
+  """login.appPasswordHelp""":
+      """Lag eit app passord i Nextcloud under Innstillingar → Sikkerheit → Einingar & sesjonar. Bruk dette viss nettlesaren ikkje vil opne eller tenaren brukar eit sjølvsignert sertifikat.""",
+  """login.appPasswordMissing""": """Skriv inn brukarnamn og app passord.""",
+  """login.signIn""": """Logg inn""",
+  """login.couldNotReachServer""":
+      """Kunne ikkje kople til tenaren. Sjekk adressa og nettverk- eller VPN-tilkoblinga di.""",
+  """login.connectionTimeout""":
+      """Tenaren tok for lang tid til å svare. Sjekk adressa og nettverk- eller VPN-tilkoblinga di.""",
+  """login.couldNotSaveSignIn""":
+      """Du er logga inn, men denne eininga klarte ikkje å lagre innlogginga. Tøm lagringa til Jukebox i innstillingane på eininga, og logg inn på nytt.""",
+  """login.certProbeFailed""":
+      """Klarte ikkje å lese sertifikatet til tenaren for å bekrefte det. Tilkoblinga kan vere ustabil, eller tenaren kan vere utilgjengeleg.""",
+  """home.serverAppMissingTitle""": """Jukebox er ikkje installert""",
+  """home.serverAppMissingBody""":
+      """Denne appen er ein klient for Jukebox-appen i Nextcloud. Det ser ut til at Jukebox ikkje er installert på tenaren din enno. Spør administratoren om dei kan installere den frå Nextcloud app-butikken, eller installer den sjølv viss du har administratortilgang.""",
+  """home.openAppStore""": """Opne Nextcloud appar""",
+  """home.learnMore""": """Lær meir""",
+  """home.emptyTitle""": """Velkomen til Jukebox""",
+  """home.emptyBody""":
+      """Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud.""",
+  """nav.home""": """Heim""",
+  """onboarding.next""": """Neste""",
+  """onboarding.back""": """Tilbake""",
+  """onboarding.skip""": """Hopp over""",
+  """onboarding.welcomeUpdateTitle""": """Kva er nytt""",
+  """onboarding.dev.forceAllFeatures""": """Tving alle funksjonar på""",
+  """notificationsIntro.title""": """Hald deg oppdatert""",
+  """notificationsIntro.body""":
+      """Jukebox kan varsle deg om aktivitet på Nextcloud-kontoen din. Varsla vert henta frå din eigen Nextcloud-tenar — ingenting går gjennom Google eller tredjepartar.""",
+  """notificationsIntro.bullet1""": """Varsel om aktivitet""",
+  """notificationsIntro.bullet2""": """Henta direkte frå tenaren""",
+  """notificationsIntro.bullet3""": """Fungerer sjølv om appen er lukka""",
+  """notificationsIntro.enableButton""": """Slå på varslingar""",
+  """notificationsIntro.skipButton""": """Ikkje no""",
+  """notificationsIntro.permissionDeniedTitle""": """Tilgang nekta""",
+  """notificationsIntro.permissionDeniedBody""":
+      """Du kan slå på varslingar seinare i innstillingane til appen. Om eininga di blokkerer varslingane må du endre det i innstillingane til eininga di.""",
+  """notificationsIntro.ok""": """Ok""",
+  """about.title""": """Om""",
+  """about.developer""": """Utviklar""",
+  """about.documentation""": """Dokumentasjon""",
+  """about.whatsNew""": """Kva er nytt""",
+  """about.repository""": """Kjeldekode""",
+  """about.nextcloudApp""": """Nextcloud-app""",
+  """about.privacyPolicy""": """Personvern""",
+  """about.feedback""": """Tilbakemelding og problemrapportar""",
+  """about.serverVersion""": """Nextcloud tenar""",
+  """about.jukeboxServerVersion""": """Jukebox på tenar""",
+  """about.versionUnknown""": """Ukjend""",
+  """about.buyMeACoffee""": """Kjøp ein kaffi""",
+  """settings.title""": """Innstillingar""",
+  """settings.searchHint""": """Søk i innstillingane""",
+  """settings.searchEmpty""": """Ingen innstillingar passar til søket.""",
+  """settings.generalSection""": """Generelt""",
+  """settings.generalSectionBody""": """Språk, tema og fargar""",
+  """settings.language""": """Språk""",
+  """settings.systemLanguage""": """Systemstandard""",
+  """settings.theme""": """Drakt""",
+  """settings.themeNames.system""": """Systemstandard""",
+  """settings.themeNames.light""": """Lys""",
+  """settings.themeNames.dark""": """Mørk""",
+  """settings.useServerThemeColor""": """Bruk Nextcloud-temafarge""",
+  """settings.useServerThemeColorBody""":
+      """Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar.""",
+  """settings.notificationsSection""": """Varsel""",
+  """settings.notificationsSectionBody""":
+      """Varsel og kor ofte det blir sett etter aktivitet""",
+  """settings.enableNotifications""": """Slå på varsel""",
+  """settings.enableNotificationsBody""":
+      """Vis varsel om aktivitet på Nextcloud-kontoen din.""",
+  """settings.pollInterval""": """Sjå etter ny aktivitet""",
+  """settings.pollInterval15m""": """Kvart 15. minutt""",
+  """settings.pollInterval30m""": """Kvart 30. minutt""",
+  """settings.pollInterval1h""": """Kvar time""",
+  """settings.pollInterval2h""": """Kvart 2. time""",
+  """settings.pollInterval6h""": """Kvart 6. time""",
+  """settings.permissionDenied""":
+      """Tilgang til å sende varslar vart ikkje gitt. Slå det på i systeminnstillingane.""",
+  """settings.delivery""": """Levering""",
+  """settings.deliveryPolling""": """Faste kontrollar""",
+  """settings.deliveryUnifiedPush""": """UnifiedPush""",
+  """settings.deliveryPollingBody""":
+      """Jukebox ser etter ny aktivitet på tenaren din med faste mellomrom.""",
+  """settings.deliveryNoDistributor""":
+      """Ingen UnifiedPush-distributør er tilgjengeleg. Jukebox ser etter med faste mellomrom til ein er sett opp.""",
+  """settings.deliveryServerUnsupported""":
+      """Tenaren din tek ikkje imot web push. Jukebox ser etter med faste mellomrom i staden.""",
+  """settings.deliveryFailed""":
+      """Klarte ikkje å abonnere på push-varslar. Jukebox ser etter med faste mellomrom i staden.""",
+  """settings.noDistributorTitle""": """Installer ein distributør""",
+  """settings.noDistributorBody""":
+      """UnifiedPush leverer varslar gjennom ein eigen distributør-app, som ntfy, NextPush eller Sunup. Installer ein, og vel UnifiedPush på nytt.""",
+  """settings.chooseDistributor""": """Vel ein distributør""",
+  """settings.learnMore""": """Les meir""",
+  """settings.serverNoWebPush""":
+      """Tenaren din tek ikkje imot web push. Han treng Nextcloud 34 eller nyare, med web push tillate under Administrasjonsinnstillingar → Varslar.""",
+  """settings.deliveryEnabled""": """Augneblinksvarsel er slått på.""",
+  """settings.pushSetup""": """Set opp UnifiedPush""",
+  """settings.pushSetupSubtitle""": """Kva augneblinksvarsel treng""",
+  """settings.pushSetupStep1""":
+      """Installer ein UnifiedPush-distributør, som ntfy, NextPush eller Sunup.""",
+  """settings.pushSetupStep2""":
+      """Tenaren treng Nextcloud 34 eller nyare, med web push tillate av ein administrator under Administrasjonsinnstillingar → Varslar.""",
+  """settings.pushSetupStep3""":
+      """Vel UnifiedPush under Levering, og vel så distributøren din.""",
+  """settings.pushSetupNote""":
+      """Jukebox held fram med å sjekke etter tidsplan til tenaren stadfestar abonnementet.""",
+  """settings.watchSubtitle""":
+      """Kople til ei Wear OS-klokke og logg henne inn""",
+  """settings.diagnostics.title""": """Diagnoselogg""",
+  """settings.diagnostics.subtitle""":
+      """Sjå og del ein anonymisert logg for feilrapportar""",
+  """settings.diagnostics.body""":
+      """Jukebox held ein kort logg over førespurnader, synkronisering og feil på denne eininga. Tenaradresser, brukarnamn, passord og token vert maskerte, og innhaldet i biblioteket ditt vert aldri registrert. Del han når du melder frå om eit problem.""",
+  """settings.diagnostics.thisDevice""": """Denne eininga""",
+  """settings.diagnostics.watch""": """Klokke""",
+  """settings.diagnostics.problemsOnly""": """Berre problem""",
+  """settings.diagnostics.empty""": """Ingenting er logga enno""",
+  """settings.diagnostics.copied""": """Loggen er kopiert""",
+  """settings.diagnostics.share""": """Del""",
+  """settings.diagnostics.shareFailed""": """Klarte ikkje å dele loggen""",
+  """settings.diagnostics.clearTitle""": """Tøm loggen?""",
+  """settings.diagnostics.clearBody""":
+      """Dette slettar alt som er logga på denne eininga så langt.""",
+  """settings.diagnostics.watchLoading""": """Spør klokka…""",
+  """settings.diagnostics.watchUnavailable""":
+      """Fekk ikkje kontakt med klokka. Opne Jukebox på klokka og prøv igjen.""",
+  """notifications.title""": """Varsel""",
+  """notifications.empty""": """Ingen nye varsel.""",
+  """notifications.failedToLoad""": """Klart ikkje laste varslingar.""",
+  """notifications.dismissAll""": """Avvis alle""",
+  """notifications.justNow""": """nett no""",
+  """notifications.dismissed""": """Varsel avvist""",
+  """share.title""": """Del til Jukebox""",
+  """share.subscribe""": """Abonner""",
+  """share.play""": """Spel av""",
+  """share.addToPlaylist""": """Legg til i speleliste""",
+  """sync.offline""": """Fråkobla""",
+  """sync.syncing""": """Synkroniserer endringar…""",
+  """sync.synced""": """Alle endringar er lagra""",
+  """sync.syncError""": """Kunne ikkje synkronisere endringar""",
+  """sync.failedOne""":
+      """Kunne ikkje lagre ei endring: tenaren feila gong på gong.""",
+  """sync.retry""": """Prøv igjen no""",
+  """wear.notSignedIn""": """Logg inn på telefonen din""",
+  """wear.account""": """Konto""",
+  """wear.openOnPhone""": """Opna på telefonen""",
+  """wear.openedOnPhone""": """Sjå på telefonen din""",
+  """wear.openOnPhoneFailed""": """Fekk ikkje kontakt med telefonen""",
+  """wear.setupTitle""": """Set opp Jukebox""",
+  """wear.setupBody""": """Logg inn frå telefonen — ingenting å skrive her.""",
+  """wear.setupNoLink""": """Inga telefonkopling""",
+  """wear.setupNoLinkBody""":
+      """Denne klokka når ingen telefon. Jukebox treng ein for å logge inn.""",
+  """wear.setupNoPhone""": """Kople til telefonen din""",
+  """wear.setupNoPhoneBody""":
+      """Ha telefonen nærare og lat denne skjermen stå open.""",
+  """wear.setupPhoneSignedOut""": """Logg inn på telefonen først""",
+  """wear.setupPhoneSignedOutBody""":
+      """Telefonen din er ikkje logga inn i Jukebox enno.""",
+  """wear.setupSyncing""": """Hentar biblioteket ditt""",
+  """wear.setupSyncingBody""": """Straks ferdig.""",
+  """wear.signOutWait""": """Send fyrst""",
+  """wear.signOutSending""": """Sender …""",
+  """wear.signOutAnyway""": """Logg ut likevel""",
+  """wear.signOutTitle""": """Logge ut?""",
+  """wear.signOutBody""":
+      """Denne klokka loggar ut. Telefonen din held fram å vere innlogga.""",
+  """wear.settings""": """Innstillingar""",
+  """wear.refreshInterval""": """Oppdater""",
+  """wear.refreshOff""": """Av""",
+  """wear.allSaved""": """Alt er lagra""",
+  """wear.agoJustNow""": """nettopp""",
+  """wear.setUpAgain""": """Set opp på nytt""",
+  """wear.sessionExpiredShort""":
+      """Telefonen din må logge inn denne klokka på nytt.""",
+  """wear.needsConnection""": """Treng ei tilkopling""",
+  """wear.needsWifi""": """Tenaren treng Wi-Fi""",
+  """wear.crown""": """Krone""",
+  """wear.crownScrollsList""": """Bla i lista""",
+  """wear.crownTurnsPages""": """Byt side""",
+  """wear.qrSignIn""": """Logg inn med QR""",
+  """wear.qrServer""": """Tenaren din""",
+  """wear.qrShowCode""": """Vis kode""",
+  """wear.qrUnreachable""": """Fekk ikkje kontakt med tenaren""",
+  """wear.qrExpired""": """Koden gjekk ut""",
+  """wear.qrNotSaved""": """Klarte ikkje å lagre innlogginga på denne klokka""",
+  """wear.qrStartOver""": """Byrj på nytt""",
+  """wear.certUntrustedShort""": """Tenaren er ikkje stadfesta""",
+  """wear.serverMovedShort""": """Tenaradressa er endra""",
+  """wear.trustCertificate""": """Stol på sertifikatet""",
+  """wear.certTrust""": """Stol på det""",
+  """wear.certUnreadable""": """Fekk ikkje lese sertifikatet til tenaren""",
+  """wear.notifications""": """Varsel""",
+  """wear.notificationsAllowed""": """Tillate""",
+  """wear.notificationsBlocked""": """Blokkerte""",
+  """wear.followPhone""": """Følg telefonen""",
+  """wear.accent""": """Aksentfarge""",
+  """wear.accentServer""": """Nextcloud-fargen din""",
+  """wear.accentApp""": """Jukebox-fargen""",
+  """wear.home""": """Heim""",
+  """wear.homeEmpty""": """Ingenting å vise""",
+  """watch.title""": """Klokke""",
+  """watch.requestWarning""":
+      """Tillat dette berre om klokka er di. Ho får same tilgang til kontoen din som denne telefonen.""",
+  """watch.allow""": """Tillat""",
+  """watch.deny""": """Avslå""",
+  """watch.transferring""": """Loggar inn klokka di""",
+  """watch.transferringBody""":
+      """Lat denne skjermen stå open til det er ferdig.""",
+  """watch.pairedSnack""": """Klokka di er logga inn""",
+  """watch.pairFailedSnack""": """Fekk ikkje kontakt med klokka""",
+  """watch.waitingBody""":
+      """Opna Jukebox på klokka og trykk «Opna på telefonen». Førespurnaden dukkar opp her.""",
+  """watch.pairedBody""":
+      """Klokka di er logga inn og held følgje med denne telefonen.""",
+  """watch.pairedStatus""": """Logga inn""",
+  """watch.unnamedWatch""": """Klokka di""",
+  """watch.unpair""": """Kople frå klokka""",
+  """watch.unpairSubtitle""":
+      """Logg ut denne klokka og slutt å synkronisere til henne""",
+  """watch.unpairTitle""": """Kople frå denne klokka?""",
+  """watch.unpairBody""":
+      """Klokka loggar ut og gløymer kontoen din. Du kan setje henne opp att når som helst.""",
+};

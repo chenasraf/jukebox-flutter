@@ -1,0 +1,42 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Marks the APK as a watch app. Play uses this to route the wear build to
+         watches, and it is what the Wear OS launcher looks for. -->
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <application android:name="${applicationName}">
+
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="${wearEnableImpeller}" />
+
+        <!-- The watch signs itself in: QR sign-in runs Nextcloud's Login Flow
+             v2, which needs neither the phone app nor the Data Layer. Google
+             validates this claim at app-serving time, so it holds only as long
+             as that path does. -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:theme="@style/WearLaunchTheme"
+            tools:replace="android:theme">
+            <!-- The engine swaps to this once it is running, so both themes have
+                 to carry the swipe flag or the window reverts mid-launch. -->
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/WearNormalTheme"
+                tools:replace="android:resource" />
+            <!-- Drop every filter the phone declares — the text SEND target
+                 and the deep links — then re-declare the launcher entry the
+                 watch actually serves. -->
+            <intent-filter tools:node="removeAll" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

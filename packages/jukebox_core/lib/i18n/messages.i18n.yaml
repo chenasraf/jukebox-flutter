@@ -1,0 +1,288 @@
+common:
+  appTitle: Jukebox
+  add: Add
+  cancel: Cancel
+  retry: Retry
+  refresh: Refresh
+  logout: Logout
+  copy: Copy
+  copied: Copied
+  closeDialog: Done
+  dismiss: Dismiss
+  selectAll: Select all
+  clearSelection: Clear selection
+  search: Search
+  clear: Clear
+  more: More
+  sort: Sort
+  permissionDenied: You don't have permission to do that
+  sessionExpiredTitle: Sign-in expired
+  sessionExpiredBody: The server is no longer accepting your sign-in. Your data is still here, and any changes you make wait until you sign in again.
+  signInAgain: Sign in again
+  serverMovedTitle: "Server address has moved"
+  serverMovedBody(String address): "Your server now answers at ${address}. Changes you make wait here until the app uses the new address."
+  serverMovedUnknownBody: "Your server is sending changes to another address, so they can't be saved. They wait here until you sign in again with the server's current address."
+  useNewAddress: "Use new address"
+  undo: Undo
+  searchHint: Type to filter...
+  clearSearch: Clear search
+
+login:
+  connectToNextcloud: Connect to your Nextcloud instance
+  serverUrl: Server URL
+  serverUrlHint: cloud.example.com
+  connect: Connect
+  waitingForAuth: "Waiting for authentication...\nPlease complete login in your browser."
+  couldNotConnect: Could not connect to server. Please check the URL.
+  loginFailed: Login failed. Please try again.
+  seeDetails: See details
+  errorDetailsTitle: Error details
+  untrustedCertTitle: Untrusted certificate
+  untrustedCertBody(String host): "${host} is using a certificate that isn't trusted by your device — usually because it's self-signed. Confirm the fingerprint matches the one your server admin gave you before trusting it."
+  untrustedCertWarning: Only trust this certificate if you recognize the fingerprint. Trusting a certificate from someone you don't expect can let an attacker read your traffic.
+  trustCertificate: Trust certificate
+  certFingerprint: "SHA-256 fingerprint"
+  certSubject: Subject
+  certIssuer: Issuer
+  certValidity: Valid
+  useAppPassword: Sign in with an app password instead
+  useBrowserLogin: Sign in with your browser instead
+  username: Username
+  appPassword: App password
+  appPasswordHelp: "Create an app password in Nextcloud under Settings → Security → Devices & sessions. Use this if the browser login won't open or your server uses a self-signed certificate."
+  appPasswordMissing: Please enter your username and app password.
+  signIn: Sign in
+  couldNotReachServer: Couldn't reach the server. Check the address, and your network or VPN connection.
+  connectionTimeout: The server took too long to respond. Check your network or VPN connection and try again.
+  couldNotSaveSignIn: "Signed in, but this device couldn't save your sign-in. Clear Jukebox's storage in your device settings, then sign in again."
+  certProbeFailed: Couldn't read the server's certificate to verify it. The connection may be unstable, or the server may be unreachable.
+
+home:
+  serverAppMissingTitle: Jukebox is not installed
+  serverAppMissingBody: "This app is a client for the Jukebox app on Nextcloud. It looks like Jukebox isn't installed on your server yet. Ask your administrator to install it from the Nextcloud app store, or install it yourself if you have admin access."
+  openAppStore: Open Nextcloud apps
+  learnMore: Learn more
+  emptyTitle: "Welcome to Jukebox"
+  emptyBody: "Your music, podcasts, audiobooks, radio and videos from Nextcloud."
+
+nav:
+  home: "Home"
+
+onboarding:
+  next: Next
+  back: Back
+  skip: Skip
+  stepLabel(int current, int total): "Step ${current} of ${total}"
+  welcomeUpdateTitle: "What's new"
+  serverRequirementNote(String version): "* Requires Jukebox for Nextcloud v${version}+"
+  dev:
+    forceAllFeatures: "Force-enable all features"
+
+notificationsIntro:
+  title: Stay in the loop
+  body: "Jukebox can notify you about activity on your Nextcloud account. Notifications are fetched from your own Nextcloud server — nothing goes through Google or third parties."
+  bullet1: "Activity alerts"
+  bullet2: Fetched directly from your server
+  bullet3: Works even when the app is closed
+  enableButton: Enable notifications
+  skipButton: Not now
+  permissionDeniedTitle: Permission denied
+  permissionDeniedBody: "You can enable notifications later in App Settings. If your device blocks them, you'll need to allow them in system settings first."
+  ok: OK
+
+about:
+  title: About
+  developer: Developer
+  documentation: Documentation
+  whatsNew: "What's new"
+  repository: Source code
+  nextcloudApp: Nextcloud app
+  privacyPolicy: Privacy policy
+  feedback: Feedback & issues
+  serverVersion: Nextcloud server
+  jukeboxServerVersion: Jukebox on server
+  versionUnknown: Unknown
+  buyMeACoffee: Buy me a Coffee
+
+settings:
+  title: App Settings
+  searchHint: "Search settings"
+  searchEmpty: "No settings match your search."
+  generalSection: General
+  generalSectionBody: Language, theme and colors
+  language: Language
+  systemLanguage: "System default"
+  theme: Theme
+  themeNames:
+    system: "System default"
+    light: Light
+    dark: Dark
+  useServerThemeColor: Use Nextcloud theme color
+  useServerThemeColorBody: Tint the app with your Nextcloud user's theme color. Turn off to use the app's own colors.
+  notificationsSection: Notifications
+  notificationsSectionBody: Alerts and how often to check for activity
+  enableNotifications: Enable notifications
+  enableNotificationsBody: "Show alerts for activity on your Nextcloud account."
+  pollInterval: Check for new activity
+  pollInterval15m: Every 15 minutes
+  pollInterval30m: Every 30 minutes
+  pollInterval1h: Every hour
+  pollInterval2h: Every 2 hours
+  pollInterval6h: Every 6 hours
+  permissionDenied: Notification permission was denied. Enable it in system settings.
+  delivery: Delivery
+  deliveryPolling: Scheduled checks
+  deliveryUnifiedPush: UnifiedPush
+  deliveryPollingBody: Jukebox checks your server for new activity on a schedule.
+  deliveryConnecting(String distributor): "Connecting through ${distributor}…"
+  deliveryActive(String distributor): "Notifications arrive instantly through ${distributor}."
+  deliveryNoDistributor: No UnifiedPush distributor is available. Jukebox checks on a schedule until one is set up.
+  deliveryServerUnsupported: "Your server doesn't accept web push. Jukebox checks on a schedule instead."
+  deliveryFailed: "Couldn't subscribe to push notifications. Jukebox checks on a schedule instead."
+  noDistributorTitle: Install a distributor
+  noDistributorBody: UnifiedPush delivers notifications through a separate distributor app, such as ntfy, NextPush or Sunup. Install one, then choose UnifiedPush again.
+  chooseDistributor: Choose a distributor
+  learnMore: Learn more
+  serverNoWebPush: "Your server doesn't accept web push. It needs Nextcloud 34 or later, with web push allowed under Administration settings → Notifications."
+  connectingSlow(String distributor): "This is taking longer than usual. Make sure ${distributor} is running and connected to its server."
+  deliveryEnabled: Instant notifications are on.
+  pushSetup: Setting up UnifiedPush
+  pushSetupSubtitle: What instant notifications need
+  pushSetupStep1: Install a UnifiedPush distributor app, such as ntfy, NextPush or Sunup.
+  pushSetupStep2: "Your server needs Nextcloud 34 or later, with web push allowed by an administrator under Administration settings → Notifications."
+  pushSetupStep3: Choose UnifiedPush under Delivery, then pick your distributor.
+  pushSetupNote: Jukebox keeps checking on a schedule until your server confirms the subscription.
+  watchSubtitle: Pair a Wear OS watch and sign it in
+  diagnostics:
+    title: Diagnostic logs
+    subtitle: View and share an anonymized log for bug reports
+    body: "Jukebox keeps a short log of its requests, syncing and errors on this device. Server addresses, usernames, passwords and tokens are masked, and what's in your library is never recorded. Share it when you report a problem."
+    thisDevice: This device
+    watch: Watch
+    problemsOnly: Problems only
+    empty: Nothing logged yet
+    copied: Log copied
+    share: Share
+    shareFailed: Couldn't share the log
+    clearTitle: Clear the log?
+    clearBody: This deletes everything logged on this device so far.
+    watchLoading: Asking your watch…
+    watchUnavailable: Couldn't reach your watch. Open Jukebox on the watch and try again.
+
+notifications:
+  title: Notifications
+  empty: No new notifications.
+  failedToLoad: Failed to load notifications.
+  dismissAll: Dismiss all
+  justNow: just now
+  dismissed: "Notification dismissed"
+  minutesAgo(int count): "${count}m ago"
+  hoursAgo(int count): "${count}h ago"
+  daysAgo(int count): "${count}d ago"
+
+share:
+  title: Share to Jukebox
+  subscribe: "Subscribe"
+  play: "Play"
+  addToPlaylist: "Add to playlist"
+
+sync:
+  offline: Offline
+  syncing: Syncing changes…
+  synced: "All changes saved"
+  pendingChanges(int count): "${_plural(count, one: '1 change waiting to sync', many: '${count} changes waiting to sync')}"
+  syncError: Couldn't sync changes
+  refusedNamed(String name, int status): "Couldn't save “${name}”: the server refused the change (${status})."
+  refusedOne(int status): "Couldn't save a change: the server refused it (${status})."
+  refusedMany(int count, int status): "Couldn't save ${count} changes: the server refused them (${status})."
+  refusedNamedSaying(String name, String reason): "Couldn't save “${name}”. The server said: ${reason}"
+  refusedOneSaying(String reason): "Couldn't save a change. The server said: ${reason}"
+  refusedManySaying(int count, String reason): "Couldn't save ${count} changes. The server said: ${reason}"
+  failedNamed(String name): "Couldn't save “${name}”: the server kept failing."
+  failedOne: "Couldn't save a change: the server kept failing."
+  failedMany(int count): "Couldn't save ${count} changes: the server kept failing."
+  retry: Retry now
+wear:
+  signedInAs(String name): "Signed in as ${name}"
+  notSignedIn: Sign in on your phone
+  account: Account
+  openOnPhone: Open on phone
+  openedOnPhone: Check your phone
+  openOnPhoneFailed: "Couldn't reach your phone"
+  queued(int count): "$count waiting"
+  setupTitle: Set up Jukebox
+  setupBody: Sign in from your phone — nothing to type here.
+  setupNoLink: No phone link
+  setupNoLinkBody: This watch can't reach a phone. Jukebox needs one to sign in.
+  setupNoPhone: Connect your phone
+  setupNoPhoneBody: Bring your phone closer and keep this screen open.
+  setupPhoneSignedOut: Sign in on your phone first
+  setupPhoneSignedOutBody: Your phone isn't signed in to Jukebox yet.
+  setupSyncing: "Getting your library"
+  setupSyncingBody: Almost there.
+  signOutPending(int count): "$count not sent yet"
+  signOutWait: Send first
+  signOutSending: Sending…
+  signOutAnyway: Sign out anyway
+  signOutTitle: Sign out?
+  signOutBody: "This watch signs out. Your phone stays signed in."
+  settings: Settings
+  refreshInterval: Refresh
+  refreshOff: "Off"
+  refreshSeconds(int count): "$count seconds"
+  refreshMinutes(int count): "$count minutes"
+  allSaved: All saved
+  syncedAgo(String when): "synced ${when}"
+  agoJustNow: just now
+  agoMinutes(int count): "${count}m ago"
+  agoHours(int count): "${count}h ago"
+  agoDays(int count): "${count}d ago"
+  setUpAgain: Set up again
+  sessionExpiredShort: Your phone needs to sign this watch in again.
+  needsConnection: Needs a connection
+  needsWifi: Server needs Wi-Fi
+  crown: Crown
+  crownScrollsList: Scroll the list
+  crownTurnsPages: Turn pages
+  qrSignIn: Sign in with QR
+  qrServer: Your server
+  qrShowCode: Show code
+  qrUnreachable: "Couldn't reach that server"
+  qrExpired: The code expired
+  qrNotSaved: "Couldn't save the sign-in on this watch"
+  qrStartOver: Start over
+  certUntrustedBody(String host): "${host} sent a certificate this watch can't verify. Trust it only if the fingerprint is the one you expect."
+  certUntrustedShort: Server not verified
+  serverMovedShort: "Server address moved"
+  trustCertificate: Trust certificate
+  certTrust: Trust
+  certUnreadable: "Couldn't read that server's certificate"
+  notifications: Notifications
+  notificationsAllowed: Allowed
+  notificationsBlocked: Blocked
+  followPhone: Follow phone
+  accent: Accent
+  accentServer: Your Nextcloud color
+  accentApp: Jukebox color
+  home: Home
+  homeEmpty: Nothing to show
+
+watch:
+  title: Watch
+  requestTitle(String name): "${name} wants to sign in"
+  requestBody(String account, String server): "It will use your account ${account} on ${server}."
+  requestWarning: "Only allow this if the watch is yours. It gets the same access to your account as this phone."
+  allow: Allow
+  deny: Deny
+  transferring: Signing in your watch
+  transferringBody: Keep this screen open until it finishes.
+  pairedSnack: Your watch is signed in
+  pairFailedSnack: Couldn't reach your watch
+  waitingBody: Open Jukebox on your watch and tap Open on phone. The request shows up here.
+  pairedBody: Your watch is signed in and keeps in step with this phone.
+  pairedStatus: Signed in
+  unnamedWatch: Your watch
+  unpair: Unpair watch
+  unpairSubtitle: Sign this watch out and stop syncing to it
+  unpairTitle: Unpair this watch?
+  unpairBody: "The watch signs out and forgets your account. You can set it up again any time."

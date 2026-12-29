@@ -1,0 +1,1805 @@
+// GENERATED FILE, do not edit!
+// ignore_for_file: annotate_overrides, non_constant_identifier_names, prefer_single_quotes, unused_element, unused_field, unnecessary_string_interpolations, unnecessary_brace_in_string_interps
+import 'package:i18n/i18n.dart' as i18n;
+
+String get _languageCode => 'en';
+String _plural(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.plural(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _ordinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.ordinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+String _cardinal(
+  int count, {
+  String? zero,
+  String? one,
+  String? two,
+  String? few,
+  String? many,
+  String? other,
+}) => i18n.cardinal(
+  count,
+  _languageCode,
+  zero: zero,
+  one: one,
+  two: two,
+  few: few,
+  many: many,
+  other: other,
+);
+
+class Messages {
+  const Messages();
+  String get locale => "en";
+  String get languageCode => "en";
+  CommonMessages get common => CommonMessages(this);
+  LoginMessages get login => LoginMessages(this);
+  HomeMessages get home => HomeMessages(this);
+  NavMessages get nav => NavMessages(this);
+  OnboardingMessages get onboarding => OnboardingMessages(this);
+  NotificationsIntroMessages get notificationsIntro =>
+      NotificationsIntroMessages(this);
+  AboutMessages get about => AboutMessages(this);
+  SettingsMessages get settings => SettingsMessages(this);
+  NotificationsMessages get notifications => NotificationsMessages(this);
+  ShareMessages get share => ShareMessages(this);
+  SyncMessages get sync => SyncMessages(this);
+  WearMessages get wear => WearMessages(this);
+  WatchMessages get watch => WatchMessages(this);
+}
+
+class CommonMessages {
+  final Messages _parent;
+  const CommonMessages(this._parent);
+
+  /// ```dart
+  /// "Jukebox"
+  /// ```
+  String get appTitle => """Jukebox""";
+
+  /// ```dart
+  /// "Add"
+  /// ```
+  String get add => """Add""";
+
+  /// ```dart
+  /// "Cancel"
+  /// ```
+  String get cancel => """Cancel""";
+
+  /// ```dart
+  /// "Retry"
+  /// ```
+  String get retry => """Retry""";
+
+  /// ```dart
+  /// "Refresh"
+  /// ```
+  String get refresh => """Refresh""";
+
+  /// ```dart
+  /// "Logout"
+  /// ```
+  String get logout => """Logout""";
+
+  /// ```dart
+  /// "Copy"
+  /// ```
+  String get copy => """Copy""";
+
+  /// ```dart
+  /// "Copied"
+  /// ```
+  String get copied => """Copied""";
+
+  /// ```dart
+  /// "Done"
+  /// ```
+  String get closeDialog => """Done""";
+
+  /// ```dart
+  /// "Dismiss"
+  /// ```
+  String get dismiss => """Dismiss""";
+
+  /// ```dart
+  /// "Select all"
+  /// ```
+  String get selectAll => """Select all""";
+
+  /// ```dart
+  /// "Clear selection"
+  /// ```
+  String get clearSelection => """Clear selection""";
+
+  /// ```dart
+  /// "Search"
+  /// ```
+  String get search => """Search""";
+
+  /// ```dart
+  /// "Clear"
+  /// ```
+  String get clear => """Clear""";
+
+  /// ```dart
+  /// "More"
+  /// ```
+  String get more => """More""";
+
+  /// ```dart
+  /// "Sort"
+  /// ```
+  String get sort => """Sort""";
+
+  /// ```dart
+  /// "You don't have permission to do that"
+  /// ```
+  String get permissionDenied => """You don't have permission to do that""";
+
+  /// ```dart
+  /// "Sign-in expired"
+  /// ```
+  String get sessionExpiredTitle => """Sign-in expired""";
+
+  /// ```dart
+  /// "The server is no longer accepting your sign-in. Your data is still here, and any changes you make wait until you sign in again."
+  /// ```
+  String get sessionExpiredBody =>
+      """The server is no longer accepting your sign-in. Your data is still here, and any changes you make wait until you sign in again.""";
+
+  /// ```dart
+  /// "Sign in again"
+  /// ```
+  String get signInAgain => """Sign in again""";
+
+  /// ```dart
+  /// "Server address has moved"
+  /// ```
+  String get serverMovedTitle => """Server address has moved""";
+
+  /// ```dart
+  /// "Your server now answers at ${address}. Changes you make wait here until the app uses the new address."
+  /// ```
+  String serverMovedBody(String address) =>
+      """Your server now answers at ${address}. Changes you make wait here until the app uses the new address.""";
+
+  /// ```dart
+  /// "Your server is sending changes to another address, so they can't be saved. They wait here until you sign in again with the server's current address."
+  /// ```
+  String get serverMovedUnknownBody =>
+      """Your server is sending changes to another address, so they can't be saved. They wait here until you sign in again with the server's current address.""";
+
+  /// ```dart
+  /// "Use new address"
+  /// ```
+  String get useNewAddress => """Use new address""";
+
+  /// ```dart
+  /// "Undo"
+  /// ```
+  String get undo => """Undo""";
+
+  /// ```dart
+  /// "Type to filter..."
+  /// ```
+  String get searchHint => """Type to filter...""";
+
+  /// ```dart
+  /// "Clear search"
+  /// ```
+  String get clearSearch => """Clear search""";
+}
+
+class LoginMessages {
+  final Messages _parent;
+  const LoginMessages(this._parent);
+
+  /// ```dart
+  /// "Connect to your Nextcloud instance"
+  /// ```
+  String get connectToNextcloud => """Connect to your Nextcloud instance""";
+
+  /// ```dart
+  /// "Server URL"
+  /// ```
+  String get serverUrl => """Server URL""";
+
+  /// ```dart
+  /// "cloud.example.com"
+  /// ```
+  String get serverUrlHint => """cloud.example.com""";
+
+  /// ```dart
+  /// "Connect"
+  /// ```
+  String get connect => """Connect""";
+
+  /// ```dart
+  /// """
+  /// Waiting for authentication...
+  /// Please complete login in your browser.
+  /// """
+  /// ```
+  String get waitingForAuth => """Waiting for authentication...
+Please complete login in your browser.""";
+
+  /// ```dart
+  /// "Could not connect to server. Please check the URL."
+  /// ```
+  String get couldNotConnect =>
+      """Could not connect to server. Please check the URL.""";
+
+  /// ```dart
+  /// "Login failed. Please try again."
+  /// ```
+  String get loginFailed => """Login failed. Please try again.""";
+
+  /// ```dart
+  /// "See details"
+  /// ```
+  String get seeDetails => """See details""";
+
+  /// ```dart
+  /// "Error details"
+  /// ```
+  String get errorDetailsTitle => """Error details""";
+
+  /// ```dart
+  /// "Untrusted certificate"
+  /// ```
+  String get untrustedCertTitle => """Untrusted certificate""";
+
+  /// ```dart
+  /// "${host} is using a certificate that isn't trusted by your device — usually because it's self-signed. Confirm the fingerprint matches the one your server admin gave you before trusting it."
+  /// ```
+  String untrustedCertBody(String host) =>
+      """${host} is using a certificate that isn't trusted by your device — usually because it's self-signed. Confirm the fingerprint matches the one your server admin gave you before trusting it.""";
+
+  /// ```dart
+  /// "Only trust this certificate if you recognize the fingerprint. Trusting a certificate from someone you don't expect can let an attacker read your traffic."
+  /// ```
+  String get untrustedCertWarning =>
+      """Only trust this certificate if you recognize the fingerprint. Trusting a certificate from someone you don't expect can let an attacker read your traffic.""";
+
+  /// ```dart
+  /// "Trust certificate"
+  /// ```
+  String get trustCertificate => """Trust certificate""";
+
+  /// ```dart
+  /// "SHA-256 fingerprint"
+  /// ```
+  String get certFingerprint => """SHA-256 fingerprint""";
+
+  /// ```dart
+  /// "Subject"
+  /// ```
+  String get certSubject => """Subject""";
+
+  /// ```dart
+  /// "Issuer"
+  /// ```
+  String get certIssuer => """Issuer""";
+
+  /// ```dart
+  /// "Valid"
+  /// ```
+  String get certValidity => """Valid""";
+
+  /// ```dart
+  /// "Sign in with an app password instead"
+  /// ```
+  String get useAppPassword => """Sign in with an app password instead""";
+
+  /// ```dart
+  /// "Sign in with your browser instead"
+  /// ```
+  String get useBrowserLogin => """Sign in with your browser instead""";
+
+  /// ```dart
+  /// "Username"
+  /// ```
+  String get username => """Username""";
+
+  /// ```dart
+  /// "App password"
+  /// ```
+  String get appPassword => """App password""";
+
+  /// ```dart
+  /// "Create an app password in Nextcloud under Settings → Security → Devices & sessions. Use this if the browser login won't open or your server uses a self-signed certificate."
+  /// ```
+  String get appPasswordHelp =>
+      """Create an app password in Nextcloud under Settings → Security → Devices & sessions. Use this if the browser login won't open or your server uses a self-signed certificate.""";
+
+  /// ```dart
+  /// "Please enter your username and app password."
+  /// ```
+  String get appPasswordMissing =>
+      """Please enter your username and app password.""";
+
+  /// ```dart
+  /// "Sign in"
+  /// ```
+  String get signIn => """Sign in""";
+
+  /// ```dart
+  /// "Couldn't reach the server. Check the address, and your network or VPN connection."
+  /// ```
+  String get couldNotReachServer =>
+      """Couldn't reach the server. Check the address, and your network or VPN connection.""";
+
+  /// ```dart
+  /// "The server took too long to respond. Check your network or VPN connection and try again."
+  /// ```
+  String get connectionTimeout =>
+      """The server took too long to respond. Check your network or VPN connection and try again.""";
+
+  /// ```dart
+  /// "Signed in, but this device couldn't save your sign-in. Clear Jukebox's storage in your device settings, then sign in again."
+  /// ```
+  String get couldNotSaveSignIn =>
+      """Signed in, but this device couldn't save your sign-in. Clear Jukebox's storage in your device settings, then sign in again.""";
+
+  /// ```dart
+  /// "Couldn't read the server's certificate to verify it. The connection may be unstable, or the server may be unreachable."
+  /// ```
+  String get certProbeFailed =>
+      """Couldn't read the server's certificate to verify it. The connection may be unstable, or the server may be unreachable.""";
+}
+
+class HomeMessages {
+  final Messages _parent;
+  const HomeMessages(this._parent);
+
+  /// ```dart
+  /// "Jukebox is not installed"
+  /// ```
+  String get serverAppMissingTitle => """Jukebox is not installed""";
+
+  /// ```dart
+  /// "This app is a client for the Jukebox app on Nextcloud. It looks like Jukebox isn't installed on your server yet. Ask your administrator to install it from the Nextcloud app store, or install it yourself if you have admin access."
+  /// ```
+  String get serverAppMissingBody =>
+      """This app is a client for the Jukebox app on Nextcloud. It looks like Jukebox isn't installed on your server yet. Ask your administrator to install it from the Nextcloud app store, or install it yourself if you have admin access.""";
+
+  /// ```dart
+  /// "Open Nextcloud apps"
+  /// ```
+  String get openAppStore => """Open Nextcloud apps""";
+
+  /// ```dart
+  /// "Learn more"
+  /// ```
+  String get learnMore => """Learn more""";
+
+  /// ```dart
+  /// "Welcome to Jukebox"
+  /// ```
+  String get emptyTitle => """Welcome to Jukebox""";
+
+  /// ```dart
+  /// "Your music, podcasts, audiobooks, radio and videos from Nextcloud."
+  /// ```
+  String get emptyBody =>
+      """Your music, podcasts, audiobooks, radio and videos from Nextcloud.""";
+}
+
+class NavMessages {
+  final Messages _parent;
+  const NavMessages(this._parent);
+
+  /// ```dart
+  /// "Home"
+  /// ```
+  String get home => """Home""";
+}
+
+class OnboardingMessages {
+  final Messages _parent;
+  const OnboardingMessages(this._parent);
+
+  /// ```dart
+  /// "Next"
+  /// ```
+  String get next => """Next""";
+
+  /// ```dart
+  /// "Back"
+  /// ```
+  String get back => """Back""";
+
+  /// ```dart
+  /// "Skip"
+  /// ```
+  String get skip => """Skip""";
+
+  /// ```dart
+  /// "Step ${current} of ${total}"
+  /// ```
+  String stepLabel(int current, int total) => """Step ${current} of ${total}""";
+
+  /// ```dart
+  /// "What's new"
+  /// ```
+  String get welcomeUpdateTitle => """What's new""";
+
+  /// ```dart
+  /// "* Requires Jukebox for Nextcloud v${version}+"
+  /// ```
+  String serverRequirementNote(String version) =>
+      """* Requires Jukebox for Nextcloud v${version}+""";
+  DevOnboardingMessages get dev => DevOnboardingMessages(this);
+}
+
+class DevOnboardingMessages {
+  final OnboardingMessages _parent;
+  const DevOnboardingMessages(this._parent);
+
+  /// ```dart
+  /// "Force-enable all features"
+  /// ```
+  String get forceAllFeatures => """Force-enable all features""";
+}
+
+class NotificationsIntroMessages {
+  final Messages _parent;
+  const NotificationsIntroMessages(this._parent);
+
+  /// ```dart
+  /// "Stay in the loop"
+  /// ```
+  String get title => """Stay in the loop""";
+
+  /// ```dart
+  /// "Jukebox can notify you about activity on your Nextcloud account. Notifications are fetched from your own Nextcloud server — nothing goes through Google or third parties."
+  /// ```
+  String get body =>
+      """Jukebox can notify you about activity on your Nextcloud account. Notifications are fetched from your own Nextcloud server — nothing goes through Google or third parties.""";
+
+  /// ```dart
+  /// "Activity alerts"
+  /// ```
+  String get bullet1 => """Activity alerts""";
+
+  /// ```dart
+  /// "Fetched directly from your server"
+  /// ```
+  String get bullet2 => """Fetched directly from your server""";
+
+  /// ```dart
+  /// "Works even when the app is closed"
+  /// ```
+  String get bullet3 => """Works even when the app is closed""";
+
+  /// ```dart
+  /// "Enable notifications"
+  /// ```
+  String get enableButton => """Enable notifications""";
+
+  /// ```dart
+  /// "Not now"
+  /// ```
+  String get skipButton => """Not now""";
+
+  /// ```dart
+  /// "Permission denied"
+  /// ```
+  String get permissionDeniedTitle => """Permission denied""";
+
+  /// ```dart
+  /// "You can enable notifications later in App Settings. If your device blocks them, you'll need to allow them in system settings first."
+  /// ```
+  String get permissionDeniedBody =>
+      """You can enable notifications later in App Settings. If your device blocks them, you'll need to allow them in system settings first.""";
+
+  /// ```dart
+  /// "OK"
+  /// ```
+  String get ok => """OK""";
+}
+
+class AboutMessages {
+  final Messages _parent;
+  const AboutMessages(this._parent);
+
+  /// ```dart
+  /// "About"
+  /// ```
+  String get title => """About""";
+
+  /// ```dart
+  /// "Developer"
+  /// ```
+  String get developer => """Developer""";
+
+  /// ```dart
+  /// "Documentation"
+  /// ```
+  String get documentation => """Documentation""";
+
+  /// ```dart
+  /// "What's new"
+  /// ```
+  String get whatsNew => """What's new""";
+
+  /// ```dart
+  /// "Source code"
+  /// ```
+  String get repository => """Source code""";
+
+  /// ```dart
+  /// "Nextcloud app"
+  /// ```
+  String get nextcloudApp => """Nextcloud app""";
+
+  /// ```dart
+  /// "Privacy policy"
+  /// ```
+  String get privacyPolicy => """Privacy policy""";
+
+  /// ```dart
+  /// "Feedback & issues"
+  /// ```
+  String get feedback => """Feedback & issues""";
+
+  /// ```dart
+  /// "Nextcloud server"
+  /// ```
+  String get serverVersion => """Nextcloud server""";
+
+  /// ```dart
+  /// "Jukebox on server"
+  /// ```
+  String get jukeboxServerVersion => """Jukebox on server""";
+
+  /// ```dart
+  /// "Unknown"
+  /// ```
+  String get versionUnknown => """Unknown""";
+
+  /// ```dart
+  /// "Buy me a Coffee"
+  /// ```
+  String get buyMeACoffee => """Buy me a Coffee""";
+}
+
+class SettingsMessages {
+  final Messages _parent;
+  const SettingsMessages(this._parent);
+
+  /// ```dart
+  /// "App Settings"
+  /// ```
+  String get title => """App Settings""";
+
+  /// ```dart
+  /// "Search settings"
+  /// ```
+  String get searchHint => """Search settings""";
+
+  /// ```dart
+  /// "No settings match your search."
+  /// ```
+  String get searchEmpty => """No settings match your search.""";
+
+  /// ```dart
+  /// "General"
+  /// ```
+  String get generalSection => """General""";
+
+  /// ```dart
+  /// "Language, theme and colors"
+  /// ```
+  String get generalSectionBody => """Language, theme and colors""";
+
+  /// ```dart
+  /// "Language"
+  /// ```
+  String get language => """Language""";
+
+  /// ```dart
+  /// "System default"
+  /// ```
+  String get systemLanguage => """System default""";
+
+  /// ```dart
+  /// "Theme"
+  /// ```
+  String get theme => """Theme""";
+  ThemeNamesSettingsMessages get themeNames => ThemeNamesSettingsMessages(this);
+
+  /// ```dart
+  /// "Use Nextcloud theme color"
+  /// ```
+  String get useServerThemeColor => """Use Nextcloud theme color""";
+
+  /// ```dart
+  /// "Tint the app with your Nextcloud user's theme color. Turn off to use the app's own colors."
+  /// ```
+  String get useServerThemeColorBody =>
+      """Tint the app with your Nextcloud user's theme color. Turn off to use the app's own colors.""";
+
+  /// ```dart
+  /// "Notifications"
+  /// ```
+  String get notificationsSection => """Notifications""";
+
+  /// ```dart
+  /// "Alerts and how often to check for activity"
+  /// ```
+  String get notificationsSectionBody =>
+      """Alerts and how often to check for activity""";
+
+  /// ```dart
+  /// "Enable notifications"
+  /// ```
+  String get enableNotifications => """Enable notifications""";
+
+  /// ```dart
+  /// "Show alerts for activity on your Nextcloud account."
+  /// ```
+  String get enableNotificationsBody =>
+      """Show alerts for activity on your Nextcloud account.""";
+
+  /// ```dart
+  /// "Check for new activity"
+  /// ```
+  String get pollInterval => """Check for new activity""";
+
+  /// ```dart
+  /// "Every 15 minutes"
+  /// ```
+  String get pollInterval15m => """Every 15 minutes""";
+
+  /// ```dart
+  /// "Every 30 minutes"
+  /// ```
+  String get pollInterval30m => """Every 30 minutes""";
+
+  /// ```dart
+  /// "Every hour"
+  /// ```
+  String get pollInterval1h => """Every hour""";
+
+  /// ```dart
+  /// "Every 2 hours"
+  /// ```
+  String get pollInterval2h => """Every 2 hours""";
+
+  /// ```dart
+  /// "Every 6 hours"
+  /// ```
+  String get pollInterval6h => """Every 6 hours""";
+
+  /// ```dart
+  /// "Notification permission was denied. Enable it in system settings."
+  /// ```
+  String get permissionDenied =>
+      """Notification permission was denied. Enable it in system settings.""";
+
+  /// ```dart
+  /// "Delivery"
+  /// ```
+  String get delivery => """Delivery""";
+
+  /// ```dart
+  /// "Scheduled checks"
+  /// ```
+  String get deliveryPolling => """Scheduled checks""";
+
+  /// ```dart
+  /// "UnifiedPush"
+  /// ```
+  String get deliveryUnifiedPush => """UnifiedPush""";
+
+  /// ```dart
+  /// "Jukebox checks your server for new activity on a schedule."
+  /// ```
+  String get deliveryPollingBody =>
+      """Jukebox checks your server for new activity on a schedule.""";
+
+  /// ```dart
+  /// "Connecting through ${distributor}…"
+  /// ```
+  String deliveryConnecting(String distributor) =>
+      """Connecting through ${distributor}…""";
+
+  /// ```dart
+  /// "Notifications arrive instantly through ${distributor}."
+  /// ```
+  String deliveryActive(String distributor) =>
+      """Notifications arrive instantly through ${distributor}.""";
+
+  /// ```dart
+  /// "No UnifiedPush distributor is available. Jukebox checks on a schedule until one is set up."
+  /// ```
+  String get deliveryNoDistributor =>
+      """No UnifiedPush distributor is available. Jukebox checks on a schedule until one is set up.""";
+
+  /// ```dart
+  /// "Your server doesn't accept web push. Jukebox checks on a schedule instead."
+  /// ```
+  String get deliveryServerUnsupported =>
+      """Your server doesn't accept web push. Jukebox checks on a schedule instead.""";
+
+  /// ```dart
+  /// "Couldn't subscribe to push notifications. Jukebox checks on a schedule instead."
+  /// ```
+  String get deliveryFailed =>
+      """Couldn't subscribe to push notifications. Jukebox checks on a schedule instead.""";
+
+  /// ```dart
+  /// "Install a distributor"
+  /// ```
+  String get noDistributorTitle => """Install a distributor""";
+
+  /// ```dart
+  /// "UnifiedPush delivers notifications through a separate distributor app, such as ntfy, NextPush or Sunup. Install one, then choose UnifiedPush again."
+  /// ```
+  String get noDistributorBody =>
+      """UnifiedPush delivers notifications through a separate distributor app, such as ntfy, NextPush or Sunup. Install one, then choose UnifiedPush again.""";
+
+  /// ```dart
+  /// "Choose a distributor"
+  /// ```
+  String get chooseDistributor => """Choose a distributor""";
+
+  /// ```dart
+  /// "Learn more"
+  /// ```
+  String get learnMore => """Learn more""";
+
+  /// ```dart
+  /// "Your server doesn't accept web push. It needs Nextcloud 34 or later, with web push allowed under Administration settings → Notifications."
+  /// ```
+  String get serverNoWebPush =>
+      """Your server doesn't accept web push. It needs Nextcloud 34 or later, with web push allowed under Administration settings → Notifications.""";
+
+  /// ```dart
+  /// "This is taking longer than usual. Make sure ${distributor} is running and connected to its server."
+  /// ```
+  String connectingSlow(String distributor) =>
+      """This is taking longer than usual. Make sure ${distributor} is running and connected to its server.""";
+
+  /// ```dart
+  /// "Instant notifications are on."
+  /// ```
+  String get deliveryEnabled => """Instant notifications are on.""";
+
+  /// ```dart
+  /// "Setting up UnifiedPush"
+  /// ```
+  String get pushSetup => """Setting up UnifiedPush""";
+
+  /// ```dart
+  /// "What instant notifications need"
+  /// ```
+  String get pushSetupSubtitle => """What instant notifications need""";
+
+  /// ```dart
+  /// "Install a UnifiedPush distributor app, such as ntfy, NextPush or Sunup."
+  /// ```
+  String get pushSetupStep1 =>
+      """Install a UnifiedPush distributor app, such as ntfy, NextPush or Sunup.""";
+
+  /// ```dart
+  /// "Your server needs Nextcloud 34 or later, with web push allowed by an administrator under Administration settings → Notifications."
+  /// ```
+  String get pushSetupStep2 =>
+      """Your server needs Nextcloud 34 or later, with web push allowed by an administrator under Administration settings → Notifications.""";
+
+  /// ```dart
+  /// "Choose UnifiedPush under Delivery, then pick your distributor."
+  /// ```
+  String get pushSetupStep3 =>
+      """Choose UnifiedPush under Delivery, then pick your distributor.""";
+
+  /// ```dart
+  /// "Jukebox keeps checking on a schedule until your server confirms the subscription."
+  /// ```
+  String get pushSetupNote =>
+      """Jukebox keeps checking on a schedule until your server confirms the subscription.""";
+
+  /// ```dart
+  /// "Pair a Wear OS watch and sign it in"
+  /// ```
+  String get watchSubtitle => """Pair a Wear OS watch and sign it in""";
+  DiagnosticsSettingsMessages get diagnostics =>
+      DiagnosticsSettingsMessages(this);
+}
+
+class ThemeNamesSettingsMessages {
+  final SettingsMessages _parent;
+  const ThemeNamesSettingsMessages(this._parent);
+
+  /// ```dart
+  /// "System default"
+  /// ```
+  String get system => """System default""";
+
+  /// ```dart
+  /// "Light"
+  /// ```
+  String get light => """Light""";
+
+  /// ```dart
+  /// "Dark"
+  /// ```
+  String get dark => """Dark""";
+}
+
+class DiagnosticsSettingsMessages {
+  final SettingsMessages _parent;
+  const DiagnosticsSettingsMessages(this._parent);
+
+  /// ```dart
+  /// "Diagnostic logs"
+  /// ```
+  String get title => """Diagnostic logs""";
+
+  /// ```dart
+  /// "View and share an anonymized log for bug reports"
+  /// ```
+  String get subtitle => """View and share an anonymized log for bug reports""";
+
+  /// ```dart
+  /// "Jukebox keeps a short log of its requests, syncing and errors on this device. Server addresses, usernames, passwords and tokens are masked, and what's in your library is never recorded. Share it when you report a problem."
+  /// ```
+  String get body =>
+      """Jukebox keeps a short log of its requests, syncing and errors on this device. Server addresses, usernames, passwords and tokens are masked, and what's in your library is never recorded. Share it when you report a problem.""";
+
+  /// ```dart
+  /// "This device"
+  /// ```
+  String get thisDevice => """This device""";
+
+  /// ```dart
+  /// "Watch"
+  /// ```
+  String get watch => """Watch""";
+
+  /// ```dart
+  /// "Problems only"
+  /// ```
+  String get problemsOnly => """Problems only""";
+
+  /// ```dart
+  /// "Nothing logged yet"
+  /// ```
+  String get empty => """Nothing logged yet""";
+
+  /// ```dart
+  /// "Log copied"
+  /// ```
+  String get copied => """Log copied""";
+
+  /// ```dart
+  /// "Share"
+  /// ```
+  String get share => """Share""";
+
+  /// ```dart
+  /// "Couldn't share the log"
+  /// ```
+  String get shareFailed => """Couldn't share the log""";
+
+  /// ```dart
+  /// "Clear the log?"
+  /// ```
+  String get clearTitle => """Clear the log?""";
+
+  /// ```dart
+  /// "This deletes everything logged on this device so far."
+  /// ```
+  String get clearBody =>
+      """This deletes everything logged on this device so far.""";
+
+  /// ```dart
+  /// "Asking your watch…"
+  /// ```
+  String get watchLoading => """Asking your watch…""";
+
+  /// ```dart
+  /// "Couldn't reach your watch. Open Jukebox on the watch and try again."
+  /// ```
+  String get watchUnavailable =>
+      """Couldn't reach your watch. Open Jukebox on the watch and try again.""";
+}
+
+class NotificationsMessages {
+  final Messages _parent;
+  const NotificationsMessages(this._parent);
+
+  /// ```dart
+  /// "Notifications"
+  /// ```
+  String get title => """Notifications""";
+
+  /// ```dart
+  /// "No new notifications."
+  /// ```
+  String get empty => """No new notifications.""";
+
+  /// ```dart
+  /// "Failed to load notifications."
+  /// ```
+  String get failedToLoad => """Failed to load notifications.""";
+
+  /// ```dart
+  /// "Dismiss all"
+  /// ```
+  String get dismissAll => """Dismiss all""";
+
+  /// ```dart
+  /// "just now"
+  /// ```
+  String get justNow => """just now""";
+
+  /// ```dart
+  /// "Notification dismissed"
+  /// ```
+  String get dismissed => """Notification dismissed""";
+
+  /// ```dart
+  /// "${count}m ago"
+  /// ```
+  String minutesAgo(int count) => """${count}m ago""";
+
+  /// ```dart
+  /// "${count}h ago"
+  /// ```
+  String hoursAgo(int count) => """${count}h ago""";
+
+  /// ```dart
+  /// "${count}d ago"
+  /// ```
+  String daysAgo(int count) => """${count}d ago""";
+}
+
+class ShareMessages {
+  final Messages _parent;
+  const ShareMessages(this._parent);
+
+  /// ```dart
+  /// "Share to Jukebox"
+  /// ```
+  String get title => """Share to Jukebox""";
+
+  /// ```dart
+  /// "Subscribe"
+  /// ```
+  String get subscribe => """Subscribe""";
+
+  /// ```dart
+  /// "Play"
+  /// ```
+  String get play => """Play""";
+
+  /// ```dart
+  /// "Add to playlist"
+  /// ```
+  String get addToPlaylist => """Add to playlist""";
+}
+
+class SyncMessages {
+  final Messages _parent;
+  const SyncMessages(this._parent);
+
+  /// ```dart
+  /// "Offline"
+  /// ```
+  String get offline => """Offline""";
+
+  /// ```dart
+  /// "Syncing changes…"
+  /// ```
+  String get syncing => """Syncing changes…""";
+
+  /// ```dart
+  /// "All changes saved"
+  /// ```
+  String get synced => """All changes saved""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 change waiting to sync', many: '${count} changes waiting to sync')}"
+  /// ```
+  String pendingChanges(int count) =>
+      """${_plural(count, one: '1 change waiting to sync', many: '${count} changes waiting to sync')}""";
+
+  /// ```dart
+  /// "Couldn't sync changes"
+  /// ```
+  String get syncError => """Couldn't sync changes""";
+
+  /// ```dart
+  /// "Couldn't save “${name}”: the server refused the change (${status})."
+  /// ```
+  String refusedNamed(String name, int status) =>
+      """Couldn't save “${name}”: the server refused the change (${status}).""";
+
+  /// ```dart
+  /// "Couldn't save a change: the server refused it (${status})."
+  /// ```
+  String refusedOne(int status) =>
+      """Couldn't save a change: the server refused it (${status}).""";
+
+  /// ```dart
+  /// "Couldn't save ${count} changes: the server refused them (${status})."
+  /// ```
+  String refusedMany(int count, int status) =>
+      """Couldn't save ${count} changes: the server refused them (${status}).""";
+
+  /// ```dart
+  /// "Couldn't save “${name}”. The server said: ${reason}"
+  /// ```
+  String refusedNamedSaying(String name, String reason) =>
+      """Couldn't save “${name}”. The server said: ${reason}""";
+
+  /// ```dart
+  /// "Couldn't save a change. The server said: ${reason}"
+  /// ```
+  String refusedOneSaying(String reason) =>
+      """Couldn't save a change. The server said: ${reason}""";
+
+  /// ```dart
+  /// "Couldn't save ${count} changes. The server said: ${reason}"
+  /// ```
+  String refusedManySaying(int count, String reason) =>
+      """Couldn't save ${count} changes. The server said: ${reason}""";
+
+  /// ```dart
+  /// "Couldn't save “${name}”: the server kept failing."
+  /// ```
+  String failedNamed(String name) =>
+      """Couldn't save “${name}”: the server kept failing.""";
+
+  /// ```dart
+  /// "Couldn't save a change: the server kept failing."
+  /// ```
+  String get failedOne =>
+      """Couldn't save a change: the server kept failing.""";
+
+  /// ```dart
+  /// "Couldn't save ${count} changes: the server kept failing."
+  /// ```
+  String failedMany(int count) =>
+      """Couldn't save ${count} changes: the server kept failing.""";
+
+  /// ```dart
+  /// "Retry now"
+  /// ```
+  String get retry => """Retry now""";
+}
+
+class WearMessages {
+  final Messages _parent;
+  const WearMessages(this._parent);
+
+  /// ```dart
+  /// "Signed in as ${name}"
+  /// ```
+  String signedInAs(String name) => """Signed in as ${name}""";
+
+  /// ```dart
+  /// "Sign in on your phone"
+  /// ```
+  String get notSignedIn => """Sign in on your phone""";
+
+  /// ```dart
+  /// "Account"
+  /// ```
+  String get account => """Account""";
+
+  /// ```dart
+  /// "Open on phone"
+  /// ```
+  String get openOnPhone => """Open on phone""";
+
+  /// ```dart
+  /// "Check your phone"
+  /// ```
+  String get openedOnPhone => """Check your phone""";
+
+  /// ```dart
+  /// "Couldn't reach your phone"
+  /// ```
+  String get openOnPhoneFailed => """Couldn't reach your phone""";
+
+  /// ```dart
+  /// "$count waiting"
+  /// ```
+  String queued(int count) => """$count waiting""";
+
+  /// ```dart
+  /// "Set up Jukebox"
+  /// ```
+  String get setupTitle => """Set up Jukebox""";
+
+  /// ```dart
+  /// "Sign in from your phone — nothing to type here."
+  /// ```
+  String get setupBody => """Sign in from your phone — nothing to type here.""";
+
+  /// ```dart
+  /// "No phone link"
+  /// ```
+  String get setupNoLink => """No phone link""";
+
+  /// ```dart
+  /// "This watch can't reach a phone. Jukebox needs one to sign in."
+  /// ```
+  String get setupNoLinkBody =>
+      """This watch can't reach a phone. Jukebox needs one to sign in.""";
+
+  /// ```dart
+  /// "Connect your phone"
+  /// ```
+  String get setupNoPhone => """Connect your phone""";
+
+  /// ```dart
+  /// "Bring your phone closer and keep this screen open."
+  /// ```
+  String get setupNoPhoneBody =>
+      """Bring your phone closer and keep this screen open.""";
+
+  /// ```dart
+  /// "Sign in on your phone first"
+  /// ```
+  String get setupPhoneSignedOut => """Sign in on your phone first""";
+
+  /// ```dart
+  /// "Your phone isn't signed in to Jukebox yet."
+  /// ```
+  String get setupPhoneSignedOutBody =>
+      """Your phone isn't signed in to Jukebox yet.""";
+
+  /// ```dart
+  /// "Getting your library"
+  /// ```
+  String get setupSyncing => """Getting your library""";
+
+  /// ```dart
+  /// "Almost there."
+  /// ```
+  String get setupSyncingBody => """Almost there.""";
+
+  /// ```dart
+  /// "$count not sent yet"
+  /// ```
+  String signOutPending(int count) => """$count not sent yet""";
+
+  /// ```dart
+  /// "Send first"
+  /// ```
+  String get signOutWait => """Send first""";
+
+  /// ```dart
+  /// "Sending…"
+  /// ```
+  String get signOutSending => """Sending…""";
+
+  /// ```dart
+  /// "Sign out anyway"
+  /// ```
+  String get signOutAnyway => """Sign out anyway""";
+
+  /// ```dart
+  /// "Sign out?"
+  /// ```
+  String get signOutTitle => """Sign out?""";
+
+  /// ```dart
+  /// "This watch signs out. Your phone stays signed in."
+  /// ```
+  String get signOutBody =>
+      """This watch signs out. Your phone stays signed in.""";
+
+  /// ```dart
+  /// "Settings"
+  /// ```
+  String get settings => """Settings""";
+
+  /// ```dart
+  /// "Refresh"
+  /// ```
+  String get refreshInterval => """Refresh""";
+
+  /// ```dart
+  /// "Off"
+  /// ```
+  String get refreshOff => """Off""";
+
+  /// ```dart
+  /// "$count seconds"
+  /// ```
+  String refreshSeconds(int count) => """$count seconds""";
+
+  /// ```dart
+  /// "$count minutes"
+  /// ```
+  String refreshMinutes(int count) => """$count minutes""";
+
+  /// ```dart
+  /// "All saved"
+  /// ```
+  String get allSaved => """All saved""";
+
+  /// ```dart
+  /// "synced ${when}"
+  /// ```
+  String syncedAgo(String when) => """synced ${when}""";
+
+  /// ```dart
+  /// "just now"
+  /// ```
+  String get agoJustNow => """just now""";
+
+  /// ```dart
+  /// "${count}m ago"
+  /// ```
+  String agoMinutes(int count) => """${count}m ago""";
+
+  /// ```dart
+  /// "${count}h ago"
+  /// ```
+  String agoHours(int count) => """${count}h ago""";
+
+  /// ```dart
+  /// "${count}d ago"
+  /// ```
+  String agoDays(int count) => """${count}d ago""";
+
+  /// ```dart
+  /// "Set up again"
+  /// ```
+  String get setUpAgain => """Set up again""";
+
+  /// ```dart
+  /// "Your phone needs to sign this watch in again."
+  /// ```
+  String get sessionExpiredShort =>
+      """Your phone needs to sign this watch in again.""";
+
+  /// ```dart
+  /// "Needs a connection"
+  /// ```
+  String get needsConnection => """Needs a connection""";
+
+  /// ```dart
+  /// "Server needs Wi-Fi"
+  /// ```
+  String get needsWifi => """Server needs Wi-Fi""";
+
+  /// ```dart
+  /// "Crown"
+  /// ```
+  String get crown => """Crown""";
+
+  /// ```dart
+  /// "Scroll the list"
+  /// ```
+  String get crownScrollsList => """Scroll the list""";
+
+  /// ```dart
+  /// "Turn pages"
+  /// ```
+  String get crownTurnsPages => """Turn pages""";
+
+  /// ```dart
+  /// "Sign in with QR"
+  /// ```
+  String get qrSignIn => """Sign in with QR""";
+
+  /// ```dart
+  /// "Your server"
+  /// ```
+  String get qrServer => """Your server""";
+
+  /// ```dart
+  /// "Show code"
+  /// ```
+  String get qrShowCode => """Show code""";
+
+  /// ```dart
+  /// "Couldn't reach that server"
+  /// ```
+  String get qrUnreachable => """Couldn't reach that server""";
+
+  /// ```dart
+  /// "The code expired"
+  /// ```
+  String get qrExpired => """The code expired""";
+
+  /// ```dart
+  /// "Couldn't save the sign-in on this watch"
+  /// ```
+  String get qrNotSaved => """Couldn't save the sign-in on this watch""";
+
+  /// ```dart
+  /// "Start over"
+  /// ```
+  String get qrStartOver => """Start over""";
+
+  /// ```dart
+  /// "${host} sent a certificate this watch can't verify. Trust it only if the fingerprint is the one you expect."
+  /// ```
+  String certUntrustedBody(String host) =>
+      """${host} sent a certificate this watch can't verify. Trust it only if the fingerprint is the one you expect.""";
+
+  /// ```dart
+  /// "Server not verified"
+  /// ```
+  String get certUntrustedShort => """Server not verified""";
+
+  /// ```dart
+  /// "Server address moved"
+  /// ```
+  String get serverMovedShort => """Server address moved""";
+
+  /// ```dart
+  /// "Trust certificate"
+  /// ```
+  String get trustCertificate => """Trust certificate""";
+
+  /// ```dart
+  /// "Trust"
+  /// ```
+  String get certTrust => """Trust""";
+
+  /// ```dart
+  /// "Couldn't read that server's certificate"
+  /// ```
+  String get certUnreadable => """Couldn't read that server's certificate""";
+
+  /// ```dart
+  /// "Notifications"
+  /// ```
+  String get notifications => """Notifications""";
+
+  /// ```dart
+  /// "Allowed"
+  /// ```
+  String get notificationsAllowed => """Allowed""";
+
+  /// ```dart
+  /// "Blocked"
+  /// ```
+  String get notificationsBlocked => """Blocked""";
+
+  /// ```dart
+  /// "Follow phone"
+  /// ```
+  String get followPhone => """Follow phone""";
+
+  /// ```dart
+  /// "Accent"
+  /// ```
+  String get accent => """Accent""";
+
+  /// ```dart
+  /// "Your Nextcloud color"
+  /// ```
+  String get accentServer => """Your Nextcloud color""";
+
+  /// ```dart
+  /// "Jukebox color"
+  /// ```
+  String get accentApp => """Jukebox color""";
+
+  /// ```dart
+  /// "Home"
+  /// ```
+  String get home => """Home""";
+
+  /// ```dart
+  /// "Nothing to show"
+  /// ```
+  String get homeEmpty => """Nothing to show""";
+}
+
+class WatchMessages {
+  final Messages _parent;
+  const WatchMessages(this._parent);
+
+  /// ```dart
+  /// "Watch"
+  /// ```
+  String get title => """Watch""";
+
+  /// ```dart
+  /// "${name} wants to sign in"
+  /// ```
+  String requestTitle(String name) => """${name} wants to sign in""";
+
+  /// ```dart
+  /// "It will use your account ${account} on ${server}."
+  /// ```
+  String requestBody(String account, String server) =>
+      """It will use your account ${account} on ${server}.""";
+
+  /// ```dart
+  /// "Only allow this if the watch is yours. It gets the same access to your account as this phone."
+  /// ```
+  String get requestWarning =>
+      """Only allow this if the watch is yours. It gets the same access to your account as this phone.""";
+
+  /// ```dart
+  /// "Allow"
+  /// ```
+  String get allow => """Allow""";
+
+  /// ```dart
+  /// "Deny"
+  /// ```
+  String get deny => """Deny""";
+
+  /// ```dart
+  /// "Signing in your watch"
+  /// ```
+  String get transferring => """Signing in your watch""";
+
+  /// ```dart
+  /// "Keep this screen open until it finishes."
+  /// ```
+  String get transferringBody => """Keep this screen open until it finishes.""";
+
+  /// ```dart
+  /// "Your watch is signed in"
+  /// ```
+  String get pairedSnack => """Your watch is signed in""";
+
+  /// ```dart
+  /// "Couldn't reach your watch"
+  /// ```
+  String get pairFailedSnack => """Couldn't reach your watch""";
+
+  /// ```dart
+  /// "Open Jukebox on your watch and tap Open on phone. The request shows up here."
+  /// ```
+  String get waitingBody =>
+      """Open Jukebox on your watch and tap Open on phone. The request shows up here.""";
+
+  /// ```dart
+  /// "Your watch is signed in and keeps in step with this phone."
+  /// ```
+  String get pairedBody =>
+      """Your watch is signed in and keeps in step with this phone.""";
+
+  /// ```dart
+  /// "Signed in"
+  /// ```
+  String get pairedStatus => """Signed in""";
+
+  /// ```dart
+  /// "Your watch"
+  /// ```
+  String get unnamedWatch => """Your watch""";
+
+  /// ```dart
+  /// "Unpair watch"
+  /// ```
+  String get unpair => """Unpair watch""";
+
+  /// ```dart
+  /// "Sign this watch out and stop syncing to it"
+  /// ```
+  String get unpairSubtitle => """Sign this watch out and stop syncing to it""";
+
+  /// ```dart
+  /// "Unpair this watch?"
+  /// ```
+  String get unpairTitle => """Unpair this watch?""";
+
+  /// ```dart
+  /// "The watch signs out and forgets your account. You can set it up again any time."
+  /// ```
+  String get unpairBody =>
+      """The watch signs out and forgets your account. You can set it up again any time.""";
+}
+
+Map<String, String> get messagesMap => {
+  """common.appTitle""": """Jukebox""",
+  """common.add""": """Add""",
+  """common.cancel""": """Cancel""",
+  """common.retry""": """Retry""",
+  """common.refresh""": """Refresh""",
+  """common.logout""": """Logout""",
+  """common.copy""": """Copy""",
+  """common.copied""": """Copied""",
+  """common.closeDialog""": """Done""",
+  """common.dismiss""": """Dismiss""",
+  """common.selectAll""": """Select all""",
+  """common.clearSelection""": """Clear selection""",
+  """common.search""": """Search""",
+  """common.clear""": """Clear""",
+  """common.more""": """More""",
+  """common.sort""": """Sort""",
+  """common.permissionDenied""": """You don't have permission to do that""",
+  """common.sessionExpiredTitle""": """Sign-in expired""",
+  """common.sessionExpiredBody""":
+      """The server is no longer accepting your sign-in. Your data is still here, and any changes you make wait until you sign in again.""",
+  """common.signInAgain""": """Sign in again""",
+  """common.serverMovedTitle""": """Server address has moved""",
+  """common.serverMovedUnknownBody""":
+      """Your server is sending changes to another address, so they can't be saved. They wait here until you sign in again with the server's current address.""",
+  """common.useNewAddress""": """Use new address""",
+  """common.undo""": """Undo""",
+  """common.searchHint""": """Type to filter...""",
+  """common.clearSearch""": """Clear search""",
+  """login.connectToNextcloud""": """Connect to your Nextcloud instance""",
+  """login.serverUrl""": """Server URL""",
+  """login.serverUrlHint""": """cloud.example.com""",
+  """login.connect""": """Connect""",
+  """login.waitingForAuth""": """Waiting for authentication...
+Please complete login in your browser.""",
+  """login.couldNotConnect""":
+      """Could not connect to server. Please check the URL.""",
+  """login.loginFailed""": """Login failed. Please try again.""",
+  """login.seeDetails""": """See details""",
+  """login.errorDetailsTitle""": """Error details""",
+  """login.untrustedCertTitle""": """Untrusted certificate""",
+  """login.untrustedCertWarning""":
+      """Only trust this certificate if you recognize the fingerprint. Trusting a certificate from someone you don't expect can let an attacker read your traffic.""",
+  """login.trustCertificate""": """Trust certificate""",
+  """login.certFingerprint""": """SHA-256 fingerprint""",
+  """login.certSubject""": """Subject""",
+  """login.certIssuer""": """Issuer""",
+  """login.certValidity""": """Valid""",
+  """login.useAppPassword""": """Sign in with an app password instead""",
+  """login.useBrowserLogin""": """Sign in with your browser instead""",
+  """login.username""": """Username""",
+  """login.appPassword""": """App password""",
+  """login.appPasswordHelp""":
+      """Create an app password in Nextcloud under Settings → Security → Devices & sessions. Use this if the browser login won't open or your server uses a self-signed certificate.""",
+  """login.appPasswordMissing""":
+      """Please enter your username and app password.""",
+  """login.signIn""": """Sign in""",
+  """login.couldNotReachServer""":
+      """Couldn't reach the server. Check the address, and your network or VPN connection.""",
+  """login.connectionTimeout""":
+      """The server took too long to respond. Check your network or VPN connection and try again.""",
+  """login.couldNotSaveSignIn""":
+      """Signed in, but this device couldn't save your sign-in. Clear Jukebox's storage in your device settings, then sign in again.""",
+  """login.certProbeFailed""":
+      """Couldn't read the server's certificate to verify it. The connection may be unstable, or the server may be unreachable.""",
+  """home.serverAppMissingTitle""": """Jukebox is not installed""",
+  """home.serverAppMissingBody""":
+      """This app is a client for the Jukebox app on Nextcloud. It looks like Jukebox isn't installed on your server yet. Ask your administrator to install it from the Nextcloud app store, or install it yourself if you have admin access.""",
+  """home.openAppStore""": """Open Nextcloud apps""",
+  """home.learnMore""": """Learn more""",
+  """home.emptyTitle""": """Welcome to Jukebox""",
+  """home.emptyBody""":
+      """Your music, podcasts, audiobooks, radio and videos from Nextcloud.""",
+  """nav.home""": """Home""",
+  """onboarding.next""": """Next""",
+  """onboarding.back""": """Back""",
+  """onboarding.skip""": """Skip""",
+  """onboarding.welcomeUpdateTitle""": """What's new""",
+  """onboarding.dev.forceAllFeatures""": """Force-enable all features""",
+  """notificationsIntro.title""": """Stay in the loop""",
+  """notificationsIntro.body""":
+      """Jukebox can notify you about activity on your Nextcloud account. Notifications are fetched from your own Nextcloud server — nothing goes through Google or third parties.""",
+  """notificationsIntro.bullet1""": """Activity alerts""",
+  """notificationsIntro.bullet2""": """Fetched directly from your server""",
+  """notificationsIntro.bullet3""": """Works even when the app is closed""",
+  """notificationsIntro.enableButton""": """Enable notifications""",
+  """notificationsIntro.skipButton""": """Not now""",
+  """notificationsIntro.permissionDeniedTitle""": """Permission denied""",
+  """notificationsIntro.permissionDeniedBody""":
+      """You can enable notifications later in App Settings. If your device blocks them, you'll need to allow them in system settings first.""",
+  """notificationsIntro.ok""": """OK""",
+  """about.title""": """About""",
+  """about.developer""": """Developer""",
+  """about.documentation""": """Documentation""",
+  """about.whatsNew""": """What's new""",
+  """about.repository""": """Source code""",
+  """about.nextcloudApp""": """Nextcloud app""",
+  """about.privacyPolicy""": """Privacy policy""",
+  """about.feedback""": """Feedback & issues""",
+  """about.serverVersion""": """Nextcloud server""",
+  """about.jukeboxServerVersion""": """Jukebox on server""",
+  """about.versionUnknown""": """Unknown""",
+  """about.buyMeACoffee""": """Buy me a Coffee""",
+  """settings.title""": """App Settings""",
+  """settings.searchHint""": """Search settings""",
+  """settings.searchEmpty""": """No settings match your search.""",
+  """settings.generalSection""": """General""",
+  """settings.generalSectionBody""": """Language, theme and colors""",
+  """settings.language""": """Language""",
+  """settings.systemLanguage""": """System default""",
+  """settings.theme""": """Theme""",
+  """settings.themeNames.system""": """System default""",
+  """settings.themeNames.light""": """Light""",
+  """settings.themeNames.dark""": """Dark""",
+  """settings.useServerThemeColor""": """Use Nextcloud theme color""",
+  """settings.useServerThemeColorBody""":
+      """Tint the app with your Nextcloud user's theme color. Turn off to use the app's own colors.""",
+  """settings.notificationsSection""": """Notifications""",
+  """settings.notificationsSectionBody""":
+      """Alerts and how often to check for activity""",
+  """settings.enableNotifications""": """Enable notifications""",
+  """settings.enableNotificationsBody""":
+      """Show alerts for activity on your Nextcloud account.""",
+  """settings.pollInterval""": """Check for new activity""",
+  """settings.pollInterval15m""": """Every 15 minutes""",
+  """settings.pollInterval30m""": """Every 30 minutes""",
+  """settings.pollInterval1h""": """Every hour""",
+  """settings.pollInterval2h""": """Every 2 hours""",
+  """settings.pollInterval6h""": """Every 6 hours""",
+  """settings.permissionDenied""":
+      """Notification permission was denied. Enable it in system settings.""",
+  """settings.delivery""": """Delivery""",
+  """settings.deliveryPolling""": """Scheduled checks""",
+  """settings.deliveryUnifiedPush""": """UnifiedPush""",
+  """settings.deliveryPollingBody""":
+      """Jukebox checks your server for new activity on a schedule.""",
+  """settings.deliveryNoDistributor""":
+      """No UnifiedPush distributor is available. Jukebox checks on a schedule until one is set up.""",
+  """settings.deliveryServerUnsupported""":
+      """Your server doesn't accept web push. Jukebox checks on a schedule instead.""",
+  """settings.deliveryFailed""":
+      """Couldn't subscribe to push notifications. Jukebox checks on a schedule instead.""",
+  """settings.noDistributorTitle""": """Install a distributor""",
+  """settings.noDistributorBody""":
+      """UnifiedPush delivers notifications through a separate distributor app, such as ntfy, NextPush or Sunup. Install one, then choose UnifiedPush again.""",
+  """settings.chooseDistributor""": """Choose a distributor""",
+  """settings.learnMore""": """Learn more""",
+  """settings.serverNoWebPush""":
+      """Your server doesn't accept web push. It needs Nextcloud 34 or later, with web push allowed under Administration settings → Notifications.""",
+  """settings.deliveryEnabled""": """Instant notifications are on.""",
+  """settings.pushSetup""": """Setting up UnifiedPush""",
+  """settings.pushSetupSubtitle""": """What instant notifications need""",
+  """settings.pushSetupStep1""":
+      """Install a UnifiedPush distributor app, such as ntfy, NextPush or Sunup.""",
+  """settings.pushSetupStep2""":
+      """Your server needs Nextcloud 34 or later, with web push allowed by an administrator under Administration settings → Notifications.""",
+  """settings.pushSetupStep3""":
+      """Choose UnifiedPush under Delivery, then pick your distributor.""",
+  """settings.pushSetupNote""":
+      """Jukebox keeps checking on a schedule until your server confirms the subscription.""",
+  """settings.watchSubtitle""": """Pair a Wear OS watch and sign it in""",
+  """settings.diagnostics.title""": """Diagnostic logs""",
+  """settings.diagnostics.subtitle""":
+      """View and share an anonymized log for bug reports""",
+  """settings.diagnostics.body""":
+      """Jukebox keeps a short log of its requests, syncing and errors on this device. Server addresses, usernames, passwords and tokens are masked, and what's in your library is never recorded. Share it when you report a problem.""",
+  """settings.diagnostics.thisDevice""": """This device""",
+  """settings.diagnostics.watch""": """Watch""",
+  """settings.diagnostics.problemsOnly""": """Problems only""",
+  """settings.diagnostics.empty""": """Nothing logged yet""",
+  """settings.diagnostics.copied""": """Log copied""",
+  """settings.diagnostics.share""": """Share""",
+  """settings.diagnostics.shareFailed""": """Couldn't share the log""",
+  """settings.diagnostics.clearTitle""": """Clear the log?""",
+  """settings.diagnostics.clearBody""":
+      """This deletes everything logged on this device so far.""",
+  """settings.diagnostics.watchLoading""": """Asking your watch…""",
+  """settings.diagnostics.watchUnavailable""":
+      """Couldn't reach your watch. Open Jukebox on the watch and try again.""",
+  """notifications.title""": """Notifications""",
+  """notifications.empty""": """No new notifications.""",
+  """notifications.failedToLoad""": """Failed to load notifications.""",
+  """notifications.dismissAll""": """Dismiss all""",
+  """notifications.justNow""": """just now""",
+  """notifications.dismissed""": """Notification dismissed""",
+  """share.title""": """Share to Jukebox""",
+  """share.subscribe""": """Subscribe""",
+  """share.play""": """Play""",
+  """share.addToPlaylist""": """Add to playlist""",
+  """sync.offline""": """Offline""",
+  """sync.syncing""": """Syncing changes…""",
+  """sync.synced""": """All changes saved""",
+  """sync.syncError""": """Couldn't sync changes""",
+  """sync.failedOne""": """Couldn't save a change: the server kept failing.""",
+  """sync.retry""": """Retry now""",
+  """wear.notSignedIn""": """Sign in on your phone""",
+  """wear.account""": """Account""",
+  """wear.openOnPhone""": """Open on phone""",
+  """wear.openedOnPhone""": """Check your phone""",
+  """wear.openOnPhoneFailed""": """Couldn't reach your phone""",
+  """wear.setupTitle""": """Set up Jukebox""",
+  """wear.setupBody""": """Sign in from your phone — nothing to type here.""",
+  """wear.setupNoLink""": """No phone link""",
+  """wear.setupNoLinkBody""":
+      """This watch can't reach a phone. Jukebox needs one to sign in.""",
+  """wear.setupNoPhone""": """Connect your phone""",
+  """wear.setupNoPhoneBody""":
+      """Bring your phone closer and keep this screen open.""",
+  """wear.setupPhoneSignedOut""": """Sign in on your phone first""",
+  """wear.setupPhoneSignedOutBody""":
+      """Your phone isn't signed in to Jukebox yet.""",
+  """wear.setupSyncing""": """Getting your library""",
+  """wear.setupSyncingBody""": """Almost there.""",
+  """wear.signOutWait""": """Send first""",
+  """wear.signOutSending""": """Sending…""",
+  """wear.signOutAnyway""": """Sign out anyway""",
+  """wear.signOutTitle""": """Sign out?""",
+  """wear.signOutBody""":
+      """This watch signs out. Your phone stays signed in.""",
+  """wear.settings""": """Settings""",
+  """wear.refreshInterval""": """Refresh""",
+  """wear.refreshOff""": """Off""",
+  """wear.allSaved""": """All saved""",
+  """wear.agoJustNow""": """just now""",
+  """wear.setUpAgain""": """Set up again""",
+  """wear.sessionExpiredShort""":
+      """Your phone needs to sign this watch in again.""",
+  """wear.needsConnection""": """Needs a connection""",
+  """wear.needsWifi""": """Server needs Wi-Fi""",
+  """wear.crown""": """Crown""",
+  """wear.crownScrollsList""": """Scroll the list""",
+  """wear.crownTurnsPages""": """Turn pages""",
+  """wear.qrSignIn""": """Sign in with QR""",
+  """wear.qrServer""": """Your server""",
+  """wear.qrShowCode""": """Show code""",
+  """wear.qrUnreachable""": """Couldn't reach that server""",
+  """wear.qrExpired""": """The code expired""",
+  """wear.qrNotSaved""": """Couldn't save the sign-in on this watch""",
+  """wear.qrStartOver""": """Start over""",
+  """wear.certUntrustedShort""": """Server not verified""",
+  """wear.serverMovedShort""": """Server address moved""",
+  """wear.trustCertificate""": """Trust certificate""",
+  """wear.certTrust""": """Trust""",
+  """wear.certUnreadable""": """Couldn't read that server's certificate""",
+  """wear.notifications""": """Notifications""",
+  """wear.notificationsAllowed""": """Allowed""",
+  """wear.notificationsBlocked""": """Blocked""",
+  """wear.followPhone""": """Follow phone""",
+  """wear.accent""": """Accent""",
+  """wear.accentServer""": """Your Nextcloud color""",
+  """wear.accentApp""": """Jukebox color""",
+  """wear.home""": """Home""",
+  """wear.homeEmpty""": """Nothing to show""",
+  """watch.title""": """Watch""",
+  """watch.requestWarning""":
+      """Only allow this if the watch is yours. It gets the same access to your account as this phone.""",
+  """watch.allow""": """Allow""",
+  """watch.deny""": """Deny""",
+  """watch.transferring""": """Signing in your watch""",
+  """watch.transferringBody""": """Keep this screen open until it finishes.""",
+  """watch.pairedSnack""": """Your watch is signed in""",
+  """watch.pairFailedSnack""": """Couldn't reach your watch""",
+  """watch.waitingBody""":
+      """Open Jukebox on your watch and tap Open on phone. The request shows up here.""",
+  """watch.pairedBody""":
+      """Your watch is signed in and keeps in step with this phone.""",
+  """watch.pairedStatus""": """Signed in""",
+  """watch.unnamedWatch""": """Your watch""",
+  """watch.unpair""": """Unpair watch""",
+  """watch.unpairSubtitle""": """Sign this watch out and stop syncing to it""",
+  """watch.unpairTitle""": """Unpair this watch?""",
+  """watch.unpairBody""":
+      """The watch signs out and forgets your account. You can set it up again any time.""",
+};

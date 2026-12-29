@@ -68,6 +68,7 @@ class MessagesNn extends Messages {
   HomeMessagesNn get home => HomeMessagesNn(this);
   NavMessagesNn get nav => NavMessagesNn(this);
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
+  AudiobooksMessagesNn get audiobooks => AudiobooksMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
   CastMessagesNn get cast => CastMessagesNn(this);
   DownloadsMessagesNn get downloads => DownloadsMessagesNn(this);
@@ -428,6 +429,11 @@ class NavMessagesNn extends NavMessages {
   /// "Podkastar"
   /// ```
   String get podcasts => """Podkastar""";
+
+  /// ```dart
+  /// "Lydbøker"
+  /// ```
+  String get audiobooks => """Lydbøker""";
 }
 
 class PodcastsMessagesNn extends PodcastsMessages {
@@ -581,6 +587,144 @@ class PodcastsMessagesNn extends PodcastsMessages {
   /// "Episode utan tittel"
   /// ```
   String get untitledEpisode => """Episode utan tittel""";
+}
+
+class AudiobooksMessagesNn extends AudiobooksMessages {
+  final MessagesNn _parent;
+  const AudiobooksMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Lytt vidare"
+  /// ```
+  String get continueListening => """Lytt vidare""";
+
+  /// ```dart
+  /// "Bibliotek"
+  /// ```
+  String get library => """Bibliotek""";
+
+  /// ```dart
+  /// "Ingen lydbøker enno"
+  /// ```
+  String get emptyTitle => """Ingen lydbøker enno""";
+
+  /// ```dart
+  /// "Lydbøker frå mappene Jukebox på Nextcloud skannar, kjem opp her."
+  /// ```
+  String get emptyBody =>
+      """Lydbøker frå mappene Jukebox på Nextcloud skannar, kjem opp her.""";
+
+  /// ```dart
+  /// "Kunne ikkje laste lydbøkene dine"
+  /// ```
+  String get loadFailed => """Kunne ikkje laste lydbøkene dine""";
+
+  /// ```dart
+  /// "Kunne ikkje laste denne lydboka"
+  /// ```
+  String get bookLoadFailed => """Kunne ikkje laste denne lydboka""";
+
+  /// ```dart
+  /// "Nyleg lytta til"
+  /// ```
+  String get sortRecentlyListened => """Nyleg lytta til""";
+
+  /// ```dart
+  /// "Tittel"
+  /// ```
+  String get sortTitle => """Tittel""";
+
+  /// ```dart
+  /// "Forfattar"
+  /// ```
+  String get sortAuthor => """Forfattar""";
+
+  /// ```dart
+  /// "Seriar"
+  /// ```
+  String get bySeries => """Seriar""";
+
+  /// ```dart
+  /// "Forfattar"
+  /// ```
+  String get author => """Forfattar""";
+
+  /// ```dart
+  /// "Alle forfattarar"
+  /// ```
+  String get allAuthors => """Alle forfattarar""";
+
+  /// ```dart
+  /// "Ikkje i ein serie"
+  /// ```
+  String get noSeries => """Ikkje i ein serie""";
+
+  /// ```dart
+  /// "${series} #${index}"
+  /// ```
+  String seriesNumber(String series, String index) => """${series} #${index}""";
+
+  /// ```dart
+  /// "Lesen av ${narrator}"
+  /// ```
+  String narratedBy(String narrator) => """Lesen av ${narrator}""";
+
+  /// ```dart
+  /// "Spel"
+  /// ```
+  String get play => """Spel""";
+
+  /// ```dart
+  /// "Hald fram"
+  /// ```
+  String get continueBook => """Hald fram""";
+
+  /// ```dart
+  /// "Lytt på nytt"
+  /// ```
+  String get listenAgain => """Lytt på nytt""";
+
+  /// ```dart
+  /// "Ferdig"
+  /// ```
+  String get finished => """Ferdig""";
+
+  /// ```dart
+  /// "${chapter}, ved ${time}"
+  /// ```
+  String atChapter(String chapter, String time) =>
+      """${chapter}, ved ${time}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 kapittel', many: '${count} kapittel')}"
+  /// ```
+  String chapterCount(int count) =>
+      """${_plural(count, one: '1 kapittel', many: '${count} kapittel')}""";
+
+  /// ```dart
+  /// "Kapittel ${number}"
+  /// ```
+  String chapterNumber(int number) => """Kapittel ${number}""";
+
+  /// ```dart
+  /// "Lytta til"
+  /// ```
+  String get listened => """Lytta til""";
+
+  /// ```dart
+  /// "Her er du"
+  /// ```
+  String get currentChapter => """Her er du""";
+
+  /// ```dart
+  /// "Bokmerke"
+  /// ```
+  String get bookmarks => """Bokmerke""";
+
+  /// ```dart
+  /// "Ingen bokmerke i denne boka."
+  /// ```
+  String get noBookmarks => """Ingen bokmerke i denne boka.""";
 }
 
 class PlayerMessagesNn extends PlayerMessages {
@@ -1262,6 +1406,29 @@ class SettingsMessagesNn extends SettingsMessages {
   /// ```
   String get useServerThemeColorBody =>
       """Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar.""";
+
+  /// ```dart
+  /// "Navigasjon"
+  /// ```
+  String get navigation => """Navigasjon""";
+
+  /// ```dart
+  /// "Kva for seksjonar som visest, og i kva rekkjefølgje"
+  /// ```
+  String get navigationBody =>
+      """Kva for seksjonar som visest, og i kva rekkjefølgje""";
+
+  /// ```dart
+  /// "Dra for å endre rekkjefølgja. Den første seksjonen opnar når appen startar."
+  /// ```
+  String get navigationHint =>
+      """Dra for å endre rekkjefølgja. Den første seksjonen opnar når appen startar.""";
+
+  /// ```dart
+  /// "Minst éin seksjon blir verande synleg"
+  /// ```
+  String get navigationLastSection =>
+      """Minst éin seksjon blir verande synleg""";
 
   /// ```dart
   /// "Varsel"
@@ -2218,6 +2385,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """home.learnMore""": """Lær meir""",
   """home.serverAppOutdatedTitle""": """Jukebox må oppdaterast""",
   """nav.podcasts""": """Podkastar""",
+  """nav.audiobooks""": """Lydbøker""",
   """podcasts.continueListening""": """Lytt vidare""",
   """podcasts.subscriptions""": """Abonnement""",
   """podcasts.emptyTitle""": """Ingen podkastar enno""",
@@ -2243,6 +2411,28 @@ Fullfør innlogginga i nettlesaren din.""",
   """podcasts.notesLoadFailed""": """Kunne ikkje laste programnotata""",
   """podcasts.settingFailed""": """Kunne ikkje lagre innstillinga""",
   """podcasts.untitledEpisode""": """Episode utan tittel""",
+  """audiobooks.continueListening""": """Lytt vidare""",
+  """audiobooks.library""": """Bibliotek""",
+  """audiobooks.emptyTitle""": """Ingen lydbøker enno""",
+  """audiobooks.emptyBody""":
+      """Lydbøker frå mappene Jukebox på Nextcloud skannar, kjem opp her.""",
+  """audiobooks.loadFailed""": """Kunne ikkje laste lydbøkene dine""",
+  """audiobooks.bookLoadFailed""": """Kunne ikkje laste denne lydboka""",
+  """audiobooks.sortRecentlyListened""": """Nyleg lytta til""",
+  """audiobooks.sortTitle""": """Tittel""",
+  """audiobooks.sortAuthor""": """Forfattar""",
+  """audiobooks.bySeries""": """Seriar""",
+  """audiobooks.author""": """Forfattar""",
+  """audiobooks.allAuthors""": """Alle forfattarar""",
+  """audiobooks.noSeries""": """Ikkje i ein serie""",
+  """audiobooks.play""": """Spel""",
+  """audiobooks.continueBook""": """Hald fram""",
+  """audiobooks.listenAgain""": """Lytt på nytt""",
+  """audiobooks.finished""": """Ferdig""",
+  """audiobooks.listened""": """Lytta til""",
+  """audiobooks.currentChapter""": """Her er du""",
+  """audiobooks.bookmarks""": """Bokmerke""",
+  """audiobooks.noBookmarks""": """Ingen bokmerke i denne boka.""",
   """player.notificationChannel""": """Avspeling""",
   """player.nowPlaying""": """Spelar no""",
   """player.miniPlayer""": """Spelar""",
@@ -2365,6 +2555,13 @@ Fullfør innlogginga i nettlesaren din.""",
   """settings.useServerThemeColor""": """Bruk Nextcloud-temafarge""",
   """settings.useServerThemeColorBody""":
       """Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar.""",
+  """settings.navigation""": """Navigasjon""",
+  """settings.navigationBody""":
+      """Kva for seksjonar som visest, og i kva rekkjefølgje""",
+  """settings.navigationHint""":
+      """Dra for å endre rekkjefølgja. Den første seksjonen opnar når appen startar.""",
+  """settings.navigationLastSection""":
+      """Minst éin seksjon blir verande synleg""",
   """settings.notificationsSection""": """Varsel""",
   """settings.notificationsSectionBody""":
       """Varsel og kor ofte det blir sett etter aktivitet""",

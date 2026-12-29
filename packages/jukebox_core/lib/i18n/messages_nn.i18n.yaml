@@ -88,6 +88,7 @@ home:
 
 nav:
   podcasts: "Podkastar"
+  audiobooks: "Lydbøker"
 
 podcasts:
   continueListening: "Lytt vidare"
@@ -119,6 +120,34 @@ podcasts:
   notesLoadFailed: "Kunne ikkje laste programnotata"
   settingFailed: "Kunne ikkje lagre innstillinga"
   untitledEpisode: "Episode utan tittel"
+
+audiobooks:
+  continueListening: "Lytt vidare"
+  library: "Bibliotek"
+  emptyTitle: "Ingen lydbøker enno"
+  emptyBody: "Lydbøker frå mappene Jukebox på Nextcloud skannar, kjem opp her."
+  loadFailed: "Kunne ikkje laste lydbøkene dine"
+  bookLoadFailed: "Kunne ikkje laste denne lydboka"
+  sortRecentlyListened: "Nyleg lytta til"
+  sortTitle: "Tittel"
+  sortAuthor: "Forfattar"
+  bySeries: "Seriar"
+  author: "Forfattar"
+  allAuthors: "Alle forfattarar"
+  noSeries: "Ikkje i ein serie"
+  seriesNumber(String series, String index): "${series} #${index}"
+  narratedBy(String narrator): "Lesen av ${narrator}"
+  play: "Spel"
+  continueBook: "Hald fram"
+  listenAgain: "Lytt på nytt"
+  finished: "Ferdig"
+  atChapter(String chapter, String time): "${chapter}, ved ${time}"
+  chapterCount(int count): "${_plural(count, one: '1 kapittel', many: '${count} kapittel')}"
+  chapterNumber(int number): "Kapittel ${number}"
+  listened: "Lytta til"
+  currentChapter: "Her er du"
+  bookmarks: "Bokmerke"
+  noBookmarks: "Ingen bokmerke i denne boka."
 
 player:
   notificationChannel: "Avspeling"
@@ -262,6 +291,10 @@ settings:
     dark: Mørk
   useServerThemeColor: Bruk Nextcloud-temafarge
   useServerThemeColorBody: Fargelegg appen med temafargen til Nextcloud-brukaren din. Slå av for å bruke appen sine eigne fargar.
+  navigation: "Navigasjon"
+  navigationBody: "Kva for seksjonar som visest, og i kva rekkjefølgje"
+  navigationHint: "Dra for å endre rekkjefølgja. Den første seksjonen opnar når appen startar."
+  navigationLastSection: "Minst éin seksjon blir verande synleg"
   notificationsSection: Varsel
   notificationsSectionBody: Varsel og kor ofte det blir sett etter aktivitet
   enableNotifications: Slå på varsel

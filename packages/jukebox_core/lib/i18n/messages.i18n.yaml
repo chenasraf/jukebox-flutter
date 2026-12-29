@@ -67,6 +67,7 @@ home:
 
 nav:
   podcasts: "Podcasts"
+  audiobooks: "Audiobooks"
 
 podcasts:
   continueListening: "Continue listening"
@@ -98,6 +99,34 @@ podcasts:
   notesLoadFailed: "Couldn't load the show notes"
   settingFailed: "Couldn't save the setting"
   untitledEpisode: "Untitled episode"
+
+audiobooks:
+  continueListening: "Continue listening"
+  library: "Library"
+  emptyTitle: "No audiobooks yet"
+  emptyBody: "Audiobooks in the folders Jukebox on Nextcloud scans show up here."
+  loadFailed: "Couldn't load your audiobooks"
+  bookLoadFailed: "Couldn't load this audiobook"
+  sortRecentlyListened: "Recently listened"
+  sortTitle: "Title"
+  sortAuthor: "Author"
+  bySeries: "Series"
+  author: "Author"
+  allAuthors: "All authors"
+  noSeries: "Not in a series"
+  seriesNumber(String series, String index): "${series} #${index}"
+  narratedBy(String narrator): "Narrated by ${narrator}"
+  play: "Play"
+  continueBook: "Continue"
+  listenAgain: "Listen again"
+  finished: "Finished"
+  atChapter(String chapter, String time): "${chapter}, at ${time}"
+  chapterCount(int count): "${_plural(count, one: '1 chapter', many: '${count} chapters')}"
+  chapterNumber(int number): "Chapter ${number}"
+  listened: "Listened"
+  currentChapter: "Where you are"
+  bookmarks: "Bookmarks"
+  noBookmarks: "No bookmarks in this book."
 
 player:
   notificationChannel: "Playback"
@@ -241,6 +270,10 @@ settings:
     dark: Dark
   useServerThemeColor: Use Nextcloud theme color
   useServerThemeColorBody: Tint the app with your Nextcloud user's theme color. Turn off to use the app's own colors.
+  navigation: "Navigation"
+  navigationBody: "Which sections show, and in what order"
+  navigationHint: "Drag to reorder. The first section opens when the app starts."
+  navigationLastSection: "At least one section stays shown"
   notificationsSection: Notifications
   notificationsSectionBody: Alerts and how often to check for activity
   enableNotifications: Enable notifications

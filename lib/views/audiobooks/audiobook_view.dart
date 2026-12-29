@@ -1,0 +1,428 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/audiobook.dart';
+import 'package:jukebox_core/utils/text_direction.dart';
+
+import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/utils/audiobook_format.dart';
+import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/audiobooks/audiobook_controller.dart';
+import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
+import 'package:jukebox/views/player/player_dock.dart';
+import 'package:jukebox/widgets/readable_width.dart';
+
+/// A book's page: a large cover header over its bookmarks and chapters, with
+/// the chapters listened to and the one the user is in marked.
+class AudiobookView extends StatefulWidget {
+  final Audiobook book;
+  final AudiobookService? service;
+
+  const AudiobookView({super.key, required this.book, this.service});
+
+  @override
+  State<AudiobookView> createState() => _AudiobookViewState();
+}
+
+class _AudiobookViewState extends State<AudiobookView> {
+  late final AudiobookController _controller = AudiobookController(
+    widget.book,
+    service: widget.service,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onChanged);
+    _controller.load();
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _pullToRefresh() async {
+    await _controller.refresh();
+    if (_controller.failed) {
+      showAppToast(message: m.audiobooks.bookLoadFailed, kind: ToastKind.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final book = _controller.book;
+    final details = _controller.details;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      body: PlayerDock(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final gutter = math.max(
+              0.0,
+              (constraints.maxWidth - kReadableWidth) / 2,
+            );
+            final padding = EdgeInsetsDirectional.symmetric(horizontal: gutter);
+            return RefreshIndicator(
+              onRefresh: _pullToRefresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: padding,
+                    sliver: SliverToBoxAdapter(
+                      child: _BookHeader(
+                        book: book,
+                        details: details,
+                        service: _controller.service,
+                        wide: constraints.maxWidth >= 600,
+                      ),
+                    ),
+                  ),
+                  if (details == null)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: _controller.failed
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(m.audiobooks.bookLoadFailed),
+                                  const SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: _controller.refresh,
+                                    child: Text(m.common.retry),
+                                  ),
+                                ],
+                              )
+                            : const CircularProgressIndicator(),
+                      ),
+                    )
+                  else ...[
+                    SliverPadding(
+                      padding: padding,
+                      sliver: _BookmarksSliver(
+                        details: details,
+                        bookmarks: _controller.bookmarks,
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: padding,
+                      sliver: _ChaptersSliver(details: details),
+                    ),
+                  ],
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.paddingOf(context).bottom + 16,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _BookHeader extends StatelessWidget {
+  final Audiobook book;
+  final AudiobookDetails? details;
+  final AudiobookService service;
+  final bool wide;
+
+  const _BookHeader({
+    required this.book,
+    required this.details,
+    required this.service,
+    required this.wide,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final align = wide ? TextAlign.start : TextAlign.center;
+    final series = formatSeries(book);
+    final progress = book.progress;
+    final timeLeft = formatBookTimeLeft(book);
+    final state = details?.listeningState;
+
+    Widget line(String text, TextStyle? style) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: 4),
+      child: Text(text, style: style, textAlign: align),
+    );
+
+    final meta = Column(
+      crossAxisAlignment: wide
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        Text(
+          book.title,
+          style: theme.textTheme.headlineSmall,
+          textAlign: align,
+        ),
+        if (book.author != null)
+          line(
+            book.author!,
+            theme.textTheme.titleSmall?.copyWith(color: muted),
+          ),
+        if (book.narrator != null)
+          line(
+            m.audiobooks.narratedBy(book.narrator!),
+            theme.textTheme.bodyMedium?.copyWith(color: muted),
+          ),
+        if (series != null)
+          line(series, theme.textTheme.bodyMedium?.copyWith(color: muted)),
+        if (book.duration > 0)
+          line(
+            formatListeningTime(book.duration),
+            theme.textTheme.bodyMedium?.copyWith(color: muted),
+          ),
+        if (progress != null) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: 240,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                color: theme.colorScheme.primary,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              ),
+            ),
+          ),
+          line(
+            timeLeft ?? m.audiobooks.finished,
+            theme.textTheme.labelMedium?.copyWith(color: muted),
+          ),
+        ],
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          // Listening starts from the player, which books don't reach.
+          onPressed: null,
+          icon: Icon(
+            state is BookFinished ? Icons.replay_rounded : Icons.play_arrow,
+          ),
+          label: Text(switch (state) {
+            BookStarted() => m.audiobooks.continueBook,
+            BookFinished() => m.audiobooks.listenAgain,
+            _ => m.audiobooks.play,
+          }),
+        ),
+        if (state is BookStarted)
+          line(
+            m.audiobooks.atChapter(
+              chapterTitle(details!, state.chapterIndex),
+              formatClock(state.chapterOffsetMs),
+            ),
+            theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+      ],
+    );
+
+    final cover = SizedBox(
+      width: wide ? 200 : 180,
+      child: BookCover(book: book, service: service, radius: 16, iconSize: 64),
+    );
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
+      child: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                cover,
+                const SizedBox(width: 24),
+                Expanded(child: meta),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(child: cover),
+                const SizedBox(height: 16),
+                meta,
+              ],
+            ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title;
+
+  const _SectionTitle(this.title);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
+    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+  );
+}
+
+class _BookmarksSliver extends StatelessWidget {
+  final AudiobookDetails details;
+  final List<AudiobookBookmark>? bookmarks;
+
+  const _BookmarksSliver({required this.details, required this.bookmarks});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final list = bookmarks;
+    if (list == null) return const SliverToBoxAdapter(child: SizedBox());
+    return SliverList.list(
+      children: [
+        _SectionTitle(m.audiobooks.bookmarks),
+        if (list.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+            child: Text(
+              m.audiobooks.noBookmarks,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          )
+        else
+          for (final b in list) _BookmarkRow(details: details, bookmark: b),
+      ],
+    );
+  }
+}
+
+class _BookmarkRow extends StatelessWidget {
+  final AudiobookDetails details;
+  final AudiobookBookmark bookmark;
+
+  const _BookmarkRow({required this.details, required this.bookmark});
+
+  @override
+  Widget build(BuildContext context) {
+    final index = details.chapterIndexAt(
+      bookmark.fileIndex,
+      bookmark.positionMs,
+    );
+    final note = bookmark.note;
+    return ListTile(
+      leading: const Icon(Icons.bookmark_outline),
+      title: Text(
+        index == null
+            ? formatClock(bookmark.positionMs)
+            : chapterTitle(details, index),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: note == null
+          ? null
+          : Text(note, textDirection: detectTextDirection(note)),
+      trailing: index == null ? null : Text(formatClock(bookmark.positionMs)),
+    );
+  }
+}
+
+class _ChaptersSliver extends StatelessWidget {
+  final AudiobookDetails details;
+
+  const _ChaptersSliver({required this.details});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = details.listeningState;
+    final current = state is BookStarted ? state.chapterIndex : null;
+    return SliverList.builder(
+      itemCount: details.chapters.length + 1,
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          return _SectionTitle(
+            m.audiobooks.chapterCount(details.chapters.length),
+          );
+        }
+        final index = i - 1;
+        return _ChapterRow(
+          details: details,
+          index: index,
+          current: index == current,
+        );
+      },
+    );
+  }
+}
+
+class _ChapterRow extends StatelessWidget {
+  final AudiobookDetails details;
+  final int index;
+  final bool current;
+
+  const _ChapterRow({
+    required this.details,
+    required this.index,
+    required this.current,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final chapter = details.chapters[index];
+    final listened = details.isListened(chapter);
+    final Widget leading;
+    if (current) {
+      leading = Icon(
+        Icons.play_circle_outline,
+        color: cs.primary,
+        semanticLabel: m.audiobooks.currentChapter,
+      );
+    } else if (listened) {
+      leading = Icon(
+        Icons.check,
+        color: cs.onSurfaceVariant,
+        semanticLabel: m.audiobooks.listened,
+      );
+    } else {
+      leading = Text(
+        '${index + 1}',
+        style: theme.textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant),
+      );
+    }
+    final dim = listened && !current;
+    return ListTile(
+      selected: current,
+      selectedTileColor: cs.secondaryContainer.withValues(alpha: 0.5),
+      selectedColor: cs.onSecondaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: SizedBox(width: 28, child: Center(child: leading)),
+      title: Text(
+        chapterTitle(details, index),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: dim ? cs.onSurfaceVariant : null,
+          fontWeight: current ? FontWeight.w600 : null,
+        ),
+      ),
+      trailing: Text(
+        formatClock(chapter.durationMs),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: cs.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}

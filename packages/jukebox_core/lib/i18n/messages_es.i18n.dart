@@ -68,6 +68,7 @@ class MessagesEs extends Messages {
   HomeMessagesEs get home => HomeMessagesEs(this);
   NavMessagesEs get nav => NavMessagesEs(this);
   PodcastsMessagesEs get podcasts => PodcastsMessagesEs(this);
+  AudiobooksMessagesEs get audiobooks => AudiobooksMessagesEs(this);
   PlayerMessagesEs get player => PlayerMessagesEs(this);
   CastMessagesEs get cast => CastMessagesEs(this);
   DownloadsMessagesEs get downloads => DownloadsMessagesEs(this);
@@ -431,6 +432,11 @@ class NavMessagesEs extends NavMessages {
   /// "Pódcasts"
   /// ```
   String get podcasts => """Pódcasts""";
+
+  /// ```dart
+  /// "Audiolibros"
+  /// ```
+  String get audiobooks => """Audiolibros""";
 }
 
 class PodcastsMessagesEs extends PodcastsMessages {
@@ -584,6 +590,144 @@ class PodcastsMessagesEs extends PodcastsMessages {
   /// "Episodio sin título"
   /// ```
   String get untitledEpisode => """Episodio sin título""";
+}
+
+class AudiobooksMessagesEs extends AudiobooksMessages {
+  final MessagesEs _parent;
+  const AudiobooksMessagesEs(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Seguir escuchando"
+  /// ```
+  String get continueListening => """Seguir escuchando""";
+
+  /// ```dart
+  /// "Biblioteca"
+  /// ```
+  String get library => """Biblioteca""";
+
+  /// ```dart
+  /// "Aún no hay audiolibros"
+  /// ```
+  String get emptyTitle => """Aún no hay audiolibros""";
+
+  /// ```dart
+  /// "Los audiolibros de las carpetas que Jukebox analiza en Nextcloud aparecen aquí."
+  /// ```
+  String get emptyBody =>
+      """Los audiolibros de las carpetas que Jukebox analiza en Nextcloud aparecen aquí.""";
+
+  /// ```dart
+  /// "No se pudieron cargar tus audiolibros"
+  /// ```
+  String get loadFailed => """No se pudieron cargar tus audiolibros""";
+
+  /// ```dart
+  /// "No se pudo cargar este audiolibro"
+  /// ```
+  String get bookLoadFailed => """No se pudo cargar este audiolibro""";
+
+  /// ```dart
+  /// "Escuchados recientemente"
+  /// ```
+  String get sortRecentlyListened => """Escuchados recientemente""";
+
+  /// ```dart
+  /// "Título"
+  /// ```
+  String get sortTitle => """Título""";
+
+  /// ```dart
+  /// "Autor"
+  /// ```
+  String get sortAuthor => """Autor""";
+
+  /// ```dart
+  /// "Series"
+  /// ```
+  String get bySeries => """Series""";
+
+  /// ```dart
+  /// "Autor"
+  /// ```
+  String get author => """Autor""";
+
+  /// ```dart
+  /// "Todos los autores"
+  /// ```
+  String get allAuthors => """Todos los autores""";
+
+  /// ```dart
+  /// "Sin serie"
+  /// ```
+  String get noSeries => """Sin serie""";
+
+  /// ```dart
+  /// "${series} n.º ${index}"
+  /// ```
+  String seriesNumber(String series, String index) =>
+      """${series} n.º ${index}""";
+
+  /// ```dart
+  /// "Narrado por ${narrator}"
+  /// ```
+  String narratedBy(String narrator) => """Narrado por ${narrator}""";
+
+  /// ```dart
+  /// "Reproducir"
+  /// ```
+  String get play => """Reproducir""";
+
+  /// ```dart
+  /// "Continuar"
+  /// ```
+  String get continueBook => """Continuar""";
+
+  /// ```dart
+  /// "Volver a escuchar"
+  /// ```
+  String get listenAgain => """Volver a escuchar""";
+
+  /// ```dart
+  /// "Terminado"
+  /// ```
+  String get finished => """Terminado""";
+
+  /// ```dart
+  /// "${chapter}, en ${time}"
+  /// ```
+  String atChapter(String chapter, String time) => """${chapter}, en ${time}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 capítulo', many: '${count} capítulos')}"
+  /// ```
+  String chapterCount(int count) =>
+      """${_plural(count, one: '1 capítulo', many: '${count} capítulos')}""";
+
+  /// ```dart
+  /// "Capítulo ${number}"
+  /// ```
+  String chapterNumber(int number) => """Capítulo ${number}""";
+
+  /// ```dart
+  /// "Escuchado"
+  /// ```
+  String get listened => """Escuchado""";
+
+  /// ```dart
+  /// "Vas por aquí"
+  /// ```
+  String get currentChapter => """Vas por aquí""";
+
+  /// ```dart
+  /// "Marcadores"
+  /// ```
+  String get bookmarks => """Marcadores""";
+
+  /// ```dart
+  /// "No hay marcadores en este libro."
+  /// ```
+  String get noBookmarks => """No hay marcadores en este libro.""";
 }
 
 class PlayerMessagesEs extends PlayerMessages {
@@ -1266,6 +1410,27 @@ class SettingsMessagesEs extends SettingsMessages {
   /// ```
   String get useServerThemeColorBody =>
       """Colorea la aplicación con el color del tema de tu usuario de Nextcloud. Desactívalo para usar los colores propios de la aplicación.""";
+
+  /// ```dart
+  /// "Navegación"
+  /// ```
+  String get navigation => """Navegación""";
+
+  /// ```dart
+  /// "Qué secciones se muestran y en qué orden"
+  /// ```
+  String get navigationBody => """Qué secciones se muestran y en qué orden""";
+
+  /// ```dart
+  /// "Arrastra para reordenar. La primera sección se abre al iniciar la aplicación."
+  /// ```
+  String get navigationHint =>
+      """Arrastra para reordenar. La primera sección se abre al iniciar la aplicación.""";
+
+  /// ```dart
+  /// "Al menos una sección sigue visible"
+  /// ```
+  String get navigationLastSection => """Al menos una sección sigue visible""";
 
   /// ```dart
   /// "Notificaciones"
@@ -2228,6 +2393,7 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """home.learnMore""": """Más información""",
   """home.serverAppOutdatedTitle""": """Jukebox necesita una actualización""",
   """nav.podcasts""": """Pódcasts""",
+  """nav.audiobooks""": """Audiolibros""",
   """podcasts.continueListening""": """Seguir escuchando""",
   """podcasts.subscriptions""": """Suscripciones""",
   """podcasts.emptyTitle""": """Aún no hay pódcasts""",
@@ -2253,6 +2419,28 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """podcasts.notesLoadFailed""": """No se pudieron cargar las notas""",
   """podcasts.settingFailed""": """No se pudo guardar el ajuste""",
   """podcasts.untitledEpisode""": """Episodio sin título""",
+  """audiobooks.continueListening""": """Seguir escuchando""",
+  """audiobooks.library""": """Biblioteca""",
+  """audiobooks.emptyTitle""": """Aún no hay audiolibros""",
+  """audiobooks.emptyBody""":
+      """Los audiolibros de las carpetas que Jukebox analiza en Nextcloud aparecen aquí.""",
+  """audiobooks.loadFailed""": """No se pudieron cargar tus audiolibros""",
+  """audiobooks.bookLoadFailed""": """No se pudo cargar este audiolibro""",
+  """audiobooks.sortRecentlyListened""": """Escuchados recientemente""",
+  """audiobooks.sortTitle""": """Título""",
+  """audiobooks.sortAuthor""": """Autor""",
+  """audiobooks.bySeries""": """Series""",
+  """audiobooks.author""": """Autor""",
+  """audiobooks.allAuthors""": """Todos los autores""",
+  """audiobooks.noSeries""": """Sin serie""",
+  """audiobooks.play""": """Reproducir""",
+  """audiobooks.continueBook""": """Continuar""",
+  """audiobooks.listenAgain""": """Volver a escuchar""",
+  """audiobooks.finished""": """Terminado""",
+  """audiobooks.listened""": """Escuchado""",
+  """audiobooks.currentChapter""": """Vas por aquí""",
+  """audiobooks.bookmarks""": """Marcadores""",
+  """audiobooks.noBookmarks""": """No hay marcadores en este libro.""",
   """player.notificationChannel""": """Reproducción""",
   """player.nowPlaying""": """Reproduciendo ahora""",
   """player.miniPlayer""": """Reproductor""",
@@ -2376,6 +2564,12 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """settings.useServerThemeColor""": """Usar el color del tema de Nextcloud""",
   """settings.useServerThemeColorBody""":
       """Colorea la aplicación con el color del tema de tu usuario de Nextcloud. Desactívalo para usar los colores propios de la aplicación.""",
+  """settings.navigation""": """Navegación""",
+  """settings.navigationBody""": """Qué secciones se muestran y en qué orden""",
+  """settings.navigationHint""":
+      """Arrastra para reordenar. La primera sección se abre al iniciar la aplicación.""",
+  """settings.navigationLastSection""":
+      """Al menos una sección sigue visible""",
   """settings.notificationsSection""": """Notificaciones""",
   """settings.notificationsSectionBody""":
       """Avisos y con qué frecuencia se busca actividad""",

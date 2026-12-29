@@ -67,6 +67,7 @@ home:
 
 nav:
   podcasts: "Podcasts"
+  audiobooks: "Livres audio"
 
 podcasts:
   continueListening: "Reprendre l'écoute"
@@ -98,6 +99,34 @@ podcasts:
   notesLoadFailed: "Impossible de charger les notes"
   settingFailed: "Impossible d'enregistrer le réglage"
   untitledEpisode: "Épisode sans titre"
+
+audiobooks:
+  continueListening: "Reprendre l'écoute"
+  library: "Bibliothèque"
+  emptyTitle: "Aucun livre audio pour le moment"
+  emptyBody: "Les livres audio des dossiers analysés par Jukebox sur Nextcloud apparaissent ici."
+  loadFailed: "Impossible de charger vos livres audio"
+  bookLoadFailed: "Impossible de charger ce livre audio"
+  sortRecentlyListened: "Écoutés récemment"
+  sortTitle: "Titre"
+  sortAuthor: "Auteur"
+  bySeries: "Séries"
+  author: "Auteur"
+  allAuthors: "Tous les auteurs"
+  noSeries: "Hors série"
+  seriesNumber(String series, String index): "${series} n° ${index}"
+  narratedBy(String narrator): "Lu par ${narrator}"
+  play: "Lire"
+  continueBook: "Reprendre"
+  listenAgain: "Réécouter"
+  finished: "Terminé"
+  atChapter(String chapter, String time): "${chapter}, à ${time}"
+  chapterCount(int count): "${_plural(count, one: '1 chapitre', many: '${count} chapitres')}"
+  chapterNumber(int number): "Chapitre ${number}"
+  listened: "Écouté"
+  currentChapter: "Vous en êtes ici"
+  bookmarks: "Signets"
+  noBookmarks: "Aucun signet dans ce livre."
 
 player:
   notificationChannel: "Lecture"
@@ -241,6 +270,10 @@ settings:
     dark: Sombre
   useServerThemeColor: Utiliser la couleur du thème Nextcloud
   useServerThemeColorBody: Teinte l'application avec la couleur du thème de votre utilisateur Nextcloud. Désactivez pour utiliser les couleurs propres à l'application.
+  navigation: "Navigation"
+  navigationBody: "Les sections affichées, et dans quel ordre"
+  navigationHint: "Faites glisser pour réordonner. La première section s'ouvre au démarrage de l'application."
+  navigationLastSection: "Au moins une section reste affichée"
   notificationsSection: Notifications
   notificationsSectionBody: "Alertes et fréquence de vérification de l'activité"
   enableNotifications: Activer les notifications

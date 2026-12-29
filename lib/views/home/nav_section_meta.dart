@@ -1,0 +1,15 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/nav_section.dart';
+
+/// The name the navigation and settings give [section].
+String navSectionTitle(NavSection section) => switch (section) {
+  NavSection.podcasts => m.nav.podcasts,
+  NavSection.audiobooks => m.nav.audiobooks,
+};
+
+IconData navSectionIcon(NavSection section) => switch (section) {
+  NavSection.podcasts => Icons.podcasts,
+  NavSection.audiobooks => Icons.auto_stories_outlined,
+};

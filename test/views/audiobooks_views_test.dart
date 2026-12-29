@@ -1,0 +1,256 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/views/audiobooks/audiobook_view.dart';
+import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
+import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
+import 'package:jukebox_core/models/audiobook.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
+
+import '../helpers/test_app.dart';
+
+/// `GET /audiobooks`, as the server sends it: by title.
+const _booksJson = '''
+{"books": [
+  {"id": 1, "title": "Alpha", "author": "Ann", "narrator": null,
+   "series": "Saga", "seriesIndex": "10", "duration": 3600, "hasCover": false,
+   "progressMs": null, "folderPath": "/a"},
+  {"id": 2, "title": "Bravo", "author": "Bob", "narrator": "Nina",
+   "series": "Saga", "seriesIndex": "2", "duration": 7200, "hasCover": false,
+   "progressMs": 3600000, "folderPath": "/b"},
+  {"id": 3, "title": "Charlie", "author": "Ann", "narrator": null,
+   "series": null, "seriesIndex": null, "duration": 3600, "hasCover": false,
+   "progressMs": 3600000, "folderPath": "/c"}
+]}
+''';
+
+/// `GET /audiobooks/2`: three chapters across two files, the first listened,
+/// the saved place in the second.
+const _detailsJson = '''
+{"book": {"id": 2, "title": "Bravo", "author": "Bob", "narrator": "Nina",
+  "series": "Saga", "seriesIndex": "2", "duration": 7200, "hasCover": false,
+  "progressMs": 3600000, "folderPath": "/b"},
+ "files": [{"index": 0, "name": "1.mp3"}, {"index": 1, "name": "2.mp3"}],
+ "chapters": [
+  {"position": 0, "title": "The Start", "fileIndex": 0, "startMs": 0, "durationMs": 2400000},
+  {"position": 1, "title": "The Middle", "fileIndex": 1, "startMs": 0, "durationMs": 2400000},
+  {"position": 2, "title": null, "fileIndex": 1, "startMs": 2400000, "durationMs": 2400000}
+ ],
+ "progress": {"fileIndex": 1, "positionMs": 1200000, "bookPositionMs": 3600000, "updated": 1767000000},
+ "listened": [0]}
+''';
+
+const _bookmarksJson = '''
+{"bookmarks": [
+  {"id": 4, "fileIndex": 1, "positionMs": 2500000, "note": "Remember this", "created": 1767000000}
+]}
+''';
+
+/// Answers from the fixtures above, without the network or the disk.
+class _FakeAudiobookService extends AudiobookService {
+  final bool empty;
+
+  _FakeAudiobookService({this.empty = false});
+
+  @override
+  List<Audiobook>? cachedBooks() => null;
+  @override
+  AudiobookDetails? cachedDetails(int bookId) => null;
+  @override
+  List<AudiobookBookmark>? cachedBookmarks(int bookId) => null;
+  @override
+  Map<int, int> lastListened() => const {};
+  @override
+  String? coverUrl(Audiobook book) => null;
+
+  @override
+  Future<List<Audiobook>> fetchBooks() async => empty
+      ? const []
+      : [
+          for (final b in (jsonDecode(_booksJson)['books'] as List))
+            Audiobook.fromJson(b as Map<String, dynamic>),
+        ];
+
+  @override
+  Future<AudiobookDetails> fetchDetails(int bookId) async =>
+      AudiobookDetails.fromJson(
+        jsonDecode(_detailsJson) as Map<String, dynamic>,
+      );
+
+  @override
+  Future<List<AudiobookBookmark>> fetchBookmarks(int bookId) async => [
+    for (final b in (jsonDecode(_bookmarksJson)['bookmarks'] as List))
+      AudiobookBookmark.fromJson(b as Map<String, dynamic>),
+  ];
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const secureStorage = MethodChannel(
+    'plugins.it_nomads.com/flutter_secure_storage',
+  );
+
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(secureStorage, (call) async => null);
+  });
+
+  tearDown(() async {
+    await PrefsService.instance.setAudiobooksBySeries(false);
+    await PrefsService.instance.setAudiobooksSort('recentlyListened');
+  });
+
+  Future<void> pumpSection(WidgetTester tester, _FakeAudiobookService service) {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final controller = AudiobooksController(service: service);
+    addTearDown(controller.dispose);
+    return tester.pumpWidget(
+      wrapForTest(
+        AudiobooksSectionView(
+          scrollController: ScrollController(),
+          controller: controller,
+        ),
+      ),
+    );
+  }
+
+  testWidgets('the section shows the books in progress, then the grid', (
+    tester,
+  ) async {
+    await pumpSection(tester, _FakeAudiobookService());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue listening'), findsOneWidget);
+    expect(find.text('Library'), findsOneWidget);
+    // In both the continue row and the grid; Charlie is finished, so only
+    // in the grid.
+    expect(find.text('Bravo'), findsNWidgets(2));
+    expect(find.text('Charlie'), findsOneWidget);
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('1 h left'), findsNWidgets(2));
+    expect(find.text('Finished'), findsOneWidget);
+
+    // Recently listened: the started books by title, then the rest.
+    final bravo = tester.getTopLeft(find.text('Bravo').last);
+    final alpha = tester.getTopLeft(find.text('Alpha'));
+    expect(bravo.dx < alpha.dx || bravo.dy < alpha.dy, isTrue);
+  });
+
+  testWidgets('the series view groups each series in series order', (
+    tester,
+  ) async {
+    await PrefsService.instance.setAudiobooksBySeries(true);
+    await pumpSection(tester, _FakeAudiobookService());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saga'), findsOneWidget);
+    expect(find.text('Not in a series'), findsOneWidget);
+    // Book 2 before book 10.
+    final bravo = tester.getTopLeft(find.text('Bravo').last);
+    final alpha = tester.getTopLeft(find.text('Alpha'));
+    expect(bravo.dx < alpha.dx || bravo.dy < alpha.dy, isTrue);
+    expect(
+      tester.getTopLeft(find.text('Not in a series')).dy,
+      greaterThan(alpha.dy),
+    );
+  });
+
+  testWidgets('the author filter keeps one author\'s books', (tester) async {
+    await pumpSection(tester, _FakeAudiobookService());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('All authors'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bob').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alpha'), findsNothing);
+    expect(find.text('Charlie'), findsNothing);
+    // The continue row isn't filtered.
+    expect(find.text('Bravo'), findsNWidgets(2));
+  });
+
+  testWidgets('the sort picked is remembered', (tester) async {
+    await pumpSection(tester, _FakeAudiobookService());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Recently listened'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title'));
+    await tester.pumpAndSettle();
+
+    expect(PrefsService.instance.audiobooksSort, 'title');
+    final alpha = tester.getTopLeft(find.text('Alpha'));
+    final bravo = tester.getTopLeft(find.text('Bravo').last);
+    expect(alpha.dx < bravo.dx || alpha.dy < bravo.dy, isTrue);
+  });
+
+  testWidgets('an empty library says where books come from', (tester) async {
+    await pumpSection(tester, _FakeAudiobookService(empty: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No audiobooks yet'), findsOneWidget);
+  });
+
+  testWidgets('the book page shows chapters, place and bookmarks', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final service = _FakeAudiobookService();
+    final book = (await service.fetchBooks())[1];
+    await tester.pumpWidget(
+      wrapForTest(AudiobookView(book: book, service: service)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Narrated by Nina'), findsOneWidget);
+    expect(find.text('Saga #2'), findsOneWidget);
+    expect(find.text('2 h'), findsOneWidget);
+    expect(find.text('1 h left'), findsOneWidget);
+    expect(find.text('The Middle, at 20:00'), findsOneWidget);
+
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Continue'),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+
+    expect(find.text('3 chapters'), findsOneWidget);
+    expect(find.text('The Start'), findsOneWidget);
+    expect(find.text('Chapter 3'), findsWidgets);
+    final listened = tester.widget<Icon>(find.byIcon(Icons.check));
+    expect(listened.semanticLabel, 'Listened');
+    final here = tester.widget<Icon>(find.byIcon(Icons.play_circle_outline));
+    expect(here.semanticLabel, 'Where you are');
+    expect(
+      find.ancestor(
+        of: find.byIcon(Icons.check),
+        matching: find.widgetWithText(ListTile, 'The Start'),
+      ),
+      findsOneWidget,
+    );
+    final middle = tester.widget<ListTile>(
+      find.ancestor(
+        of: find.text('The Middle'),
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect(middle.selected, isTrue);
+
+    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(find.text('Remember this'), findsOneWidget);
+    // At 41:40 into the second file: the third chapter.
+    expect(find.text('41:40'), findsOneWidget);
+  });
+}

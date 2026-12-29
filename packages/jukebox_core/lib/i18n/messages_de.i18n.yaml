@@ -67,6 +67,7 @@ home:
 
 nav:
   podcasts: "Podcasts"
+  audiobooks: "Hörbücher"
 
 podcasts:
   continueListening: "Weiterhören"
@@ -98,6 +99,34 @@ podcasts:
   notesLoadFailed: "Die Shownotes konnten nicht geladen werden"
   settingFailed: "Die Einstellung konnte nicht gespeichert werden"
   untitledEpisode: "Folge ohne Titel"
+
+audiobooks:
+  continueListening: "Weiterhören"
+  library: "Bibliothek"
+  emptyTitle: "Noch keine Hörbücher"
+  emptyBody: "Hörbücher aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheinen hier."
+  loadFailed: "Deine Hörbücher konnten nicht geladen werden"
+  bookLoadFailed: "Dieses Hörbuch konnte nicht geladen werden"
+  sortRecentlyListened: "Zuletzt gehört"
+  sortTitle: "Titel"
+  sortAuthor: "Autor"
+  bySeries: "Reihen"
+  author: "Autor"
+  allAuthors: "Alle Autoren"
+  noSeries: "Keine Reihe"
+  seriesNumber(String series, String index): "${series} #${index}"
+  narratedBy(String narrator): "Gelesen von ${narrator}"
+  play: "Abspielen"
+  continueBook: "Weiterhören"
+  listenAgain: "Erneut hören"
+  finished: "Fertig gehört"
+  atChapter(String chapter, String time): "${chapter}, bei ${time}"
+  chapterCount(int count): "${_plural(count, one: '1 Kapitel', many: '${count} Kapitel')}"
+  chapterNumber(int number): "Kapitel ${number}"
+  listened: "Gehört"
+  currentChapter: "Hier bist du"
+  bookmarks: "Lesezeichen"
+  noBookmarks: "Keine Lesezeichen in diesem Buch."
 
 player:
   notificationChannel: "Wiedergabe"
@@ -241,6 +270,10 @@ settings:
     dark: Dunkel
   useServerThemeColor: Nextcloud-Designfarbe verwenden
   useServerThemeColorBody: Färbt die App mit der Designfarbe deines Nextcloud-Benutzers. Ausschalten, um die eigenen Farben der App zu verwenden.
+  navigation: "Navigation"
+  navigationBody: "Welche Bereiche angezeigt werden, und in welcher Reihenfolge"
+  navigationHint: "Zum Umsortieren ziehen. Der erste Bereich öffnet sich beim Start der App."
+  navigationLastSection: "Mindestens ein Bereich bleibt sichtbar"
   notificationsSection: Benachrichtigungen
   notificationsSectionBody: Hinweise und wie oft nach Aktivität gesucht wird
   enableNotifications: Benachrichtigungen aktivieren

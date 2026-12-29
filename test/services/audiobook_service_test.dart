@@ -1,0 +1,184 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
+import 'package:jukebox_core/services/auth_service.dart';
+import 'package:jukebox_core/services/cache_store.dart';
+import 'package:jukebox_core/sync/sync_manager.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const secureStorage = MethodChannel(
+    'plugins.it_nomads.com/flutter_secure_storage',
+  );
+
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(secureStorage, (call) async => null);
+  });
+
+  Future<void> signIn(String user) => AuthService.instance.adoptCredentials(
+    NextcloudCredentials(
+      serverUrl: 'https://cloud.example',
+      loginName: user,
+      appPassword: 'secret',
+    ),
+  );
+
+  setUp(() async {
+    await signIn('ada');
+    SyncManager.instance.setOnline(true);
+  });
+
+  Map<String, dynamic> book(int id, {int? progressMs}) => {
+    'id': id,
+    'title': 'Book $id',
+    'author': 'Ann',
+    'narrator': null,
+    'series': null,
+    'seriesIndex': null,
+    'duration': 3600,
+    'hasCover': id == 1,
+    'progressMs': progressMs,
+    'folderPath': '/ada/files/Books/$id',
+  };
+
+  Future<T> withServer<T>(
+    Future<T> Function() body, [
+    List<http.Request>? requests,
+  ]) => http.runWithClient(
+    body,
+    () => MockClient((req) async {
+      requests?.add(req);
+      final path = req.url.path;
+      if (path.endsWith('/audiobooks')) {
+        return http.Response(
+          jsonEncode({
+            'books': [
+              book(1, progressMs: 60000),
+              book(2),
+              book(3, progressMs: 120000),
+            ],
+          }),
+          200,
+        );
+      }
+      final details = RegExp(r'/audiobooks/(\d+)$').firstMatch(path);
+      if (details != null) {
+        final id = int.parse(details.group(1)!);
+        return http.Response(
+          jsonEncode({
+            'book': book(id, progressMs: 60000),
+            'files': [
+              {'index': 0, 'name': 'a.mp3'},
+            ],
+            'chapters': [
+              {
+                'position': 0,
+                'title': 'One',
+                'fileIndex': 0,
+                'startMs': 0,
+                'durationMs': 3600000,
+              },
+            ],
+            'progress': {
+              'fileIndex': 0,
+              'positionMs': 60000,
+              'bookPositionMs': 60000,
+              'updated': 1000 + id,
+            },
+            'listened': [],
+          }),
+          200,
+        );
+      }
+      if (path.endsWith('/audiobooks/1/bookmarks')) {
+        return http.Response(
+          jsonEncode({
+            'bookmarks': [
+              {
+                'id': 9,
+                'fileIndex': 0,
+                'positionMs': 5000,
+                'note': 'Here',
+                'created': 1,
+              },
+            ],
+          }),
+          200,
+        );
+      }
+      return http.Response('', 404);
+    }),
+  );
+
+  test('reads the endpoints and caches the answers', () async {
+    final service = AudiobookService(
+      cache: CacheStore('audiobook_service_a.json'),
+    );
+    final requests = <http.Request>[];
+
+    final books = await withServer(service.fetchBooks, requests);
+    final details = await withServer(() => service.fetchDetails(1), requests);
+    final bookmarks = await withServer(
+      () => service.fetchBookmarks(1),
+      requests,
+    );
+
+    expect(books.map((b) => b.id), [1, 2, 3]);
+    expect(details.chapters.single.title, 'One');
+    expect(bookmarks.single.note, 'Here');
+    expect(
+      requests.map((r) => r.url.path),
+      everyElement(startsWith('/ocs/v2.php/apps/jukebox/api/audiobooks')),
+    );
+    expect(requests.first.headers['Authorization'], startsWith('Basic '));
+    expect(service.cachedBooks()?.length, 3);
+    expect(service.cachedDetails(1)?.progress?.updated, 1001);
+    expect(service.cachedBookmarks(1)?.single.id, 9);
+    expect(service.lastListened(), {1: 1001});
+  });
+
+  test('keeps each account apart in the cache', () async {
+    final service = AudiobookService(
+      cache: CacheStore('audiobook_service_b.json'),
+    );
+    await withServer(service.fetchBooks);
+
+    await signIn('grace');
+
+    expect(service.cachedBooks(), isNull);
+    expect(service.lastListened(), isEmpty);
+  });
+
+  test('serves a cover only for a book that has one', () async {
+    final service = AudiobookService(
+      cache: CacheStore('audiobook_service_c.json'),
+    );
+    final books = await withServer(service.fetchBooks);
+    expect(
+      service.coverUrl(books.first),
+      'https://cloud.example/ocs/v2.php/apps/jukebox/api/audiobooks/1/cover',
+    );
+    expect(service.coverUrl(books[1]), isNull);
+  });
+
+  test('the section learns when each book in progress was listened to', () {
+    return withServer(() async {
+      final service = AudiobookService(
+        cache: CacheStore('audiobook_service_d.json'),
+      );
+      final controller = AudiobooksController(service: service);
+      addTearDown(controller.dispose);
+      await controller.load();
+
+      expect(controller.lastListened, {1: 1001, 3: 1003});
+      expect(controller.continueBooks.map((b) => b.id), [3, 1]);
+    });
+  });
+}

@@ -43,6 +43,8 @@ class PrefsService extends ChangeNotifier {
   static const _windowBoundsKey = 'window_bounds';
   static const _windowMaximizedKey = 'window_maximized';
   static const _podcastsAsGridKey = 'podcasts_as_grid';
+  static const _audiobooksSortKey = 'audiobooks_sort';
+  static const _audiobooksBySeriesKey = 'audiobooks_by_series';
   static const _downloadOverMobileDataKey = 'download_over_mobile_data';
 
   /// Allowed auto-refresh intervals in seconds. 0 means "off" (no background
@@ -191,6 +193,14 @@ class PrefsService extends ChangeNotifier {
   bool _podcastsAsGrid = true;
   bool get podcastsAsGrid => _podcastsAsGrid;
 
+  /// The order the Audiobooks section lists books in, by its id, and whether
+  /// it groups them by series. Per device, like [podcastsAsGrid].
+  String? _audiobooksSort;
+  String? get audiobooksSort => _audiobooksSort;
+
+  bool _audiobooksBySeries = false;
+  bool get audiobooksBySeries => _audiobooksBySeries;
+
   /// Whether downloads may use mobile data; off, they wait for Wi-Fi. Per
   /// device, and only read on a phone.
   bool _downloadOverMobileData = false;
@@ -267,6 +277,8 @@ class PrefsService extends ChangeNotifier {
     _windowBounds = decodeWindowBounds(all[_windowBoundsKey]);
     _windowMaximized = all[_windowMaximizedKey] == 'true';
     _podcastsAsGrid = all[_podcastsAsGridKey] != 'false';
+    _audiobooksSort = all[_audiobooksSortKey];
+    _audiobooksBySeries = all[_audiobooksBySeriesKey] == 'true';
     _downloadOverMobileData = all[_downloadOverMobileDataKey] == 'true';
   }
 
@@ -312,6 +324,20 @@ class PrefsService extends ChangeNotifier {
     await _storage.write(key: _podcastsAsGridKey, value: value.toString());
   }
 
+  Future<void> setAudiobooksSort(String value) async {
+    if (_audiobooksSort == value) return;
+    _audiobooksSort = value;
+    notifyListeners();
+    await _storage.write(key: _audiobooksSortKey, value: value);
+  }
+
+  Future<void> setAudiobooksBySeries(bool value) async {
+    if (_audiobooksBySeries == value) return;
+    _audiobooksBySeries = value;
+    notifyListeners();
+    await _storage.write(key: _audiobooksBySeriesKey, value: value.toString());
+  }
+
   Future<void> setDownloadOverMobileData(bool value) async {
     if (_downloadOverMobileData == value) return;
     _downloadOverMobileData = value;
@@ -345,6 +371,8 @@ class PrefsService extends ChangeNotifier {
     _wearPollSeconds = 60;
     _wearCrownTurnsPages = false;
     _podcastsAsGrid = true;
+    _audiobooksSort = null;
+    _audiobooksBySeries = false;
     _downloadOverMobileData = false;
     final keys = [
       _notificationsEnabledKey,
@@ -368,6 +396,8 @@ class PrefsService extends ChangeNotifier {
       _wearPollSecondsKey,
       _wearCrownTurnsPagesKey,
       _podcastsAsGridKey,
+      _audiobooksSortKey,
+      _audiobooksBySeriesKey,
       _downloadOverMobileDataKey,
     ];
     await Future.wait([for (final key in keys) _storage.delete(key: key)]);

@@ -68,6 +68,7 @@ class MessagesHe extends Messages {
   HomeMessagesHe get home => HomeMessagesHe(this);
   NavMessagesHe get nav => NavMessagesHe(this);
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
+  AudiobooksMessagesHe get audiobooks => AudiobooksMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
   CastMessagesHe get cast => CastMessagesHe(this);
   DownloadsMessagesHe get downloads => DownloadsMessagesHe(this);
@@ -427,6 +428,11 @@ class NavMessagesHe extends NavMessages {
   /// "פודקאסטים"
   /// ```
   String get podcasts => """פודקאסטים""";
+
+  /// ```dart
+  /// "ספרי שמע"
+  /// ```
+  String get audiobooks => """ספרי שמע""";
 }
 
 class PodcastsMessagesHe extends PodcastsMessages {
@@ -580,6 +586,143 @@ class PodcastsMessagesHe extends PodcastsMessages {
   /// "פרק ללא שם"
   /// ```
   String get untitledEpisode => """פרק ללא שם""";
+}
+
+class AudiobooksMessagesHe extends AudiobooksMessages {
+  final MessagesHe _parent;
+  const AudiobooksMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "המשך האזנה"
+  /// ```
+  String get continueListening => """המשך האזנה""";
+
+  /// ```dart
+  /// "ספרייה"
+  /// ```
+  String get library => """ספרייה""";
+
+  /// ```dart
+  /// "אין עדיין ספרי שמע"
+  /// ```
+  String get emptyTitle => """אין עדיין ספרי שמע""";
+
+  /// ```dart
+  /// "ספרי שמע מהתיקיות ש-Jukebox סורק ב-Nextcloud יופיעו כאן."
+  /// ```
+  String get emptyBody =>
+      """ספרי שמע מהתיקיות ש-Jukebox סורק ב-Nextcloud יופיעו כאן.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את ספרי השמע שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את ספרי השמע שלך""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את ספר השמע הזה"
+  /// ```
+  String get bookLoadFailed => """לא ניתן לטעון את ספר השמע הזה""";
+
+  /// ```dart
+  /// "הואזנו לאחרונה"
+  /// ```
+  String get sortRecentlyListened => """הואזנו לאחרונה""";
+
+  /// ```dart
+  /// "כותרת"
+  /// ```
+  String get sortTitle => """כותרת""";
+
+  /// ```dart
+  /// "סופר"
+  /// ```
+  String get sortAuthor => """סופר""";
+
+  /// ```dart
+  /// "סדרות"
+  /// ```
+  String get bySeries => """סדרות""";
+
+  /// ```dart
+  /// "סופר"
+  /// ```
+  String get author => """סופר""";
+
+  /// ```dart
+  /// "כל הסופרים"
+  /// ```
+  String get allAuthors => """כל הסופרים""";
+
+  /// ```dart
+  /// "לא בסדרה"
+  /// ```
+  String get noSeries => """לא בסדרה""";
+
+  /// ```dart
+  /// "${series} #${index}"
+  /// ```
+  String seriesNumber(String series, String index) => """${series} #${index}""";
+
+  /// ```dart
+  /// "בקריינות ${narrator}"
+  /// ```
+  String narratedBy(String narrator) => """בקריינות ${narrator}""";
+
+  /// ```dart
+  /// "ניגון"
+  /// ```
+  String get play => """ניגון""";
+
+  /// ```dart
+  /// "המשך"
+  /// ```
+  String get continueBook => """המשך""";
+
+  /// ```dart
+  /// "האזנה מחדש"
+  /// ```
+  String get listenAgain => """האזנה מחדש""";
+
+  /// ```dart
+  /// "הסתיים"
+  /// ```
+  String get finished => """הסתיים""";
+
+  /// ```dart
+  /// "${chapter}, ב-${time}"
+  /// ```
+  String atChapter(String chapter, String time) => """${chapter}, ב-${time}""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}"
+  /// ```
+  String chapterCount(int count) =>
+      """${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}""";
+
+  /// ```dart
+  /// "פרק ${number}"
+  /// ```
+  String chapterNumber(int number) => """פרק ${number}""";
+
+  /// ```dart
+  /// "הואזן"
+  /// ```
+  String get listened => """הואזן""";
+
+  /// ```dart
+  /// "כאן הגעת"
+  /// ```
+  String get currentChapter => """כאן הגעת""";
+
+  /// ```dart
+  /// "סימניות"
+  /// ```
+  String get bookmarks => """סימניות""";
+
+  /// ```dart
+  /// "אין סימניות בספר הזה."
+  /// ```
+  String get noBookmarks => """אין סימניות בספר הזה.""";
 }
 
 class PlayerMessagesHe extends PlayerMessages {
@@ -1261,6 +1404,27 @@ class SettingsMessagesHe extends SettingsMessages {
   /// ```
   String get useServerThemeColorBody =>
       """צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה.""";
+
+  /// ```dart
+  /// "ניווט"
+  /// ```
+  String get navigation => """ניווט""";
+
+  /// ```dart
+  /// "אילו אזורים מוצגים, ובאיזה סדר"
+  /// ```
+  String get navigationBody => """אילו אזורים מוצגים, ובאיזה סדר""";
+
+  /// ```dart
+  /// "גרור כדי לשנות את הסדר. האזור הראשון נפתח כשהאפליקציה עולה."
+  /// ```
+  String get navigationHint =>
+      """גרור כדי לשנות את הסדר. האזור הראשון נפתח כשהאפליקציה עולה.""";
+
+  /// ```dart
+  /// "לפחות אזור אחד נשאר מוצג"
+  /// ```
+  String get navigationLastSection => """לפחות אזור אחד נשאר מוצג""";
 
   /// ```dart
   /// "התראות"
@@ -2204,6 +2368,7 @@ Map<String, String> get messagesHeMap => {
   """home.learnMore""": """למד עוד""",
   """home.serverAppOutdatedTitle""": """יש לעדכן את Jukebox""",
   """nav.podcasts""": """פודקאסטים""",
+  """nav.audiobooks""": """ספרי שמע""",
   """podcasts.continueListening""": """המשך האזנה""",
   """podcasts.subscriptions""": """מינויים""",
   """podcasts.emptyTitle""": """עדיין אין פודקאסטים""",
@@ -2229,6 +2394,28 @@ Map<String, String> get messagesHeMap => {
   """podcasts.notesLoadFailed""": """לא ניתן לטעון את תיאור הפרק""",
   """podcasts.settingFailed""": """לא ניתן לשמור את ההגדרה""",
   """podcasts.untitledEpisode""": """פרק ללא שם""",
+  """audiobooks.continueListening""": """המשך האזנה""",
+  """audiobooks.library""": """ספרייה""",
+  """audiobooks.emptyTitle""": """אין עדיין ספרי שמע""",
+  """audiobooks.emptyBody""":
+      """ספרי שמע מהתיקיות ש-Jukebox סורק ב-Nextcloud יופיעו כאן.""",
+  """audiobooks.loadFailed""": """לא ניתן לטעון את ספרי השמע שלך""",
+  """audiobooks.bookLoadFailed""": """לא ניתן לטעון את ספר השמע הזה""",
+  """audiobooks.sortRecentlyListened""": """הואזנו לאחרונה""",
+  """audiobooks.sortTitle""": """כותרת""",
+  """audiobooks.sortAuthor""": """סופר""",
+  """audiobooks.bySeries""": """סדרות""",
+  """audiobooks.author""": """סופר""",
+  """audiobooks.allAuthors""": """כל הסופרים""",
+  """audiobooks.noSeries""": """לא בסדרה""",
+  """audiobooks.play""": """ניגון""",
+  """audiobooks.continueBook""": """המשך""",
+  """audiobooks.listenAgain""": """האזנה מחדש""",
+  """audiobooks.finished""": """הסתיים""",
+  """audiobooks.listened""": """הואזן""",
+  """audiobooks.currentChapter""": """כאן הגעת""",
+  """audiobooks.bookmarks""": """סימניות""",
+  """audiobooks.noBookmarks""": """אין סימניות בספר הזה.""",
   """player.notificationChannel""": """השמעה""",
   """player.nowPlaying""": """מושמע כעת""",
   """player.miniPlayer""": """נגן""",
@@ -2351,6 +2538,11 @@ Map<String, String> get messagesHeMap => {
   """settings.useServerThemeColor""": """שימוש בצבע ערכת הנושא של Nextcloud""",
   """settings.useServerThemeColorBody""":
       """צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה.""",
+  """settings.navigation""": """ניווט""",
+  """settings.navigationBody""": """אילו אזורים מוצגים, ובאיזה סדר""",
+  """settings.navigationHint""":
+      """גרור כדי לשנות את הסדר. האזור הראשון נפתח כשהאפליקציה עולה.""",
+  """settings.navigationLastSection""": """לפחות אזור אחד נשאר מוצג""",
   """settings.notificationsSection""": """התראות""",
   """settings.notificationsSectionBody""":
       """התראות וכל כמה זמן לבדוק פעילות""",

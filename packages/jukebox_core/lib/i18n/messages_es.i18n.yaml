@@ -67,6 +67,7 @@ home:
 
 nav:
   podcasts: "Pódcasts"
+  audiobooks: "Audiolibros"
 
 podcasts:
   continueListening: "Seguir escuchando"
@@ -98,6 +99,34 @@ podcasts:
   notesLoadFailed: "No se pudieron cargar las notas"
   settingFailed: "No se pudo guardar el ajuste"
   untitledEpisode: "Episodio sin título"
+
+audiobooks:
+  continueListening: "Seguir escuchando"
+  library: "Biblioteca"
+  emptyTitle: "Aún no hay audiolibros"
+  emptyBody: "Los audiolibros de las carpetas que Jukebox analiza en Nextcloud aparecen aquí."
+  loadFailed: "No se pudieron cargar tus audiolibros"
+  bookLoadFailed: "No se pudo cargar este audiolibro"
+  sortRecentlyListened: "Escuchados recientemente"
+  sortTitle: "Título"
+  sortAuthor: "Autor"
+  bySeries: "Series"
+  author: "Autor"
+  allAuthors: "Todos los autores"
+  noSeries: "Sin serie"
+  seriesNumber(String series, String index): "${series} n.º ${index}"
+  narratedBy(String narrator): "Narrado por ${narrator}"
+  play: "Reproducir"
+  continueBook: "Continuar"
+  listenAgain: "Volver a escuchar"
+  finished: "Terminado"
+  atChapter(String chapter, String time): "${chapter}, en ${time}"
+  chapterCount(int count): "${_plural(count, one: '1 capítulo', many: '${count} capítulos')}"
+  chapterNumber(int number): "Capítulo ${number}"
+  listened: "Escuchado"
+  currentChapter: "Vas por aquí"
+  bookmarks: "Marcadores"
+  noBookmarks: "No hay marcadores en este libro."
 
 player:
   notificationChannel: "Reproducción"
@@ -241,6 +270,10 @@ settings:
     dark: Oscuro
   useServerThemeColor: Usar el color del tema de Nextcloud
   useServerThemeColorBody: Colorea la aplicación con el color del tema de tu usuario de Nextcloud. Desactívalo para usar los colores propios de la aplicación.
+  navigation: "Navegación"
+  navigationBody: "Qué secciones se muestran y en qué orden"
+  navigationHint: "Arrastra para reordenar. La primera sección se abre al iniciar la aplicación."
+  navigationLastSection: "Al menos una sección sigue visible"
   notificationsSection: Notificaciones
   notificationsSectionBody: Avisos y con qué frecuencia se busca actividad
   enableNotifications: Activar notificaciones

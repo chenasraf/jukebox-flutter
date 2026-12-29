@@ -18,7 +18,9 @@ import 'package:jukebox/services/share_intent_service.dart';
 import 'package:jukebox/services/unified_push_service.dart';
 import 'package:jukebox/utils/form_factor.dart';
 import 'package:jukebox/utils/modal_route.dart';
+import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
+import 'package:jukebox/views/home/nav_section_meta.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
 import 'package:jukebox_core/services/server_version_service.dart';
@@ -420,13 +422,9 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     );
   }
 
-  String _sectionTitle(NavSection s) => switch (s) {
-    NavSection.podcasts => m.nav.podcasts,
-  };
+  String _sectionTitle(NavSection s) => navSectionTitle(s);
 
-  IconData _sectionIcon(NavSection s) => switch (s) {
-    NavSection.podcasts => Icons.podcasts,
-  };
+  IconData _sectionIcon(NavSection s) => navSectionIcon(s);
 
   @override
   Widget build(BuildContext context) {
@@ -590,6 +588,12 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     Widget pageFor(NavSection s) => switch (s) {
       NavSection.podcasts => PodcastsSectionView(
         key: const ValueKey('podcasts'),
+        scrollController: _tabScrollers[s]!,
+        refreshHolder: _tabRefreshers[s],
+        appBarSpec: _tabAppBarSpecs[s],
+      ),
+      NavSection.audiobooks => AudiobooksSectionView(
+        key: const ValueKey('audiobooks'),
         scrollController: _tabScrollers[s]!,
         refreshHolder: _tabRefreshers[s],
         appBarSpec: _tabAppBarSpecs[s],

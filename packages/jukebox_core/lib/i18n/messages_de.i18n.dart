@@ -68,6 +68,7 @@ class MessagesDe extends Messages {
   HomeMessagesDe get home => HomeMessagesDe(this);
   NavMessagesDe get nav => NavMessagesDe(this);
   PodcastsMessagesDe get podcasts => PodcastsMessagesDe(this);
+  AudiobooksMessagesDe get audiobooks => AudiobooksMessagesDe(this);
   PlayerMessagesDe get player => PlayerMessagesDe(this);
   CastMessagesDe get cast => CastMessagesDe(this);
   DownloadsMessagesDe get downloads => DownloadsMessagesDe(this);
@@ -430,6 +431,11 @@ class NavMessagesDe extends NavMessages {
   /// "Podcasts"
   /// ```
   String get podcasts => """Podcasts""";
+
+  /// ```dart
+  /// "Hörbücher"
+  /// ```
+  String get audiobooks => """Hörbücher""";
 }
 
 class PodcastsMessagesDe extends PodcastsMessages {
@@ -586,6 +592,144 @@ class PodcastsMessagesDe extends PodcastsMessages {
   /// "Folge ohne Titel"
   /// ```
   String get untitledEpisode => """Folge ohne Titel""";
+}
+
+class AudiobooksMessagesDe extends AudiobooksMessages {
+  final MessagesDe _parent;
+  const AudiobooksMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Weiterhören"
+  /// ```
+  String get continueListening => """Weiterhören""";
+
+  /// ```dart
+  /// "Bibliothek"
+  /// ```
+  String get library => """Bibliothek""";
+
+  /// ```dart
+  /// "Noch keine Hörbücher"
+  /// ```
+  String get emptyTitle => """Noch keine Hörbücher""";
+
+  /// ```dart
+  /// "Hörbücher aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheinen hier."
+  /// ```
+  String get emptyBody =>
+      """Hörbücher aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheinen hier.""";
+
+  /// ```dart
+  /// "Deine Hörbücher konnten nicht geladen werden"
+  /// ```
+  String get loadFailed => """Deine Hörbücher konnten nicht geladen werden""";
+
+  /// ```dart
+  /// "Dieses Hörbuch konnte nicht geladen werden"
+  /// ```
+  String get bookLoadFailed => """Dieses Hörbuch konnte nicht geladen werden""";
+
+  /// ```dart
+  /// "Zuletzt gehört"
+  /// ```
+  String get sortRecentlyListened => """Zuletzt gehört""";
+
+  /// ```dart
+  /// "Titel"
+  /// ```
+  String get sortTitle => """Titel""";
+
+  /// ```dart
+  /// "Autor"
+  /// ```
+  String get sortAuthor => """Autor""";
+
+  /// ```dart
+  /// "Reihen"
+  /// ```
+  String get bySeries => """Reihen""";
+
+  /// ```dart
+  /// "Autor"
+  /// ```
+  String get author => """Autor""";
+
+  /// ```dart
+  /// "Alle Autoren"
+  /// ```
+  String get allAuthors => """Alle Autoren""";
+
+  /// ```dart
+  /// "Keine Reihe"
+  /// ```
+  String get noSeries => """Keine Reihe""";
+
+  /// ```dart
+  /// "${series} #${index}"
+  /// ```
+  String seriesNumber(String series, String index) => """${series} #${index}""";
+
+  /// ```dart
+  /// "Gelesen von ${narrator}"
+  /// ```
+  String narratedBy(String narrator) => """Gelesen von ${narrator}""";
+
+  /// ```dart
+  /// "Abspielen"
+  /// ```
+  String get play => """Abspielen""";
+
+  /// ```dart
+  /// "Weiterhören"
+  /// ```
+  String get continueBook => """Weiterhören""";
+
+  /// ```dart
+  /// "Erneut hören"
+  /// ```
+  String get listenAgain => """Erneut hören""";
+
+  /// ```dart
+  /// "Fertig gehört"
+  /// ```
+  String get finished => """Fertig gehört""";
+
+  /// ```dart
+  /// "${chapter}, bei ${time}"
+  /// ```
+  String atChapter(String chapter, String time) =>
+      """${chapter}, bei ${time}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 Kapitel', many: '${count} Kapitel')}"
+  /// ```
+  String chapterCount(int count) =>
+      """${_plural(count, one: '1 Kapitel', many: '${count} Kapitel')}""";
+
+  /// ```dart
+  /// "Kapitel ${number}"
+  /// ```
+  String chapterNumber(int number) => """Kapitel ${number}""";
+
+  /// ```dart
+  /// "Gehört"
+  /// ```
+  String get listened => """Gehört""";
+
+  /// ```dart
+  /// "Hier bist du"
+  /// ```
+  String get currentChapter => """Hier bist du""";
+
+  /// ```dart
+  /// "Lesezeichen"
+  /// ```
+  String get bookmarks => """Lesezeichen""";
+
+  /// ```dart
+  /// "Keine Lesezeichen in diesem Buch."
+  /// ```
+  String get noBookmarks => """Keine Lesezeichen in diesem Buch.""";
 }
 
 class PlayerMessagesDe extends PlayerMessages {
@@ -1269,6 +1413,29 @@ class SettingsMessagesDe extends SettingsMessages {
   /// ```
   String get useServerThemeColorBody =>
       """Färbt die App mit der Designfarbe deines Nextcloud-Benutzers. Ausschalten, um die eigenen Farben der App zu verwenden.""";
+
+  /// ```dart
+  /// "Navigation"
+  /// ```
+  String get navigation => """Navigation""";
+
+  /// ```dart
+  /// "Welche Bereiche angezeigt werden, und in welcher Reihenfolge"
+  /// ```
+  String get navigationBody =>
+      """Welche Bereiche angezeigt werden, und in welcher Reihenfolge""";
+
+  /// ```dart
+  /// "Zum Umsortieren ziehen. Der erste Bereich öffnet sich beim Start der App."
+  /// ```
+  String get navigationHint =>
+      """Zum Umsortieren ziehen. Der erste Bereich öffnet sich beim Start der App.""";
+
+  /// ```dart
+  /// "Mindestens ein Bereich bleibt sichtbar"
+  /// ```
+  String get navigationLastSection =>
+      """Mindestens ein Bereich bleibt sichtbar""";
 
   /// ```dart
   /// "Benachrichtigungen"
@@ -2228,6 +2395,7 @@ Bitte melde dich in deinem Browser an.""",
   """home.learnMore""": """Mehr erfahren""",
   """home.serverAppOutdatedTitle""": """Jukebox braucht ein Update""",
   """nav.podcasts""": """Podcasts""",
+  """nav.audiobooks""": """Hörbücher""",
   """podcasts.continueListening""": """Weiterhören""",
   """podcasts.subscriptions""": """Abonnements""",
   """podcasts.emptyTitle""": """Noch keine Podcasts""",
@@ -2256,6 +2424,30 @@ Bitte melde dich in deinem Browser an.""",
   """podcasts.settingFailed""":
       """Die Einstellung konnte nicht gespeichert werden""",
   """podcasts.untitledEpisode""": """Folge ohne Titel""",
+  """audiobooks.continueListening""": """Weiterhören""",
+  """audiobooks.library""": """Bibliothek""",
+  """audiobooks.emptyTitle""": """Noch keine Hörbücher""",
+  """audiobooks.emptyBody""":
+      """Hörbücher aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheinen hier.""",
+  """audiobooks.loadFailed""":
+      """Deine Hörbücher konnten nicht geladen werden""",
+  """audiobooks.bookLoadFailed""":
+      """Dieses Hörbuch konnte nicht geladen werden""",
+  """audiobooks.sortRecentlyListened""": """Zuletzt gehört""",
+  """audiobooks.sortTitle""": """Titel""",
+  """audiobooks.sortAuthor""": """Autor""",
+  """audiobooks.bySeries""": """Reihen""",
+  """audiobooks.author""": """Autor""",
+  """audiobooks.allAuthors""": """Alle Autoren""",
+  """audiobooks.noSeries""": """Keine Reihe""",
+  """audiobooks.play""": """Abspielen""",
+  """audiobooks.continueBook""": """Weiterhören""",
+  """audiobooks.listenAgain""": """Erneut hören""",
+  """audiobooks.finished""": """Fertig gehört""",
+  """audiobooks.listened""": """Gehört""",
+  """audiobooks.currentChapter""": """Hier bist du""",
+  """audiobooks.bookmarks""": """Lesezeichen""",
+  """audiobooks.noBookmarks""": """Keine Lesezeichen in diesem Buch.""",
   """player.notificationChannel""": """Wiedergabe""",
   """player.nowPlaying""": """Aktuelle Wiedergabe""",
   """player.miniPlayer""": """Player""",
@@ -2380,6 +2572,13 @@ Bitte melde dich in deinem Browser an.""",
   """settings.useServerThemeColor""": """Nextcloud-Designfarbe verwenden""",
   """settings.useServerThemeColorBody""":
       """Färbt die App mit der Designfarbe deines Nextcloud-Benutzers. Ausschalten, um die eigenen Farben der App zu verwenden.""",
+  """settings.navigation""": """Navigation""",
+  """settings.navigationBody""":
+      """Welche Bereiche angezeigt werden, und in welcher Reihenfolge""",
+  """settings.navigationHint""":
+      """Zum Umsortieren ziehen. Der erste Bereich öffnet sich beim Start der App.""",
+  """settings.navigationLastSection""":
+      """Mindestens ein Bereich bleibt sichtbar""",
   """settings.notificationsSection""": """Benachrichtigungen""",
   """settings.notificationsSectionBody""":
       """Hinweise und wie oft nach Aktivität gesucht wird""",

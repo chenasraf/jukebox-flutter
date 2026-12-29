@@ -7,6 +7,7 @@ import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox_core/services/theming_service.dart';
 import 'package:jukebox_core/utils/platform_info.dart';
 import 'package:jukebox/downloads/download_manager.dart';
+import 'package:jukebox/views/settings/navigation_settings_view.dart';
 import 'package:jukebox/views/settings/settings_tiles.dart';
 
 class GeneralSettingsView extends StatefulWidget {
@@ -100,6 +101,16 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
                 subtitle: m.settings.useServerThemeColorBody,
                 value: prefs.useServerThemeColor,
                 onChanged: _toggleUseServerThemeColor,
+              ),
+            ],
+          ),
+          SettingsGroup(
+            children: [
+              SettingsPageTile(
+                icon: Icons.view_carousel_outlined,
+                title: m.settings.navigation,
+                subtitle: m.settings.navigationBody,
+                onTap: () => openNavigationSettings(context),
               ),
             ],
           ),

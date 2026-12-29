@@ -67,6 +67,7 @@ home:
 
 nav:
   podcasts: "פודקאסטים"
+  audiobooks: "ספרי שמע"
 
 podcasts:
   continueListening: "המשך האזנה"
@@ -98,6 +99,34 @@ podcasts:
   notesLoadFailed: "לא ניתן לטעון את תיאור הפרק"
   settingFailed: "לא ניתן לשמור את ההגדרה"
   untitledEpisode: "פרק ללא שם"
+
+audiobooks:
+  continueListening: "המשך האזנה"
+  library: "ספרייה"
+  emptyTitle: "אין עדיין ספרי שמע"
+  emptyBody: "ספרי שמע מהתיקיות ש-Jukebox סורק ב-Nextcloud יופיעו כאן."
+  loadFailed: "לא ניתן לטעון את ספרי השמע שלך"
+  bookLoadFailed: "לא ניתן לטעון את ספר השמע הזה"
+  sortRecentlyListened: "הואזנו לאחרונה"
+  sortTitle: "כותרת"
+  sortAuthor: "סופר"
+  bySeries: "סדרות"
+  author: "סופר"
+  allAuthors: "כל הסופרים"
+  noSeries: "לא בסדרה"
+  seriesNumber(String series, String index): "${series} #${index}"
+  narratedBy(String narrator): "בקריינות ${narrator}"
+  play: "ניגון"
+  continueBook: "המשך"
+  listenAgain: "האזנה מחדש"
+  finished: "הסתיים"
+  atChapter(String chapter, String time): "${chapter}, ב-${time}"
+  chapterCount(int count): "${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}"
+  chapterNumber(int number): "פרק ${number}"
+  listened: "הואזן"
+  currentChapter: "כאן הגעת"
+  bookmarks: "סימניות"
+  noBookmarks: "אין סימניות בספר הזה."
 
 player:
   notificationChannel: "השמעה"
@@ -241,6 +270,10 @@ settings:
     dark: כהה
   useServerThemeColor: שימוש בצבע ערכת הנושא של Nextcloud
   useServerThemeColorBody: צביעת האפליקציה בצבע ערכת הנושא של משתמש ה-Nextcloud שלך. כבה כדי להשתמש בצבעים של האפליקציה עצמה.
+  navigation: "ניווט"
+  navigationBody: "אילו אזורים מוצגים, ובאיזה סדר"
+  navigationHint: "גרור כדי לשנות את הסדר. האזור הראשון נפתח כשהאפליקציה עולה."
+  navigationLastSection: "לפחות אזור אחד נשאר מוצג"
   notificationsSection: התראות
   notificationsSectionBody: התראות וכל כמה זמן לבדוק פעילות
   enableNotifications: הפעל התראות

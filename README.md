@@ -1,14 +1,13 @@
 # Jukebox
 
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/6MvhMh4Jk)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/XXX)
 
 A Flutter client for [Nextcloud Jukebox](https://github.com/chenasraf/nextcloud-jukebox) — music,
 podcasts, audiobooks, radio, videos and YouTube from your self-hosted Nextcloud, on your phone and
 your desktop.
 
-**Website & documentation: [jukebox.casraf.dev](https://jukebox.casraf.dev)** — including a
-[guide to pairing the app](https://jukebox.casraf.dev/docs/getting-started/pairing) with your
-server.
+**Website & documentation: [XXX](https://XXX)** — including a
+[guide to pairing the app](https://XXX/docs/getting-started/pairing) with your server.
 
 ## Features
 
@@ -56,7 +55,7 @@ your device.
 
 ### App Store (iOS/macOS)
 
-[Install from the App Store](https://apps.apple.com/us/app/jukebox-for-nextcloud/id6762161619)
+[Install from the App Store](https://apps.apple.com/us/app/jukebox-for-nextcloud/idXXX)
 
 ### Linux
 
@@ -96,7 +95,7 @@ Translations are very welcome — see the [i18n guide](DEVELOPMENT.md#internatio
 ## Privacy
 
 Jukebox is a self-hosted client. Your data never leaves your Nextcloud server. See the
-[privacy policy](https://jukebox.casraf.dev/privacy/) for details.
+[privacy policy](https://XXX/privacy/) for details.
 
 ## Contributing
 

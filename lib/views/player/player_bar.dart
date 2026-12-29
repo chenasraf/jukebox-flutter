@@ -7,7 +7,9 @@ import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
+import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -28,7 +30,7 @@ class PlayerPanelState {
       open.value = open.value == tab ? null : tab;
 }
 
-enum PlayerPanelTab { queue, info }
+enum PlayerPanelTab { queue, chapters, info }
 
 /// Height of the player bar.
 const double kPlayerBarHeight = 84;
@@ -236,6 +238,14 @@ class _Extras extends StatelessWidget {
                 onPressed: () => PlayerPanelState.toggle(PlayerPanelTab.queue),
                 icon: const Icon(Icons.queue_music_rounded),
               ),
+              if (player.chapters.isNotEmpty)
+                IconButton(
+                  tooltip: m.audiobooks.chapters,
+                  isSelected: open == PlayerPanelTab.chapters,
+                  onPressed: () =>
+                      PlayerPanelState.toggle(PlayerPanelTab.chapters),
+                  icon: const Icon(Icons.format_list_numbered_rounded),
+                ),
               IconButton(
                 tooltip: m.player.info,
                 isSelected: open == PlayerPanelTab.info,
@@ -269,6 +279,11 @@ class PlayerSidePanel extends StatelessWidget {
 
   Widget _panel(BuildContext context, PodcastEpisode? episode) {
     final theme = Theme.of(context);
+    final chaptered = player.chapters.isNotEmpty;
+    // Left open on chapters when an item without any comes on.
+    final tab = this.tab == PlayerPanelTab.chapters && !chaptered
+        ? PlayerPanelTab.queue
+        : this.tab;
     return ValueListenableBuilder<double>(
       valueListenable: PlayerPanelState.width,
       builder: (context, width, _) => SizedBox(
@@ -316,6 +331,11 @@ class PlayerSidePanel extends StatelessWidget {
                                   value: PlayerPanelTab.queue,
                                   label: Text(m.player.queue),
                                 ),
+                                if (chaptered)
+                                  ButtonSegment(
+                                    value: PlayerPanelTab.chapters,
+                                    label: Text(m.audiobooks.chapters),
+                                  ),
                                 ButtonSegment(
                                   value: PlayerPanelTab.info,
                                   label: Text(m.player.info),
@@ -337,9 +357,12 @@ class PlayerSidePanel extends StatelessWidget {
                     Expanded(
                       child: switch (tab) {
                         PlayerPanelTab.queue => QueueList(player: player),
+                        PlayerPanelTab.chapters => ChapterList(player: player),
                         PlayerPanelTab.info =>
                           episode == null
-                              ? const SizedBox.shrink()
+                              ? SingleChildScrollView(
+                                  child: BookInfo(player: player),
+                                )
                               : EpisodeDetails(
                                   key: ValueKey(episode.id),
                                   episode: episode,

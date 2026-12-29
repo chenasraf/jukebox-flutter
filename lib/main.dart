@@ -37,6 +37,7 @@ import 'downloads/download_manager.dart';
 import 'downloads/downloads_setup.dart';
 import 'cast/cast_setup.dart';
 import 'player/audio_handler.dart';
+import 'player/audiobook_progress.dart';
 import 'player/listening_sync.dart';
 import 'player/player_controller.dart';
 import 'views/player/player_scope.dart';
@@ -132,6 +133,7 @@ void main(List<String> args) async {
   AuthService.instance.hydrateFromCache();
   ThemingService.instance.loadCached();
   registerListeningSync();
+  registerAudiobookProgressSync();
   final downloads = initDownloads();
 
   if (AuthService.instance.isLoggedIn) {

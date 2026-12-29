@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:jukebox_core/models/audiobook.dart';
 
@@ -9,7 +11,16 @@ class AudiobookController extends ChangeNotifier {
   AudiobookService get service => _service;
 
   AudiobookController(this._summary, {AudiobookService? service})
-    : _service = service ?? AudiobookService.instance;
+    : _service = service ?? AudiobookService.instance {
+    _updates = _service.updates.listen((details) {
+      if (details.book.id != _summary.id) return;
+      _details = details;
+      _failed = false;
+      _notify();
+    });
+  }
+
+  late final StreamSubscription<AudiobookDetails> _updates;
 
   final Audiobook _summary;
 
@@ -75,6 +86,7 @@ class AudiobookController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_updates.cancel());
     super.dispose();
   }
 }

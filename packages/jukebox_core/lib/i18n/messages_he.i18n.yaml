@@ -127,6 +127,10 @@ audiobooks:
   currentChapter: "כאן הגעת"
   bookmarks: "סימניות"
   noBookmarks: "אין סימניות בספר הזה."
+  chapters: "פרקים"
+  leftInBook(String time): "נותרו ${time} בספר"
+  showBookTime: "הצגת הזמן בכל הספר"
+  showChapterTime: "הצגת הזמן בפרק הזה"
 
 player:
   notificationChannel: "השמעה"
@@ -152,6 +156,7 @@ player:
   sleepTimer: "טיימר שינה"
   sleepMinutes(int minutes): "${_plural(minutes, one: 'דקה אחת', two: '2 דקות', many: '${minutes} דקות')}"
   sleepEndOfEpisode: "בסוף הפרק"
+  sleepEndOfChapter: "בסוף הפרק הנוכחי"
   sleepEndOfEpisodeShort: "סוף"
   sleepOff: "כיבוי"
   queue: "תור"

@@ -5,6 +5,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/sleep_timer.dart';
+import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/widgets/adaptive_panel.dart';
@@ -253,14 +254,44 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
       valueListenable: widget.player.position,
       builder: (context, position, _) {
         final view = PlayerViewModel.of(widget.player, position);
-        final total = view.duration;
-        final shown = _dragging != null && total != null
-            ? PlayerViewModel.of(widget.player, total * _dragging!)
+        final total = view.barLength;
+        final start = view.barStart;
+        Duration target(double v) => start + total! * v;
+        // Short of the very end while dragging, which is where the next
+        // chapter begins.
+        final dragged = _dragging != null && total != null
+            ? target(_dragging!) -
+                  (_dragging! >= 1 && view.coversChapter
+                      ? const Duration(milliseconds: 1)
+                      : Duration.zero)
+            : null;
+        final shown = dragged != null
+            ? PlayerViewModel.of(widget.player, dragged)
             : view;
         final labelStyle = PlayerSeekBar.labelStyle(
           theme,
           color: widget.labelColor,
         );
+        final player = widget.player;
+        // In an item with chapters a tap on the times switches the bar between
+        // the chapter and the whole item.
+        Widget times(Widget child) {
+          if (view.chapter == null) return child;
+          final whole = view.wholeItem;
+          return Semantics(
+            button: true,
+            label: whole
+                ? m.audiobooks.showChapterTime
+                : m.audiobooks.showBookTime,
+            child: GestureDetector(
+              key: const ValueKey('seek-scope-toggle'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => player.setSeekWholeItem(!whole),
+              child: child,
+            ),
+          );
+        }
+
         final slider = SliderTheme(
           key: spots?.progress,
           data: SliderTheme.of(context).copyWith(
@@ -283,41 +314,74 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
                 ? null
                 : (v) {
                     setState(() => _dragging = null);
-                    widget.player.seek(total * v);
+                    widget.player.seek(target(v));
                   },
           ),
         );
         if (widget.inline) {
           return Row(
             children: [
-              Text(shown.elapsedLabel, style: labelStyle),
+              times(Text(shown.elapsedLabel, style: labelStyle)),
               Expanded(child: slider),
-              Text(shown.remainingLabel, style: labelStyle),
+              times(Text(shown.remainingLabel, style: labelStyle)),
             ],
           );
         }
+        final wholeLeft = view.wholeRemaining;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             slider,
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Text(
-                    key: spots?.elapsed,
-                    shown.elapsedLabel,
-                    style: labelStyle,
-                  ),
-                  const Spacer(),
-                  Text(
-                    key: spots?.remaining,
-                    shown.remainingLabel,
-                    style: labelStyle,
-                  ),
-                ],
+              child: times(
+                Row(
+                  children: [
+                    Text(
+                      key: spots?.elapsed,
+                      shown.elapsedLabel,
+                      style: labelStyle,
+                    ),
+                    const Spacer(),
+                    Text(
+                      key: spots?.remaining,
+                      shown.remainingLabel,
+                      style: labelStyle,
+                    ),
+                  ],
+                ),
               ),
             ),
+            if (view.chapter != null && wholeLeft != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 0),
+                child: times(
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (view.coversChapter)
+                        ClipRRect(
+                          key: const ValueKey('whole-item-bar'),
+                          borderRadius: BorderRadius.circular(1),
+                          child: LinearProgressIndicator(
+                            value: view.wholeProgress ?? 0,
+                            minHeight: 2,
+                            color: widget.color,
+                            backgroundColor: (widget.color ?? labelStyle?.color)
+                                ?.withValues(alpha: 0.2),
+                          ),
+                        ),
+                      const SizedBox(height: 4),
+                      Text(
+                        m.audiobooks.leftInBook(
+                          formatListeningTime(wholeLeft.inSeconds),
+                        ),
+                        style: labelStyle,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         );
       },
@@ -419,6 +483,16 @@ Future<void> showSleepTimerPicker(
                     : null,
                 onTap: () => pick(player.sleepAtEndOfEpisode),
               ),
+              if (player.chapters.isNotEmpty)
+                ListTile(
+                  dense: true,
+                  title: Text(m.player.sleepEndOfChapter),
+                  selected: timer.mode == SleepMode.endOfChapter,
+                  trailing: timer.mode == SleepMode.endOfChapter
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () => pick(player.sleepAtEndOfChapter),
+                ),
               if (timer.isActive)
                 ListTile(
                   dense: true,

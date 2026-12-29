@@ -724,6 +724,26 @@ class AudiobooksMessages {
   /// "No bookmarks in this book."
   /// ```
   String get noBookmarks => """No bookmarks in this book.""";
+
+  /// ```dart
+  /// "Chapters"
+  /// ```
+  String get chapters => """Chapters""";
+
+  /// ```dart
+  /// "${time} left in the book"
+  /// ```
+  String leftInBook(String time) => """${time} left in the book""";
+
+  /// ```dart
+  /// "Show the time in the whole book"
+  /// ```
+  String get showBookTime => """Show the time in the whole book""";
+
+  /// ```dart
+  /// "Show the time in this chapter"
+  /// ```
+  String get showChapterTime => """Show the time in this chapter""";
 }
 
 class PlayerMessages {
@@ -845,6 +865,11 @@ class PlayerMessages {
   /// "End of episode"
   /// ```
   String get sleepEndOfEpisode => """End of episode""";
+
+  /// ```dart
+  /// "End of chapter"
+  /// ```
+  String get sleepEndOfChapter => """End of chapter""";
 
   /// ```dart
   /// "End"
@@ -2424,6 +2449,9 @@ Please complete login in your browser.""",
   """audiobooks.currentChapter""": """Where you are""",
   """audiobooks.bookmarks""": """Bookmarks""",
   """audiobooks.noBookmarks""": """No bookmarks in this book.""",
+  """audiobooks.chapters""": """Chapters""",
+  """audiobooks.showBookTime""": """Show the time in the whole book""",
+  """audiobooks.showChapterTime""": """Show the time in this chapter""",
   """player.notificationChannel""": """Playback""",
   """player.nowPlaying""": """Now playing""",
   """player.miniPlayer""": """Player""",
@@ -2444,6 +2472,7 @@ Please complete login in your browser.""",
   """player.speed""": """Playback speed""",
   """player.sleepTimer""": """Sleep timer""",
   """player.sleepEndOfEpisode""": """End of episode""",
+  """player.sleepEndOfChapter""": """End of chapter""",
   """player.sleepEndOfEpisodeShort""": """End""",
   """player.sleepOff""": """Turn off""",
   """player.queue""": """Queue""",

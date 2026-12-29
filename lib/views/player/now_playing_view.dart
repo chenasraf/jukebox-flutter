@@ -14,7 +14,9 @@ import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
+import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
+import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/player_controls.dart';
@@ -99,10 +101,16 @@ class _NowPlayingBody extends StatefulWidget {
   State<_NowPlayingBody> createState() => _NowPlayingBodyState();
 }
 
+/// What Now Playing's tabs can hold; chapters only for an item with them.
+enum _NowPlayingTab { queue, chapters, info }
+
 class _NowPlayingBodyState extends State<_NowPlayingBody>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 2, vsync: this)
-    ..addListener(_onTabChanged);
+    with TickerProviderStateMixin {
+  List<_NowPlayingTab> _shown = const [
+    _NowPlayingTab.queue,
+    _NowPlayingTab.info,
+  ];
+  late TabController _tabs = _controllerFor(_shown);
   ScrollController? _scroll;
   late PlayerSheetAnchors _anchors;
 
@@ -136,6 +144,35 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
 
   void _onTabChanged() {
     if (mounted) setState(() {});
+  }
+
+  TabController _controllerFor(
+    List<_NowPlayingTab> tabs, {
+    _NowPlayingTab? keep,
+  }) {
+    final at = keep == null ? 0 : tabs.indexOf(keep);
+    return TabController(
+      length: tabs.length,
+      initialIndex: at < 0 ? 0 : at,
+      vsync: this,
+    )..addListener(_onTabChanged);
+  }
+
+  /// Puts the Chapters tab in or out as the item playing has chapters or
+  /// not, staying on the tab that was open where it still exists.
+  void _syncTabs(bool chaptered) {
+    final tabs = [
+      _NowPlayingTab.queue,
+      if (chaptered) _NowPlayingTab.chapters,
+      _NowPlayingTab.info,
+    ];
+    if (tabs.length == _shown.length) return;
+    final open = _shown[_tabs.index];
+    final old = _tabs;
+    _shown = tabs;
+    _tabs = _controllerFor(tabs, keep: open);
+    // The tab bar lets go of the old controller in this frame's build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
   void _onFullHeight(double height) {
@@ -187,6 +224,8 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
     final fullExtent = math.max(minFull, _fullHeight ?? 0);
     _collapseOffset = fullExtent - kCompactPlayerHeight;
     final episode = episodeOf(view.item);
+    _syncTabs(player.chapters.isNotEmpty);
+    final tab = _shown[_tabs.index];
 
     // On the sheet, the sheet itself is the background, growing out of the
     // mini player's.
@@ -233,24 +272,29 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                   delegate: _TabsHeader(
                     color: cs.surface,
                     controller: _tabs,
+                    tabs: _shown,
                     onTap: _showTab,
                   ),
                 ),
                 // The last row scrolls up clear of the fade.
                 SliverPadding(
                   padding: EdgeInsets.only(bottom: fade),
-                  sliver: _tabs.index == 0
-                      ? QueueList.sliver(player: player)
-                      : SliverToBoxAdapter(
-                          child: episode == null
-                              ? const SizedBox.shrink()
-                              : EpisodeDetails(
-                                  key: ValueKey(episode.id),
-                                  episode: episode,
-                                  showPlaybackButtons: false,
-                                  scrolls: false,
-                                ),
-                        ),
+                  sliver: switch (tab) {
+                    _NowPlayingTab.queue => QueueList.sliver(player: player),
+                    _NowPlayingTab.chapters => ChapterList.sliver(
+                      player: player,
+                    ),
+                    _NowPlayingTab.info => SliverToBoxAdapter(
+                      child: episode != null
+                          ? EpisodeDetails(
+                              key: ValueKey(episode.id),
+                              episode: episode,
+                              showPlaybackButtons: false,
+                              scrolls: false,
+                            )
+                          : BookInfo(player: player),
+                    ),
+                  },
                 ),
                 _SliverReach(offset: _collapseOffset),
               ],
@@ -1055,11 +1099,13 @@ class _NowPlayingMenu extends StatelessWidget {
 class _TabsHeader extends SliverPersistentHeaderDelegate {
   final Color color;
   final TabController controller;
+  final List<_NowPlayingTab> tabs;
   final ValueChanged<int> onTap;
 
   _TabsHeader({
     required this.color,
     required this.controller,
+    required this.tabs,
     required this.onTap,
   });
 
@@ -1078,8 +1124,14 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
         onTap: onTap,
         dividerColor: Colors.transparent,
         tabs: [
-          Tab(text: m.player.queue),
-          Tab(text: m.player.info),
+          for (final tab in tabs)
+            Tab(
+              text: switch (tab) {
+                _NowPlayingTab.queue => m.player.queue,
+                _NowPlayingTab.chapters => m.audiobooks.chapters,
+                _NowPlayingTab.info => m.player.info,
+              },
+            ),
         ],
       ),
     );
@@ -1089,6 +1141,7 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_TabsHeader oldDelegate) =>
       oldDelegate.color != color ||
       oldDelegate.controller != controller ||
+      oldDelegate.tabs != tabs ||
       oldDelegate.onTap != onTap;
 }
 

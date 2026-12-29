@@ -14,6 +14,8 @@ import 'package:jukebox_core/utils/platform_info.dart';
 
 import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/audiobook_kind.dart';
+import 'package:jukebox/player/audiobook_progress.dart';
 import 'package:jukebox/player/listening_report.dart';
 import 'package:jukebox/player/listening_reporter.dart';
 import 'package:jukebox/player/listening_sync.dart';
@@ -23,6 +25,7 @@ import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/start_position.dart';
+import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
 /// Carries the player to the system: the lock screen and media notification,
@@ -182,16 +185,22 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
   final podcasts = PodcastKind(
     downloaded: (id) => DownloadManager.maybeInstance?.localFile(id),
   );
+  final books = AudiobookKind(speeds: BookSpeeds(cache: playerCache));
   final player =
       PlayerController(
           engine: JustAudioEngine(),
           cache: playerCache,
-          kinds: PlayableKinds([podcasts]),
+          kinds: PlayableKinds([podcasts, books]),
         )
         ..beforeFirstPlay = beforeFirstPlay
         ..restore();
   PlayerController.install(player);
   _reportListening(player, podcasts);
+  final bookProgress = _saveBookProgress(player, books);
+  _ExitWatch(
+    PlaybackReporting(events: player.events, kinds: player.kinds),
+    onBackground: bookProgress.onAppBackground,
+  );
   if (AuthService.instance.isLoggedIn) unawaited(player.refreshSettings());
   unawaited(_connectSystem(player));
   return player;
@@ -252,7 +261,54 @@ void _reportListening(PlayerController player, PodcastKind kind) {
     );
   });
   kind.reporter = reporter;
-  _ExitWatch(PlaybackReporting(events: player.events, kinds: player.kinds));
+}
+
+/// Starts books where the listener left them on any device, and keeps the
+/// server told where they are, which is also how it marks chapters listened.
+BookProgressReporter _saveBookProgress(
+  PlayerController player,
+  AudiobookKind kind,
+) {
+  final books = AudiobookService.instance;
+  final log = BookPositionLog(cache: playerCache);
+  final sender = BookProgressSender();
+  final resolver = BookStartResolver(
+    log: log,
+    hasUnsent: sender.hasUnsent,
+    fetch: books.fetchDetails,
+    cached: (id) => books.cachedDetails(id)?.progress,
+  );
+  kind.startFrom = resolver.call;
+  void reread(int bookId) {
+    if (!SyncManager.instance.isOnline) return;
+    unawaited(
+      books
+          .fetchDetails(bookId)
+          .then<void>(
+            (_) {},
+            onError: (Object e) {
+              DiagnosticLog.instance.info(
+                'player',
+                'Book $bookId not reread: $e',
+              );
+            },
+          ),
+    );
+  }
+
+  final reporter = BookProgressReporter(
+    player: player,
+    sender: sender,
+    log: log,
+    onDelivered: reread,
+  );
+  SyncManager.instance.onApplied.listen((applied) {
+    final op = applied.op;
+    final id = op.entityId;
+    if (op.entity == audiobookProgressEntity && id != null) reread(id);
+  });
+  kind.reporter = reporter;
+  return reporter;
 }
 
 void _reachedServer(
@@ -275,14 +331,19 @@ int? _subscriptionOf(PlayerController player, int episodeId) {
 /// Notes an item still playing as paused when the process ends, so the next
 /// device to open it starts there rather than at the last progress.
 class _ExitWatch with WidgetsBindingObserver {
-  _ExitWatch(this._reporter) {
+  _ExitWatch(this._reporter, {required this.onBackground}) {
     WidgetsBinding.instance.addObserver(this);
   }
 
   final PlaybackReporting _reporter;
 
+  /// The app left the foreground, after which the system may end it at any
+  /// time without a word.
+  final VoidCallback onBackground;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) onBackground();
     if (state == AppLifecycleState.detached) _reporter.onAppExit();
   }
 }

@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/audiobook.dart';
+
+import 'package:jukebox/player/audiobook_kind.dart';
+import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/player_view_model.dart';
+import 'package:jukebox/services/audiobook_service.dart';
+
+/// The chapters of the item playing, the one playing marked and the ones
+/// listened to ticked: tap one to play from its start.
+class ChapterList extends StatefulWidget {
+  final PlayerController player;
+  final AudiobookService? service;
+
+  /// Builds the chapters as a sliver, for a scroll view it shares with more.
+  final bool sliver;
+
+  const ChapterList({super.key, required this.player, this.service})
+    : sliver = false;
+
+  const ChapterList.sliver({super.key, required this.player, this.service})
+    : sliver = true;
+
+  @override
+  State<ChapterList> createState() => _ChapterListState();
+}
+
+class _ChapterListState extends State<ChapterList> {
+  late final AudiobookService _service =
+      widget.service ?? AudiobookService.instance;
+  StreamSubscription<AudiobookDetails>? _updates;
+
+  @override
+  void initState() {
+    super.initState();
+    _updates = _service.updates.listen((details) {
+      if (mounted && details.book.id == widget.player.currentBookId) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_updates?.cancel());
+    super.dispose();
+  }
+
+  /// The chapters listened to, by their place in the item's chapter list.
+  Set<int> _listened() {
+    final id = widget.player.currentBookId;
+    final details = id == null ? null : _service.cachedDetails(id);
+    if (details == null) return const {};
+    return {
+      for (var i = 0; i < details.chapters.length; i++)
+        if (details.isListened(details.chapters[i])) i,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.player,
+      builder: (context, _) {
+        final player = widget.player;
+        final chapters = player.chapters;
+        final listened = _listened();
+        final current = player.chapterIndex;
+        Widget row(BuildContext context, int i) => _ChapterRow(
+          key: ValueKey('chapter-$i'),
+          player: player,
+          index: i,
+          current: i == current,
+          listened: listened.contains(i),
+        );
+        if (widget.sliver) {
+          return SliverList.builder(
+            itemCount: chapters.length,
+            itemBuilder: row,
+          );
+        }
+        return ListView.builder(itemCount: chapters.length, itemBuilder: row);
+      },
+    );
+  }
+}
+
+class _ChapterRow extends StatelessWidget {
+  final PlayerController player;
+  final int index;
+  final bool current;
+  final bool listened;
+
+  const _ChapterRow({
+    super.key,
+    required this.player,
+    required this.index,
+    required this.current,
+    required this.listened,
+  });
+
+  Future<void> _jump() async {
+    await player.seekToChapter(index);
+    if (!player.isPlaying) await player.play();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final chapter = player.chapters[index];
+    final line = player.timeline;
+    final end = line?.chapterEnd(index);
+    final length = line == null || end == null
+        ? null
+        : end - line.chapterStart(index);
+    final Widget leading;
+    if (current) {
+      leading = Icon(
+        Icons.graphic_eq_rounded,
+        color: cs.primary,
+        semanticLabel: m.audiobooks.currentChapter,
+      );
+    } else if (listened) {
+      leading = Icon(
+        Icons.check,
+        color: cs.onSurfaceVariant,
+        semanticLabel: m.audiobooks.listened,
+      );
+    } else {
+      leading = Text(
+        '${index + 1}',
+        style: theme.textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant),
+      );
+    }
+    final title = chapter.title.trim().isEmpty
+        ? m.audiobooks.chapterNumber(index + 1)
+        : chapter.title;
+    return Material(
+      color: current
+          ? cs.secondaryContainer.withValues(alpha: 0.6)
+          : Colors.transparent,
+      child: ListTile(
+        onTap: _jump,
+        selected: current,
+        selectedColor: cs.onSecondaryContainer,
+        leading: SizedBox(width: 28, child: Center(child: leading)),
+        title: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: listened && !current ? cs.onSurfaceVariant : null,
+            fontWeight: current ? FontWeight.w600 : null,
+          ),
+        ),
+        trailing: length == null
+            ? null
+            : Text(
+                formatClock(length),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+      ),
+    );
+  }
+}

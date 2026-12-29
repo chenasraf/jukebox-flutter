@@ -728,6 +728,26 @@ class AudiobooksMessagesEs extends AudiobooksMessages {
   /// "No hay marcadores en este libro."
   /// ```
   String get noBookmarks => """No hay marcadores en este libro.""";
+
+  /// ```dart
+  /// "Capítulos"
+  /// ```
+  String get chapters => """Capítulos""";
+
+  /// ```dart
+  /// "Quedan ${time} del libro"
+  /// ```
+  String leftInBook(String time) => """Quedan ${time} del libro""";
+
+  /// ```dart
+  /// "Mostrar el tiempo de todo el libro"
+  /// ```
+  String get showBookTime => """Mostrar el tiempo de todo el libro""";
+
+  /// ```dart
+  /// "Mostrar el tiempo de este capítulo"
+  /// ```
+  String get showChapterTime => """Mostrar el tiempo de este capítulo""";
 }
 
 class PlayerMessagesEs extends PlayerMessages {
@@ -849,6 +869,11 @@ class PlayerMessagesEs extends PlayerMessages {
   /// "Al final del episodio"
   /// ```
   String get sleepEndOfEpisode => """Al final del episodio""";
+
+  /// ```dart
+  /// "Al final del capítulo"
+  /// ```
+  String get sleepEndOfChapter => """Al final del capítulo""";
 
   /// ```dart
   /// "Final"
@@ -2441,6 +2466,9 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """audiobooks.currentChapter""": """Vas por aquí""",
   """audiobooks.bookmarks""": """Marcadores""",
   """audiobooks.noBookmarks""": """No hay marcadores en este libro.""",
+  """audiobooks.chapters""": """Capítulos""",
+  """audiobooks.showBookTime""": """Mostrar el tiempo de todo el libro""",
+  """audiobooks.showChapterTime""": """Mostrar el tiempo de este capítulo""",
   """player.notificationChannel""": """Reproducción""",
   """player.nowPlaying""": """Reproduciendo ahora""",
   """player.miniPlayer""": """Reproductor""",
@@ -2461,6 +2489,7 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.speed""": """Velocidad de reproducción""",
   """player.sleepTimer""": """Temporizador de apagado""",
   """player.sleepEndOfEpisode""": """Al final del episodio""",
+  """player.sleepEndOfChapter""": """Al final del capítulo""",
   """player.sleepEndOfEpisodeShort""": """Final""",
   """player.sleepOff""": """Desactivar""",
   """player.queue""": """Cola""",

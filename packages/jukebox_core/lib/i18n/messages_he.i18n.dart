@@ -723,6 +723,26 @@ class AudiobooksMessagesHe extends AudiobooksMessages {
   /// "אין סימניות בספר הזה."
   /// ```
   String get noBookmarks => """אין סימניות בספר הזה.""";
+
+  /// ```dart
+  /// "פרקים"
+  /// ```
+  String get chapters => """פרקים""";
+
+  /// ```dart
+  /// "נותרו ${time} בספר"
+  /// ```
+  String leftInBook(String time) => """נותרו ${time} בספר""";
+
+  /// ```dart
+  /// "הצגת הזמן בכל הספר"
+  /// ```
+  String get showBookTime => """הצגת הזמן בכל הספר""";
+
+  /// ```dart
+  /// "הצגת הזמן בפרק הזה"
+  /// ```
+  String get showChapterTime => """הצגת הזמן בפרק הזה""";
 }
 
 class PlayerMessagesHe extends PlayerMessages {
@@ -844,6 +864,11 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "בסוף הפרק"
   /// ```
   String get sleepEndOfEpisode => """בסוף הפרק""";
+
+  /// ```dart
+  /// "בסוף הפרק הנוכחי"
+  /// ```
+  String get sleepEndOfChapter => """בסוף הפרק הנוכחי""";
 
   /// ```dart
   /// "סוף"
@@ -2416,6 +2441,9 @@ Map<String, String> get messagesHeMap => {
   """audiobooks.currentChapter""": """כאן הגעת""",
   """audiobooks.bookmarks""": """סימניות""",
   """audiobooks.noBookmarks""": """אין סימניות בספר הזה.""",
+  """audiobooks.chapters""": """פרקים""",
+  """audiobooks.showBookTime""": """הצגת הזמן בכל הספר""",
+  """audiobooks.showChapterTime""": """הצגת הזמן בפרק הזה""",
   """player.notificationChannel""": """השמעה""",
   """player.nowPlaying""": """מושמע כעת""",
   """player.miniPlayer""": """נגן""",
@@ -2436,6 +2464,7 @@ Map<String, String> get messagesHeMap => {
   """player.speed""": """מהירות השמעה""",
   """player.sleepTimer""": """טיימר שינה""",
   """player.sleepEndOfEpisode""": """בסוף הפרק""",
+  """player.sleepEndOfChapter""": """בסוף הפרק הנוכחי""",
   """player.sleepEndOfEpisodeShort""": """סוף""",
   """player.sleepOff""": """כיבוי""",
   """player.queue""": """תור""",

@@ -127,6 +127,10 @@ audiobooks:
   currentChapter: "Vas por aquí"
   bookmarks: "Marcadores"
   noBookmarks: "No hay marcadores en este libro."
+  chapters: "Capítulos"
+  leftInBook(String time): "Quedan ${time} del libro"
+  showBookTime: "Mostrar el tiempo de todo el libro"
+  showChapterTime: "Mostrar el tiempo de este capítulo"
 
 player:
   notificationChannel: "Reproducción"
@@ -152,6 +156,7 @@ player:
   sleepTimer: "Temporizador de apagado"
   sleepMinutes(int minutes): "${_plural(minutes, one: '1 minuto', many: '${minutes} minutos')}"
   sleepEndOfEpisode: "Al final del episodio"
+  sleepEndOfChapter: "Al final del capítulo"
   sleepEndOfEpisodeShort: "Final"
   sleepOff: "Desactivar"
   queue: "Cola"

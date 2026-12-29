@@ -725,6 +725,26 @@ class AudiobooksMessagesNn extends AudiobooksMessages {
   /// "Ingen bokmerke i denne boka."
   /// ```
   String get noBookmarks => """Ingen bokmerke i denne boka.""";
+
+  /// ```dart
+  /// "Kapittel"
+  /// ```
+  String get chapters => """Kapittel""";
+
+  /// ```dart
+  /// "${time} att i boka"
+  /// ```
+  String leftInBook(String time) => """${time} att i boka""";
+
+  /// ```dart
+  /// "Vis tida i heile boka"
+  /// ```
+  String get showBookTime => """Vis tida i heile boka""";
+
+  /// ```dart
+  /// "Vis tida i dette kapittelet"
+  /// ```
+  String get showChapterTime => """Vis tida i dette kapittelet""";
 }
 
 class PlayerMessagesNn extends PlayerMessages {
@@ -846,6 +866,11 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Slutten av episoden"
   /// ```
   String get sleepEndOfEpisode => """Slutten av episoden""";
+
+  /// ```dart
+  /// "Slutten av kapittelet"
+  /// ```
+  String get sleepEndOfChapter => """Slutten av kapittelet""";
 
   /// ```dart
   /// "Slutt"
@@ -2433,6 +2458,9 @@ Fullfør innlogginga i nettlesaren din.""",
   """audiobooks.currentChapter""": """Her er du""",
   """audiobooks.bookmarks""": """Bokmerke""",
   """audiobooks.noBookmarks""": """Ingen bokmerke i denne boka.""",
+  """audiobooks.chapters""": """Kapittel""",
+  """audiobooks.showBookTime""": """Vis tida i heile boka""",
+  """audiobooks.showChapterTime""": """Vis tida i dette kapittelet""",
   """player.notificationChannel""": """Avspeling""",
   """player.nowPlaying""": """Spelar no""",
   """player.miniPlayer""": """Spelar""",
@@ -2453,6 +2481,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.speed""": """Avspelingsfart""",
   """player.sleepTimer""": """Sovetidtakar""",
   """player.sleepEndOfEpisode""": """Slutten av episoden""",
+  """player.sleepEndOfChapter""": """Slutten av kapittelet""",
   """player.sleepEndOfEpisodeShort""": """Slutt""",
   """player.sleepOff""": """Slå av""",
   """player.queue""": """Kø""",

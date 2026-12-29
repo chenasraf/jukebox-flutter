@@ -729,6 +729,26 @@ class AudiobooksMessagesFr extends AudiobooksMessages {
   /// "Aucun signet dans ce livre."
   /// ```
   String get noBookmarks => """Aucun signet dans ce livre.""";
+
+  /// ```dart
+  /// "Chapitres"
+  /// ```
+  String get chapters => """Chapitres""";
+
+  /// ```dart
+  /// "Encore ${time} dans le livre"
+  /// ```
+  String leftInBook(String time) => """Encore ${time} dans le livre""";
+
+  /// ```dart
+  /// "Afficher le temps du livre entier"
+  /// ```
+  String get showBookTime => """Afficher le temps du livre entier""";
+
+  /// ```dart
+  /// "Afficher le temps de ce chapitre"
+  /// ```
+  String get showChapterTime => """Afficher le temps de ce chapitre""";
 }
 
 class PlayerMessagesFr extends PlayerMessages {
@@ -850,6 +870,11 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "Fin de l'épisode"
   /// ```
   String get sleepEndOfEpisode => """Fin de l'épisode""";
+
+  /// ```dart
+  /// "Fin du chapitre"
+  /// ```
+  String get sleepEndOfChapter => """Fin du chapitre""";
 
   /// ```dart
   /// "Fin"
@@ -2446,6 +2471,9 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """audiobooks.currentChapter""": """Vous en êtes ici""",
   """audiobooks.bookmarks""": """Signets""",
   """audiobooks.noBookmarks""": """Aucun signet dans ce livre.""",
+  """audiobooks.chapters""": """Chapitres""",
+  """audiobooks.showBookTime""": """Afficher le temps du livre entier""",
+  """audiobooks.showChapterTime""": """Afficher le temps de ce chapitre""",
   """player.notificationChannel""": """Lecture""",
   """player.nowPlaying""": """En cours de lecture""",
   """player.miniPlayer""": """Lecteur""",
@@ -2466,6 +2494,7 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.speed""": """Vitesse de lecture""",
   """player.sleepTimer""": """Minuteur de veille""",
   """player.sleepEndOfEpisode""": """Fin de l'épisode""",
+  """player.sleepEndOfChapter""": """Fin du chapitre""",
   """player.sleepEndOfEpisodeShort""": """Fin""",
   """player.sleepOff""": """Désactiver""",
   """player.queue""": """File d'attente""",

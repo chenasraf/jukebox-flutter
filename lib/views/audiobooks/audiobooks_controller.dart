@@ -12,7 +12,23 @@ class AudiobooksController extends ChangeNotifier {
   AudiobookService get service => _service;
 
   AudiobooksController({AudiobookService? service})
-    : _service = service ?? AudiobookService.instance;
+    : _service = service ?? AudiobookService.instance {
+    _updates = _service.updates.listen(_onUpdate);
+  }
+
+  late final StreamSubscription<AudiobookDetails> _updates;
+
+  /// A book read afresh, after listening to it saved its place: its progress
+  /// and listening time follow into the grid and the continue row.
+  void _onUpdate(AudiobookDetails details) {
+    final books = _books;
+    if (books == null) return;
+    final i = books.indexWhere((b) => b.id == details.book.id);
+    if (i < 0) return;
+    _books = [...books]..[i] = details.book;
+    _lastListened = _service.lastListened();
+    _notify();
+  }
 
   List<Audiobook>? _books;
 
@@ -85,6 +101,7 @@ class AudiobooksController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_updates.cancel());
     super.dispose();
   }
 }

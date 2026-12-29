@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
@@ -130,5 +131,74 @@ void main() {
     expect(timed.sleepActive, isTrue);
     expect(timed.sleepLabel, '12:05');
     expect(view(sleepMode: SleepMode.endOfEpisode).sleepLabel, 'End');
+  });
+
+  group('an item with chapters', () {
+    const book = Playable(
+      kind: PlayableKind.audiobook,
+      id: '3',
+      title: 'The Book',
+      subtitle: 'An Author',
+      files: [PlayableFile(ref: '3:0')],
+    );
+    const chapter = PlayableChapter(
+      title: 'Chapter Two',
+      fileIndex: 0,
+      start: Duration(minutes: 20),
+    );
+
+    PlayerViewModel at(Duration position, {bool wholeItem = false}) =>
+        PlayerViewModel.from(
+          item: book,
+          playing: true,
+          loading: false,
+          failed: false,
+          position: position,
+          duration: const Duration(minutes: 60),
+          hasPrevious: false,
+          hasNext: false,
+          speed: 1,
+          skips: SkipIntervals.defaults,
+          chapter: chapter,
+          chapterPosition: position - const Duration(minutes: 20),
+          chapterDuration: const Duration(minutes: 10),
+          wholeItem: wholeItem,
+        );
+
+    test('heads with the chapter, the item and its author beneath', () {
+      final v = at(const Duration(minutes: 25));
+      expect(v.title, 'Chapter Two');
+      expect(v.subtitle, 'The Book · An Author');
+    });
+
+    test('the bar and its times cover the chapter', () {
+      final v = at(const Duration(minutes: 25));
+      expect(v.coversChapter, isTrue);
+      expect(v.barStart, const Duration(minutes: 20));
+      expect(v.barLength, const Duration(minutes: 10));
+      expect(v.progress, closeTo(0.5, 1e-9));
+      expect(v.elapsedLabel, '5:00');
+      expect(v.remainingLabel, '-5:00');
+      expect(v.wholeProgress, closeTo(25 / 60, 1e-9));
+      expect(v.wholeRemaining, const Duration(minutes: 35));
+    });
+
+    test('or the whole item when set to', () {
+      final v = at(const Duration(minutes: 25), wholeItem: true);
+      expect(v.coversChapter, isFalse);
+      expect(v.barStart, Duration.zero);
+      expect(v.progress, closeTo(25 / 60, 1e-9));
+      expect(v.elapsedLabel, '25:00');
+      expect(v.remainingLabel, '-35:00');
+      expect(v.title, 'Chapter Two');
+    });
+
+    test('an episode keeps its own title and whole-item bar', () {
+      final v = view(position: const Duration(minutes: 30));
+      expect(v.coversChapter, isFalse);
+      expect(v.title, 'The Long One');
+      expect(v.subtitle, 'A Show');
+      expect(v.progress, closeTo(1 / 3, 1e-9));
+    });
   });
 }

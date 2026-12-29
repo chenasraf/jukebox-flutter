@@ -49,6 +49,10 @@ class PlayerViewModel {
   final SleepMode sleepMode;
   final Duration? sleepRemaining;
 
+  /// Whether the seek bar and its times cover the whole item even when it
+  /// has chapters.
+  final bool wholeItem;
+
   const PlayerViewModel._({
     required this.item,
     required this.title,
@@ -68,6 +72,7 @@ class PlayerViewModel {
     required this.skips,
     required this.sleepMode,
     required this.sleepRemaining,
+    required this.wholeItem,
   });
 
   factory PlayerViewModel.from({
@@ -86,16 +91,24 @@ class PlayerViewModel {
     Duration? chapterDuration,
     SleepMode sleepMode = SleepMode.off,
     Duration? sleepRemaining,
+    bool wholeItem = false,
   }) {
     final known = duration != null && duration > Duration.zero
         ? duration
         : null;
     var at = position.isNegative ? Duration.zero : position;
     if (known != null && at > known) at = known;
+    final chapterTitle = chapter?.title.trim() ?? '';
+    final itemTitle = item?.displayTitle ?? '';
+    final byline = item?.subtitle?.trim() ?? '';
     return PlayerViewModel._(
       item: item,
-      title: item?.displayTitle ?? '',
-      subtitle: item?.subtitle ?? '',
+      // In an item with chapters the chapter leads, the item and whoever made
+      // it going beneath.
+      title: chapterTitle.isNotEmpty ? chapterTitle : itemTitle,
+      subtitle: chapterTitle.isEmpty
+          ? byline
+          : [itemTitle, byline].where((s) => s.isNotEmpty).join(' · '),
       coverUrl: item?.cover,
       playing: playing && !failed,
       loading: loading && !failed,
@@ -112,6 +125,7 @@ class PlayerViewModel {
       skips: skips,
       sleepMode: sleepMode,
       sleepRemaining: sleepMode == SleepMode.timed ? sleepRemaining : null,
+      wholeItem: wholeItem,
     );
   }
 
@@ -143,25 +157,68 @@ class PlayerViewModel {
           : chapterEnd - chapterStart,
       sleepMode: player.sleepTimer.mode,
       sleepRemaining: player.sleepTimer.remaining,
+      wholeItem: player.seekWholeItem,
     );
   }
 
   bool get hasItem => item != null;
 
-  /// How far through, from 0 to 1, or null while the length is unknown.
+  /// Whether the seek bar covers the chapter playing rather than the whole
+  /// item: for an item with chapters, unless set to the whole item.
+  bool get coversChapter {
+    final length = chapterDuration;
+    return !wholeItem &&
+        chapterPosition != null &&
+        length != null &&
+        length > Duration.zero;
+  }
+
+  /// Where in the whole item the seek bar begins.
+  Duration get barStart =>
+      coversChapter ? position - chapterPosition! : Duration.zero;
+
+  /// How long a stretch the seek bar spans, or null while that is unknown.
+  Duration? get barLength => coversChapter ? chapterDuration : duration;
+
+  Duration get _barPosition {
+    final at = coversChapter ? chapterPosition! : position;
+    final length = barLength;
+    if (at.isNegative) return Duration.zero;
+    return length != null && at > length ? length : at;
+  }
+
+  /// How far through the seek bar's stretch, from 0 to 1, or null while its
+  /// length is unknown.
   double? get progress {
+    final total = barLength;
+    if (total == null) return null;
+    return (_barPosition.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+  }
+
+  /// How far through the whole item, from 0 to 1, or null while the length
+  /// is unknown.
+  double? get wholeProgress {
     final total = duration;
     if (total == null) return null;
     return (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
   }
 
-  String get elapsedLabel => formatClock(position);
-
-  /// Time left, as `-m:ss`, or empty while the length is unknown.
-  String get remainingLabel {
+  /// What is left of the whole item, or null while the length is unknown.
+  Duration? get wholeRemaining {
     final total = duration;
+    if (total == null) return null;
+    final left = total - position;
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  String get elapsedLabel => formatClock(_barPosition);
+
+  /// Time left in the seek bar's stretch, as `-m:ss`, or empty while its
+  /// length is unknown.
+  String get remainingLabel {
+    final total = barLength;
     if (total == null) return '';
-    return '-${formatClock(total - position)}';
+    return '-${formatClock(total - _barPosition)}';
   }
 
   String get speedLabel => formatSpeed(speed);

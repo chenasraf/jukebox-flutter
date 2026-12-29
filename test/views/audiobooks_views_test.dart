@@ -4,13 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:jukebox/player/audiobook_kind.dart';
+import 'package:jukebox/player/audiobook_progress.dart';
+import 'package:jukebox/player/playable_kinds.dart';
+import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/views/audiobooks/audiobook_view.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
+import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
+import '../helpers/fake_audio_engine.dart';
 import '../helpers/test_app.dart';
 
 /// `GET /audiobooks`, as the server sends it: by title.
@@ -252,5 +258,133 @@ void main() {
     expect(find.text('Remember this'), findsOneWidget);
     // At 41:40 into the second file: the third chapter.
     expect(find.text('41:40'), findsOneWidget);
+  });
+
+  group('listening', () {
+    const minute = Duration(minutes: 1);
+    late FakeAudioEngine engine;
+    late PlayerController player;
+
+    setUp(() {
+      engine = FakeAudioEngine()..loadedDuration = null;
+      player = PlayerController(
+        engine: engine,
+        cache: MemoryCacheStore(),
+        kinds: PlayableKinds([
+          AudiobookKind(
+            stream: (b, f) => (uri: Uri.parse('https://x/$b/$f'), headers: {}),
+            // Where the server has the listener: 20 minutes into the second
+            // file, after the first file's 40.
+            startFrom: (item, saved) async =>
+                bookStartPosition(item, fileIndex: 1, positionMs: 1200000),
+          ),
+        ]),
+      );
+    });
+
+    tearDown(() => player.dispose());
+
+    Future<void> pumpBook(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final service = _FakeAudiobookService();
+      final book = (await service.fetchBooks())[1];
+      await tester.pumpWidget(
+        PlayerScope(
+          player: player,
+          child: wrapForTest(AudiobookView(book: book, service: service)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Continue plays the book from where it was left', (
+      tester,
+    ) async {
+      await pumpBook(tester);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(player.current?.key, 'audiobook:2');
+      expect(player.current?.files.map((f) => f.ref), ['2:0', '2:1']);
+      expect(player.position.value, minute * 60);
+      expect(engine.loads.single.index, 1);
+      expect(engine.loads.single.start, minute * 20);
+      expect(find.text('Pause'), findsOneWidget);
+
+      await tester.tap(find.text('Pause'));
+      await tester.pumpAndSettle();
+      expect(player.isPlaying, isFalse);
+      expect(find.text('Continue'), findsOneWidget);
+    });
+
+    testWidgets('a chapter tapped plays the book from its start', (
+      tester,
+    ) async {
+      await pumpBook(tester);
+      await tester.tap(find.text('The Middle'));
+      await tester.pumpAndSettle();
+
+      expect(player.current?.key, 'audiobook:2');
+      expect(player.position.value, minute * 40);
+      expect(player.chapterIndex, 1);
+      expect(player.isPlaying, isTrue);
+    });
+
+    testWidgets('a chapter\'s menu queues that chapter alone', (tester) async {
+      await pumpBook(tester);
+      final row = find.widgetWithText(ListTile, 'The Middle');
+      await tester.tap(
+        find.descendant(of: row, matching: find.byTooltip('More')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add to queue'));
+      await tester.pumpAndSettle();
+
+      final clip = player.queue.single;
+      expect(clip.id, '2/1');
+      expect(clip.title, 'The Middle');
+      expect(clip.files.single.ref, '2:1');
+      expect(clip.files.single.start, Duration.zero);
+      expect(clip.files.single.end, minute * 40);
+    });
+
+    testWidgets('a book card\'s menu plays or queues the book', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = AudiobooksController(service: _FakeAudiobookService());
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        PlayerScope(
+          player: player,
+          child: wrapForTest(
+            AudiobooksSectionView(
+              scrollController: ScrollController(),
+              controller: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The continue row's card.
+      await tester.longPress(find.text('Bravo').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Play'), findsOneWidget);
+      expect(find.text('Play next'), findsOneWidget);
+      await tester.tap(find.text('Add to queue'));
+      await tester.pumpAndSettle();
+      expect(player.queue.single.key, 'audiobook:2');
+      expect(player.isPlaying, isFalse);
+
+      await tester.longPress(find.text('Bravo').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
+      expect(player.isPlaying, isTrue);
+      expect(player.position.value, minute * 60);
+    });
   });
 }

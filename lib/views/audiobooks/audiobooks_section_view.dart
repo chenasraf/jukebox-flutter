@@ -8,10 +8,12 @@ import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/audiobook_format.dart';
+import 'package:jukebox/views/audiobooks/audiobook_actions.dart';
 import 'package:jukebox/views/audiobooks/audiobook_view.dart';
 import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/sort_picker.dart';
 
 /// The Audiobooks section: books to continue across the top, then the whole
@@ -390,49 +392,52 @@ class _ContinueCard extends StatelessWidget {
     final timeLeft = formatBookTimeLeft(book);
     return SizedBox(
       width: width,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BookCover(book: book, service: service),
-            const SizedBox(height: 8),
-            Text(
-              book.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
-            ),
-            Text(
-              book.author ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (progress != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 4,
-                  color: theme.colorScheme.primary,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                ),
-              ),
-            if (timeLeft != null) ...[
-              const SizedBox(height: 4),
+      child: ContextMenuArea(
+        actions: () => bookMenuActions(context, book, service: service),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BookCover(book: book, service: service),
+              const SizedBox(height: 8),
               Text(
-                timeLeft,
+                book.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall,
+                style: theme.textTheme.titleSmall,
               ),
+              Text(
+                book.author ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (progress != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 4,
+                    color: theme.colorScheme.primary,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                ),
+              if (timeLeft != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  timeLeft,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -496,42 +501,45 @@ class _BookTile extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final timeLeft = formatBookTimeLeft(book);
     final byline = book.author ?? formatSeries(book);
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BookCover(book: book, service: service, showProgress: true),
-          const SizedBox(height: _titleGap),
-          Text(
-            book.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall,
-          ),
-          if (byline != null)
+    return ContextMenuArea(
+      actions: () => bookMenuActions(context, book, service: service),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BookCover(book: book, service: service, showProgress: true),
+            const SizedBox(height: _titleGap),
             Text(
-              byline,
-              maxLines: 1,
+              book.title,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              style: theme.textTheme.titleSmall,
             ),
-          if (timeLeft != null)
-            Text(
-              timeLeft,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(color: muted),
-            )
-          else if (book.finished)
-            Text(
-              m.audiobooks.finished,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(color: muted),
-            ),
-        ],
+            if (byline != null)
+              Text(
+                byline,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            if (timeLeft != null)
+              Text(
+                timeLeft,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(color: muted),
+              )
+            else if (book.finished)
+              Text(
+                m.audiobooks.finished,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(color: muted),
+              ),
+          ],
+        ),
       ),
     );
   }

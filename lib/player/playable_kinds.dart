@@ -35,6 +35,13 @@ abstract class PlaybackReporter {
   void onAppExit();
 }
 
+/// The speed each item of a kind plays at, kept apart from the player's own,
+/// which every item without one of its own plays at.
+abstract class SpeedMemory {
+  double? speedOf(Playable item);
+  void remember(Playable item, double speed);
+}
+
 /// What the player needs to know about one kind of [Playable] that it can't
 /// read off the item: where its files stream from, how a receiver gets a
 /// link to them, how far its skip buttons jump, where it starts, whether it
@@ -58,6 +65,10 @@ abstract class PlayableKindSupport {
   bool downloadable(Playable item) => false;
 
   PlaybackReporter? get reporter => null;
+
+  /// Where items of this kind keep a speed of their own, or null when they
+  /// all play at the player's.
+  SpeedMemory? get speeds => null;
 
   /// Reads back an item of this kind as [Playable.toJson] saved it.
   Playable? decode(Map<String, dynamic> json) => Playable.fromJson(json);

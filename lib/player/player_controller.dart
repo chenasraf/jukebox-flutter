@@ -155,7 +155,32 @@ class PlayerController extends ChangeNotifier {
           _engineState.status == EngineStatus.buffering);
   bool get failed => _failed;
   EngineStatus get status => _engineState.status;
-  double get speed => _speed;
+
+  /// The current item's own speed when its kind keeps one, the player's
+  /// otherwise.
+  double get speed => _ownSpeed(current) ?? _speed;
+
+  double? _ownSpeed(Playable? item) {
+    if (item == null) return null;
+    final own = kinds[item.kind]?.speeds?.speedOf(item);
+    return own != null && kPlaybackSpeeds.contains(own) ? own : null;
+  }
+
+  static const _wholeItemKey = 'seek_whole_item';
+  bool? _seekWholeItem;
+
+  /// Whether the seek bar of an item with chapters covers the whole item
+  /// rather than the chapter playing. Kept for this device, whoever signs in.
+  bool get seekWholeItem =>
+      _seekWholeItem ??= cache.get<bool>(_wholeItemKey) ?? false;
+
+  void setSeekWholeItem(bool whole) {
+    if (whole == seekWholeItem) return;
+    _seekWholeItem = whole;
+    cache.set(_wholeItemKey, whole);
+    notifyListeners();
+  }
+
   SkipIntervals get skipIntervals => kinds.skips(current, _skips);
 
   /// The current item laid out, kept while it stays current so the file
@@ -476,7 +501,13 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> setSpeed(double speed) async {
-    _speed = speed;
+    final item = current;
+    final memory = item == null ? null : kinds[item.kind]?.speeds;
+    if (memory != null) {
+      memory.remember(item!, speed);
+    } else {
+      _speed = speed;
+    }
     await _engine.setSpeed(speed);
     _changed();
   }
@@ -607,7 +638,7 @@ class PlayerController extends ChangeNotifier {
         item: item,
       );
       if (generation != _loadGeneration) return;
-      await _engine.setSpeed(_speed);
+      await _engine.setSpeed(speed);
       if (autoplay) await _startEngine(item);
     } catch (e) {
       if (generation != _loadGeneration) return;

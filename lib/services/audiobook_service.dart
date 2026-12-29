@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/services/api_client.dart';
 import 'package:jukebox_core/services/auth_service.dart';
@@ -16,6 +18,12 @@ class AudiobookService {
 
   final ApiClient _api;
   final CacheStore cache;
+
+  final _updates = StreamController<AudiobookDetails>.broadcast();
+
+  /// Each book's details as they are read afresh from the server, for pages
+  /// showing the book to follow its place and listened chapters.
+  Stream<AudiobookDetails> get updates => _updates.stream;
 
   String? get _account {
     final creds = AuthService.instance.credentials;
@@ -77,6 +85,7 @@ class AudiobookService {
       listened['$bookId'] = updated;
     }
     cache.set(_key('listened'), listened);
+    _updates.add(details);
     return details;
   }
 

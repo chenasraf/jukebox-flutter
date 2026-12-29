@@ -6,12 +6,16 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 
+import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/audiobook_format.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/audiobooks/audiobook_actions.dart';
 import 'package:jukebox/views/audiobooks/audiobook_controller.dart';
 import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
+import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 
 /// A book's page: a large cover header over its bookmarks and chapters, with
@@ -118,7 +122,10 @@ class _AudiobookViewState extends State<AudiobookView> {
                   ),
                   SliverPadding(
                     padding: padding,
-                    sliver: _ChaptersSliver(details: details),
+                    sliver: _ChaptersSliver(
+                      details: details,
+                      service: _controller.service,
+                    ),
                   ),
                 ],
                 SliverPadding(
@@ -210,18 +217,7 @@ class _BookHeader extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 16),
-        FilledButton.icon(
-          // Listening starts from the player, which books don't reach.
-          onPressed: null,
-          icon: Icon(
-            state is BookFinished ? Icons.replay_rounded : Icons.play_arrow,
-          ),
-          label: Text(switch (state) {
-            BookStarted() => m.audiobooks.continueBook,
-            BookFinished() => m.audiobooks.listenAgain,
-            _ => m.audiobooks.play,
-          }),
-        ),
+        _PlayButton(book: book, details: details, service: service),
         if (state is BookStarted)
           line(
             m.audiobooks.atChapter(
@@ -257,6 +253,52 @@ class _BookHeader extends StatelessWidget {
                 meta,
               ],
             ),
+    );
+  }
+}
+
+/// Play, Continue or Listen again as the book stands, or Pause while it is
+/// the one playing. Disabled with no player here.
+class _PlayButton extends StatelessWidget {
+  final Audiobook book;
+  final AudiobookDetails? details;
+  final AudiobookService service;
+
+  const _PlayButton({
+    required this.book,
+    required this.details,
+    required this.service,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final player = PlayerScope.maybeOf(context);
+    final state = details?.listeningState;
+    if (player != null && player.isCurrentBook(book.id) && player.isPlaying) {
+      return FilledButton.icon(
+        onPressed: player.pause,
+        icon: const Icon(Icons.pause_rounded),
+        label: Text(m.player.pause),
+      );
+    }
+    return FilledButton.icon(
+      onPressed: player == null
+          ? null
+          : () => playBook(
+              context,
+              book,
+              details: details,
+              service: service,
+              fromStart: state is BookFinished,
+            ),
+      icon: Icon(
+        state is BookFinished ? Icons.replay_rounded : Icons.play_arrow,
+      ),
+      label: Text(switch (state) {
+        BookStarted() => m.audiobooks.continueBook,
+        BookFinished() => m.audiobooks.listenAgain,
+        _ => m.audiobooks.play,
+      }),
     );
   }
 }
@@ -336,13 +378,20 @@ class _BookmarkRow extends StatelessWidget {
 
 class _ChaptersSliver extends StatelessWidget {
   final AudiobookDetails details;
+  final AudiobookService service;
 
-  const _ChaptersSliver({required this.details});
+  const _ChaptersSliver({required this.details, required this.service});
 
   @override
   Widget build(BuildContext context) {
-    final state = details.listeningState;
-    final current = state is BookStarted ? state.chapterIndex : null;
+    final player = PlayerScope.maybeOf(context);
+    final int? current;
+    if (player != null && player.isCurrentBook(details.book.id)) {
+      current = player.chapterIndex;
+    } else {
+      final state = details.listeningState;
+      current = state is BookStarted ? state.chapterIndex : null;
+    }
     return SliverList.builder(
       itemCount: details.chapters.length + 1,
       itemBuilder: (context, i) {
@@ -356,6 +405,7 @@ class _ChaptersSliver extends StatelessWidget {
           details: details,
           index: index,
           current: index == current,
+          service: service,
         );
       },
     );
@@ -366,11 +416,13 @@ class _ChapterRow extends StatelessWidget {
   final AudiobookDetails details;
   final int index;
   final bool current;
+  final AudiobookService service;
 
   const _ChapterRow({
     required this.details,
     required this.index,
     required this.current,
+    required this.service,
   });
 
   @override
@@ -399,7 +451,19 @@ class _ChapterRow extends StatelessWidget {
       );
     }
     final dim = listened && !current;
-    return ListTile(
+    final canPlay = PlayerScope.maybeOf(context) != null;
+    List<ContextMenuAction> actions() =>
+        chapterMenuActions(context, details, index, service: service);
+    final tile = ListTile(
+      onTap: canPlay
+          ? () => playBook(
+              context,
+              details.book,
+              details: details,
+              service: service,
+              chapter: index,
+            )
+          : null,
       selected: current,
       selectedTileColor: cs.secondaryContainer.withValues(alpha: 0.5),
       selectedColor: cs.onSecondaryContainer,
@@ -414,12 +478,20 @@ class _ChapterRow extends StatelessWidget {
           fontWeight: current ? FontWeight.w600 : null,
         ),
       ),
-      trailing: Text(
-        formatClock(chapter.durationMs),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: cs.onSurfaceVariant,
-        ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            formatClock(chapter.durationMs),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+          if (canPlay) ContextMenuButton(actions: actions),
+        ],
       ),
     );
+    if (!canPlay) return tile;
+    return ContextMenuArea(actions: actions, child: tile);
   }
 }

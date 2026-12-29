@@ -1,0 +1,173 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/audiobook.dart';
+
+import 'package:jukebox/player/audiobook_kind.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/widgets/context_menu.dart';
+
+/// [book]'s files and chapters, which playing it needs and the lists don't
+/// carry: as last read when they have been, from the server otherwise.
+Future<AudiobookDetails?> _detailsOf(
+  Audiobook book,
+  AudiobookService service,
+) async {
+  final cached = service.cachedDetails(book.id);
+  if (cached != null) return cached;
+  try {
+    return await service.fetchDetails(book.id);
+  } catch (e) {
+    debugPrint('[audiobooks] ${book.id} not read: $e');
+    return null;
+  }
+}
+
+/// [details]' book as the player has it.
+Playable bookItem(AudiobookDetails details, AudiobookService service) =>
+    bookPlayable(details, cover: service.coverUrl(details.book));
+
+Playable chapterItem(
+  AudiobookDetails details,
+  int index,
+  AudiobookService service,
+) => chapterPlayable(details, index, cover: service.coverUrl(details.book));
+
+AudiobookKind? _kindOf(PlayerController player) {
+  final kind = player.kinds[PlayableKind.audiobook];
+  return kind is AudiobookKind ? kind : null;
+}
+
+/// Plays [book]: from the chapter at [chapter] when given, from its top when
+/// [fromStart], and otherwise from where the listener left it on any device.
+/// A book already playing carries on in the queue it is in.
+Future<void> playBook(
+  BuildContext context,
+  Audiobook book, {
+  AudiobookDetails? details,
+  AudiobookService? service,
+  int? chapter,
+  bool fromStart = false,
+}) async {
+  final player = PlayerScope.read(context);
+  if (player == null) return;
+  final books = service ?? AudiobookService.instance;
+  final loaded = details ?? await _detailsOf(book, books);
+  if (loaded == null) {
+    showAppToast(message: m.audiobooks.bookLoadFailed, kind: ToastKind.error);
+    return;
+  }
+  final item = bookItem(loaded, books);
+  final kind = _kindOf(player);
+  final Duration? start = chapter != null && chapter < item.chapters.length
+      ? PlayableTimeline(item).chapterStart(chapter)
+      : fromStart
+      ? Duration.zero
+      : null;
+  if (player.current?.key == item.key) {
+    if (start != null) {
+      await player.seek(start);
+    } else if (!player.isPlaying) {
+      // Paused here, it may have been listened to further on another device
+      // since.
+      final resolve = kind?.startAt;
+      if (resolve != null) {
+        await player.seek(await resolve(item, player.position.value));
+      }
+    }
+    await player.play();
+    return;
+  }
+  if (start != null) kind?.requestStart(item, start);
+  await player.playItem(item);
+}
+
+Future<void> _queue(
+  BuildContext context,
+  Audiobook book,
+  AudiobookService service, {
+  required bool next,
+}) async {
+  final player = PlayerScope.read(context);
+  if (player == null) return;
+  final details = await _detailsOf(book, service);
+  if (details == null) {
+    showAppToast(message: m.audiobooks.bookLoadFailed, kind: ToastKind.error);
+    return;
+  }
+  _enqueue(player, bookItem(details, service), next: next);
+}
+
+void _enqueue(PlayerController player, Playable item, {required bool next}) {
+  if (next) {
+    player.playNext(item);
+    showAppToast(message: m.player.playingNext);
+    return;
+  }
+  final queued = player.queue.any((e) => e.key == item.key);
+  player.addToQueue(item);
+  showAppToast(
+    message: queued ? m.player.alreadyQueued : m.player.addedToQueue,
+  );
+}
+
+/// Play, Play next and Add to queue for a book's card, or nothing without a
+/// player here.
+List<ContextMenuAction> bookMenuActions(
+  BuildContext context,
+  Audiobook book, {
+  AudiobookService? service,
+}) {
+  if (PlayerScope.read(context) == null) return const [];
+  final books = service ?? AudiobookService.instance;
+  return [
+    ContextMenuAction(
+      icon: Icons.play_arrow_rounded,
+      label: m.player.play,
+      onSelected: () => unawaited(playBook(context, book, service: books)),
+    ),
+    ContextMenuAction(
+      icon: Icons.playlist_play_rounded,
+      label: m.player.playNext,
+      onSelected: () => unawaited(_queue(context, book, books, next: true)),
+    ),
+    ContextMenuAction(
+      icon: Icons.playlist_add_rounded,
+      label: m.player.addToQueue,
+      onSelected: () => unawaited(_queue(context, book, books, next: false)),
+    ),
+  ];
+}
+
+/// Play next and Add to queue for one chapter of a book, which queue that
+/// chapter alone; nothing without a player here.
+List<ContextMenuAction> chapterMenuActions(
+  BuildContext context,
+  AudiobookDetails details,
+  int index, {
+  AudiobookService? service,
+}) {
+  final player = PlayerScope.read(context);
+  if (player == null) return const [];
+  final books = service ?? AudiobookService.instance;
+  return [
+    ContextMenuAction(
+      icon: Icons.playlist_play_rounded,
+      label: m.player.playNext,
+      onSelected: () =>
+          _enqueue(player, chapterItem(details, index, books), next: true),
+    ),
+    ContextMenuAction(
+      icon: Icons.playlist_add_rounded,
+      label: m.player.addToQueue,
+      onSelected: () =>
+          _enqueue(player, chapterItem(details, index, books), next: false),
+    ),
+  ];
+}

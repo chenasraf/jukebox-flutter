@@ -148,6 +148,10 @@ audiobooks:
   currentChapter: "Her er du"
   bookmarks: "Bokmerke"
   noBookmarks: "Ingen bokmerke i denne boka."
+  chapters: "Kapittel"
+  leftInBook(String time): "${time} att i boka"
+  showBookTime: "Vis tida i heile boka"
+  showChapterTime: "Vis tida i dette kapittelet"
 
 player:
   notificationChannel: "Avspeling"
@@ -173,6 +177,7 @@ player:
   sleepTimer: "Sovetidtakar"
   sleepMinutes(int minutes): "${_plural(minutes, one: '1 minutt', many: '${minutes} minutt')}"
   sleepEndOfEpisode: "Slutten av episoden"
+  sleepEndOfChapter: "Slutten av kapittelet"
   sleepEndOfEpisodeShort: "Slutt"
   sleepOff: "Slå av"
   queue: "Kø"

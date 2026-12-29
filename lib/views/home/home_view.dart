@@ -22,6 +22,7 @@ import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
 import 'package:jukebox/views/home/nav_section_meta.dart';
 import 'package:jukebox/views/player/player_dock.dart';
+import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
 import 'package:jukebox_core/services/server_version_service.dart';
 import 'package:jukebox/widgets/refresh_shortcuts.dart';
@@ -79,8 +80,11 @@ class _HomeViewBody extends StatefulWidget {
 }
 
 class _HomeViewBodyState extends State<_HomeViewBody>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int _tabIndex = 0;
+  // The phone's player sheet, shared with the nav so it slides away in step
+  // as the player opens.
+  late final _playerSheet = PlayerSheetController(vsync: this);
   // Order seen at the last pass, so a reorder in settings can remap _tabIndex
   // to follow the active section to its new position instead of snapping.
   late List<NavSection> _lastOrder = _navOrder;
@@ -194,6 +198,7 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     }
     _navFootprint.dispose();
     _navJump.dispose();
+    _playerSheet.dispose();
     for (final n in _tabAppBarSpecs.values) {
       n.dispose();
     }
@@ -402,16 +407,22 @@ class _HomeViewBodyState extends State<_HomeViewBody>
                 ),
                 if (drawsBar)
                   Positioned.fill(
-                    child: HomeFloatingNav(
-                      pageController: _pageController,
-                      jump: _navJump,
-                      currentIndex: tabIndex,
-                      onTap: _goToTab,
-                      destinations: destinations,
-                      action: action,
-                      sideAction: side,
-                      visible: visible,
-                      footprintHolder: _navFootprint,
+                    child: PlayerSheetSlideAway(
+                      sheet: wide
+                          ? const AlwaysStoppedAnimation(0.0)
+                          : _playerSheet,
+                      distance: kFloatingNavReserve + mq.padding.bottom,
+                      child: HomeFloatingNav(
+                        pageController: _pageController,
+                        jump: _navJump,
+                        currentIndex: tabIndex,
+                        onTap: _goToTab,
+                        destinations: destinations,
+                        action: action,
+                        sideAction: side,
+                        visible: visible,
+                        footprintHolder: _navFootprint,
+                      ),
                     ),
                   ),
               ],
@@ -561,7 +572,12 @@ class _HomeViewBodyState extends State<_HomeViewBody>
               destinations: showNav ? destinations : const [],
               tabIndex: tabIndex,
               wide: false,
-              child: PlayerDock(wide: false, child: body),
+              child: PlayerDock(
+                wide: false,
+                sheet: _playerSheet,
+                onNav: showNav,
+                child: body,
+              ),
             ),
           ),
         );

@@ -36,11 +36,15 @@ class EpisodeDetails extends StatefulWidget {
   /// Off where the details sit inside the player, which has its own.
   final bool showPlaybackButtons;
 
+  /// Off where the details sit inside a scroll view of their own.
+  final bool scrolls;
+
   const EpisodeDetails({
     super.key,
     required this.episode,
     this.service,
     this.showPlaybackButtons = true,
+    this.scrolls = true,
   });
 
   @override
@@ -69,7 +73,8 @@ class _EpisodeDetailsState extends State<EpisodeDetails> {
       color: cs.onSurfaceVariant,
     );
 
-    return SingleChildScrollView(
+    return _MaybeScrolling(
+      scrolls: widget.scrolls,
       padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,4 +209,21 @@ class _EpisodeDetailsState extends State<EpisodeDetails> {
       ),
     );
   }
+}
+
+class _MaybeScrolling extends StatelessWidget {
+  final bool scrolls;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  const _MaybeScrolling({
+    required this.scrolls,
+    required this.padding,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => scrolls
+      ? SingleChildScrollView(padding: padding, child: child)
+      : Padding(padding: padding, child: child);
 }

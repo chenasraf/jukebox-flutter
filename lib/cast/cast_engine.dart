@@ -1,17 +1,16 @@
 import 'dart:async';
 
-import 'package:jukebox_core/i18n.dart';
-import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/cast/cast_client.dart';
 import 'package:jukebox/cast/cast_failure.dart';
 import 'package:jukebox/downloads/stream_links.dart';
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/playable.dart';
 
-/// The cover a receiver can show for an episode, or null when it can't
-/// fetch the one the episode has.
-typedef CastImage = Uri? Function(PodcastEpisode episode);
+/// The cover a receiver can show for an item, or null when it can't fetch
+/// the one the item has.
+typedef CastImage = Uri? Function(Playable item);
 
 /// [AudioEngine] over a Cast receiver, for the player to drive while a cast
 /// session is up: what the receiver does comes back as the engine's state
@@ -20,11 +19,14 @@ typedef CastImage = Uri? Function(PodcastEpisode episode);
 ///
 /// The receiver fetches the media itself and has neither the app's sign-in
 /// nor the phone's files, so every load asks the server for a fresh signed
-/// link to the episode, whatever source the player would use here.
+/// link to the file, whatever source the player would use here. An item of
+/// several files goes over one file at a time, the next handed on as each
+/// finishes. The receiver plays whole files; the player keeps to an item's
+/// stretch of one.
 class CastEngine implements AudioEngine {
   CastEngine({
     required CastClient client,
-    required StreamLinkSigner sign,
+    required PlayableLinkSigner sign,
     CastImage? imageFor,
     this.loadTimeout = const Duration(seconds: 30),
     DateTime Function()? now,
@@ -39,7 +41,7 @@ class CastEngine implements AudioEngine {
   }
 
   final CastClient _client;
-  final StreamLinkSigner _sign;
+  final PlayableLinkSigner _sign;
   final CastImage _imageFor;
   final DateTime Function() _now;
 
@@ -58,7 +60,9 @@ class CastEngine implements AudioEngine {
   final _errors = StreamController<Object>.broadcast(sync: true);
   final _failures = StreamController<CastFailure>.broadcast(sync: true);
 
-  PodcastEpisode? _episode;
+  Playable? _item;
+  int _index = 0;
+  int _count = 1;
   CastMedia? _media;
   DateTime? _expires;
   Completer<void>? _loading;
@@ -87,6 +91,10 @@ class CastEngine implements AudioEngine {
   Stream<Object> get errorStream => _errors.stream;
 
   @override
+  bool get clips => false;
+  @override
+  int get index => _index;
+  @override
   Duration get position => _at;
   @override
   Duration? get duration => _total;
@@ -104,56 +112,61 @@ class CastEngine implements AudioEngine {
       _reported.status != EngineStatus.idle &&
       _reported.status != EngineStatus.completed;
 
+  /// The file's length as the item gives it, before the receiver says.
+  Duration? _listedLength(Playable item, int index) {
+    final listed = item.files[index].duration;
+    if (listed != null && listed > Duration.zero) return listed;
+    return item.files.length == 1 ? item.duration : null;
+  }
+
   @override
   Future<void> load(
-    Uri uri, {
-    Map<String, String> headers = const {},
+    List<EngineSource> sources, {
+    int index = 0,
     Duration start = Duration.zero,
-    PodcastEpisode? episode,
+    Playable? item,
   }) async {
-    if (episode == null) throw ArgumentError.notNull('episode');
+    if (item == null) throw ArgumentError.notNull('item');
     _media = null;
-    _episode = episode;
+    _item = item;
+    _count = item.files.length;
+    _index = index.clamp(0, _count - 1);
     _wantsPlay = false;
     _at = start;
-    _total = episode.duration != null && episode.duration! > 0
-        ? Duration(seconds: episode.duration!)
-        : null;
+    _total = _listedLength(item, _index);
     _emit(playing: false, status: EngineStatus.loading);
-    final media = await _describe(episode);
-    if (!identical(_episode, episode)) return;
+    final media = await _describe(item, _index);
+    if (!identical(_item, item)) return;
     await _send(media, start: start, autoplay: false);
   }
 
-  /// Signs a link to [episode] and says what the receiver shows for it.
-  Future<CastMedia> _describe(PodcastEpisode episode) async {
+  /// Signs a link to file [index] of [item] and says what the receiver
+  /// shows for it.
+  Future<CastMedia> _describe(Playable item, int index) async {
     final SignedLink link;
     try {
-      link = await _sign(episode);
+      link = await _sign(item, index);
     } on StreamLinksUnavailable {
       _emit(playing: false, status: EngineStatus.idle);
       throw _fail(CastProblem.serverTooOld);
     } catch (e) {
       DiagnosticLog.instance.warning(
         'cast',
-        'No link for episode ${episode.id}: ${e.runtimeType}',
+        'No link for ${item.key} file $index: ${e.runtimeType}',
       );
       _emit(playing: false, status: EngineStatus.idle);
       throw _fail(CastProblem.linkFailed);
     }
     _expires = link.expires;
-    final title = episode.title?.trim();
     return CastMedia(
       url: link.uri,
       // The receiver goes by the stream's own Content-Type; this is the hint
       // it starts from.
       contentType: 'audio/mpeg',
-      title: title == null || title.isEmpty
-          ? m.podcasts.untitledEpisode
-          : title,
-      subtitle: episode.podcastTitle,
-      image: _imageFor(episode),
-      duration: _total,
+      title: item.displayTitle,
+      subtitle: item.subtitle,
+      image: _imageFor(item),
+      duration: _listedLength(item, index),
     );
   }
 
@@ -246,6 +259,10 @@ class CastEngine implements AudioEngine {
           _at = end;
           _position.add(end);
         }
+        if (_index < _count - 1) {
+          unawaited(_toFile(_index + 1, Duration.zero, autoplay: true));
+          return;
+        }
         _wantsPlay = false;
         _emit(playing: false, status: EngineStatus.completed);
       case CastIdleReason.error:
@@ -255,7 +272,7 @@ class CastEngine implements AudioEngine {
           }
           return;
         }
-        if (_linkStale && _episode != null) {
+        if (_linkStale && _item != null) {
           unawaited(_reload());
           return;
         }
@@ -274,15 +291,40 @@ class CastEngine implements AudioEngine {
     }
   }
 
-  /// Hands the receiver the episode again where it was, on a fresh link: a
+  /// Hands the receiver file [index] of the item from [start], on a fresh
+  /// link. A failure here reaches the player as a playback error, the way a
+  /// stream drop does.
+  Future<void> _toFile(
+    int index,
+    Duration start, {
+    required bool autoplay,
+  }) async {
+    final item = _item;
+    if (item == null) return;
+    _index = index;
+    _at = start;
+    _total = _listedLength(item, index);
+    _wantsPlay = autoplay;
+    _position.add(start);
+    if (_total != null) _duration.add(_total);
+    try {
+      final media = await _describe(item, index);
+      if (!identical(_item, item) || _index != index) return;
+      await _send(media, start: start, autoplay: autoplay);
+    } on CastFailure catch (failure) {
+      if (!_errors.isClosed) _errors.add(failure);
+    }
+  }
+
+  /// Hands the receiver the file again where it was, on a fresh link: a
   /// session that outlives a link loses the stream at its next request.
   Future<void> _reload() async {
-    final episode = _episode;
-    if (episode == null) return;
+    final item = _item;
+    if (item == null) return;
     final autoplay = _wantsPlay;
     try {
-      final media = await _describe(episode);
-      if (!identical(_episode, episode)) return;
+      final media = await _describe(item, _index);
+      if (!identical(_item, item)) return;
       await _send(media, start: _at, autoplay: autoplay);
     } on CastFailure catch (failure) {
       if (!_errors.isClosed) _errors.add(failure);
@@ -304,8 +346,8 @@ class CastEngine implements AudioEngine {
 
   @override
   Future<void> play() async {
-    final episode = _episode;
-    if (episode == null) return;
+    final item = _item;
+    if (item == null) return;
     _wantsPlay = true;
     if (_active) return _client.play();
     // The receiver let the media go — it played to its end, or was stopped —
@@ -313,9 +355,9 @@ class CastEngine implements AudioEngine {
     // reaches the player as a playback error, the way a stream drop does.
     try {
       final media = _linkStale || _media == null
-          ? await _describe(episode)
+          ? await _describe(item, _index)
           : _media!;
-      if (!identical(_episode, episode)) return;
+      if (!identical(_item, item)) return;
       await _send(media, start: _at, autoplay: true);
     } on CastFailure catch (failure) {
       if (!_errors.isClosed) _errors.add(failure);
@@ -330,7 +372,17 @@ class CastEngine implements AudioEngine {
   }
 
   @override
-  Future<void> seek(Duration position) async {
+  Future<void> seek(Duration position, {int? index}) async {
+    if (index != null && index != _index && _item != null) {
+      final target = index.clamp(0, _count - 1);
+      if (_active) return _toFile(target, position, autoplay: _wantsPlay);
+      // Nothing held: the next play hands that file over from there.
+      _index = target;
+      _at = position;
+      _media = null;
+      _total = _listedLength(_item!, target);
+      return;
+    }
     _at = position;
     if (_active) await _client.seek(position);
   }
@@ -349,7 +401,7 @@ class CastEngine implements AudioEngine {
   @override
   Future<void> stop() async {
     final had = _media != null;
-    _episode = null;
+    _item = null;
     _media = null;
     _loading = null;
     _wantsPlay = false;
@@ -364,7 +416,7 @@ class CastEngine implements AudioEngine {
     for (final s in _subscriptions) {
       await s.cancel();
     }
-    _episode = null;
+    _item = null;
     _media = null;
     await _state.close();
     await _position.close();

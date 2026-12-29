@@ -1,6 +1,6 @@
 import 'package:jukebox_core/i18n.dart';
-import 'package:jukebox_core/models/podcast.dart';
 
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/sleep_timer.dart';
@@ -24,17 +24,24 @@ String formatSpeed(double speed) {
 }
 
 /// What the mini player, the player bar and Now Playing show, worked out
-/// from the player's state and where in the episode it is.
+/// from the player's state and where in the item it is.
 class PlayerViewModel {
-  final PodcastEpisode? episode;
+  final Playable? item;
   final String title;
   final String subtitle;
   final String? coverUrl;
   final bool playing;
   final bool loading;
   final bool failed;
+
+  /// Into the whole item.
   final Duration position;
   final Duration? duration;
+
+  /// The chapter playing, for an item with chapters, with where in it.
+  final PlayableChapter? chapter;
+  final Duration? chapterPosition;
+  final Duration? chapterDuration;
   final bool canPrevious;
   final bool canNext;
   final double speed;
@@ -43,7 +50,7 @@ class PlayerViewModel {
   final Duration? sleepRemaining;
 
   const PlayerViewModel._({
-    required this.episode,
+    required this.item,
     required this.title,
     required this.subtitle,
     required this.coverUrl,
@@ -52,6 +59,9 @@ class PlayerViewModel {
     required this.failed,
     required this.position,
     required this.duration,
+    required this.chapter,
+    required this.chapterPosition,
+    required this.chapterDuration,
     required this.canPrevious,
     required this.canNext,
     required this.speed,
@@ -61,7 +71,7 @@ class PlayerViewModel {
   });
 
   factory PlayerViewModel.from({
-    required PodcastEpisode? episode,
+    required Playable? item,
     required bool playing,
     required bool loading,
     required bool failed,
@@ -71,6 +81,9 @@ class PlayerViewModel {
     required bool hasNext,
     required double speed,
     required SkipIntervals skips,
+    PlayableChapter? chapter,
+    Duration? chapterPosition,
+    Duration? chapterDuration,
     SleepMode sleepMode = SleepMode.off,
     Duration? sleepRemaining,
   }) {
@@ -80,21 +93,20 @@ class PlayerViewModel {
     var at = position.isNegative ? Duration.zero : position;
     if (known != null && at > known) at = known;
     return PlayerViewModel._(
-      episode: episode,
-      title: episode == null
-          ? ''
-          : (episode.title?.trim().isNotEmpty ?? false)
-          ? episode.title!.trim()
-          : m.podcasts.untitledEpisode,
-      subtitle: episode?.podcastTitle ?? '',
-      coverUrl: episode?.image,
+      item: item,
+      title: item?.displayTitle ?? '',
+      subtitle: item?.subtitle ?? '',
+      coverUrl: item?.cover,
       playing: playing && !failed,
       loading: loading && !failed,
       failed: failed,
       position: at,
       duration: known,
-      // A restart of the episode is always on offer once it has begun.
-      canPrevious: episode != null && (hasPrevious || at > Duration.zero),
+      chapter: chapter,
+      chapterPosition: chapter == null ? null : chapterPosition,
+      chapterDuration: chapter == null ? null : chapterDuration,
+      // A restart of the item is always on offer once it has begun.
+      canPrevious: item != null && (hasPrevious || at > Duration.zero),
       canNext: hasNext,
       speed: speed,
       skips: skips,
@@ -104,23 +116,37 @@ class PlayerViewModel {
   }
 
   /// The view of [player] at [position].
-  factory PlayerViewModel.of(PlayerController player, Duration position) =>
-      PlayerViewModel.from(
-        episode: player.current,
-        playing: player.isPlaying,
-        loading: player.isLoading,
-        failed: player.failed,
-        position: position,
-        duration: player.duration,
-        hasPrevious: player.hasPrevious,
-        hasNext: player.hasNext,
-        speed: player.speed,
-        skips: player.skipIntervals,
-        sleepMode: player.sleepTimer.mode,
-        sleepRemaining: player.sleepTimer.remaining,
-      );
+  factory PlayerViewModel.of(PlayerController player, Duration position) {
+    final line = player.timeline;
+    final chapterIndex = line?.chapterAt(position);
+    final chapterStart = chapterIndex == null
+        ? null
+        : line!.chapterStart(chapterIndex);
+    final chapterEnd = chapterIndex == null
+        ? null
+        : line!.chapterEnd(chapterIndex);
+    return PlayerViewModel.from(
+      item: player.current,
+      playing: player.isPlaying,
+      loading: player.isLoading,
+      failed: player.failed,
+      position: position,
+      duration: player.duration,
+      hasPrevious: player.hasPrevious,
+      hasNext: player.canGoNext,
+      speed: player.speed,
+      skips: player.skipIntervals,
+      chapter: chapterIndex == null ? null : player.chapters[chapterIndex],
+      chapterPosition: chapterStart == null ? null : position - chapterStart,
+      chapterDuration: chapterStart == null || chapterEnd == null
+          ? null
+          : chapterEnd - chapterStart,
+      sleepMode: player.sleepTimer.mode,
+      sleepRemaining: player.sleepTimer.remaining,
+    );
+  }
 
-  bool get hasEpisode => episode != null;
+  bool get hasItem => item != null;
 
   /// How far through, from 0 to 1, or null while the length is unknown.
   double? get progress {
@@ -143,10 +169,11 @@ class PlayerViewModel {
   bool get sleepActive => sleepMode != SleepMode.off;
 
   /// What the sleep button says while a timer runs: the minutes left, or that
-  /// it stops at the end of the episode.
+  /// it stops at the end of the item or chapter.
   String? get sleepLabel => switch (sleepMode) {
     SleepMode.off => null,
-    SleepMode.endOfEpisode => m.player.sleepEndOfEpisodeShort,
+    SleepMode.endOfEpisode ||
+    SleepMode.endOfChapter => m.player.sleepEndOfEpisodeShort,
     SleepMode.timed => formatClock(sleepRemaining ?? Duration.zero),
   };
 }

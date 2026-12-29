@@ -12,7 +12,7 @@ import 'package:jukebox/downloads/http_download_transport.dart';
 import 'package:jukebox/downloads/native_download_transport.dart';
 import 'package:jukebox/downloads/stream_links.dart';
 import 'package:jukebox/player/playback_settings.dart';
-import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
 /// Builds the app's downloads and hands them to the player and the podcast

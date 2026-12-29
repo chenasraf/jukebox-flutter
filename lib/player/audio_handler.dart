@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 
 import 'package:jukebox_core/i18n.dart';
-import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 import 'package:jukebox_core/sync/sync_manager.dart';
@@ -18,8 +17,11 @@ import 'package:jukebox/player/audio_engine.dart';
 import 'package:jukebox/player/listening_report.dart';
 import 'package:jukebox/player/listening_reporter.dart';
 import 'package:jukebox/player/listening_sync.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/start_position.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
@@ -33,17 +35,24 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   final PlayerController player;
-  int? _publishedId;
-  List<int> _publishedQueue = const [];
+  String? _publishedKey;
+  String? _publishedChapter;
+  List<String> _publishedQueue = const [];
 
-  static MediaItem mediaItemFor(PodcastEpisode episode, Duration? duration) {
-    final kept = DownloadManager.maybeInstance?.coverFile(episode.image);
-    final art = kept == null ? coverUrlOnServer(episode.image) : null;
+  /// What the system shows for [item]; with [chapter] its title leads, the
+  /// item's own going beneath.
+  static MediaItem mediaItemFor(
+    Playable item,
+    Duration? duration, {
+    PlayableChapter? chapter,
+  }) {
+    final kept = DownloadManager.maybeInstance?.coverFile(item.cover);
+    final art = kept == null ? coverUrlOnServer(item.cover) : null;
     return MediaItem(
-      id: '${episode.id}',
-      title: episode.title ?? m.podcasts.untitledEpisode,
-      album: episode.podcastTitle,
-      artist: episode.podcastTitle,
+      id: item.key,
+      title: chapter?.title ?? item.displayTitle,
+      album: chapter == null ? item.subtitle : item.displayTitle,
+      artist: item.subtitle,
       duration: duration,
       artUri: kept?.uri ?? (art == null ? null : Uri.tryParse(art)),
       artHeaders: art == null
@@ -53,27 +62,31 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   void _publish() {
-    final episode = player.current;
-    final ids = [for (final e in player.queue) e.id];
-    if (!_sameIds(ids, _publishedQueue)) {
-      _publishedQueue = ids;
+    final current = player.current;
+    final keys = [for (final e in player.queue) e.key];
+    if (!_sameIds(keys, _publishedQueue)) {
+      _publishedQueue = keys;
       queue.add([for (final e in player.queue) mediaItemFor(e, null)]);
     }
-    if (episode == null) {
-      if (_publishedId != null) mediaItem.add(null);
-      _publishedId = null;
+    if (current == null) {
+      if (_publishedKey != null) mediaItem.add(null);
+      _publishedKey = null;
+      _publishedChapter = null;
     } else {
-      final item = mediaItemFor(episode, player.duration);
-      if (_publishedId != episode.id ||
+      final chapter = player.chapter;
+      final item = mediaItemFor(current, player.duration, chapter: chapter);
+      if (_publishedKey != current.key ||
+          _publishedChapter != chapter?.title ||
           mediaItem.value?.duration != item.duration) {
         mediaItem.add(item);
       }
-      _publishedId = episode.id;
+      _publishedKey = current.key;
+      _publishedChapter = chapter?.title;
     }
     playbackState.add(stateFor(player));
   }
 
-  static bool _sameIds(List<int> a, List<int> b) {
+  static bool _sameIds(List<String> a, List<String> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i] != b[i]) return false;
@@ -166,18 +179,19 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
   if (PlatformInfo.isWindows || PlatformInfo.isLinux) {
     JustAudioMediaKit.ensureInitialized();
   }
+  final podcasts = PodcastKind(
+    downloaded: (id) => DownloadManager.maybeInstance?.localFile(id),
+  );
   final player =
       PlayerController(
           engine: JustAudioEngine(),
           cache: playerCache,
-          locate: preferDownloaded(
-            (id) => DownloadManager.maybeInstance?.localFile(id),
-          ),
+          kinds: PlayableKinds([podcasts]),
         )
         ..beforeFirstPlay = beforeFirstPlay
         ..restore();
   PlayerController.install(player);
-  _reportListening(player);
+  _reportListening(player, podcasts);
   if (AuthService.instance.isLoggedIn) unawaited(player.refreshSettings());
   unawaited(_connectSystem(player));
   return player;
@@ -185,11 +199,11 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
 
 /// Starts episodes where the listener left them on any device, and keeps the
 /// server — and phone apps through gpodder — told where they are.
-void _reportListening(PlayerController player) {
+void _reportListening(PlayerController player, PodcastKind kind) {
   final podcasts = PodcastService.instance;
   final log = ListeningLog(cache: playerCache);
   final sender = ListeningSender();
-  player.startAt = StartPositionResolver(
+  kind.startFrom = StartPositionResolver(
     log: log,
     hasUnsent: sender.hasUnsent,
   ).call;
@@ -237,7 +251,8 @@ void _reportListening(PlayerController player) {
       subscriptionId: _subscriptionOf(player, id),
     );
   });
-  _ExitWatch(reporter);
+  kind.reporter = reporter;
+  _ExitWatch(PlaybackReporting(events: player.events, kinds: player.kinds));
 }
 
 void _reachedServer(
@@ -250,20 +265,21 @@ void _reachedServer(
 );
 
 int? _subscriptionOf(PlayerController player, int episodeId) {
-  for (final e in player.queue) {
-    if (e.id == episodeId) return e.subscriptionId;
+  for (final item in player.queue) {
+    final episode = episodeOf(item);
+    if (episode?.id == episodeId) return episode!.subscriptionId;
   }
   return null;
 }
 
-/// Notes an episode still playing as paused when the process ends, so the
-/// next device to open it starts there rather than at the last progress.
+/// Notes an item still playing as paused when the process ends, so the next
+/// device to open it starts there rather than at the last progress.
 class _ExitWatch with WidgetsBindingObserver {
   _ExitWatch(this._reporter) {
     WidgetsBinding.instance.addObserver(this);
   }
 
-  final ListeningReporter _reporter;
+  final PlaybackReporting _reporter;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {

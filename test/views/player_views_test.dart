@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/views/player/now_playing_view.dart';
 import 'package:jukebox/views/player/player_bar.dart';
 import 'package:jukebox/views/player/player_dock.dart';
@@ -38,7 +39,9 @@ void main() {
     player = PlayerController(
       engine: engine,
       cache: MemoryCacheStore(),
-      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      kinds: podcastKinds(
+        (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      ),
       sleepFade: Duration.zero,
     );
   });
@@ -69,7 +72,7 @@ void main() {
       await tester.pumpWidget(
         host(const PlayerDock(wide: false, child: SizedBox.expand())),
       );
-      player.addToQueue(ep(1));
+      player.queueEpisode(ep(1));
       await tester.pump();
 
       expect(find.text('Episode 1'), findsOneWidget);
@@ -105,7 +108,7 @@ void main() {
         ),
       );
       expect(bottom, 0);
-      player.addToQueue(ep(1));
+      player.queueEpisode(ep(1));
       await tester.pump();
       expect(bottom, greaterThan(60));
     });
@@ -114,7 +117,7 @@ void main() {
       tester,
     ) async {
       await phone(tester);
-      player.addToQueue(ep(1));
+      player.queueEpisode(ep(1));
       await tester.pumpWidget(
         host(const PlayerDock(wide: false, child: SizedBox.expand())),
       );
@@ -130,7 +133,7 @@ void main() {
 
     testWidgets('a swipe up opens Now Playing', (tester) async {
       await phone(tester);
-      player.addToQueue(ep(1));
+      player.queueEpisode(ep(1));
       await tester.pumpWidget(
         host(const PlayerDock(wide: false, child: SizedBox.expand())),
       );
@@ -148,7 +151,7 @@ void main() {
     }
 
     testWidgets('shows the episode with its transport', (tester) async {
-      await player.playAll([ep(1), ep(2)]);
+      await player.playEpisodes([ep(1), ep(2)]);
       await open(tester);
 
       expect(find.text('Episode 1'), findsWidgets);
@@ -164,7 +167,7 @@ void main() {
     });
 
     testWidgets('skip forward and next reach the engine', (tester) async {
-      await player.playAll([ep(1), ep(2)]);
+      await player.playEpisodes([ep(1), ep(2)]);
       await open(tester);
 
       await tester.tap(find.byTooltip('Forward 30 seconds'));
@@ -173,7 +176,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Next'));
       await tester.pump();
-      expect(player.current?.id, 2);
+      expect(player.currentEpisode?.id, 2);
       expect(find.text('Show 2'), findsOneWidget);
     });
 
@@ -203,7 +206,7 @@ void main() {
     });
 
     testWidgets('the queue tab holds the queue', (tester) async {
-      await player.playAll([ep(1), ep(2), ep(3)]);
+      await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await open(tester);
       expect(find.byType(QueueList, skipOffstage: false), findsOneWidget);
     });
@@ -217,28 +220,28 @@ void main() {
     }
 
     testWidgets('lists the queue and plays the one tapped', (tester) async {
-      await player.playAll([ep(1), ep(2), ep(3)]);
+      await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await show(tester);
       expect(find.text('Episode 1'), findsOneWidget);
       expect(find.text('Episode 3'), findsOneWidget);
 
       await tester.tap(find.text('Episode 3'));
       await tester.pump();
-      expect(player.current?.id, 3);
+      expect(player.currentEpisode?.id, 3);
       expect(engine.loads.last.uri.toString(), 'https://x/3');
     });
 
     testWidgets('removes an episode', (tester) async {
-      await player.playAll([ep(1), ep(2), ep(3)]);
+      await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await show(tester);
       await tester.tap(find.byTooltip('Remove from queue').at(1));
       await tester.pump();
-      expect([for (final e in player.queue) e.id], [1, 3]);
+      expect(episodeIds(player.queue), [1, 3]);
       expect(find.text('Episode 2'), findsNothing);
     });
 
     testWidgets('reorders by dragging the handle', (tester) async {
-      await player.playAll([ep(1), ep(2), ep(3)]);
+      await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await show(tester);
       final handle = find.byIcon(Icons.drag_indicator_rounded).first;
       final gesture = await tester.startGesture(tester.getCenter(handle));
@@ -247,8 +250,8 @@ void main() {
       await tester.pump();
       await gesture.up();
       await settle(tester);
-      expect([for (final e in player.queue) e.id], [2, 3, 1]);
-      expect(player.current?.id, 1);
+      expect(episodeIds(player.queue), [2, 3, 1]);
+      expect(player.currentEpisode?.id, 1);
     });
 
     testWidgets('says when nothing is queued', (tester) async {
@@ -264,7 +267,7 @@ void main() {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await player.playAll([ep(1), ep(2)]);
+      await player.playEpisodes([ep(1), ep(2)]);
       await tester.pumpWidget(
         host(const PlayerDock(wide: true, child: SizedBox.expand())),
       );
@@ -324,7 +327,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Add to queue'));
       await settle(tester);
-      expect([for (final e in player.queue) e.id], [1, 2]);
+      expect(episodeIds(player.queue), [1, 2]);
       expect(find.text('Added to the queue'), findsOneWidget);
       // The toast's own timer.
       await tester.pump(const Duration(seconds: 5));

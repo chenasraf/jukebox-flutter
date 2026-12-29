@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart' as ja;
 
-import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/utils/platform_info.dart';
+
+import 'package:jukebox/player/playable.dart';
 
 /// Where the platform player is with what it was given.
 enum EngineStatus { idle, loading, buffering, ready, completed }
@@ -16,36 +18,75 @@ class EngineState {
   static const idle = EngineState(playing: false, status: EngineStatus.idle);
 }
 
+/// One file for the engine to play, with the stretch of it that plays.
+class EngineSource {
+  final Uri uri;
+
+  /// Sent with every request, including the range requests a seek makes.
+  final Map<String, String> headers;
+
+  /// The stretch of the file that plays, for an engine that
+  /// [AudioEngine.clips].
+  final Duration start;
+  final Duration? end;
+
+  const EngineSource(
+    this.uri, {
+    this.headers = const {},
+    this.start = Duration.zero,
+    this.end,
+  });
+
+  bool get clipped => start > Duration.zero || end != null;
+}
+
 /// The platform player, reduced to what the app asks of it, so the rest of
 /// the player can be driven by a fake in tests.
+///
+/// It plays a list of files one after another as one, and speaks of where it
+/// is as the file it is in ([index]) and the position within that file.
 abstract class AudioEngine {
   Stream<EngineState> get stateStream;
+
+  /// Within the file at [index].
   Stream<Duration> get positionStream;
+
+  /// The length of the file at [index].
   Stream<Duration?> get durationStream;
   Stream<Duration> get bufferedStream;
 
   /// Failures to open or keep reading the stream.
   Stream<Object> get errorStream;
 
+  /// Whether it plays only each source's start-to-end stretch itself, its
+  /// positions and lengths then counted within that stretch. An engine that
+  /// doesn't plays whole files, and the player keeps to the stretch.
+  bool get clips;
+
+  /// The file it is in.
+  int get index;
   Duration get position;
   Duration? get duration;
   Duration get buffered;
 
-  /// Opens [uri], sending [headers] with every request including the range
-  /// requests a seek makes, and answers once it is ready to play from [start].
-  /// [episode] is what the stream holds, for an engine that plays it
-  /// somewhere [uri] can't be read from and has to fetch its own.
+  /// Opens [sources] and answers once ready to play from [start] within the
+  /// one at [index]; it reports completed once the last has played to its
+  /// end. [item] is what the sources hold, for an engine that plays it
+  /// somewhere the sources can't be read from and has to fetch its own.
   Future<void> load(
-    Uri uri, {
-    Map<String, String> headers = const {},
+    List<EngineSource> sources, {
+    int index = 0,
     Duration start = Duration.zero,
-    PodcastEpisode? episode,
+    Playable? item,
   });
 
   /// Starts playing. Returns once playback has started, not when it ends.
   Future<void> play();
   Future<void> pause();
-  Future<void> seek(Duration position);
+
+  /// Moves to [position] within the file at [index], or within the file it
+  /// is in when null.
+  Future<void> seek(Duration position, {int? index});
 
   /// Playback rate, the pitch kept as recorded.
   Future<void> setSpeed(double speed);
@@ -58,9 +99,14 @@ abstract class AudioEngine {
 
 /// [AudioEngine] over `just_audio`: ExoPlayer on Android, AVPlayer on iOS and
 /// macOS, and libmpv on Windows and Linux through `just_audio_media_kit`.
+/// Several files play as one gapless playlist.
 class JustAudioEngine implements AudioEngine {
-  JustAudioEngine()
-    : _player = ja.AudioPlayer(
+  JustAudioEngine({bool? clips})
+    // just_audio_media_kit opens a clipped source without its headers, so a
+    // signed-in stream would be refused there; the player keeps to the
+    // stretch instead.
+    : clips = clips ?? !(PlatformInfo.isWindows || PlatformInfo.isLinux),
+      _player = ja.AudioPlayer(
         // Headers go to the platform player itself rather than through a
         // loopback proxy in Dart: the platform then makes its own range
         // requests, which is what lets a seek far into a long episode land
@@ -70,6 +116,9 @@ class JustAudioEngine implements AudioEngine {
       );
 
   final ja.AudioPlayer _player;
+
+  @override
+  final bool clips;
 
   @override
   Stream<EngineState> get stateStream => _player.playerStateStream.map(
@@ -100,6 +149,9 @@ class JustAudioEngine implements AudioEngine {
   Stream<Object> get errorStream => _player.errorStream;
 
   @override
+  int get index => _player.currentIndex ?? 0;
+
+  @override
   Duration get position => _player.position;
 
   @override
@@ -108,15 +160,33 @@ class JustAudioEngine implements AudioEngine {
   @override
   Duration get buffered => _player.bufferedPosition;
 
+  ja.AudioSource _source(EngineSource source) {
+    final file = ja.AudioSource.uri(source.uri, headers: source.headers);
+    if (!clips || !source.clipped) return file;
+    return ja.ClippingAudioSource(
+      child: file,
+      start: source.start,
+      end: source.end,
+    );
+  }
+
   @override
   Future<void> load(
-    Uri uri, {
-    Map<String, String> headers = const {},
+    List<EngineSource> sources, {
+    int index = 0,
     Duration start = Duration.zero,
-    PodcastEpisode? episode,
+    Playable? item,
   }) async {
-    await _player.setAudioSource(
-      ja.AudioSource.uri(uri, headers: headers),
+    if (sources.length == 1) {
+      await _player.setAudioSource(
+        _source(sources.single),
+        initialPosition: start,
+      );
+      return;
+    }
+    await _player.setAudioSources(
+      [for (final s in sources) _source(s)],
+      initialIndex: index,
       initialPosition: start,
     );
   }
@@ -132,7 +202,8 @@ class JustAudioEngine implements AudioEngine {
   Future<void> pause() => _player.pause();
 
   @override
-  Future<void> seek(Duration position) => _player.seek(position);
+  Future<void> seek(Duration position, {int? index}) =>
+      _player.seek(position, index: index);
 
   @override
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);

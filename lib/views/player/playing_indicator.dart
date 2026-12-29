@@ -102,24 +102,37 @@ class _PlayingBarsState extends State<PlayingBars>
   }
 }
 
-/// Over a cover: the episode playing is dimmed with bars over it.
+/// Over a cover: the item playing is dimmed with bars over it.
 class PlayStateOverlay extends StatelessWidget {
-  final int episodeId;
+  final int? episodeId;
+  final String? itemKey;
   final double radius;
   final double iconSize;
   final Widget child;
 
   const PlayStateOverlay({
     super.key,
-    required this.episodeId,
+    required int this.episodeId,
     required this.child,
     this.radius = 12,
     this.iconSize = 24,
-  });
+  }) : itemKey = null;
+
+  /// For any item, by its `Playable.key`.
+  const PlayStateOverlay.item({
+    super.key,
+    required String this.itemKey,
+    required this.child,
+    this.radius = 12,
+    this.iconSize = 24,
+  }) : episodeId = null;
 
   @override
   Widget build(BuildContext context) {
-    final state = episodePlayState(context, episodeId);
+    final key = itemKey;
+    final state = key != null
+        ? playState(context, key)
+        : episodePlayState(context, episodeId!);
     if (state == null) return child;
     return Stack(
       children: [

@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-enum SleepMode { off, timed, endOfEpisode }
+enum SleepMode { off, timed, endOfEpisode, endOfChapter }
 
 typedef TimerFactory = Timer Function(Duration duration, void Function() fire);
 
-/// Stops playback after a while, or once the episode playing ends.
+/// Stops playback after a while, once the item playing ends, or once the
+/// chapter playing ends.
 class SleepTimer extends ChangeNotifier {
   SleepTimer({
     required this.onFire,
@@ -15,8 +16,9 @@ class SleepTimer extends ChangeNotifier {
   }) : _now = now ?? DateTime.now,
        _createTimer = createTimer ?? Timer.new;
 
-  /// Run when a timed sleep runs out. An end-of-episode sleep is asked about
-  /// through [takeEpisodeEnd] instead, since the player decides what ending is.
+  /// Run when a timed sleep runs out. An end-of-item or end-of-chapter sleep
+  /// is asked about through [takeEpisodeEnd] and [takeChapterEnd] instead,
+  /// since the player decides what ending is.
   final VoidCallback onFire;
   final DateTime Function() _now;
   final TimerFactory _createTimer;
@@ -47,11 +49,15 @@ class SleepTimer extends ChangeNotifier {
     notifyListeners();
   }
 
-  void untilEndOfEpisode() {
+  void untilEndOfEpisode() => _untilEnd(SleepMode.endOfEpisode);
+
+  void untilEndOfChapter() => _untilEnd(SleepMode.endOfChapter);
+
+  void _untilEnd(SleepMode mode) {
     _timer?.cancel();
     _timer = null;
     _endsAt = null;
-    _mode = SleepMode.endOfEpisode;
+    _mode = mode;
     notifyListeners();
   }
 
@@ -61,10 +67,21 @@ class SleepTimer extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Told an episode just ended. Answers true when playback should stop there,
-  /// and turns the timer off, since it has done its job.
+  /// Told the item playing just ended. Answers true when playback should
+  /// stop there, and turns the timer off, since it has done its job. The end
+  /// of an item ends its last chapter too.
   bool takeEpisodeEnd() {
-    if (_mode != SleepMode.endOfEpisode) return false;
+    if (_mode != SleepMode.endOfEpisode && _mode != SleepMode.endOfChapter) {
+      return false;
+    }
+    cancel();
+    return true;
+  }
+
+  /// Told a chapter just ended with more of the item to come. Answers true
+  /// when playback should stop there, turning the timer off.
+  bool takeChapterEnd() {
+    if (_mode != SleepMode.endOfChapter) return false;
     cancel();
     return true;
   }

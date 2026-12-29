@@ -5,7 +5,10 @@ import 'package:jukebox/player/audio_engine.dart';
 import 'package:jukebox/player/listening_report.dart';
 import 'package:jukebox/player/listening_reporter.dart';
 import 'package:jukebox/player/listening_sync.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 
 import '../helpers/fake_audio_engine.dart';
 import '../helpers/fake_listening.dart';
@@ -27,6 +30,7 @@ void main() {
   late List<Map<String, dynamic>> posted;
   late List<ManualTimer> timers;
   late ListeningReporter reporter;
+  late PlaybackReporting reporting;
   late ListeningLog log;
   late DateTime clock;
   late List<ListeningReport> recorded;
@@ -37,7 +41,9 @@ void main() {
     player = PlayerController(
       engine: engine,
       cache: MemoryCacheStore(),
-      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      kinds: podcastKinds(
+        (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      ),
       now: () => clock,
     );
     queue = FakeListeningQueue();
@@ -59,9 +65,12 @@ void main() {
       },
       onRecorded: (_, r) => recorded.add(r),
     );
+    (player.kinds[PlayableKind.podcast]! as PodcastKind).reporter = reporter;
+    reporting = PlaybackReporting(events: player.events, kinds: player.kinds);
   });
 
   tearDown(() {
+    reporting.dispose();
     reporter.dispose();
     player.dispose();
   });
@@ -129,7 +138,7 @@ void main() {
   });
 
   test('switching episodes pauses the one left at its place', () async {
-    await player.playAll([ep(1), ep(2)]);
+    await player.playEpisodes([ep(1), ep(2)]);
     advance(const Duration(seconds: 42));
     await player.next();
     await pumpEventQueue();
@@ -171,7 +180,7 @@ void main() {
     await player.playEpisode(ep(1));
     await pumpEventQueue();
     advance(const Duration(seconds: 12));
-    reporter.onAppExit();
+    reporting.onAppExit();
     await pumpEventQueue();
     expect(actions(), ['play']);
     expect(queue.queued.single.action, ListeningAction.pause);

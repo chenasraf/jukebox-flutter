@@ -7,7 +7,9 @@ import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/player/listening_report.dart';
 import 'package:jukebox/player/listening_sync.dart';
+import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 
 typedef PeriodicTimerFactory =
     Timer Function(Duration period, void Function(Timer timer) tick);
@@ -27,12 +29,12 @@ String listeningDeviceId(CacheStore cache, {Random? random}) {
   return id;
 }
 
-/// Tells the server where the listener is, the way the web player does: a
-/// `play` or `resume` when an episode starts, a `pause` when it stops or
-/// another takes its place, a `complete` when it plays to its end, and a
-/// `progress` every [interval] while it plays, which the server passes on
-/// to gpodder for phone apps.
-class ListeningReporter {
+/// Tells the server where the listener is in podcast episodes, the way the
+/// web player does: a `play` or `resume` when an episode starts, a `pause`
+/// when it stops or another takes its place, a `complete` when it plays to
+/// its end, and a `progress` every [interval] while it plays, which the
+/// server passes on to gpodder for phone apps.
+class ListeningReporter implements PlaybackReporter {
   ListeningReporter({
     required PlayerController player,
     required ListeningSender sender,
@@ -49,9 +51,7 @@ class ListeningReporter {
        _log = log,
        _guidOf = guidOf ?? ((e) => e.guid),
        _now = now ?? DateTime.now,
-       _every = every ?? Timer.periodic {
-    _subscription = player.events.listen(_onEvent);
-  }
+       _every = every ?? Timer.periodic;
 
   final PlayerController _player;
   final ListeningSender _sender;
@@ -74,18 +74,20 @@ class ListeningReporter {
   /// the server can be read again.
   final void Function(ListeningReport report)? onDelivered;
 
-  late final StreamSubscription<PlayerEvent> _subscription;
   Timer? _ticker;
 
   /// The episode playing since its last `play` or `resume`, until it stops.
   PodcastEpisode? _active;
 
-  void _onEvent(PlayerEvent event) {
+  @override
+  void onEvent(PlayerEvent event) {
+    final episode = episodeOf(event.item);
+    if (episode == null) return;
     switch (event.kind) {
       case PlayerEventKind.started:
-        _active = event.episode;
+        _active = episode;
         _report(
-          event.episode,
+          episode,
           event.position > Duration.zero
               ? ListeningAction.resume
               : ListeningAction.play,
@@ -94,12 +96,12 @@ class ListeningReporter {
         _ticker?.cancel();
         _ticker = _every(interval, (_) => _tick());
       case PlayerEventKind.paused:
-        if (_active?.id != event.episode.id) return;
+        if (_active?.id != episode.id) return;
         _stop();
-        _report(event.episode, ListeningAction.pause, event.position);
+        _report(episode, ListeningAction.pause, event.position);
       case PlayerEventKind.completed:
         _stop();
-        _report(event.episode, ListeningAction.complete, event.position);
+        _report(episode, ListeningAction.complete, event.position);
       case PlayerEventKind.seeked:
         break;
     }
@@ -115,7 +117,7 @@ class ListeningReporter {
     final episode = _active;
     if (episode == null) return;
     if (!_player.isPlaying || _player.isLoading) return;
-    if (_player.current?.id != episode.id) return;
+    if (!_player.isCurrentEpisode(episode.id)) return;
     final at = _player.position.value;
     if (at <= Duration.zero) return;
     _report(episode, ListeningAction.progress, at);
@@ -124,6 +126,7 @@ class ListeningReporter {
   /// The process is ending: an episode still playing is noted as paused
   /// where it is, queued rather than sent since nothing can wait on a
   /// request now.
+  @override
   void onAppExit() {
     final episode = _active;
     if (episode == null) return;
@@ -143,7 +146,7 @@ class ListeningReporter {
     bool defer = false,
   }) {
     final guid = _guidOf(episode);
-    final total = _player.current?.id == episode.id
+    final total = _player.isCurrentEpisode(episode.id)
         ? _player.duration
         : (episode.duration != null
               ? Duration(seconds: episode.duration!)
@@ -179,8 +182,5 @@ class ListeningReporter {
     );
   }
 
-  void dispose() {
-    _stop();
-    unawaited(_subscription.cancel());
-  }
+  void dispose() => _stop();
 }

@@ -21,6 +21,12 @@ void main() {
         'audiobook_skip_back': '60',
       });
       expect(skips, const SkipIntervals(back: 10, forward: 45));
+      expect(
+        SkipIntervals.fromSettings({
+          'audiobook_skip_back': '60',
+        }, kind: 'audiobook'),
+        const SkipIntervals(back: 60, forward: 30),
+      );
     });
 
     test('defaults to 15 back and 30 forward when absent', () {
@@ -66,17 +72,18 @@ void main() {
     test('reads GET /settings and remembers the answer', () async {
       final cache = CacheStore('playback_settings_test.json');
       final service = PlaybackSettingsService(cache: cache);
-      expect(service.cachedSkipIntervals(), SkipIntervals.defaults);
+      expect(service.cachedSkips().podcast, SkipIntervals.defaults);
 
       final requests = <http.Request>[];
       final skips = await http.runWithClient(
-        service.fetchSkipIntervals,
+        service.fetchSkips,
         () => MockClient((req) async {
           requests.add(req);
           return http.Response(
             jsonEncode({
               'podcast_skip_back': '5',
               'podcast_skip_forward': '60',
+              'audiobook_skip_back': '30',
             }),
             200,
           );
@@ -85,8 +92,9 @@ void main() {
 
       expect(requests.single.url.path, '/ocs/v2.php/apps/jukebox/api/settings');
       expect(requests.single.headers['Authorization'], startsWith('Basic '));
-      expect(skips, const SkipIntervals(back: 5, forward: 60));
-      expect(service.cachedSkipIntervals(), skips);
+      expect(skips.podcast, const SkipIntervals(back: 5, forward: 60));
+      expect(skips.audiobook, const SkipIntervals(back: 30, forward: 30));
+      expect(service.cachedSkips(), skips);
     });
   });
 }

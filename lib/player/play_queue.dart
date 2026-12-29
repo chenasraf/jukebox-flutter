@@ -1,83 +1,84 @@
-import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox/player/playable.dart';
 
 /// What plays, in order, and which of it is playing.
 ///
-/// An episode is queued at most once: queueing one that is already waiting
+/// An item is queued at most once: queueing one that is already waiting
 /// moves it rather than listing it twice, so removing or reordering never has
 /// to ask which copy was meant.
 class PlayQueue {
-  PlayQueue([List<PodcastEpisode> items = const [], int index = 0]) {
+  PlayQueue([List<Playable> items = const [], int index = 0]) {
     replace(items, index: index);
   }
 
-  final List<PodcastEpisode> _items = [];
+  final List<Playable> _items = [];
   int _index = -1;
 
-  List<PodcastEpisode> get items => List.unmodifiable(_items);
+  List<Playable> get items => List.unmodifiable(_items);
   int get length => _items.length;
   bool get isEmpty => _items.isEmpty;
 
   /// Position of [current] in [items], or -1 when the queue is empty.
   int get currentIndex => _index;
-  PodcastEpisode? get current => _index < 0 ? null : _items[_index];
+  Playable? get current => _index < 0 ? null : _items[_index];
 
-  /// The episodes after the current one.
-  List<PodcastEpisode> get upNext =>
+  /// The items after the current one.
+  List<Playable> get upNext =>
       _index < 0 ? const [] : List.unmodifiable(_items.sublist(_index + 1));
 
   bool get hasNext => _index >= 0 && _index < _items.length - 1;
   bool get hasPrevious => _index > 0;
 
-  int _indexOf(PodcastEpisode episode) =>
-      _items.indexWhere((e) => e.id == episode.id);
+  int _indexOf(Playable item) => _items.indexWhere((e) => e.key == item.key);
 
-  /// Replaces everything with [episode] alone.
-  void playNow(PodcastEpisode episode) => replace([episode]);
+  /// Replaces everything with [item] alone.
+  void playNow(Playable item) => replace([item]);
 
-  /// Replaces everything with [episodes], the one at [index] current. A
-  /// repeated episode keeps its first place.
-  void replace(List<PodcastEpisode> episodes, {int index = 0}) {
-    final keep = index.clamp(0, episodes.isEmpty ? 0 : episodes.length - 1);
-    final currentId = episodes.isEmpty ? null : episodes[keep].id;
-    final seen = <int>{};
+  /// Replaces everything with [items], the one at [index] current. A
+  /// repeated item keeps its first place.
+  void replace(List<Playable> items, {int index = 0}) {
+    final keep = index.clamp(0, items.isEmpty ? 0 : items.length - 1);
+    final currentKey = items.isEmpty ? null : items[keep].key;
+    final seen = <String>{};
     _items
       ..clear()
-      ..addAll(episodes.where((e) => seen.add(e.id)));
-    _index = _items.isEmpty ? -1 : _items.indexWhere((e) => e.id == currentId);
+      ..addAll(items.where((e) => seen.add(e.key)));
+    _index = _items.isEmpty
+        ? -1
+        : _items.indexWhere((e) => e.key == currentKey);
   }
 
-  /// Puts [episode] right after the current one. Answers false when it is the
+  /// Puts [item] right after the current one. Answers false when it is the
   /// current one, which has nowhere to move.
-  bool playNext(PodcastEpisode episode) {
-    if (current?.id == episode.id) return false;
-    _take(episode);
+  bool playNext(Playable item) {
+    if (current?.key == item.key) return false;
+    _take(item);
     if (_index < 0) {
-      _items.add(episode);
+      _items.add(item);
       _index = 0;
     } else {
-      _items.insert(_index + 1, episode);
+      _items.insert(_index + 1, item);
     }
     return true;
   }
 
-  /// Puts [episode] at the end. Answers false when it is already queued.
-  bool add(PodcastEpisode episode) {
-    if (_indexOf(episode) >= 0) return false;
-    _items.add(episode);
+  /// Puts [item] at the end. Answers false when it is already queued.
+  bool add(Playable item) {
+    if (_indexOf(item) >= 0) return false;
+    _items.add(item);
     if (_index < 0) _index = 0;
     return true;
   }
 
-  /// Takes [episode] out wherever it is waiting, keeping the current one.
-  void _take(PodcastEpisode episode) {
-    final at = _indexOf(episode);
+  /// Takes [item] out wherever it is waiting, keeping the current one.
+  void _take(Playable item) {
+    final at = _indexOf(item);
     if (at < 0 || at == _index) return;
     _items.removeAt(at);
     if (at < _index) _index--;
   }
 
-  /// Removes the episode at [index]. Answers true when that was the current
-  /// one, whose place the next episode takes (or the previous, at the end).
+  /// Removes the item at [index]. Answers true when that was the current
+  /// one, whose place the next item takes (or the previous, at the end).
   bool removeAt(int index) {
     if (index < 0 || index >= _items.length) return false;
     _items.removeAt(index);
@@ -96,7 +97,7 @@ class PlayQueue {
     return false;
   }
 
-  /// Moves the episode at [from] so it ends up at [to], the current one
+  /// Moves the item at [from] so it ends up at [to], the current one
   /// staying current wherever it lands.
   void move(int from, int to) {
     if (from < 0 || from >= _items.length) return;
@@ -108,32 +109,32 @@ class PlayQueue {
     if (playing != null) _index = _indexOf(playing);
   }
 
-  /// Steps to the next episode and answers it, or null at the end.
-  PodcastEpisode? advance() {
+  /// Steps to the next item and answers it, or null at the end.
+  Playable? advance() {
     if (!hasNext) return null;
     _index++;
     return current;
   }
 
-  /// Steps to the previous episode and answers it, or null at the start.
-  PodcastEpisode? back() {
+  /// Steps to the previous item and answers it, or null at the start.
+  Playable? back() {
     if (!hasPrevious) return null;
     _index--;
     return current;
   }
 
-  /// Makes the episode at [index] the current one.
-  PodcastEpisode? jumpTo(int index) {
+  /// Makes the item at [index] the current one.
+  Playable? jumpTo(int index) {
     if (index < 0 || index >= _items.length) return null;
     _index = index;
     return current;
   }
 
-  /// Puts a fresher copy of an episode in place of the one queued, keeping
-  /// its position in the queue.
-  void refresh(PodcastEpisode episode) {
-    final at = _indexOf(episode);
-    if (at >= 0) _items[at] = episode;
+  /// Puts a fresher copy of an item in place of the one queued, keeping its
+  /// position in the queue.
+  void refresh(Playable item) {
+    final at = _indexOf(item);
+    if (at >= 0) _items[at] = item;
   }
 
   void clear() {
@@ -146,12 +147,25 @@ class PlayQueue {
     'index': _index,
   };
 
-  factory PlayQueue.fromJson(Map<String, dynamic> json) {
-    final items = [
-      for (final e in (json['items'] as List?) ?? const [])
-        if (e is Map<String, dynamic>) PodcastEpisode.fromJson(e),
-    ];
+  /// Reads a saved queue back, each item through [decode]; one it can't read
+  /// is left out.
+  factory PlayQueue.fromJson(
+    Map<String, dynamic> json, {
+    required Playable? Function(Object? json) decode,
+  }) {
+    final saved = (json['items'] as List?) ?? const [];
     final index = json['index'];
-    return PlayQueue(items, index is int ? index : 0);
+    final wanted = index is int ? index : 0;
+    var current = wanted;
+    final items = <Playable>[];
+    for (var i = 0; i < saved.length; i++) {
+      final item = decode(saved[i]);
+      if (item == null) {
+        if (i < wanted) current--;
+        continue;
+      }
+      items.add(item);
+    }
+    return PlayQueue(items, current < 0 ? 0 : current);
   }
 }

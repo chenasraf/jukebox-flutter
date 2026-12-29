@@ -8,7 +8,10 @@ import 'package:jukebox/downloads/stream_links.dart';
 import 'package:jukebox/player/listening_report.dart';
 import 'package:jukebox/player/listening_reporter.dart';
 import 'package:jukebox/player/listening_sync.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
 import '../helpers/fake_audio_engine.dart';
@@ -40,9 +43,10 @@ void main() {
   var linkCount = 0;
   final clock = DateTime.utc(2026, 12, 29, 12);
 
-  Future<SignedLink> sign(PodcastEpisode e) async {
+  Future<SignedLink> sign(Playable item, int file) async {
     final failure = signFailure;
     if (failure != null) throw failure;
+    final e = episodeOf(item)!;
     signed.add(e);
     linkCount++;
     return SignedLink(
@@ -62,8 +66,12 @@ void main() {
     player = PlayerController(
       engine: local,
       cache: MemoryCacheStore(),
-      locate: (e) =>
-          (uri: Uri.parse('file:///downloads/${e.id}.mp3'), headers: const {}),
+      kinds: podcastKinds(
+        (e) => (
+          uri: Uri.parse('file:///downloads/${e.id}.mp3'),
+          headers: const {},
+        ),
+      ),
       now: () => clock,
     );
     session =
@@ -73,7 +81,7 @@ void main() {
           createEngine: () => CastEngine(
             client: client,
             sign: sign,
-            imageFor: (e) => Uri.parse(e.image!),
+            imageFor: (e) => Uri.parse(e.cover!),
             now: () => clock,
           ),
           onFailure: failures.add,
@@ -166,7 +174,7 @@ void main() {
   });
 
   test('every load signs its own link', () async {
-    await player.playAll([ep(1), ep(2)]);
+    await player.playEpisodes([ep(1), ep(2)]);
     await castTo(tv);
     await player.next();
     await player.previous();
@@ -205,7 +213,7 @@ void main() {
   test(
     'the receiver finishing an episode loads the next in the queue',
     () async {
-      await player.playAll([ep(1, duration: 60), ep(2)]);
+      await player.playEpisodes([ep(1, duration: 60), ep(2)]);
       await castTo(tv);
       for (var s = 1; s <= 59; s++) {
         client.position(Duration(seconds: s));
@@ -214,7 +222,7 @@ void main() {
       await pumpEventQueue();
       await session.settled;
 
-      expect(player.current?.id, 2);
+      expect(player.currentEpisode?.id, 2);
       expect(client.loads.last.media.title, 'Episode 2');
       expect(client.loads.last.start, Duration.zero);
       expect(signed.map((e) => e.id), [1, 2]);
@@ -275,6 +283,12 @@ void main() {
       },
     );
     addTearDown(reporter.dispose);
+    (player.kinds[PlayableKind.podcast]! as PodcastKind).reporter = reporter;
+    final reporting = PlaybackReporting(
+      events: player.events,
+      kinds: player.kinds,
+    );
+    addTearDown(reporting.dispose);
 
     await playLocally(ep(1), const Duration(seconds: 40));
     await castTo(tv);
@@ -358,7 +372,7 @@ void main() {
       isYouTube: (_) => true,
     );
     addTearDown(blocking.dispose);
-    player.addToQueue(ep(1));
+    player.queueEpisode(ep(1));
     expect(blocking.block, CastBlock.youTube);
   });
 }

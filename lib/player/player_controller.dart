@@ -1,18 +1,21 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:jukebox_core/models/podcast.dart';
-import 'package:jukebox_core/services/api_client.dart';
 import 'package:jukebox_core/services/cache_store.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/player/audio_engine.dart';
 import 'package:jukebox/player/heard_ranges.dart';
 import 'package:jukebox/player/play_queue.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/playback_settings.dart';
+import 'package:jukebox/player/player_event.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
+
+export 'package:jukebox/player/player_event.dart';
 
 /// The speeds offered for spoken audio.
 const List<double> kPlaybackSpeeds = [
@@ -27,70 +30,34 @@ const List<double> kPlaybackSpeeds = [
   3.0,
 ];
 
-enum PlayerEventKind { started, paused, seeked, completed }
-
-/// Something the listener did or the player reached, with where in the
-/// episode it happened, for anything that reports listening elsewhere.
-class PlayerEvent {
-  final PlayerEventKind kind;
-  final PodcastEpisode episode;
-  final Duration position;
-
-  const PlayerEvent(this.kind, this.episode, this.position);
-
-  @override
-  String toString() => 'PlayerEvent(${kind.name}, ${episode.id}, $position)';
-}
-
-/// Where an episode streams from, with the headers that sign it in.
-typedef StreamLocator =
-    ({Uri uri, Map<String, String> headers}) Function(PodcastEpisode episode);
-
-/// Where [episode] starts when it is opened afresh, given the position the
-/// player kept for it.
-typedef StartAt =
-    Future<Duration> Function(PodcastEpisode episode, Duration saved);
-
-({Uri uri, Map<String, String> headers}) serverStream(PodcastEpisode episode) {
-  final api = ApiClient.instance;
-  return (
-    uri: api.buildUri('/podcasts/episodes/${episode.id}/stream'),
-    headers: api.authHeaders,
-  );
-}
-
-/// Plays an episode from its download when this device has one, which needs
-/// no connection and no sign-in, and from [fallback] otherwise.
-StreamLocator preferDownloaded(
-  File? Function(int episodeId) localFile, {
-  StreamLocator fallback = serverStream,
-}) => (episode) {
-  final file = localFile(episode.id);
-  if (file != null) return (uri: file.uri, headers: const <String, String>{});
-  return fallback(episode);
-};
+/// How far into a chapter previous restarts it rather than going back one.
+const _restartAfter = Duration(seconds: 3);
 
 /// The one player in the app: what's queued, what's playing and how, over an
 /// [AudioEngine]. System controls, the mini player and Now Playing all drive
 /// and read this.
 ///
-/// Listeners hear about changes of state — the episode, play/pause, loading,
-/// the queue, speed, the sleep timer; [position] ticks on its own so a seek
-/// bar can follow it without the whole player rebuilding.
+/// An item plays as one, however many files it spans: [position] and
+/// [duration] cover the whole item, and an item with chapters also says
+/// which one is playing and where in it. What differs between kinds of item
+/// comes from [kinds].
+///
+/// Listeners hear about changes of state — the item, play/pause, loading,
+/// the queue, speed, the sleep timer, the chapter; [position] ticks on its
+/// own so a seek bar can follow it without the whole player rebuilding.
 class PlayerController extends ChangeNotifier {
   PlayerController({
     required AudioEngine engine,
     required this.cache,
+    PlayableKinds? kinds,
     PlaybackSettingsService? settings,
-    StreamLocator? locate,
     DateTime Function()? now,
     TimerFactory? createTimer,
     this.sleepFade = const Duration(seconds: 3),
-    this.startAt,
   }) : _engine = engine,
        localEngine = engine,
+       kinds = kinds ?? PlayableKinds([PodcastKind()]),
        _settings = settings ?? PlaybackSettingsService(cache: cache),
-       _locate = locate ?? serverStream,
        _now = now ?? DateTime.now {
     sleepTimer = SleepTimer(
       onFire: _fallAsleep,
@@ -118,13 +85,12 @@ class PlayerController extends ChangeNotifier {
   /// The engine this player was built with, which plays on this device.
   final AudioEngine localEngine;
   final CacheStore cache;
-  final PlaybackSettingsService _settings;
-  final StreamLocator _locate;
-  final DateTime Function() _now;
 
-  /// Asked where an episode opened afresh starts, given the position this
-  /// player kept for it (zero when none). Without it, it starts there.
-  StartAt? startAt;
+  /// What the player knows of each kind of item; a kind registers here to be
+  /// playable.
+  final PlayableKinds kinds;
+  final PlaybackSettingsService _settings;
+  final DateTime Function() _now;
 
   /// How long a timed sleep fades out before pausing, so it doesn't stop with
   /// a jolt.
@@ -135,26 +101,29 @@ class PlayerController extends ChangeNotifier {
   final List<StreamSubscription<Object?>> _engineSubscriptions = [];
   final _events = StreamController<PlayerEvent>.broadcast();
 
+  /// Into the whole item.
   final ValueNotifier<Duration> position = ValueNotifier(Duration.zero);
+
+  /// How far the engine has read into the file it is in.
   final ValueNotifier<Duration> buffered = ValueNotifier(Duration.zero);
 
-  /// Run once, before the first episode starts in this process, for
-  /// permission prompts that belong to playing rather than to launching.
+  /// Run once, before the first item starts in this process, for permission
+  /// prompts that belong to playing rather than to launching.
   Future<void> Function()? beforeFirstPlay;
   bool _playedOnce = false;
 
   EngineState _engineState = EngineState.idle;
-  Duration? _engineDuration;
   bool _failed = false;
   double _speed = 1;
-  SkipIntervals _skips = SkipIntervals.defaults;
+  SkipSettings _skips = SkipSettings.defaults;
 
-  /// The episode the engine has open, or null when nothing is loaded yet — a
+  /// The item the engine has open, or null when nothing is loaded yet — a
   /// restored queue waits for the first play before it opens the stream.
-  int? _loadedId;
-  PodcastEpisode? _loaded;
+  String? _loadedKey;
+  Playable? _loaded;
+  PlayableTimeline? _line;
 
-  /// Asking [startAt] where the episode being opened starts.
+  /// Asking where the item being opened starts.
   bool _resolving = false;
   final _heard = HeardRanges();
 
@@ -162,6 +131,7 @@ class PlayerController extends ChangeNotifier {
   int _loadGeneration = 0;
   bool _completionHandled = false;
   Duration _lastSaved = Duration.zero;
+  int? _lastChapter;
 
   Stream<PlayerEvent> get events => _events.stream;
 
@@ -169,44 +139,86 @@ class PlayerController extends ChangeNotifier {
   /// playback onto.
   AudioEngine get engine => _engine;
 
-  List<PodcastEpisode> get queue => _queue.items;
+  List<Playable> get queue => _queue.items;
   int get currentIndex => _queue.currentIndex;
-  PodcastEpisode? get current => _queue.current;
-  List<PodcastEpisode> get upNext => _queue.upNext;
+  Playable? get current => _queue.current;
+  List<Playable> get upNext => _queue.upNext;
   bool get hasNext => _queue.hasNext;
   bool get hasPrevious => _queue.hasPrevious;
 
   bool get isPlaying => _engineState.playing && !_failed;
   bool get isLoading =>
       !_failed &&
-      _loadedId != null &&
+      _loadedKey != null &&
       (_resolving ||
           _engineState.status == EngineStatus.loading ||
           _engineState.status == EngineStatus.buffering);
   bool get failed => _failed;
   EngineStatus get status => _engineState.status;
   double get speed => _speed;
-  SkipIntervals get skipIntervals => _skips;
+  SkipIntervals get skipIntervals => kinds.skips(current, _skips);
 
-  /// The episode's length: what the stream says once open, the feed's figure
-  /// until then.
-  Duration? get duration {
-    final known = _engineDuration;
-    if (known != null && known > Duration.zero) return known;
-    final seconds = current?.duration;
-    return seconds != null && seconds > 0 ? Duration(seconds: seconds) : null;
+  /// The current item laid out, kept while it stays current so the file
+  /// lengths the engine reports stay with it.
+  PlayableTimeline? get timeline {
+    final item = current;
+    if (item == null) return null;
+    final line = _line;
+    if (line != null && line.item.key == item.key) return line;
+    return _line = PlayableTimeline(item);
+  }
+
+  /// The whole item's length: what its files say once open, its listing's
+  /// figure until then.
+  Duration? get duration => timeline?.total;
+
+  List<PlayableChapter> get chapters => current?.chapters ?? const [];
+
+  /// The chapter playing, by its place in [chapters], or null for an item
+  /// without chapters.
+  int? get chapterIndex => timeline?.chapterAt(position.value);
+
+  PlayableChapter? get chapter {
+    final i = chapterIndex;
+    return i == null ? null : chapters[i];
+  }
+
+  /// Into the chapter playing.
+  Duration get chapterPosition {
+    final line = timeline;
+    final i = chapterIndex;
+    if (line == null || i == null) return position.value;
+    final at = position.value - line.chapterStart(i);
+    return at.isNegative ? Duration.zero : at;
+  }
+
+  Duration? get chapterDuration {
+    final line = timeline;
+    final i = chapterIndex;
+    if (line == null || i == null) return duration;
+    final end = line.chapterEnd(i);
+    return end == null ? null : end - line.chapterStart(i);
+  }
+
+  /// The file playing, by its place in the item's files.
+  int get currentFile => timeline?.locate(position.value).$1 ?? 0;
+
+  /// Whether next goes anywhere: a later chapter, or a later item.
+  bool get canGoNext {
+    final i = chapterIndex;
+    return hasNext || (i != null && i < chapters.length - 1);
   }
 
   String get _stateKey => 'state:${playerAccountKey() ?? ''}';
 
   /// Puts back the last queue, position and speed this account left, paused.
   void restore() {
-    _skips = _settings.cachedSkipIntervals();
+    _skips = _settings.cachedSkips();
     final saved = cache.getObject(_stateKey);
     if (saved == null) return;
     final queue = saved['queue'];
     if (queue is Map<String, dynamic>) {
-      final restored = PlayQueue.fromJson(queue);
+      final restored = PlayQueue.fromJson(queue, decode: kinds.decode);
       _queue.replace(restored.items, index: restored.currentIndex);
     }
     final ms = saved['position_ms'];
@@ -223,7 +235,7 @@ class PlayerController extends ChangeNotifier {
   /// when it can't be reached.
   Future<void> refreshSettings() async {
     try {
-      final skips = await _settings.fetchSkipIntervals();
+      final skips = await _settings.fetchSkips();
       if (skips == _skips) return;
       _skips = skips;
       notifyListeners();
@@ -243,33 +255,33 @@ class PlayerController extends ChangeNotifier {
 
   // -- Queue --
 
-  /// Replaces the queue with [episode] and plays it from the start.
-  Future<void> playEpisode(PodcastEpisode episode) async {
-    _queue.playNow(episode);
+  /// Replaces the queue with [item] and plays it from the start.
+  Future<void> playItem(Playable item) async {
+    _queue.playNow(item);
     await _open(autoplay: true, start: Duration.zero);
   }
 
-  /// Plays [episodes] in order from the one at [index].
-  Future<void> playAll(List<PodcastEpisode> episodes, {int index = 0}) async {
-    if (episodes.isEmpty) return;
-    _queue.replace(episodes, index: index);
+  /// Plays [items] in order from the one at [index].
+  Future<void> playAll(List<Playable> items, {int index = 0}) async {
+    if (items.isEmpty) return;
+    _queue.replace(items, index: index);
     await _open(autoplay: true, start: Duration.zero);
   }
 
-  /// Queues [episode] right after the one playing. With nothing queued it
-  /// becomes the current episode, ready to play.
-  void playNext(PodcastEpisode episode) {
+  /// Queues [item] right after the one playing. With nothing queued it
+  /// becomes the current item, ready to play.
+  void playNext(Playable item) {
     final wasEmpty = _queue.isEmpty;
-    if (!_queue.playNext(episode)) return;
+    if (!_queue.playNext(item)) return;
     if (wasEmpty) _resetPosition();
     _changed();
   }
 
-  /// Queues [episode] at the end. With nothing queued it becomes the current
-  /// episode, ready to play.
-  void addToQueue(PodcastEpisode episode) {
+  /// Queues [item] at the end. With nothing queued it becomes the current
+  /// item, ready to play.
+  void addToQueue(Playable item) {
     final wasEmpty = _queue.isEmpty;
-    if (!_queue.add(episode)) return;
+    if (!_queue.add(item)) return;
     if (wasEmpty) _resetPosition();
     _changed();
   }
@@ -300,7 +312,7 @@ class PlayerController extends ChangeNotifier {
     _queue.clear();
     _unload();
     _failed = false;
-    _engineDuration = null;
+    _line = null;
     _resetPosition();
     sleepTimer.cancel();
     await _engine.stop();
@@ -318,65 +330,103 @@ class PlayerController extends ChangeNotifier {
   }
 
   void _unload() {
-    _loadedId = null;
+    _loadedKey = null;
     _loaded = null;
     _resolving = false;
   }
 
-  /// The episode playing is being put away for another, or for nothing: it
+  PlayerEvent _event(PlayerEventKind kind, Playable item, Duration at) {
+    final known = _line;
+    final line = known != null && known.item.key == item.key
+        ? known
+        : PlayableTimeline(item);
+    final (file, within) = line.locate(at);
+    return PlayerEvent(
+      kind,
+      item,
+      at,
+      file: file,
+      filePosition: line.filePosition(file, within),
+    );
+  }
+
+  void _emit(PlayerEventKind kind, Playable item, Duration at) =>
+      _events.add(_event(kind, item, at));
+
+  /// The item playing is being put away for another, or for nothing: it
   /// stops where it is, which is what a listener elsewhere picks up from.
   void _leave() {
     final left = _loaded;
     if (left == null || _completionHandled || !isPlaying) return;
-    _events.add(PlayerEvent(PlayerEventKind.paused, left, position.value));
+    _emit(PlayerEventKind.paused, left, position.value);
   }
 
   // -- Transport --
 
   Future<void> play() async {
-    final episode = current;
-    if (episode == null) return;
-    if (_loadedId != episode.id || _failed) {
+    final item = current;
+    if (item == null) return;
+    if (_loadedKey != item.key || _failed) {
       await _open(autoplay: true, start: position.value);
       return;
     }
     if (isPlaying || _resolving) return;
     if (_engineState.status == EngineStatus.completed) {
-      await _engine.seek(Duration.zero);
+      await _seekEngine(Duration.zero);
     }
-    await _startEngine(episode);
+    if (_completionHandled) {
+      // Played through and held at its start: this play is a fresh listen.
+      _completionHandled = false;
+      _heard.reset();
+    }
+    await _startEngine(item);
   }
 
   Future<void> pause() async {
     await _engine.pause();
-    final episode = current;
-    if (episode != null) {
-      _events.add(PlayerEvent(PlayerEventKind.paused, episode, position.value));
-    }
+    final item = current;
+    if (item != null) _emit(PlayerEventKind.paused, item, position.value);
     _save();
   }
 
   Future<void> togglePlay() => isPlaying ? pause() : play();
 
+  /// Moves to [to] in the whole item.
   Future<void> seek(Duration to) async {
-    final episode = current;
-    if (episode == null) return;
+    final item = current;
+    if (item == null) return;
     final total = duration;
     var target = to < Duration.zero ? Duration.zero : to;
     if (total != null && target > total) target = total;
     position.value = target;
-    if (_loadedId == episode.id && !_failed) await _engine.seek(target);
-    _events.add(PlayerEvent(PlayerEventKind.seeked, episode, target));
+    _lastChapter = timeline?.chapterAt(target);
+    if (_loadedKey == item.key && !_failed) await _seekEngine(target);
+    _emit(PlayerEventKind.seeked, item, target);
     _save();
     notifyListeners();
   }
 
+  Future<void> _seekEngine(Duration whole) {
+    final line = timeline;
+    if (line == null) return _engine.seek(whole);
+    final (file, within) = line.locate(whole);
+    final at = line.enginePosition(file, within, clips: _engine.clips);
+    return _engine.seek(at, index: line.fileCount > 1 ? file : null);
+  }
+
+  /// Moves to the start of the chapter at [index].
+  Future<void> seekToChapter(int index) async {
+    final line = timeline;
+    if (line == null || index < 0 || index >= chapters.length) return;
+    await seek(line.chapterStart(index));
+  }
+
   Future<void> skipBack() =>
-      seek(position.value - Duration(seconds: _skips.back));
+      seek(position.value - Duration(seconds: skipIntervals.back));
 
   Future<void> skipForward() {
     final total = duration;
-    var target = position.value + Duration(seconds: _skips.forward);
+    var target = position.value + Duration(seconds: skipIntervals.forward);
     // Short of the very end, so a skip doesn't count as finishing it.
     if (total != null) {
       final limit = total - const Duration(milliseconds: 500);
@@ -385,15 +435,25 @@ class PlayerController extends ChangeNotifier {
     return seek(target);
   }
 
+  /// On to the next chapter of an item with chapters, else the next item.
   Future<void> next() async {
+    final i = chapterIndex;
+    if (i != null && i < chapters.length - 1) return seekToChapter(i + 1);
     if (_queue.advance() == null) return;
     await _switchTo(playing: isPlaying);
   }
 
-  /// Back to the start of the episode, or to the previous one when already
-  /// near its start.
+  /// Back to the start of the chapter (or of an item without chapters), or
+  /// to the one before when already near its start.
   Future<void> previous() async {
-    if (position.value > const Duration(seconds: 3) || !_queue.hasPrevious) {
+    final line = timeline;
+    final i = chapterIndex;
+    if (line != null && i != null) {
+      final start = line.chapterStart(i);
+      if (position.value - start > _restartAfter) return seek(start);
+      if (i > 0) return seekToChapter(i - 1);
+    }
+    if (position.value > _restartAfter || !_queue.hasPrevious) {
       await seek(Duration.zero);
       return;
     }
@@ -402,7 +462,7 @@ class PlayerController extends ChangeNotifier {
     await _switchTo(playing: wasPlaying);
   }
 
-  /// Moves to the queue's new current episode: playing it when [playing],
+  /// Moves to the queue's new current item: playing it when [playing],
   /// otherwise holding it at its start until the next play opens it.
   Future<void> _switchTo({required bool playing}) async {
     if (playing) return _open(autoplay: true, start: Duration.zero);
@@ -410,7 +470,7 @@ class PlayerController extends ChangeNotifier {
     _loadGeneration++;
     _unload();
     _failed = false;
-    _engineDuration = null;
+    _line = null;
     _resetPosition();
     _changed();
   }
@@ -423,6 +483,7 @@ class PlayerController extends ChangeNotifier {
 
   void setSleepTimer(Duration after) => sleepTimer.start(after);
   void sleepAtEndOfEpisode() => sleepTimer.untilEndOfEpisode();
+  void sleepAtEndOfChapter() => sleepTimer.untilEndOfChapter();
   void cancelSleepTimer() => sleepTimer.cancel();
 
   Future<void> _fallAsleep() async {
@@ -438,12 +499,12 @@ class PlayerController extends ChangeNotifier {
 
   // -- Routing --
 
-  /// Moves playback onto [engine], which plays somewhere else: the episode
+  /// Moves playback onto [engine], which plays somewhere else: the item
   /// carries on there from where it is, playing if it was. This device's
   /// engine stops.
   Future<void> routeTo(AudioEngine engine) async {
     if (identical(engine, _engine)) return;
-    final wasPlaying = isPlaying || (isLoading && _loadedId != null);
+    final wasPlaying = isPlaying || (isLoading && _loadedKey != null);
     final at = position.value;
     final previous = _engine;
     _leave();
@@ -465,7 +526,7 @@ class PlayerController extends ChangeNotifier {
     // Also when the other engine already stopped on its own: a listener that
     // heard that stop as a pause ignores a second one.
     if (left != null && !_completionHandled) {
-      _events.add(PlayerEvent(PlayerEventKind.paused, left, at));
+      _emit(PlayerEventKind.paused, left, at);
     }
     _loadGeneration++;
     _unload();
@@ -498,68 +559,82 @@ class PlayerController extends ChangeNotifier {
 
   // -- Engine --
 
-  /// Opens the current episode on the engine at [start], after asking
-  /// [startAt] when [resolveStart] — not for a hand-over, which keeps the
-  /// position the listener is at.
+  /// Opens the current item on the engine at [start], after asking its kind
+  /// where it starts when [resolveStart] — not for a hand-over, which keeps
+  /// the position the listener is at.
   Future<void> _open({
     required bool autoplay,
     required Duration start,
     bool resolveStart = true,
   }) async {
-    final episode = current;
-    if (episode == null) return;
+    final item = current;
+    if (item == null) return;
     _leave();
     final generation = ++_loadGeneration;
-    _loadedId = episode.id;
-    _loaded = episode;
+    _loadedKey = item.key;
+    _loaded = item;
+    _line = PlayableTimeline(item);
     _failed = false;
-    _engineDuration = null;
     _completionHandled = false;
     _heard.reset();
     position.value = start;
+    _lastChapter = timeline?.chapterAt(start);
     buffered.value = Duration.zero;
-    final resolve = resolveStart ? startAt : null;
+    final resolve = resolveStart ? kinds[item.kind]?.startAt : null;
     _resolving = resolve != null;
     _changed();
     try {
       if (resolve != null) {
-        final resolved = await resolve(episode, start);
+        final resolved = await resolve(item, start);
         if (generation != _loadGeneration) return;
         _resolving = false;
         start = resolved;
         position.value = start;
+        _lastChapter = timeline?.chapterAt(start);
       }
-      final source = _locate(episode);
+      final line = timeline!;
+      final sources = [
+        for (var i = 0; i < item.files.length; i++)
+          _sourceOf(item, i, kinds.locate(item, i)),
+      ];
+      final (file, within) = line.locate(start);
       // The start goes in with the stream rather than as a seek after it, so
       // nothing from the top plays before the jump.
       await _engine.load(
-        source.uri,
-        headers: source.headers,
-        start: start,
-        episode: episode,
+        sources,
+        index: file,
+        start: line.enginePosition(file, within, clips: _engine.clips),
+        item: item,
       );
       if (generation != _loadGeneration) return;
       await _engine.setSpeed(_speed);
-      if (autoplay) await _startEngine(episode);
+      if (autoplay) await _startEngine(item);
     } catch (e) {
       if (generation != _loadGeneration) return;
-      DiagnosticLog.instance.warning(
-        'player',
-        'Episode ${episode.id} not opened: $e',
-      );
+      DiagnosticLog.instance.warning('player', '${item.key} not opened: $e');
       _failed = true;
       _unload();
       notifyListeners();
     }
   }
 
-  Future<void> _startEngine(PodcastEpisode episode) async {
+  static EngineSource _sourceOf(Playable item, int i, StreamSource source) {
+    final file = item.files[i];
+    return EngineSource(
+      source.uri,
+      headers: source.headers,
+      start: file.start,
+      end: file.end,
+    );
+  }
+
+  Future<void> _startEngine(Playable item) async {
     if (!_playedOnce) {
       _playedOnce = true;
       await beforeFirstPlay?.call();
     }
     await _engine.play();
-    _events.add(PlayerEvent(PlayerEventKind.started, episode, position.value));
+    _emit(PlayerEventKind.started, item, position.value);
   }
 
   void _onEngineState(EngineState state) {
@@ -578,23 +653,75 @@ class PlayerController extends ChangeNotifier {
   }
 
   void _onPosition(Duration at) {
-    if (_loadedId == null || _loadedId != current?.id || _resolving) return;
-    position.value = at;
-    if (_engineState.playing) _heard.sample(at, _now(), speed: _speed);
-    if ((at - _lastSaved).abs() >= const Duration(seconds: 10)) _save();
+    final item = _loaded;
+    if (item == null || _loadedKey != current?.key || _resolving) return;
+    final line = timeline;
+    if (line == null) return;
+    final file = _engine.index.clamp(0, line.fileCount - 1);
+    final end = item.files[file].end;
+    if (!_engine.clips && end != null && at >= end) {
+      _stretchEnded(line, file);
+      return;
+    }
+    final within = line.stretchPosition(file, at, clips: _engine.clips);
+    final before = position.value;
+    final whole = line.wholePosition(file, within);
+    position.value = whole;
+    if (_engineState.playing) _heard.sample(whole, _now(), speed: _speed);
+    _onChapterTick(line, before, whole);
+    if ((whole - _lastSaved).abs() >= const Duration(seconds: 10)) _save();
+  }
+
+  /// A file's stretch played out on an engine that plays whole files: on to
+  /// the next file's stretch, or the item's end.
+  void _stretchEnded(PlayableTimeline line, int file) {
+    if (_completionHandled) return;
+    if (file < line.fileCount - 1) {
+      final next = file + 1;
+      unawaited(_engine.seek(line.item.files[next].start, index: next));
+      return;
+    }
+    final total = line.total;
+    if (total != null) position.value = total;
+    _heard.sample(position.value, _now(), speed: _speed);
+    unawaited(Future.microtask(_onCompleted));
+  }
+
+  void _onChapterTick(PlayableTimeline line, Duration before, Duration now) {
+    final chapter = line.chapterAt(now);
+    final last = _lastChapter;
+    _lastChapter = chapter;
+    if (chapter == last) return;
+    notifyListeners();
+    // Played into the next chapter, rather than a seek landing there.
+    final played =
+        last != null &&
+        chapter == last + 1 &&
+        now >= before &&
+        now - before < const Duration(seconds: 2);
+    if (played && isPlaying && sleepTimer.takeChapterEnd()) {
+      unawaited(_sleepAt(line.chapterStart(chapter!)));
+    }
+  }
+
+  Future<void> _sleepAt(Duration boundary) async {
+    await pause();
+    await seek(boundary);
   }
 
   void _onDuration(Duration? total) {
-    if (_loadedId == null) return;
-    _engineDuration = total;
-    notifyListeners();
+    if (_loadedKey == null) return;
+    final line = timeline;
+    if (line == null) return;
+    final file = _engine.index.clamp(0, line.fileCount - 1);
+    if (line.learn(file, total, clipped: _engine.clips)) notifyListeners();
   }
 
   void _onError(Object error) {
     DiagnosticLog.instance.warning('player', 'Playback error: $error');
-    final episode = _loaded;
-    if (episode != null && isPlaying && !_completionHandled) {
-      _events.add(PlayerEvent(PlayerEventKind.paused, episode, position.value));
+    final item = _loaded;
+    if (item != null && isPlaying && !_completionHandled) {
+      _emit(PlayerEventKind.paused, item, position.value);
     }
     _failed = true;
     _unload();
@@ -602,24 +729,19 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> _onCompleted() async {
-    final episode = current;
-    if (episode == null || _completionHandled) return;
+    final item = current;
+    if (item == null || _completionHandled) return;
     _completionHandled = true;
     final total = duration;
     if (total != null && _heard.endedEarly(total)) {
-      return _stopShort(episode, _heard.furthestBefore(total));
+      return _stopShort(item, _heard.furthestBefore(total));
     }
-    _events.add(
-      PlayerEvent(
-        PlayerEventKind.completed,
-        episode,
-        duration ?? position.value,
-      ),
-    );
+    _emit(PlayerEventKind.completed, item, duration ?? position.value);
     if (sleepTimer.takeEpisodeEnd() || !_queue.hasNext) {
       await _engine.pause();
-      await _engine.seek(Duration.zero);
+      await _seekEngine(Duration.zero);
       position.value = Duration.zero;
+      _lastChapter = timeline?.chapterAt(Duration.zero);
       _save();
       notifyListeners();
       return;
@@ -629,18 +751,18 @@ class PlayerController extends ChangeNotifier {
   }
 
   /// The stream said it ended without its end being heard — it dropped and
-  /// jumped there. That isn't finishing the episode, so it stops at [at],
-  /// as far as the listening reached, and opens afresh on the next play.
-  Future<void> _stopShort(PodcastEpisode episode, Duration at) async {
+  /// jumped there. That isn't finishing the item, so it stops at [at], as
+  /// far as the listening reached, and opens afresh on the next play.
+  Future<void> _stopShort(Playable item, Duration at) async {
     DiagnosticLog.instance.warning(
       'player',
-      'Episode ${episode.id} jumped to its end; stopping at $at instead',
+      '${item.key} jumped to its end; stopping at $at instead',
     );
     _loadGeneration++;
     _unload();
     await _engine.pause();
     position.value = at;
-    _events.add(PlayerEvent(PlayerEventKind.paused, episode, at));
+    _emit(PlayerEventKind.paused, item, at);
     _save();
     notifyListeners();
   }

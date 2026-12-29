@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/playable_kinds.dart';
+import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/auth_service.dart';
@@ -25,15 +28,13 @@ void main() {
   late FakeAudioEngine engine;
   late CacheStore cache;
   late PlayerController player;
+  late PodcastKind podcasts;
   var clock = DateTime.utc(2026, 12, 29, 12);
 
   PlayerController build() => PlayerController(
     engine: engine,
     cache: cache,
-    locate: (e) => (
-      uri: Uri.parse('https://cloud.example/stream/${e.id}'),
-      headers: const {'Authorization': 'Basic abc'},
-    ),
+    kinds: PlayableKinds([podcasts]),
     sleepFade: Duration.zero,
     now: () => clock,
   );
@@ -41,6 +42,12 @@ void main() {
   setUp(() {
     engine = FakeAudioEngine();
     cache = CacheStore('player_controller_test.json');
+    podcasts = PodcastKind(
+      stream: (e) => (
+        uri: Uri.parse('https://cloud.example/stream/${e.id}'),
+        headers: const {'Authorization': 'Basic abc'},
+      ),
+    );
     player = build();
   });
 
@@ -54,7 +61,7 @@ void main() {
     expect(load.start, Duration.zero);
     expect(engine.plays, 1);
     expect(player.isPlaying, isTrue);
-    expect(player.current?.id, 1);
+    expect(player.currentEpisode?.id, 1);
   });
 
   test('the stream is the server endpoint, signed in as the account', () async {
@@ -81,28 +88,28 @@ void main() {
 
   test('play replaces the queue; next and add queue without playing', () async {
     await player.playEpisode(ep(1));
-    player.addToQueue(ep(3));
-    player.playNext(ep(2));
-    expect([for (final e in player.queue) e.id], [1, 2, 3]);
+    player.queueEpisode(ep(3));
+    player.playEpisodeNext(ep(2));
+    expect(episodeIds(player.queue), [1, 2, 3]);
     expect(engine.loads, hasLength(1));
 
     await player.playEpisode(ep(9));
-    expect([for (final e in player.queue) e.id], [9]);
+    expect(episodeIds(player.queue), [9]);
   });
 
   test('adding to an empty queue readies the episode without playing it', () {
-    player.addToQueue(ep(5));
-    expect(player.current?.id, 5);
+    player.queueEpisode(ep(5));
+    expect(player.currentEpisode?.id, 5);
     expect(player.isPlaying, isFalse);
     expect(engine.loads, isEmpty);
   });
 
   test('an episode ending goes on to the next one', () async {
     await player.playEpisode(ep(1));
-    player.addToQueue(ep(2));
+    player.queueEpisode(ep(2));
     engine.finish();
     await pumpEventQueue();
-    expect(player.current?.id, 2);
+    expect(player.currentEpisode?.id, 2);
     expect(engine.loads.map((l) => l.uri.pathSegments.last), ['1', '2']);
     expect(player.isPlaying, isTrue);
   });
@@ -111,18 +118,18 @@ void main() {
     await player.playEpisode(ep(1));
     engine.finish();
     await pumpEventQueue();
-    expect(player.current?.id, 1);
+    expect(player.currentEpisode?.id, 1);
     expect(player.isPlaying, isFalse);
     expect(player.position.value, Duration.zero);
   });
 
   test('sleeping at the end of the episode stops there', () async {
     await player.playEpisode(ep(1));
-    player.addToQueue(ep(2));
+    player.queueEpisode(ep(2));
     player.sleepAtEndOfEpisode();
     engine.finish();
     await pumpEventQueue();
-    expect(player.current?.id, 1);
+    expect(player.currentEpisode?.id, 1);
     expect(player.isPlaying, isFalse);
     expect(player.sleepTimer.mode, SleepMode.off);
     expect(engine.loads, hasLength(1));
@@ -149,20 +156,20 @@ void main() {
   });
 
   test('previous restarts the episode once it is under way', () async {
-    await player.playAll([ep(1), ep(2)], index: 1);
+    await player.playEpisodes([ep(1), ep(2)], index: 1);
     engine.emitPosition(const Duration(seconds: 30));
     await player.previous();
-    expect(player.current?.id, 2);
+    expect(player.currentEpisode?.id, 2);
     expect(engine.seeks.last, Duration.zero);
     engine.emitPosition(const Duration(seconds: 1));
     await player.previous();
-    expect(player.current?.id, 1);
+    expect(player.currentEpisode?.id, 1);
   });
 
   test('removing the current episode while playing plays the next', () async {
-    await player.playAll([ep(1), ep(2)]);
+    await player.playEpisodes([ep(1), ep(2)]);
     await player.removeAt(0);
-    expect(player.current?.id, 2);
+    expect(player.currentEpisode?.id, 2);
     expect(engine.loads.last.uri.pathSegments.last, '2');
     expect(player.isPlaying, isTrue);
   });
@@ -188,7 +195,9 @@ void main() {
     player = PlayerController(
       engine: engine,
       cache: cache,
-      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      kinds: podcastKinds(
+        (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      ),
       sleepFade: Duration.zero,
       createTimer: (d, f) {
         fire = f;
@@ -234,7 +243,7 @@ void main() {
   });
 
   test('a cold start restores the queue and position, paused', () async {
-    await player.playAll([ep(1), ep(2)], index: 1);
+    await player.playEpisodes([ep(1), ep(2)], index: 1);
     await player.setSpeed(2);
     await player.seek(const Duration(minutes: 12));
     await player.pause();
@@ -243,12 +252,14 @@ void main() {
     final restored = PlayerController(
       engine: restoredEngine,
       cache: cache,
-      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      kinds: podcastKinds(
+        (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      ),
     )..restore();
     addTearDown(restored.dispose);
 
-    expect([for (final e in restored.queue) e.id], [1, 2]);
-    expect(restored.current?.id, 2);
+    expect(episodeIds(restored.queue), [1, 2]);
+    expect(restored.currentEpisode?.id, 2);
     expect(restored.position.value, const Duration(minutes: 12));
     expect(restored.speed, 2);
     expect(restored.isPlaying, isFalse);
@@ -257,6 +268,41 @@ void main() {
     await restored.play();
     expect(restoredEngine.loads.single.start, const Duration(minutes: 12));
     expect(restoredEngine.plays, 1);
+  });
+
+  test('a queue the episode-only player saved restores and plays', () async {
+    final key = 'state:${playerAccountKey() ?? ''}';
+    cache.set(key, <String, dynamic>{
+      'queue': <String, dynamic>{
+        'items': [ep(4).toJson(), ep(5).toJson()],
+        'index': 1,
+      },
+      'position_ms': const Duration(minutes: 7).inMilliseconds,
+      'speed': 1.25,
+    });
+    final restoredEngine = FakeAudioEngine();
+    final restored = PlayerController(
+      engine: restoredEngine,
+      cache: cache,
+      kinds: PlayableKinds([podcasts]),
+    )..restore();
+    addTearDown(restored.dispose);
+
+    expect(episodeIds(restored.queue), [4, 5]);
+    expect(restored.currentEpisode?.title, 'Episode 5');
+    expect(restored.currentEpisode?.podcastTitle, 'Show');
+    expect(restored.position.value, const Duration(minutes: 7));
+    expect(restored.speed, 1.25);
+    expect(restored.duration, const Duration(hours: 1));
+
+    await restored.play();
+    final load = restoredEngine.loads.single;
+    expect(load.uri.toString(), 'https://cloud.example/stream/5');
+    expect(load.start, const Duration(minutes: 7));
+
+    // Saved again in the format that names each item's kind.
+    final items = (cache.getObject(key)!['queue'] as Map)['items'] as List;
+    expect((items.first as Map)['kind'], 'podcast');
   });
 
   test('engine states map onto loading and playing', () async {
@@ -272,7 +318,7 @@ void main() {
     test('an episode opened afresh starts where startAt says, '
         'before it plays', () async {
       final asked = <(int, Duration)>[];
-      player.startAt = (episode, saved) async {
+      podcasts.startFrom = (episode, saved) async {
         asked.add((episode.id, saved));
         return const Duration(minutes: 12, seconds: 34);
       };
@@ -289,7 +335,7 @@ void main() {
 
     test('resuming the episode already open does not ask again', () async {
       var asked = 0;
-      player.startAt = (episode, saved) async {
+      podcasts.startFrom = (episode, saved) async {
         asked++;
         return const Duration(seconds: 30);
       };
@@ -301,10 +347,10 @@ void main() {
     });
 
     test('a restored queue hands its kept position to startAt', () async {
-      player.addToQueue(ep(1));
+      player.queueEpisode(ep(1));
       await player.seek(const Duration(minutes: 3));
       Duration? saved;
-      player.startAt = (episode, s) async {
+      podcasts.startFrom = (episode, s) async {
         saved = s;
         return s;
       };
@@ -314,14 +360,14 @@ void main() {
 
     test('a later tap overtakes one still asking', () async {
       final slow = Completer<Duration>();
-      player.startAt = (episode, saved) =>
+      podcasts.startFrom = (episode, saved) =>
           episode.id == 1 ? slow.future : Future.value(Duration.zero);
       final first = player.playEpisode(ep(1));
       await player.playEpisode(ep(2));
       slow.complete(const Duration(minutes: 5));
       await first;
       expect(engine.loads.map((l) => l.uri.pathSegments.last), ['2']);
-      expect(player.current?.id, 2);
+      expect(player.currentEpisode?.id, 2);
     });
   });
 
@@ -339,12 +385,12 @@ void main() {
     test('a stream that jumps to its end stops where it was heard', () async {
       final events = <PlayerEvent>[];
       player.events.listen(events.add);
-      await player.playAll([ep(1), ep(2)]);
+      await player.playEpisodes([ep(1), ep(2)]);
       playFor(const Duration(seconds: 20));
       engine.emitPosition(const Duration(minutes: 60));
       engine.finish();
       await pumpEventQueue();
-      expect(player.current?.id, 1);
+      expect(player.currentEpisode?.id, 1);
       expect(player.isPlaying, isFalse);
       expect(player.position.value, const Duration(seconds: 20));
       expect(events.map((e) => e.kind), [
@@ -361,7 +407,7 @@ void main() {
     test('playing out the end completes and moves on', () async {
       final events = <PlayerEvent>[];
       player.events.listen(events.add);
-      await player.playAll([ep(1), ep(2)]);
+      await player.playEpisodes([ep(1), ep(2)]);
       engine.emitPosition(const Duration(minutes: 59, seconds: 50));
       playFor(
         const Duration(seconds: 10),
@@ -370,7 +416,7 @@ void main() {
       engine.finish();
       await pumpEventQueue();
       expect(events.map((e) => e.kind), contains(PlayerEventKind.completed));
-      expect(player.current?.id, 2);
+      expect(player.currentEpisode?.id, 2);
     });
   });
 }

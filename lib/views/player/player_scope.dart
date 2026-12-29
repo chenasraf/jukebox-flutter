@@ -2,6 +2,7 @@ import 'package:jukebox_core/models/podcast.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 
 /// Hands the app's player to the widgets under it. Optional by design: a view
 /// built without one (a test, a host with no playback) simply offers no
@@ -34,7 +35,7 @@ class LiveEpisode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final player = PlayerScope.maybeOf(context);
-    if (player == null || player.current?.id != episode.id) {
+    if (player == null || !player.isCurrentEpisode(episode.id)) {
       return builder(context, episode);
     }
     return ValueListenableBuilder<Duration>(
@@ -52,13 +53,17 @@ class LiveEpisode extends StatelessWidget {
   }
 }
 
-/// How an episode stands with the player, for marking it in a list.
+/// How an item stands with the player, for marking it in a list.
 enum EpisodePlayState { playing, paused }
 
-EpisodePlayState? episodePlayState(BuildContext context, int episodeId) {
+/// How the item with [itemKey] (a [Playable.key]) stands with the player.
+EpisodePlayState? playState(BuildContext context, String itemKey) {
   final player = PlayerScope.maybeOf(context);
-  if (player == null || player.current?.id != episodeId) return null;
+  if (player == null || player.current?.key != itemKey) return null;
   return player.isPlaying || player.isLoading
       ? EpisodePlayState.playing
       : EpisodePlayState.paused;
 }
+
+EpisodePlayState? episodePlayState(BuildContext context, int episodeId) =>
+    playState(context, EpisodePlayable.keyOf(episodeId));

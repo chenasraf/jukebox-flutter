@@ -45,10 +45,10 @@ class QueueList extends StatelessWidget {
           itemCount: items.length,
           onReorderItem: player.move,
           itemBuilder: (context, i) {
-            final episode = items[i];
+            final item = items[i];
             final isCurrent = i == player.currentIndex;
             return Material(
-              key: ValueKey(episode.id),
+              key: ValueKey(item.key),
               color: isCurrent
                   ? theme.colorScheme.secondaryContainer.withValues(alpha: 0.6)
                   : Colors.transparent,
@@ -75,12 +75,12 @@ class QueueList extends StatelessWidget {
                     const SizedBox(width: 4),
                     SizedBox(
                       width: 44,
-                      child: PlayStateOverlay(
-                        episodeId: episode.id,
+                      child: PlayStateOverlay.item(
+                        itemKey: item.key,
                         radius: 6,
                         iconSize: 16,
                         child: PodcastCover(
-                          url: episode.image,
+                          url: item.cover,
                           radius: 6,
                           iconSize: 20,
                         ),
@@ -89,14 +89,14 @@ class QueueList extends StatelessWidget {
                   ],
                 ),
                 title: Text(
-                  episode.title ?? m.podcasts.untitledEpisode,
+                  item.displayTitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                subtitle: episode.podcastTitle == null
+                subtitle: item.subtitle == null
                     ? null
                     : Text(
-                        episode.podcastTitle!,
+                        item.subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

@@ -4,6 +4,7 @@ import 'package:jukebox_core/i18n.dart';
 
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox/views/player/cast_button.dart';
@@ -259,9 +260,9 @@ class PlayerSidePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final episode = player.current;
+    final episode = player.currentEpisode;
     return CoverTheme(
-      coverUrl: episode?.image,
+      coverUrl: player.current?.cover,
       child: Builder(builder: (context) => _panel(context, episode)),
     );
   }

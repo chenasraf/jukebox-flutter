@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
@@ -16,15 +17,15 @@ void playEpisode(BuildContext context, PodcastEpisode episode) {
 void playEpisodeNext(BuildContext context, PodcastEpisode episode) {
   final player = PlayerScope.read(context);
   if (player == null) return;
-  player.playNext(episode);
+  player.playEpisodeNext(episode);
   showAppToast(message: m.player.playingNext);
 }
 
 void addEpisodeToQueue(BuildContext context, PodcastEpisode episode) {
   final player = PlayerScope.read(context);
   if (player == null) return;
-  final queued = player.queue.any((e) => e.id == episode.id);
-  player.addToQueue(episode);
+  final queued = player.isEpisodeQueued(episode.id);
+  player.queueEpisode(episode);
   showAppToast(
     message: queued ? m.player.alreadyQueued : m.player.addedToQueue,
   );
@@ -75,7 +76,7 @@ class EpisodePlaybackButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final player = PlayerScope.maybeOf(context);
     if (player == null) return const SizedBox.shrink();
-    final isCurrent = player.current?.id == episode.id;
+    final isCurrent = player.isCurrentEpisode(episode.id);
     void run(void Function(BuildContext, PodcastEpisode) action) {
       action(context, episode);
       onDone?.call();

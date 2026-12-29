@@ -5,11 +5,16 @@ import 'package:jukebox/cast/cast_engine.dart';
 import 'package:jukebox/cast/cast_failure.dart';
 import 'package:jukebox/downloads/stream_links.dart';
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
 import '../helpers/fake_cast.dart';
 
-const episode = PodcastEpisode(id: 7, title: ' ', podcastTitle: 'Show');
+final episode = EpisodePlayable(
+  const PodcastEpisode(id: 7, title: ' ', podcastTitle: 'Show'),
+);
+
+List<EngineSource> file(String url) => [EngineSource(Uri.parse(url))];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +30,7 @@ void main() {
     links = 0;
     engine = CastEngine(
       client: client,
-      sign: (e) async => SignedLink(
+      sign: (e, _) async => SignedLink(
         Uri.parse('https://cloud.example/s/${e.id}?t=${++links}'),
         clock.add(const Duration(hours: 6)),
       ),
@@ -41,9 +46,9 @@ void main() {
       final states = <EngineState>[];
       engine.stateStream.listen(states.add);
       await engine.load(
-        Uri.parse('file:///x.mp3'),
+        file('file:///x.mp3'),
         start: const Duration(seconds: 90),
-        episode: episode,
+        item: episode,
       );
       final load = client.loads.single;
       expect(load.autoplay, isFalse);
@@ -55,13 +60,13 @@ void main() {
   );
 
   test('a load needs the episode', () {
-    expect(() => engine.load(Uri.parse('https://x')), throwsArgumentError);
+    expect(() => engine.load(file('https://x')), throwsArgumentError);
   });
 
   test('a receiver that never answers fails the load', () async {
     engine = CastEngine(
       client: client,
-      sign: (e) async => SignedLink(
+      sign: (e, _) async => SignedLink(
         Uri.parse('https://tv-unreachable.lan/s'),
         clock.add(const Duration(hours: 6)),
       ),
@@ -69,7 +74,7 @@ void main() {
     );
     client.receiverLoads = null;
     await expectLater(
-      engine.load(Uri.parse('https://x'), episode: episode),
+      engine.load(file('https://x'), item: episode),
       throwsA(
         isA<CastFailure>()
             .having((f) => f.problem, 'problem', CastProblem.receiverFailed)
@@ -79,7 +84,7 @@ void main() {
   });
 
   test('playing again after the end hands the media over again', () async {
-    await engine.load(Uri.parse('https://x'), episode: episode);
+    await engine.load(file('https://x'), item: episode);
     await engine.play();
     client.report(CastPlayerState.idle, reason: CastIdleReason.finished);
     await engine.seek(Duration.zero);
@@ -90,7 +95,7 @@ void main() {
   });
 
   test('a session that outlives its link signs a fresh one', () async {
-    await engine.load(Uri.parse('https://x'), episode: episode);
+    await engine.load(file('https://x'), item: episode);
     await engine.play();
     client.position(const Duration(minutes: 30));
     clock = clock.add(const Duration(hours: 6));
@@ -105,7 +110,7 @@ void main() {
   test('the receiver failing mid-play is a playback error', () async {
     final errors = <Object>[];
     engine.errorStream.listen(errors.add);
-    await engine.load(Uri.parse('https://x'), episode: episode);
+    await engine.load(file('https://x'), item: episode);
     await engine.play();
     client.report(CastPlayerState.idle, reason: CastIdleReason.error);
     expect(
@@ -121,7 +126,7 @@ void main() {
   test(
     'a seek leaves the receiver as it was, and volume is the TV\'s',
     () async {
-      await engine.load(Uri.parse('https://x'), episode: episode);
+      await engine.load(file('https://x'), item: episode);
       await engine.seek(const Duration(minutes: 2));
       await engine.setVolume(0.2);
       expect(client.seeks, [const Duration(minutes: 2)]);

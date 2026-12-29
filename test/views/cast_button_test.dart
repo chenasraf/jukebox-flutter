@@ -6,6 +6,7 @@ import 'package:jukebox/cast/cast_engine.dart';
 import 'package:jukebox/cast/cast_session.dart';
 import 'package:jukebox/downloads/stream_links.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
@@ -27,7 +28,7 @@ void main() {
     isYouTube: (_) => youTube,
     createEngine: () => CastEngine(
       client: client,
-      sign: (e) async {
+      sign: (e, _) async {
         final failure = signFailure;
         if (failure != null) throw failure;
         return SignedLink(
@@ -44,7 +45,9 @@ void main() {
     player = PlayerController(
       engine: FakeAudioEngine(),
       cache: MemoryCacheStore(),
-      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      kinds: podcastKinds(
+        (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      ),
     );
     session = build();
   });
@@ -93,7 +96,7 @@ void main() {
     testWidgets('disabled with the reason for a YouTube item', (tester) async {
       session.dispose();
       session = build(youTube: true);
-      player.addToQueue(const PodcastEpisode(id: 1, title: 'A video'));
+      player.queueEpisode(const PodcastEpisode(id: 1, title: 'A video'));
       await tester.pumpWidget(wrapForTest(CastButton(session: session)));
       final button = tester.widget<IconButton>(find.byType(IconButton));
       expect(button.onPressed, isNull);
@@ -134,7 +137,7 @@ void main() {
     });
 
     Future<void> failCast(WidgetTester tester) async {
-      player.addToQueue(const PodcastEpisode(id: 1, title: 'One'));
+      player.queueEpisode(const PodcastEpisode(id: 1, title: 'One'));
       client.found([tv]);
       await pumpPicker(tester);
       await tester.runAsync(() async {

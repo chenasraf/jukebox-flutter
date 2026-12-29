@@ -2,8 +2,8 @@ import 'package:jukebox_core/services/api_client.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/services/cache_store.dart';
 
-/// How far the skip buttons jump for podcasts, in seconds, as the user set it
-/// in Jukebox's settings on the server.
+/// How far the skip buttons jump, in seconds, as the user set it in
+/// Jukebox's settings on the server.
 class SkipIntervals {
   final int back;
   final int forward;
@@ -16,13 +16,15 @@ class SkipIntervals {
   /// read as unset, so a stray value can't make a button jump by an hour.
   static const allowed = [5, 10, 15, 30, 45, 60];
 
-  /// The podcast intervals from `GET /settings`, each falling back to its
-  /// default when absent or not one of [allowed].
-  factory SkipIntervals.fromSettings(Map<String, dynamic> settings) =>
-      SkipIntervals(
-        back: _seconds(settings['podcast_skip_back']) ?? defaults.back,
-        forward: _seconds(settings['podcast_skip_forward']) ?? defaults.forward,
-      );
+  /// The intervals for [kind] (`podcast`, `audiobook`) from `GET /settings`,
+  /// each falling back to its default when absent or not one of [allowed].
+  factory SkipIntervals.fromSettings(
+    Map<String, dynamic> settings, {
+    String kind = 'podcast',
+  }) => SkipIntervals(
+    back: _seconds(settings['${kind}_skip_back']) ?? defaults.back,
+    forward: _seconds(settings['${kind}_skip_forward']) ?? defaults.forward,
+  );
 
   static int? _seconds(Object? value) {
     final n = switch (value) {
@@ -34,9 +36,9 @@ class SkipIntervals {
     return n != null && allowed.contains(n) ? n : null;
   }
 
-  Map<String, dynamic> toJson() => {
-    'podcast_skip_back': back,
-    'podcast_skip_forward': forward,
+  Map<String, dynamic> toJson({String kind = 'podcast'}) => {
+    '${kind}_skip_back': back,
+    '${kind}_skip_forward': forward,
   };
 
   @override
@@ -45,6 +47,40 @@ class SkipIntervals {
 
   @override
   int get hashCode => Object.hash(back, forward);
+}
+
+/// The skip intervals the server keeps, one pair for podcasts and one for
+/// audiobooks.
+class SkipSettings {
+  final SkipIntervals podcast;
+  final SkipIntervals audiobook;
+
+  const SkipSettings({
+    this.podcast = SkipIntervals.defaults,
+    this.audiobook = SkipIntervals.defaults,
+  });
+
+  static const defaults = SkipSettings();
+
+  factory SkipSettings.fromSettings(Map<String, dynamic> settings) =>
+      SkipSettings(
+        podcast: SkipIntervals.fromSettings(settings),
+        audiobook: SkipIntervals.fromSettings(settings, kind: 'audiobook'),
+      );
+
+  Map<String, dynamic> toJson() => {
+    ...podcast.toJson(),
+    ...audiobook.toJson(kind: 'audiobook'),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is SkipSettings &&
+      other.podcast == podcast &&
+      other.audiobook == audiobook;
+
+  @override
+  int get hashCode => Object.hash(podcast, audiobook);
 }
 
 /// Where the queue, position, speed and skip intervals are kept on this
@@ -70,19 +106,19 @@ class PlaybackSettingsService {
 
   String get _key => 'settings:${playerAccountKey() ?? ''}';
 
-  SkipIntervals cachedSkipIntervals() {
+  SkipSettings cachedSkips() {
     final saved = cache.getObject(_key);
     return saved == null
-        ? SkipIntervals.defaults
-        : SkipIntervals.fromSettings(saved);
+        ? SkipSettings.defaults
+        : SkipSettings.fromSettings(saved);
   }
 
-  Future<SkipIntervals> fetchSkipIntervals() async {
-    final intervals = await _api.get<Map<String, dynamic>, SkipIntervals>(
+  Future<SkipSettings> fetchSkips() async {
+    final skips = await _api.get<Map<String, dynamic>, SkipSettings>(
       '/settings',
-      fromJson: SkipIntervals.fromSettings,
+      fromJson: SkipSettings.fromSettings,
     );
-    cache.set(_key, intervals.toJson());
-    return intervals;
+    cache.set(_key, skips.toJson());
+    return skips;
   }
 }

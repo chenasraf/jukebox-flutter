@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:jukebox/player/audio_engine.dart';
-import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/playable_kinds.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox_core/services/cache_store.dart';
 
 /// A [CacheStore] held in memory, so a widget test has no debounced write
@@ -24,17 +26,43 @@ class MemoryCacheStore extends CacheStore {
   }
 }
 
+/// The player's kinds with podcasts streamed from wherever [locate] says.
+PlayableKinds podcastKinds(EpisodeStream locate, {PodcastKind? podcasts}) =>
+    PlayableKinds([podcasts ?? PodcastKind(stream: locate)]);
+
+/// The episode ids of [items], in order.
+List<int> episodeIds(List<Playable> items) => [
+  for (final item in items) ?episodeOf(item)?.id,
+];
+
+typedef FakeLoad = ({
+  Uri uri,
+  Map<String, String> headers,
+  Duration start,
+  int index,
+  List<EngineSource> sources,
+});
+
 /// An [AudioEngine] that plays nothing: it records what it was asked and
 /// reports whatever state a test pushes through it.
 class FakeAudioEngine implements AudioEngine {
+  FakeAudioEngine({this.clips = true});
+
   final _state = StreamController<EngineState>.broadcast(sync: true);
   final _position = StreamController<Duration>.broadcast(sync: true);
   final _duration = StreamController<Duration?>.broadcast(sync: true);
   final _buffered = StreamController<Duration>.broadcast(sync: true);
   final _errors = StreamController<Object>.broadcast(sync: true);
 
-  final loads = <({Uri uri, Map<String, String> headers, Duration start})>[];
+  @override
+  final bool clips;
+
+  /// What each load was given; `uri` and `headers` are the file it opened at.
+  final loads = <FakeLoad>[];
   final seeks = <Duration>[];
+
+  /// The file index each seek named, or null for the file it was in.
+  final seekIndexes = <int?>[];
   final speeds = <double>[];
   final volumes = <double>[];
   int plays = 0;
@@ -44,13 +72,14 @@ class FakeAudioEngine implements AudioEngine {
   /// Thrown from the next [load], once.
   Object? failNextLoad;
 
-  /// Reported as the stream's length on every load.
+  /// Reported as the opened file's length on every load.
   Duration? loadedDuration = const Duration(minutes: 60);
 
   bool _playing = false;
   EngineStatus _status = EngineStatus.idle;
   Duration _at = Duration.zero;
   Duration? _total;
+  int _index = 0;
 
   void emit({bool? playing, EngineStatus? status}) {
     _playing = playing ?? _playing;
@@ -58,9 +87,20 @@ class FakeAudioEngine implements AudioEngine {
     _state.add(EngineState(playing: _playing, status: _status));
   }
 
-  void emitPosition(Duration at) {
+  /// Reports [at] within the file at [index], or the file it is in.
+  void emitPosition(Duration at, {int? index}) {
+    if (index != null) _index = index;
     _at = at;
     _position.add(at);
+  }
+
+  /// Moves on to the file at [index], as a playlist does at a file's end,
+  /// reporting its length.
+  void enterFile(int index, {Duration? length}) {
+    _index = index;
+    _total = length;
+    _duration.add(length);
+    emitPosition(Duration.zero);
   }
 
   /// Plays the stream through to its end.
@@ -78,6 +118,8 @@ class FakeAudioEngine implements AudioEngine {
   Stream<Object> get errorStream => _errors.stream;
 
   @override
+  int get index => _index;
+  @override
   Duration get position => _at;
   @override
   Duration? get duration => _total;
@@ -86,17 +128,25 @@ class FakeAudioEngine implements AudioEngine {
 
   @override
   Future<void> load(
-    Uri uri, {
-    Map<String, String> headers = const {},
+    List<EngineSource> sources, {
+    int index = 0,
     Duration start = Duration.zero,
-    PodcastEpisode? episode,
+    Playable? item,
   }) async {
-    loads.add((uri: uri, headers: headers, start: start));
+    final opened = sources[index];
+    loads.add((
+      uri: opened.uri,
+      headers: opened.headers,
+      start: start,
+      index: index,
+      sources: sources,
+    ));
     final failure = failNextLoad;
     if (failure != null) {
       failNextLoad = null;
       throw failure;
     }
+    _index = index;
     _at = start;
     _total = loadedDuration;
     _duration.add(_total);
@@ -116,8 +166,10 @@ class FakeAudioEngine implements AudioEngine {
   }
 
   @override
-  Future<void> seek(Duration position) async {
+  Future<void> seek(Duration position, {int? index}) async {
     seeks.add(position);
+    seekIndexes.add(index);
+    if (index != null) _index = index;
     _at = position;
     if (_status == EngineStatus.completed) emit(status: EngineStatus.ready);
   }

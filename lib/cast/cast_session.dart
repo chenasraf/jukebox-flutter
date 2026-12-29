@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/cast/cast_client.dart';
 import 'package:jukebox/cast/cast_engine.dart';
 import 'package:jukebox/cast/cast_failure.dart';
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 
 /// Where casting stands, for the cast button and the picker.
@@ -42,7 +42,7 @@ class CastSession extends ChangeNotifier {
     required this.client,
     required this.player,
     required CastEngine Function() createEngine,
-    bool Function(PodcastEpisode episode)? isYouTube,
+    bool Function(Playable item)? isYouTube,
     this.onFailure,
     this.connectTimeout = const Duration(seconds: 30),
   }) : _createEngine = createEngine,
@@ -65,7 +65,7 @@ class CastSession extends ChangeNotifier {
   final CastClient client;
   final PlayerController player;
   final CastEngine Function() _createEngine;
-  final bool Function(PodcastEpisode episode) _isYouTube;
+  final bool Function(Playable item) _isYouTube;
 
   /// Told of every failure as it happens, for a notice outside the picker.
   final void Function(CastFailure failure)? onFailure;
@@ -107,8 +107,8 @@ class CastSession extends ChangeNotifier {
 
   /// Why what is queued can't be cast, if it can't.
   CastBlock? get block {
-    final episode = player.current;
-    if (episode != null && _isYouTube(episode)) return CastBlock.youTube;
+    final item = player.current;
+    if (item != null && _isYouTube(item)) return CastBlock.youTube;
     return null;
   }
 
@@ -145,7 +145,7 @@ class CastSession extends ChangeNotifier {
     }
   }
 
-  /// Ends the session; the episode comes back to the phone, paused.
+  /// Ends the session; what plays comes back to the phone, paused.
   Future<void> disconnect() async {
     _ending = true;
     await client.disconnect();
@@ -209,7 +209,7 @@ class CastSession extends ChangeNotifier {
     final engine = _createEngine();
     _engine = engine;
     _engineFailures = engine.failures.listen(_report);
-    // The receiver takes the episode paused and is then told to play; the
+    // The receiver takes the item paused and is then told to play; the
     // phase follows once the hand-over is done, not that step in between.
     _handingOver = true;
     try {

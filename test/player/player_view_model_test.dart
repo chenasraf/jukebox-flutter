@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_view_model.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
@@ -26,7 +27,7 @@ PlayerViewModel view({
   SleepMode sleepMode = SleepMode.off,
   Duration? sleepRemaining,
 }) => PlayerViewModel.from(
-  episode: episode,
+  item: episode == null ? null : EpisodePlayable(episode),
   playing: playing,
   loading: loading,
   failed: failed,
@@ -59,7 +60,7 @@ void main() {
 
   test('shows the episode and its podcast', () {
     final v = view();
-    expect(v.hasEpisode, isTrue);
+    expect(v.hasItem, isTrue);
     expect(v.title, 'The Long One');
     expect(v.subtitle, 'A Show');
     expect(v.coverUrl, 'https://cloud.example/cover.png');
@@ -73,7 +74,7 @@ void main() {
 
   test('nothing queued is an empty view', () {
     final v = view(episode: null);
-    expect(v.hasEpisode, isFalse);
+    expect(v.hasItem, isFalse);
     expect(v.title, '');
     expect(v.canPrevious, isFalse);
   });

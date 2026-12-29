@@ -8,6 +8,7 @@ import 'package:jukebox_core/utils/text_direction.dart';
 
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
+import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/cast_button.dart';
@@ -52,8 +53,8 @@ class NowPlayingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final player = PlayerScope.maybeOf(context);
-    final episode = player?.current;
-    if (player == null || episode == null) {
+    final item = player?.current;
+    if (player == null || item == null) {
       // Everything was removed from the queue while this was open.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) Navigator.of(context).maybePop();
@@ -61,7 +62,7 @@ class NowPlayingView extends StatelessWidget {
       return const Scaffold();
     }
     return CoverTheme(
-      coverUrl: episode.image,
+      coverUrl: item.cover,
       child: _NowPlayingBody(player: player),
     );
   }
@@ -165,11 +166,14 @@ class _NowPlayingBody extends StatelessWidget {
                           bottom: media.padding.bottom + 16,
                         ),
                       ),
-                      EpisodeDetails(
-                        key: ValueKey(view.episode!.id),
-                        episode: view.episode!,
-                        showPlaybackButtons: false,
-                      ),
+                      if (episodeOf(view.item) case final episode?)
+                        EpisodeDetails(
+                          key: ValueKey(episode.id),
+                          episode: episode,
+                          showPlaybackButtons: false,
+                        )
+                      else
+                        const SizedBox.shrink(),
                     ],
                   ),
                 ),
@@ -328,7 +332,7 @@ class _NowPlayingMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final episode = player.current;
+    final episode = player.currentEpisode;
     final download = episode == null
         ? null
         : downloadMenuAction(context, episode);
@@ -340,7 +344,7 @@ class _NowPlayingMenu extends StatelessWidget {
         onPressed: () {
           // Read when opened, so it reflects a download that finished while
           // the page was open.
-          final current = player.current;
+          final current = player.currentEpisode;
           if (current == null) return;
           final action = downloadMenuAction(context, current);
           showContextMenuBelow(anchor, [?action]);

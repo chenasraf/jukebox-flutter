@@ -1,10 +1,9 @@
-import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/utils/platform_info.dart';
 
 import 'package:jukebox/cast/cast_engine.dart';
 import 'package:jukebox/cast/cast_session.dart';
 import 'package:jukebox/cast/chrome_cast_client.dart';
-import 'package:jukebox/downloads/stream_links.dart';
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/utils/app_toast.dart';
 
@@ -20,7 +19,7 @@ CastSession? initCasting(PlayerController player) {
     player: player,
     createEngine: () => CastEngine(
       client: client,
-      sign: signEpisodeLink,
+      sign: player.kinds.sign,
       imageFor: castableCover,
     ),
     onFailure: (failure) =>
@@ -30,10 +29,10 @@ CastSession? initCasting(PlayerController player) {
   return session;
 }
 
-/// The episode's cover for the TV, when the TV can fetch it: covers the
-/// server serves itself need the app's sign-in, which the TV doesn't have.
-Uri? castableCover(PodcastEpisode episode) {
-  final url = episode.image;
+/// The item's cover for the TV, when the TV can fetch it: covers the server
+/// serves itself need the app's sign-in, which the TV doesn't have.
+Uri? castableCover(Playable item) {
+  final url = item.cover;
   if (url == null || url.isEmpty || url.contains('/ocs/v2.php/')) return null;
   final uri = Uri.tryParse(url);
   if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {

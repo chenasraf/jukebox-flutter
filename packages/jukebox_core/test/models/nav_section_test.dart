@@ -16,7 +16,11 @@ void main() {
   });
 
   test('unknown and repeated ids are dropped from an order', () {
-    expect(decodeNavOrder('gone,podcasts,podcasts'), [NavSection.podcasts]);
+    // Sections missing from the saved order come back after the ones it names
+    expect(decodeNavOrder('gone,podcasts,podcasts'), [
+      NavSection.podcasts,
+      NavSection.audiobooks,
+    ]);
   });
 
   test('an order with sections missing gains them back', () {

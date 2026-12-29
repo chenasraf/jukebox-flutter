@@ -202,26 +202,32 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
                       horizontal: 16,
                     ),
                     sliver: SliverLayoutBuilder(
-                      builder: (context, constraints) => SliverGrid(
-                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: wide ? 200 : 180,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          mainAxisExtent: _SubscriptionTile.extentFor(
-                            context,
-                            crossAxisExtent: constraints.crossAxisExtent,
-                            maxTileWidth: wide ? 200 : 180,
-                            spacing: 16,
-                          ),
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) => _SubscriptionTile(
-                            subscription: subs[i],
-                            onTap: () => _openPodcast(subs[i]),
-                          ),
-                          childCount: subs.length,
-                        ),
-                      ),
+                      // The first frame can come before the window has a width
+                      builder: (context, constraints) =>
+                          constraints.crossAxisExtent <= 0
+                          ? const SliverToBoxAdapter()
+                          : SliverGrid(
+                              gridDelegate:
+                                  SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: wide ? 200 : 180,
+                                    mainAxisSpacing: 16,
+                                    crossAxisSpacing: 16,
+                                    mainAxisExtent: _SubscriptionTile.extentFor(
+                                      context,
+                                      crossAxisExtent:
+                                          constraints.crossAxisExtent,
+                                      maxTileWidth: wide ? 200 : 180,
+                                      spacing: 16,
+                                    ),
+                                  ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, i) => _SubscriptionTile(
+                                  subscription: subs[i],
+                                  onTap: () => _openPodcast(subs[i]),
+                                ),
+                                childCount: subs.length,
+                              ),
+                            ),
                     ),
                   )
                 else

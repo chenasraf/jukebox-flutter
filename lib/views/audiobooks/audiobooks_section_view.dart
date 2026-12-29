@@ -154,27 +154,30 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
         Widget grid(List<Audiobook> list) => SliverPadding(
           padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
           sliver: SliverLayoutBuilder(
-            builder: (context, constraints) => SliverGrid(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: tileWidth,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                mainAxisExtent: _BookTile.extentFor(
-                  context,
-                  crossAxisExtent: constraints.crossAxisExtent,
-                  maxTileWidth: tileWidth,
-                  spacing: 16,
-                ),
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => _BookTile(
-                  book: list[i],
-                  service: service,
-                  onTap: () => _openBook(list[i]),
-                ),
-                childCount: list.length,
-              ),
-            ),
+            // The first frame can come before the window has a width
+            builder: (context, constraints) => constraints.crossAxisExtent <= 0
+                ? const SliverToBoxAdapter()
+                : SliverGrid(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: tileWidth,
+                      mainAxisSpacing: 16,
+                      crossAxisSpacing: 16,
+                      mainAxisExtent: _BookTile.extentFor(
+                        context,
+                        crossAxisExtent: constraints.crossAxisExtent,
+                        maxTileWidth: tileWidth,
+                        spacing: 16,
+                      ),
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) => _BookTile(
+                        book: list[i],
+                        service: service,
+                        onTap: () => _openBook(list[i]),
+                      ),
+                      childCount: list.length,
+                    ),
+                  ),
           ),
         );
 

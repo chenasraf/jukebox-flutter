@@ -31,6 +31,9 @@ const double kCompactPlayerHeight = 72;
 
 const double _tabsHeight = 48;
 
+/// How far above the system's bar at the foot the queue starts fading out.
+const double _fadeLead = 24;
+
 const double kCompactCoverSize = kCompactPlayerHeight - 16;
 
 /// Width each control in the compact bar takes.
@@ -171,15 +174,18 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
     final view = PlayerViewModel.of(player, player.position.value);
     final media = MediaQuery.of(context);
     final viewport = media.size.height - media.padding.top;
-    final minFull = math.max(kCompactPlayerHeight + 1, viewport - _tabsHeight);
+    // What the gesture line or the navigation buttons cover at the foot of
+    // the screen. The gesture inset is left out: on gesture navigation it
+    // reaches higher than anything drawn there.
+    final bottomInset = media.viewPadding.bottom;
+    final fade = bottomInset + _fadeLead;
+    // The open player's tabs end where the system's bar begins.
+    final minFull = math.max(
+      kCompactPlayerHeight + 1,
+      viewport - _tabsHeight - bottomInset,
+    );
     final fullExtent = math.max(minFull, _fullHeight ?? 0);
     _collapseOffset = fullExtent - kCompactPlayerHeight;
-    // Clears the gesture line or the navigation buttons, whichever the
-    // system draws over the foot of the screen.
-    final bottomInset = math.max(
-      media.viewPadding.bottom,
-      media.systemGestureInsets.bottom,
-    );
     final episode = episodeOf(view.item);
 
     // On the sheet, the sheet itself is the background, growing out of the
@@ -230,8 +236,9 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                     onTap: _showTab,
                   ),
                 ),
+                // The last row scrolls up clear of the fade.
                 SliverPadding(
-                  padding: EdgeInsets.only(bottom: bottomInset + 16),
+                  padding: EdgeInsets.only(bottom: fade),
                   sliver: _tabs.index == 0
                       ? QueueList.sliver(player: player)
                       : SliverToBoxAdapter(
@@ -248,6 +255,50 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                 _SliverReach(offset: _collapseOffset),
               ],
             ),
+          ),
+          // The queue and notes fade into the background before the system's
+          // bar at the foot, which they'd otherwise run under. The fade only
+          // reaches up as far as the tabs have risen clear of it: with the
+          // player open it is solid under them, so nothing of the queue shows.
+          AnimatedBuilder(
+            animation: _scroll!,
+            builder: (context, _) {
+              final offset = _scroll!.hasClients ? _scroll!.offset : 0.0;
+              final tabsBottom =
+                  media.padding.top +
+                  math.max(kCompactPlayerHeight, fullExtent - offset) +
+                  _tabsHeight;
+              final lead = (media.size.height - bottomInset - tabsBottom).clamp(
+                0.0,
+                _fadeLead,
+              );
+              final height = bottomInset + lead;
+              // The backdrop ends in the surface colour at the foot, on the
+              // sheet and off it, so the fade dissolves into exactly that.
+              final background = cs.surface;
+              return Positioned(
+                key: const ValueKey('now-playing-bottom-fade'),
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: height,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          background.withValues(alpha: lead > 0 ? 0 : 1),
+                          background,
+                        ],
+                        stops: [0, height > 0 ? lead / height : 0],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

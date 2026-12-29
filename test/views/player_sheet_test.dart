@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/now_playing_view.dart';
 import 'package:jukebox/views/player/player_controls.dart';
@@ -437,6 +438,51 @@ void main() {
       );
     });
 
+    testWidgets('the docked player takes the cover colours, even late', (
+      tester,
+    ) async {
+      const cover = 'https://x/palette-cover.jpg';
+      player.queueEpisode(
+        const PodcastEpisode(
+          id: 1,
+          title: 'Episode 1',
+          podcastTitle: 'Show 1',
+          duration: 3600,
+          image: cover,
+        ),
+      );
+      final sheet = await dock(tester);
+      Color card() => tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byType(MiniPlayer),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color!;
+      final app = Theme.of(tester.element(find.byType(MiniPlayer))).colorScheme;
+      expect(card(), miniPlayerBackground(app));
+
+      // The palette is worked out after the player is already showing, as
+      // when the cover could only be read once the app had signed back in.
+      final palette = ColorScheme.fromSeed(seedColor: Colors.red);
+      debugRememberCoverColors(cover, Brightness.light, palette);
+      await tester.pump();
+      expect(card(), miniPlayerBackground(palette));
+      expect(card(), isNot(miniPlayerBackground(app)));
+
+      sheet.jumpTo(0.5);
+      await tester.pump();
+      expect(
+        tester
+            .widget<Material>(find.byKey(const ValueKey('player-sheet-frame')))
+            .color,
+        Color.lerp(miniPlayerBackground(palette), palette.surface, 0.5),
+      );
+    });
+
     testWidgets('back closes it', (tester) async {
       player.queueEpisode(ep(1));
       final sheet = await dock(tester);
@@ -673,31 +719,73 @@ void main() {
       expect(midColor.a, inExclusiveRange(0.0, 1.0));
     });
 
-    testWidgets('keeps the content clear of the system gesture area', (
-      tester,
-    ) async {
-      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
-      tester.view.padding = const FakeViewPadding(bottom: 24);
-      tester.view.systemGestureInsets = const FakeViewPadding(bottom: 40);
-      await player.playEpisodes([for (var i = 1; i <= 12; i++) ep(i)]);
-      await open(tester);
+    // The gesture inset reaches higher than the gesture line it guards, so
+    // it is set taller here than the padding the layout has to clear.
+    for (final bar in [
+      (name: 'gesture line', padding: 24.0, gestures: 32.0),
+      (name: 'navigation buttons', padding: 48.0, gestures: 0.0),
+    ]) {
+      testWidgets('clears the system ${bar.name} and fades the queue out', (
+        tester,
+      ) async {
+        tester.view.viewPadding = FakeViewPadding(bottom: bar.padding);
+        tester.view.padding = FakeViewPadding(bottom: bar.padding);
+        tester.view.systemGestureInsets = FakeViewPadding(bottom: bar.gestures);
+        await player.playEpisodes([for (var i = 1; i <= 30; i++) ep(i)]);
+        await open(tester);
+        final fade = find.byKey(const ValueKey('now-playing-bottom-fade'));
+        final surface = Theme.of(
+          tester.element(find.byType(TabBar)),
+        ).colorScheme.surface;
+        LinearGradient gradient() =>
+            (tester
+                            .widget<DecoratedBox>(
+                              find.descendant(
+                                of: fade,
+                                matching: find.byType(DecoratedBox),
+                              ),
+                            )
+                            .decoration
+                        as BoxDecoration)
+                    .gradient!
+                as LinearGradient;
 
-      await tester.drag(find.text('Now playing'), const Offset(0, -6000));
-      await settle(tester);
-      expect(
-        tester.getBottomLeft(row('Episode 12')).dy,
-        closeTo(_screen.height - 40 - 16, 1),
-      );
-    });
+        // Open and unscrolled, the tabs end right where the system's bar
+        // begins, and under them is nothing but the background.
+        final bottom = _screen.height - bar.padding;
+        expect(
+          tester.getRect(find.byType(TabBar)).bottom,
+          closeTo(bottom, 0.5),
+        );
+        expect(tester.getRect(fade), Rect.fromLTRB(0, bottom, 400, 860));
+        expect(gradient().colors, [surface, surface]);
+
+        // Browsing the queue, it fades out a little above the bar, and its
+        // last row still scrolls up clear of the fade.
+        await tester.drag(find.text('Now playing'), const Offset(0, -9000));
+        await settle(tester);
+        final fadeRect = tester.getRect(fade);
+        expect(fadeRect.height, bar.padding + 24);
+        expect(gradient().colors.first, surface.withValues(alpha: 0));
+        expect(gradient().colors.last, surface);
+        expect(
+          tester.getBottomLeft(row('Episode 30')).dy,
+          closeTo(fadeRect.top, 1),
+        );
+      });
+    }
 
     testWidgets('tapping a tab scrolls its content into view', (tester) async {
       await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await open(tester);
-      // The queue starts below the fold, if it is built at all yet.
+      // The queue starts under the fade at the foot, if it is built at all.
       final first = row('Episode 1');
+      final fade = tester.getRect(
+        find.byKey(const ValueKey('now-playing-bottom-fade')),
+      );
       expect(
         first.evaluate().isEmpty ||
-            tester.getTopLeft(first).dy >= _screen.height - 1,
+            tester.getTopLeft(first).dy >= fade.top - 0.5,
         isTrue,
       );
 

@@ -155,7 +155,15 @@ void main() {
       await open(tester);
 
       expect(find.text('Episode 1'), findsWidgets);
-      expect(find.text('Show 1'), findsOneWidget);
+      // Once in the player's title; the queue below repeats it as it fades
+      // out under the tabs.
+      expect(
+        find.descendant(
+          of: find.byType(NowPlayingTitle),
+          matching: find.text('Show 1'),
+        ),
+        findsOneWidget,
+      );
       expect(find.byTooltip('Back 15 seconds'), findsOneWidget);
       expect(find.byTooltip('Forward 30 seconds'), findsOneWidget);
       expect(find.byTooltip('Pause'), findsOneWidget);

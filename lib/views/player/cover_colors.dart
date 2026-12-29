@@ -33,14 +33,51 @@ class CoverColors extends StatefulWidget {
   State<CoverColors> createState() => _CoverColorsState();
 }
 
+/// Remembers [scheme] as the colours of the cover at [url] in [brightness],
+/// as if worked out from the image, for tests that have no image to read.
+@visibleForTesting
+void debugRememberCoverColors(
+  String? url,
+  Brightness brightness,
+  ColorScheme scheme,
+) =>
+    _CoverColorsState._learn(_CoverColorsState._keyOf(brightness, url), scheme);
+
 class _CoverColorsState extends State<CoverColors> {
   /// Schemes already worked out, by cover and brightness: working one out
   /// decodes the image and runs a quantizer over it, which is too slow to
   /// repeat on every open of Now Playing.
   static final Map<String, ColorScheme> _known = {};
 
+  /// Ticks whenever a scheme is worked out, so every place showing that
+  /// cover takes it up, not only the one that asked first.
+  static final _learned = ValueNotifier<int>(0);
+
+  static final Set<String> _working = {};
+  static final Set<String> _unreadable = {};
+
+  static String _keyOf(Brightness brightness, String? url) =>
+      '${brightness.name}:$url';
+
+  static void _learn(String key, ColorScheme scheme) {
+    _known[key] = scheme;
+    _learned.value++;
+  }
+
   ColorScheme? _scheme;
   String? _for;
+
+  @override
+  void initState() {
+    super.initState();
+    _learned.addListener(_onLearned);
+  }
+
+  @override
+  void dispose() {
+    _learned.removeListener(_onLearned);
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -51,32 +88,41 @@ class _CoverColorsState extends State<CoverColors> {
   @override
   void didUpdateWidget(CoverColors oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.coverUrl != widget.coverUrl) _resolve();
+    _resolve();
+  }
+
+  void _onLearned() {
+    final known = _known[_for];
+    if (mounted && known != null && !identical(known, _scheme)) {
+      setState(() => _scheme = known);
+    }
   }
 
   void _resolve() {
     final brightness = Theme.of(context).brightness;
-    final provider = coverImageProvider(widget.coverUrl);
-    final key = '${brightness.name}:${widget.coverUrl}';
-    if (key == _for) return;
-    _for = key;
-    if (provider == null) {
+    final key = _keyOf(brightness, widget.coverUrl);
+    if (key != _for) {
+      _for = key;
       _scheme = null;
-      return;
     }
     final known = _known[key];
     if (known != null) {
       _scheme = known;
       return;
     }
+    if (_working.contains(key) || _unreadable.contains(key)) return;
+    // Right after the app starts, the cover can't be read until the sign-in
+    // is restored; asked again on the next rebuild, it can.
+    final provider = coverImageProvider(widget.coverUrl);
+    if (provider == null) return;
+    _working.add(key);
     ColorScheme.fromImageProvider(provider: provider, brightness: brightness)
-        .then((scheme) {
-          _known[key] = scheme;
-          if (mounted && _for == key) setState(() => _scheme = scheme);
-        })
+        .then((scheme) => _learn(key, scheme))
         .catchError((Object _) {
           // An unreadable cover keeps the app's colours.
-        });
+          _unreadable.add(key);
+        })
+        .whenComplete(() => _working.remove(key));
   }
 
   @override

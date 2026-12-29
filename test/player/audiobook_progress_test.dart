@@ -297,4 +297,34 @@ void main() {
     expect(await second, isTrue);
     expect(order, [1, 2]);
   });
+
+  test(
+    'a save taking the place of one waiting tells of the step lost',
+    () async {
+      final queue = FakeBookQueue();
+      final steps = <String>[];
+      final sender = BookProgressSender(
+        queue: queue,
+        put: (id, body) async {},
+        onStepUnseen: (from, to) =>
+            steps.add('${from.positionMs}->${to.positionMs}'),
+      );
+      BookProgressSave save(int ms, {int book = 1}) =>
+          BookProgressSave(bookId: book, fileIndex: 0, positionMs: ms, at: 0);
+
+      // Sent while online: the server sees each step itself.
+      await sender.send(save(1));
+      await sender.send(save(2));
+      queue.online = false;
+      // The first queued follows one the server has.
+      await sender.send(save(3));
+      expect(steps, isEmpty);
+      // These take the place of the one waiting.
+      await sender.send(save(4));
+      await sender.send(save(5));
+      // Another book's first save waits behind them but replaces nothing.
+      await sender.send(save(9, book: 2));
+      expect(steps, ['3->4', '4->5']);
+    },
+  );
 }

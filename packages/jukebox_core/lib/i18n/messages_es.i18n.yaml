@@ -131,6 +131,18 @@ audiobooks:
   leftInBook(String time): "Quedan ${time} del libro"
   showBookTime: "Mostrar el tiempo de todo el libro"
   showChapterTime: "Mostrar el tiempo de este capítulo"
+  addBookmark: "Marcar este punto"
+  bookmarkNote: "Nota"
+  bookmarkNoteHint: "Opcional"
+  saveBookmark: "Añadir marcador"
+  bookmarkAdded: "Marcador añadido"
+  editNote: "Editar nota"
+  saveNote: "Guardar"
+  deleteBookmark: "Eliminar marcador"
+  bookmarkDeleted: "Marcador eliminado"
+  markListened: "Marcar como escuchado"
+  markNotListened: "Marcar como no escuchado"
+  markListenedUpToHere: "Marcar como escuchado hasta aquí"
 
 player:
   notificationChannel: "Reproducción"

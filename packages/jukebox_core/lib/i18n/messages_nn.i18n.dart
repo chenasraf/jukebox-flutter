@@ -745,6 +745,66 @@ class AudiobooksMessagesNn extends AudiobooksMessages {
   /// "Vis tida i dette kapittelet"
   /// ```
   String get showChapterTime => """Vis tida i dette kapittelet""";
+
+  /// ```dart
+  /// "Bokmerk denne staden"
+  /// ```
+  String get addBookmark => """Bokmerk denne staden""";
+
+  /// ```dart
+  /// "Notat"
+  /// ```
+  String get bookmarkNote => """Notat""";
+
+  /// ```dart
+  /// "Valfritt"
+  /// ```
+  String get bookmarkNoteHint => """Valfritt""";
+
+  /// ```dart
+  /// "Legg til bokmerke"
+  /// ```
+  String get saveBookmark => """Legg til bokmerke""";
+
+  /// ```dart
+  /// "Bokmerket er lagt til"
+  /// ```
+  String get bookmarkAdded => """Bokmerket er lagt til""";
+
+  /// ```dart
+  /// "Rediger notat"
+  /// ```
+  String get editNote => """Rediger notat""";
+
+  /// ```dart
+  /// "Lagra"
+  /// ```
+  String get saveNote => """Lagra""";
+
+  /// ```dart
+  /// "Slett bokmerke"
+  /// ```
+  String get deleteBookmark => """Slett bokmerke""";
+
+  /// ```dart
+  /// "Bokmerket er sletta"
+  /// ```
+  String get bookmarkDeleted => """Bokmerket er sletta""";
+
+  /// ```dart
+  /// "Merk som høyrt"
+  /// ```
+  String get markListened => """Merk som høyrt""";
+
+  /// ```dart
+  /// "Merk som ikkje høyrt"
+  /// ```
+  String get markNotListened => """Merk som ikkje høyrt""";
+
+  /// ```dart
+  /// "Merk som høyrt hit"
+  /// ```
+  String get markListenedUpToHere => """Merk som høyrt hit""";
 }
 
 class PlayerMessagesNn extends PlayerMessages {
@@ -2461,6 +2521,18 @@ Fullfør innlogginga i nettlesaren din.""",
   """audiobooks.chapters""": """Kapittel""",
   """audiobooks.showBookTime""": """Vis tida i heile boka""",
   """audiobooks.showChapterTime""": """Vis tida i dette kapittelet""",
+  """audiobooks.addBookmark""": """Bokmerk denne staden""",
+  """audiobooks.bookmarkNote""": """Notat""",
+  """audiobooks.bookmarkNoteHint""": """Valfritt""",
+  """audiobooks.saveBookmark""": """Legg til bokmerke""",
+  """audiobooks.bookmarkAdded""": """Bokmerket er lagt til""",
+  """audiobooks.editNote""": """Rediger notat""",
+  """audiobooks.saveNote""": """Lagra""",
+  """audiobooks.deleteBookmark""": """Slett bokmerke""",
+  """audiobooks.bookmarkDeleted""": """Bokmerket er sletta""",
+  """audiobooks.markListened""": """Merk som høyrt""",
+  """audiobooks.markNotListened""": """Merk som ikkje høyrt""",
+  """audiobooks.markListenedUpToHere""": """Merk som høyrt hit""",
   """player.notificationChannel""": """Avspeling""",
   """player.nowPlaying""": """Spelar no""",
   """player.miniPlayer""": """Spelar""",

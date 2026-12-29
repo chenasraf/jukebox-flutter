@@ -748,6 +748,66 @@ class AudiobooksMessagesEs extends AudiobooksMessages {
   /// "Mostrar el tiempo de este capítulo"
   /// ```
   String get showChapterTime => """Mostrar el tiempo de este capítulo""";
+
+  /// ```dart
+  /// "Marcar este punto"
+  /// ```
+  String get addBookmark => """Marcar este punto""";
+
+  /// ```dart
+  /// "Nota"
+  /// ```
+  String get bookmarkNote => """Nota""";
+
+  /// ```dart
+  /// "Opcional"
+  /// ```
+  String get bookmarkNoteHint => """Opcional""";
+
+  /// ```dart
+  /// "Añadir marcador"
+  /// ```
+  String get saveBookmark => """Añadir marcador""";
+
+  /// ```dart
+  /// "Marcador añadido"
+  /// ```
+  String get bookmarkAdded => """Marcador añadido""";
+
+  /// ```dart
+  /// "Editar nota"
+  /// ```
+  String get editNote => """Editar nota""";
+
+  /// ```dart
+  /// "Guardar"
+  /// ```
+  String get saveNote => """Guardar""";
+
+  /// ```dart
+  /// "Eliminar marcador"
+  /// ```
+  String get deleteBookmark => """Eliminar marcador""";
+
+  /// ```dart
+  /// "Marcador eliminado"
+  /// ```
+  String get bookmarkDeleted => """Marcador eliminado""";
+
+  /// ```dart
+  /// "Marcar como escuchado"
+  /// ```
+  String get markListened => """Marcar como escuchado""";
+
+  /// ```dart
+  /// "Marcar como no escuchado"
+  /// ```
+  String get markNotListened => """Marcar como no escuchado""";
+
+  /// ```dart
+  /// "Marcar como escuchado hasta aquí"
+  /// ```
+  String get markListenedUpToHere => """Marcar como escuchado hasta aquí""";
 }
 
 class PlayerMessagesEs extends PlayerMessages {
@@ -2469,6 +2529,18 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """audiobooks.chapters""": """Capítulos""",
   """audiobooks.showBookTime""": """Mostrar el tiempo de todo el libro""",
   """audiobooks.showChapterTime""": """Mostrar el tiempo de este capítulo""",
+  """audiobooks.addBookmark""": """Marcar este punto""",
+  """audiobooks.bookmarkNote""": """Nota""",
+  """audiobooks.bookmarkNoteHint""": """Opcional""",
+  """audiobooks.saveBookmark""": """Añadir marcador""",
+  """audiobooks.bookmarkAdded""": """Marcador añadido""",
+  """audiobooks.editNote""": """Editar nota""",
+  """audiobooks.saveNote""": """Guardar""",
+  """audiobooks.deleteBookmark""": """Eliminar marcador""",
+  """audiobooks.bookmarkDeleted""": """Marcador eliminado""",
+  """audiobooks.markListened""": """Marcar como escuchado""",
+  """audiobooks.markNotListened""": """Marcar como no escuchado""",
+  """audiobooks.markListenedUpToHere""": """Marcar como escuchado hasta aquí""",
   """player.notificationChannel""": """Reproducción""",
   """player.nowPlaying""": """Reproduciendo ahora""",
   """player.miniPlayer""": """Reproductor""",

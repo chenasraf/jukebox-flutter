@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 
+import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
@@ -30,7 +32,7 @@ class PlayerPanelState {
       open.value = open.value == tab ? null : tab;
 }
 
-enum PlayerPanelTab { queue, chapters, info }
+enum PlayerPanelTab { queue, chapters, bookmarks, info }
 
 /// Height of the player bar.
 const double kPlayerBarHeight = 84;
@@ -232,6 +234,7 @@ class _Extras extends StatelessWidget {
                 builder: (context, player, live) =>
                     SleepTimerButton(player: player, view: live),
               ),
+              BookmarkButton(player: player),
               IconButton(
                 tooltip: m.player.queue,
                 isSelected: open == PlayerPanelTab.queue,
@@ -245,6 +248,14 @@ class _Extras extends StatelessWidget {
                   onPressed: () =>
                       PlayerPanelState.toggle(PlayerPanelTab.chapters),
                   icon: const Icon(Icons.format_list_numbered_rounded),
+                ),
+              if (player.currentBookId != null)
+                IconButton(
+                  tooltip: m.audiobooks.bookmarks,
+                  isSelected: open == PlayerPanelTab.bookmarks,
+                  onPressed: () =>
+                      PlayerPanelState.toggle(PlayerPanelTab.bookmarks),
+                  icon: const Icon(Icons.bookmarks_outlined),
                 ),
               IconButton(
                 tooltip: m.player.info,
@@ -280,8 +291,11 @@ class PlayerSidePanel extends StatelessWidget {
   Widget _panel(BuildContext context, PodcastEpisode? episode) {
     final theme = Theme.of(context);
     final chaptered = player.chapters.isNotEmpty;
-    // Left open on chapters when an item without any comes on.
-    final tab = this.tab == PlayerPanelTab.chapters && !chaptered
+    final book = player.currentBookId != null;
+    // Left open on chapters or bookmarks when an item without any comes on.
+    final tab =
+        (this.tab == PlayerPanelTab.chapters && !chaptered) ||
+            (this.tab == PlayerPanelTab.bookmarks && !book)
         ? PlayerPanelTab.queue
         : this.tab;
     return ValueListenableBuilder<double>(
@@ -336,6 +350,11 @@ class PlayerSidePanel extends StatelessWidget {
                                     value: PlayerPanelTab.chapters,
                                     label: Text(m.audiobooks.chapters),
                                   ),
+                                if (book)
+                                  ButtonSegment(
+                                    value: PlayerPanelTab.bookmarks,
+                                    label: Text(m.audiobooks.bookmarks),
+                                  ),
                                 ButtonSegment(
                                   value: PlayerPanelTab.info,
                                   label: Text(m.player.info),
@@ -358,6 +377,9 @@ class PlayerSidePanel extends StatelessWidget {
                       child: switch (tab) {
                         PlayerPanelTab.queue => QueueList(player: player),
                         PlayerPanelTab.chapters => ChapterList(player: player),
+                        PlayerPanelTab.bookmarks => BookmarkList(
+                          player: player,
+                        ),
                         PlayerPanelTab.info =>
                           episode == null
                               ? SingleChildScrollView(

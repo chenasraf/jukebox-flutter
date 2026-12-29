@@ -749,6 +749,66 @@ class AudiobooksMessagesFr extends AudiobooksMessages {
   /// "Afficher le temps de ce chapitre"
   /// ```
   String get showChapterTime => """Afficher le temps de ce chapitre""";
+
+  /// ```dart
+  /// "Marquer ce passage"
+  /// ```
+  String get addBookmark => """Marquer ce passage""";
+
+  /// ```dart
+  /// "Note"
+  /// ```
+  String get bookmarkNote => """Note""";
+
+  /// ```dart
+  /// "Facultatif"
+  /// ```
+  String get bookmarkNoteHint => """Facultatif""";
+
+  /// ```dart
+  /// "Ajouter le signet"
+  /// ```
+  String get saveBookmark => """Ajouter le signet""";
+
+  /// ```dart
+  /// "Signet ajouté"
+  /// ```
+  String get bookmarkAdded => """Signet ajouté""";
+
+  /// ```dart
+  /// "Modifier la note"
+  /// ```
+  String get editNote => """Modifier la note""";
+
+  /// ```dart
+  /// "Enregistrer"
+  /// ```
+  String get saveNote => """Enregistrer""";
+
+  /// ```dart
+  /// "Supprimer le signet"
+  /// ```
+  String get deleteBookmark => """Supprimer le signet""";
+
+  /// ```dart
+  /// "Signet supprimé"
+  /// ```
+  String get bookmarkDeleted => """Signet supprimé""";
+
+  /// ```dart
+  /// "Marquer comme écouté"
+  /// ```
+  String get markListened => """Marquer comme écouté""";
+
+  /// ```dart
+  /// "Marquer comme non écouté"
+  /// ```
+  String get markNotListened => """Marquer comme non écouté""";
+
+  /// ```dart
+  /// "Marquer comme écouté jusqu'ici"
+  /// ```
+  String get markListenedUpToHere => """Marquer comme écouté jusqu'ici""";
 }
 
 class PlayerMessagesFr extends PlayerMessages {
@@ -2474,6 +2534,18 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """audiobooks.chapters""": """Chapitres""",
   """audiobooks.showBookTime""": """Afficher le temps du livre entier""",
   """audiobooks.showChapterTime""": """Afficher le temps de ce chapitre""",
+  """audiobooks.addBookmark""": """Marquer ce passage""",
+  """audiobooks.bookmarkNote""": """Note""",
+  """audiobooks.bookmarkNoteHint""": """Facultatif""",
+  """audiobooks.saveBookmark""": """Ajouter le signet""",
+  """audiobooks.bookmarkAdded""": """Signet ajouté""",
+  """audiobooks.editNote""": """Modifier la note""",
+  """audiobooks.saveNote""": """Enregistrer""",
+  """audiobooks.deleteBookmark""": """Supprimer le signet""",
+  """audiobooks.bookmarkDeleted""": """Signet supprimé""",
+  """audiobooks.markListened""": """Marquer comme écouté""",
+  """audiobooks.markNotListened""": """Marquer comme non écouté""",
+  """audiobooks.markListenedUpToHere""": """Marquer comme écouté jusqu'ici""",
   """player.notificationChannel""": """Lecture""",
   """player.nowPlaying""": """En cours de lecture""",
   """player.miniPlayer""": """Lecteur""",

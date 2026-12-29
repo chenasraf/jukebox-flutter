@@ -152,6 +152,18 @@ audiobooks:
   leftInBook(String time): "${time} att i boka"
   showBookTime: "Vis tida i heile boka"
   showChapterTime: "Vis tida i dette kapittelet"
+  addBookmark: "Bokmerk denne staden"
+  bookmarkNote: "Notat"
+  bookmarkNoteHint: "Valfritt"
+  saveBookmark: "Legg til bokmerke"
+  bookmarkAdded: "Bokmerket er lagt til"
+  editNote: "Rediger notat"
+  saveNote: "Lagra"
+  deleteBookmark: "Slett bokmerke"
+  bookmarkDeleted: "Bokmerket er sletta"
+  markListened: "Merk som høyrt"
+  markNotListened: "Merk som ikkje høyrt"
+  markListenedUpToHere: "Merk som høyrt hit"
 
 player:
   notificationChannel: "Avspeling"

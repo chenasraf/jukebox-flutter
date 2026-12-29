@@ -131,6 +131,18 @@ audiobooks:
   leftInBook(String time): "נותרו ${time} בספר"
   showBookTime: "הצגת הזמן בכל הספר"
   showChapterTime: "הצגת הזמן בפרק הזה"
+  addBookmark: "סימנייה במקום הזה"
+  bookmarkNote: "הערה"
+  bookmarkNoteHint: "לא חובה"
+  saveBookmark: "הוספת סימנייה"
+  bookmarkAdded: "הסימנייה נוספה"
+  editNote: "עריכת הערה"
+  saveNote: "שמירה"
+  deleteBookmark: "מחיקת סימנייה"
+  bookmarkDeleted: "הסימנייה נמחקה"
+  markListened: "סימון כהואזן"
+  markNotListened: "סימון כלא הואזן"
+  markListenedUpToHere: "סימון כהואזן עד כאן"
 
 player:
   notificationChannel: "השמעה"

@@ -18,9 +18,15 @@ class AudiobookController extends ChangeNotifier {
       _failed = false;
       _notify();
     });
+    _bookmarkUpdates = _service.bookmarkUpdates.listen((bookId) {
+      if (bookId != _summary.id) return;
+      _bookmarks = _service.cachedBookmarks(bookId);
+      _notify();
+    });
   }
 
   late final StreamSubscription<AudiobookDetails> _updates;
+  late final StreamSubscription<int> _bookmarkUpdates;
 
   final Audiobook _summary;
 
@@ -87,6 +93,7 @@ class AudiobookController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     unawaited(_updates.cancel());
+    unawaited(_bookmarkUpdates.cancel());
     super.dispose();
   }
 }

@@ -16,6 +16,7 @@ import 'package:jukebox_core/services/cert_trust_service.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 import 'package:jukebox_core/services/locale_service.dart';
 import 'services/app_link_service.dart';
+import 'services/audiobook_service.dart';
 import 'services/localizations_delegates.dart';
 import 'services/image_cache_service.dart';
 import 'services/local_notifications_service.dart';
@@ -134,6 +135,7 @@ void main(List<String> args) async {
   ThemingService.instance.loadCached();
   registerListeningSync();
   registerAudiobookProgressSync();
+  AudiobookService.instance.registerSync();
   final downloads = initDownloads();
 
   if (AuthService.instance.isLoggedIn) {

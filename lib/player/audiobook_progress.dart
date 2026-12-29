@@ -164,16 +164,26 @@ void registerAudiobookProgressSync() {
 /// A save goes straight to the server while it answers and nothing is
 /// waiting; otherwise, and whenever sending fails short of the server
 /// refusing it, it joins [queue] behind the others so the order holds.
+///
+/// The queue keeps only the latest of a book's waiting saves, but the server
+/// marks chapters listened from the step between one save and the next. So
+/// when a save takes the place of one still waiting, [onStepUnseen] hears of
+/// the step the server will never get, to mark what it played through.
 class BookProgressSender {
   BookProgressSender({
     BookProgressQueue queue = const SyncManagerBookProgressQueue(),
     Future<void> Function(int bookId, Map<String, dynamic> body)? put,
+    this.onStepUnseen,
   }) : _queue = queue,
        _put = put ?? putBookProgress;
 
   final BookProgressQueue _queue;
   final Future<void> Function(int bookId, Map<String, dynamic> body) _put;
+  final void Function(BookProgressSave from, BookProgressSave to)? onStepUnseen;
   Future<void> _tail = Future.value();
+
+  /// Each book's last save, sent or queued.
+  final Map<int, BookProgressSave> _last = {};
 
   /// Whether saves for [bookId] are still waiting to be sent.
   bool hasUnsent(int bookId) => _queue.hasQueued(bookId: bookId);
@@ -188,8 +198,10 @@ class BookProgressSender {
   }
 
   Future<bool> _deliver(BookProgressSave save, {required bool defer}) async {
+    final previous = _last[save.bookId];
+    _last[save.bookId] = save;
     if (defer || !_queue.online || _queue.hasQueued()) {
-      _queue.enqueue(save);
+      _enqueue(save, previous);
       return false;
     }
     try {
@@ -201,7 +213,7 @@ class BookProgressSender {
           status >= 500 ||
           status == 401 ||
           e is ServerRedirectException) {
-        _queue.enqueue(save);
+        _enqueue(save, previous);
         return false;
       }
       DiagnosticLog.instance.warning(
@@ -216,6 +228,12 @@ class BookProgressSender {
       );
       return false;
     }
+  }
+
+  void _enqueue(BookProgressSave save, BookProgressSave? previous) {
+    final replaces = _queue.hasQueued(bookId: save.bookId);
+    _queue.enqueue(save);
+    if (replaces && previous != null) onStepUnseen?.call(previous, save);
   }
 }
 
@@ -350,16 +368,13 @@ Duration bookStartPosition(
   required int fileIndex,
   required int positionMs,
 }) {
-  final file = item.files.indexWhere(
-    (f) => parseBookFileRef(f.ref)?.fileIndex == fileIndex,
+  final whole = bookPositionIn(
+    item,
+    fileIndex: fileIndex,
+    positionMs: positionMs,
   );
-  if (file < 0) return Duration.zero;
-  final line = PlayableTimeline(item);
-  final whole = line.wholePosition(
-    file,
-    Duration(milliseconds: positionMs) - item.files[file].start,
-  );
-  final total = line.total;
+  if (whole == null) return Duration.zero;
+  final total = PlayableTimeline(item).total;
   if (total != null &&
       whole >= total - const Duration(milliseconds: kBookFinishedWithinMs)) {
     return Duration.zero;

@@ -44,9 +44,10 @@ AudiobookKind? _kindOf(PlayerController player) {
   return kind is AudiobookKind ? kind : null;
 }
 
-/// Plays [book]: from the chapter at [chapter] when given, from its top when
-/// [fromStart], and otherwise from where the listener left it on any device.
-/// A book already playing carries on in the queue it is in.
+/// Plays [book]: from [at] into it when given, from the chapter at [chapter]
+/// when given, from its top when [fromStart], and otherwise from where the
+/// listener left it on any device. A book already playing carries on in the
+/// queue it is in.
 Future<void> playBook(
   BuildContext context,
   Audiobook book, {
@@ -54,6 +55,7 @@ Future<void> playBook(
   AudiobookService? service,
   int? chapter,
   bool fromStart = false,
+  Duration? at,
 }) async {
   final player = PlayerScope.read(context);
   if (player == null) return;
@@ -65,11 +67,13 @@ Future<void> playBook(
   }
   final item = bookItem(loaded, books);
   final kind = _kindOf(player);
-  final Duration? start = chapter != null && chapter < item.chapters.length
-      ? PlayableTimeline(item).chapterStart(chapter)
-      : fromStart
-      ? Duration.zero
-      : null;
+  final Duration? start =
+      at ??
+      (chapter != null && chapter < item.chapters.length
+          ? PlayableTimeline(item).chapterStart(chapter)
+          : fromStart
+          ? Duration.zero
+          : null);
   if (player.current?.key == item.key) {
     if (start != null) {
       await player.seek(start);
@@ -86,6 +90,36 @@ Future<void> playBook(
   }
   if (start != null) kind?.requestStart(item, start);
   await player.playItem(item);
+}
+
+/// Plays [book] as a whole from [bookmark]: the book already playing seeks
+/// there, a chapter of it playing on its own gives way to the book.
+Future<void> playBookmark(
+  BuildContext context,
+  Audiobook book,
+  AudiobookBookmark bookmark, {
+  AudiobookDetails? details,
+  AudiobookService? service,
+}) async {
+  final books = service ?? AudiobookService.instance;
+  final loaded = details ?? await _detailsOf(book, books);
+  if (!context.mounted) return;
+  if (loaded == null) {
+    showAppToast(message: m.audiobooks.bookLoadFailed, kind: ToastKind.error);
+    return;
+  }
+  final at = bookPositionIn(
+    bookItem(loaded, books),
+    fileIndex: bookmark.fileIndex,
+    positionMs: bookmark.positionMs,
+  );
+  await playBook(
+    context,
+    loaded.book,
+    details: loaded,
+    service: books,
+    at: at ?? Duration.zero,
+  );
 }
 
 Future<void> _queue(
@@ -146,7 +180,7 @@ List<ContextMenuAction> bookMenuActions(
 }
 
 /// Play next and Add to queue for one chapter of a book, which queue that
-/// chapter alone; nothing without a player here.
+/// chapter alone (only with a player here), then its listened marks.
 List<ContextMenuAction> chapterMenuActions(
   BuildContext context,
   AudiobookDetails details,
@@ -154,20 +188,61 @@ List<ContextMenuAction> chapterMenuActions(
   AudiobookService? service,
 }) {
   final player = PlayerScope.read(context);
-  if (player == null) return const [];
   final books = service ?? AudiobookService.instance;
   return [
+    if (player != null) ...[
+      ContextMenuAction(
+        icon: Icons.playlist_play_rounded,
+        label: m.player.playNext,
+        onSelected: () =>
+            _enqueue(player, chapterItem(details, index, books), next: true),
+      ),
+      ContextMenuAction(
+        icon: Icons.playlist_add_rounded,
+        label: m.player.addToQueue,
+        onSelected: () =>
+            _enqueue(player, chapterItem(details, index, books), next: false),
+      ),
+    ],
+    ...chapterListenedActions(details, index, service: books),
+  ];
+}
+
+/// Mark as listened or not, and Mark as listened up to here, for chapter
+/// [index] of [details]' book, as the web offers them.
+List<ContextMenuAction> chapterListenedActions(
+  AudiobookDetails details,
+  int index, {
+  AudiobookService? service,
+}) {
+  final books = service ?? AudiobookService.instance;
+  final bookId = details.book.id;
+  final chapter = details.chapters[index];
+  final listened = details.isListened(chapter);
+  return [
+    if (!listened)
+      ContextMenuAction(
+        icon: Icons.check_rounded,
+        label: m.audiobooks.markListened,
+        onSelected: () =>
+            books.markListened(bookId, chapter.position, listened: true),
+      ),
     ContextMenuAction(
-      icon: Icons.playlist_play_rounded,
-      label: m.player.playNext,
-      onSelected: () =>
-          _enqueue(player, chapterItem(details, index, books), next: true),
+      icon: Icons.done_all_rounded,
+      label: m.audiobooks.markListenedUpToHere,
+      onSelected: () => books.markListened(
+        bookId,
+        chapter.position,
+        listened: true,
+        upToHere: true,
+      ),
     ),
-    ContextMenuAction(
-      icon: Icons.playlist_add_rounded,
-      label: m.player.addToQueue,
-      onSelected: () =>
-          _enqueue(player, chapterItem(details, index, books), next: false),
-    ),
+    if (listened)
+      ContextMenuAction(
+        icon: Icons.undo_rounded,
+        label: m.audiobooks.markNotListened,
+        onSelected: () =>
+            books.markListened(bookId, chapter.position, listened: false),
+      ),
   ];
 }

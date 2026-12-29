@@ -9,9 +9,12 @@ import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/views/audiobooks/audiobook_actions.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 
 /// The chapters of the item playing, the one playing marked and the ones
-/// listened to ticked: tap one to play from its start.
+/// listened to ticked: tap one to play from its start, or mark it listened
+/// or not from its menu.
 class ChapterList extends StatefulWidget {
   final PlayerController player;
   final AudiobookService? service;
@@ -50,17 +53,6 @@ class _ChapterListState extends State<ChapterList> {
     super.dispose();
   }
 
-  /// The chapters listened to, by their place in the item's chapter list.
-  Set<int> _listened() {
-    final id = widget.player.currentBookId;
-    final details = id == null ? null : _service.cachedDetails(id);
-    if (details == null) return const {};
-    return {
-      for (var i = 0; i < details.chapters.length; i++)
-        if (details.isListened(details.chapters[i])) i,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -68,14 +60,22 @@ class _ChapterListState extends State<ChapterList> {
       builder: (context, _) {
         final player = widget.player;
         final chapters = player.chapters;
-        final listened = _listened();
+        final id = player.currentBookId;
+        final cached = id == null ? null : _service.cachedDetails(id);
+        // The book's chapters line up with the item's one for one.
+        final details = cached?.chapters.length == chapters.length
+            ? cached
+            : null;
         final current = player.chapterIndex;
         Widget row(BuildContext context, int i) => _ChapterRow(
           key: ValueKey('chapter-$i'),
           player: player,
           index: i,
           current: i == current,
-          listened: listened.contains(i),
+          listened: details?.isListened(details.chapters[i]) ?? false,
+          actions: details == null
+              ? null
+              : () => chapterListenedActions(details, i, service: _service),
         );
         if (widget.sliver) {
           return SliverList.builder(
@@ -94,6 +94,7 @@ class _ChapterRow extends StatelessWidget {
   final int index;
   final bool current;
   final bool listened;
+  final List<ContextMenuAction> Function()? actions;
 
   const _ChapterRow({
     super.key,
@@ -101,6 +102,7 @@ class _ChapterRow extends StatelessWidget {
     required this.index,
     required this.current,
     required this.listened,
+    this.actions,
   });
 
   Future<void> _jump() async {
@@ -140,7 +142,16 @@ class _ChapterRow extends StatelessWidget {
     final title = chapter.title.trim().isEmpty
         ? m.audiobooks.chapterNumber(index + 1)
         : chapter.title;
-    return Material(
+    final menu = actions;
+    final time = length == null
+        ? null
+        : Text(
+            formatClock(length),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+          );
+    final row = Material(
       color: current
           ? cs.secondaryContainer.withValues(alpha: 0.6)
           : Colors.transparent,
@@ -158,15 +169,18 @@ class _ChapterRow extends StatelessWidget {
             fontWeight: current ? FontWeight.w600 : null,
           ),
         ),
-        trailing: length == null
-            ? null
-            : Text(
-                formatClock(length),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
+        trailing: menu == null
+            ? time
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ?time,
+                  ContextMenuButton(actions: menu),
+                ],
               ),
       ),
     );
+    if (menu == null) return row;
+    return ContextMenuArea(actions: menu, child: row);
   }
 }

@@ -744,6 +744,66 @@ class AudiobooksMessages {
   /// "Show the time in this chapter"
   /// ```
   String get showChapterTime => """Show the time in this chapter""";
+
+  /// ```dart
+  /// "Bookmark this spot"
+  /// ```
+  String get addBookmark => """Bookmark this spot""";
+
+  /// ```dart
+  /// "Note"
+  /// ```
+  String get bookmarkNote => """Note""";
+
+  /// ```dart
+  /// "Optional"
+  /// ```
+  String get bookmarkNoteHint => """Optional""";
+
+  /// ```dart
+  /// "Add bookmark"
+  /// ```
+  String get saveBookmark => """Add bookmark""";
+
+  /// ```dart
+  /// "Bookmark added"
+  /// ```
+  String get bookmarkAdded => """Bookmark added""";
+
+  /// ```dart
+  /// "Edit note"
+  /// ```
+  String get editNote => """Edit note""";
+
+  /// ```dart
+  /// "Save"
+  /// ```
+  String get saveNote => """Save""";
+
+  /// ```dart
+  /// "Delete bookmark"
+  /// ```
+  String get deleteBookmark => """Delete bookmark""";
+
+  /// ```dart
+  /// "Bookmark deleted"
+  /// ```
+  String get bookmarkDeleted => """Bookmark deleted""";
+
+  /// ```dart
+  /// "Mark as listened"
+  /// ```
+  String get markListened => """Mark as listened""";
+
+  /// ```dart
+  /// "Mark as not listened"
+  /// ```
+  String get markNotListened => """Mark as not listened""";
+
+  /// ```dart
+  /// "Mark as listened up to here"
+  /// ```
+  String get markListenedUpToHere => """Mark as listened up to here""";
 }
 
 class PlayerMessages {
@@ -2452,6 +2512,18 @@ Please complete login in your browser.""",
   """audiobooks.chapters""": """Chapters""",
   """audiobooks.showBookTime""": """Show the time in the whole book""",
   """audiobooks.showChapterTime""": """Show the time in this chapter""",
+  """audiobooks.addBookmark""": """Bookmark this spot""",
+  """audiobooks.bookmarkNote""": """Note""",
+  """audiobooks.bookmarkNoteHint""": """Optional""",
+  """audiobooks.saveBookmark""": """Add bookmark""",
+  """audiobooks.bookmarkAdded""": """Bookmark added""",
+  """audiobooks.editNote""": """Edit note""",
+  """audiobooks.saveNote""": """Save""",
+  """audiobooks.deleteBookmark""": """Delete bookmark""",
+  """audiobooks.bookmarkDeleted""": """Bookmark deleted""",
+  """audiobooks.markListened""": """Mark as listened""",
+  """audiobooks.markNotListened""": """Mark as not listened""",
+  """audiobooks.markListenedUpToHere""": """Mark as listened up to here""",
   """player.notificationChannel""": """Playback""",
   """player.nowPlaying""": """Now playing""",
   """player.miniPlayer""": """Player""",

@@ -2,6 +2,11 @@
 /// closing credits rarely get played out.
 const int kBookFinishedWithinMs = 30000;
 
+/// The longest step forward between two saves of a place in a book that the
+/// server reads as listening rather than a seek: chapters a step this long or
+/// shorter carries past count as listened.
+const int kListenedStepMs = 90000;
+
 /// An audiobook in the user's library, as `GET /audiobooks` lists it.
 class Audiobook {
   final int id;
@@ -63,6 +68,19 @@ class Audiobook {
   };
 
   int get durationMs => duration * 1000;
+
+  Audiobook copyWith({int? progressMs}) => Audiobook(
+    id: id,
+    title: title,
+    author: author,
+    narrator: narrator,
+    series: series,
+    seriesIndex: seriesIndex,
+    duration: duration,
+    hasCover: hasCover,
+    progressMs: progressMs ?? this.progressMs,
+    folderPath: folderPath,
+  );
 
   /// Listened to its end, or near enough.
   bool get finished {
@@ -257,8 +275,114 @@ class AudiobookDetails {
     'listened': listened.toList()..sort(),
   };
 
+  AudiobookDetails copyWith({
+    Audiobook? book,
+    AudiobookProgress? progress,
+    Set<int>? listened,
+  }) => AudiobookDetails(
+    book: book ?? this.book,
+    files: files,
+    chapters: chapters,
+    progress: progress ?? this.progress,
+    listened: listened ?? this.listened,
+  );
+
   bool isListened(AudiobookChapter chapter) =>
       listened.contains(chapter.position);
+
+  /// [positionMs] into file [fileIndex], measured from the start of the book
+  /// the way the server measures it: each file as long as its chapters.
+  int bookPositionOf(int fileIndex, int positionMs) {
+    var before = 0;
+    for (final c in chapters) {
+      if (c.fileIndex < fileIndex) before += c.durationMs;
+    }
+    return before + positionMs;
+  }
+
+  /// The file and the position in it that lie [bookPositionMs] from the start
+  /// of the book; the reverse of [bookPositionOf]. A place past the end lands
+  /// at the end of the last file.
+  ({int fileIndex, int positionMs}) placeAt(int bookPositionMs) {
+    final lengths = <int, int>{};
+    for (final c in chapters) {
+      lengths[c.fileIndex] = (lengths[c.fileIndex] ?? 0) + c.durationMs;
+    }
+    final at = bookPositionMs < 0 ? 0 : bookPositionMs;
+    final indexes = lengths.keys.toList()..sort();
+    if (indexes.isEmpty) return (fileIndex: 0, positionMs: at);
+    var offset = 0;
+    for (final index in indexes) {
+      final length = lengths[index]!;
+      if (at < offset + length) {
+        return (fileIndex: index, positionMs: at - offset);
+      }
+      offset += length;
+    }
+    final last = indexes.last;
+    return (fileIndex: last, positionMs: lengths[last]!);
+  }
+
+  /// Where chapter [index] ends, measured from the start of the book.
+  int chapterEndMs(int index) {
+    final c = chapters[index];
+    return bookPositionOf(c.fileIndex, c.startMs + c.durationMs);
+  }
+
+  /// The [AudiobookChapter.position]s of the chapters a listener moving from
+  /// [fromBookMs] to [toBookMs] played to their end, as the server judges a
+  /// step between two saves: forward, by [kListenedStepMs] at most, past the
+  /// chapter's end. In book order.
+  List<int> chaptersPlayedThrough(int fromBookMs, int toBookMs) {
+    if (toBookMs <= fromBookMs || toBookMs - fromBookMs > kListenedStepMs) {
+      return const [];
+    }
+    return [
+      for (var i = 0; i < chapters.length; i++)
+        if (chapterEndMs(i) > fromBookMs && chapterEndMs(i) <= toBookMs)
+          chapters[i].position,
+    ];
+  }
+
+  /// These details once chapter [position] is marked [listened] (with every
+  /// chapter before it, when [upToHere]), as the server marks it: a chapter
+  /// marked listened also moves a place before its end to its end. [now] is
+  /// in unix seconds.
+  AudiobookDetails withListenedMark(
+    int position, {
+    required bool listened,
+    bool upToHere = false,
+    required int now,
+  }) {
+    final index = chapters.indexWhere((c) => c.position == position);
+    if (index < 0) return this;
+    if (!listened) {
+      return copyWith(listened: {...this.listened}..remove(position));
+    }
+    final marked = {
+      ...this.listened,
+      if (upToHere)
+        for (final c in chapters)
+          if (c.position <= position) c.position,
+      position,
+    };
+    final end = chapterEndMs(index);
+    final at = progress;
+    if (at != null && at.bookPositionMs >= end) {
+      return copyWith(listened: marked);
+    }
+    final chapter = chapters[index];
+    return copyWith(
+      listened: marked,
+      book: book.copyWith(progressMs: end),
+      progress: AudiobookProgress(
+        fileIndex: chapter.fileIndex,
+        positionMs: chapter.startMs + chapter.durationMs,
+        bookPositionMs: end,
+        updated: now,
+      ),
+    );
+  }
 
   /// Where the user is in the book, as the web app works it out from the
   /// saved progress.
@@ -328,6 +452,41 @@ class AudiobookBookmark {
     'note': note,
     'created': created,
   };
+
+  /// A bookmark made on this device that hasn't reached the server yet, and
+  /// so goes by a temporary id.
+  bool get pending => id < 0;
+
+  AudiobookBookmark copyWith({int? id, String? note, int? created}) =>
+      AudiobookBookmark(
+        id: id ?? this.id,
+        fileIndex: fileIndex,
+        positionMs: positionMs,
+        note: note ?? this.note,
+        created: created ?? this.created,
+      );
+
+  /// The same bookmark with [note] as typed: trimmed, and none when blank.
+  AudiobookBookmark withNote(String? note) => AudiobookBookmark(
+    id: id,
+    fileIndex: fileIndex,
+    positionMs: positionMs,
+    note: _text(note),
+    created: created,
+  );
+}
+
+/// [bookmarks] in book order, as the server lists them.
+List<AudiobookBookmark> sortBookmarks(Iterable<AudiobookBookmark> bookmarks) {
+  final list = bookmarks.toList();
+  final indexed = [for (var i = 0; i < list.length; i++) (i, list[i])];
+  indexed.sort((a, b) {
+    final byFile = a.$2.fileIndex.compareTo(b.$2.fileIndex);
+    if (byFile != 0) return byFile;
+    final byPosition = a.$2.positionMs.compareTo(b.$2.positionMs);
+    return byPosition != 0 ? byPosition : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in indexed) e.$2];
 }
 
 int? _int(Object? v) => switch (v) {

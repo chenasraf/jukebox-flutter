@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/audiobook.dart';
-import 'package:jukebox_core/utils/text_direction.dart';
 
 import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
@@ -14,6 +13,7 @@ import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/audiobooks/audiobook_actions.dart';
 import 'package:jukebox/views/audiobooks/audiobook_controller.dart';
 import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
+import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
@@ -118,6 +118,7 @@ class _AudiobookViewState extends State<AudiobookView> {
                     sliver: _BookmarksSliver(
                       details: details,
                       bookmarks: _controller.bookmarks,
+                      service: _controller.service,
                     ),
                   ),
                   SliverPadding(
@@ -318,12 +319,18 @@ class _SectionTitle extends StatelessWidget {
 class _BookmarksSliver extends StatelessWidget {
   final AudiobookDetails details;
   final List<AudiobookBookmark>? bookmarks;
+  final AudiobookService service;
 
-  const _BookmarksSliver({required this.details, required this.bookmarks});
+  const _BookmarksSliver({
+    required this.details,
+    required this.bookmarks,
+    required this.service,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final canPlay = PlayerScope.maybeOf(context) != null;
     final list = bookmarks;
     if (list == null) return const SliverToBoxAdapter(child: SizedBox());
     return SliverList.list(
@@ -340,38 +347,24 @@ class _BookmarksSliver extends StatelessWidget {
             ),
           )
         else
-          for (final b in list) _BookmarkRow(details: details, bookmark: b),
+          for (final b in list)
+            BookmarkTile(
+              key: ValueKey('bookmark-${b.id}'),
+              details: details,
+              bookId: details.book.id,
+              bookmark: b,
+              service: service,
+              onTap: canPlay
+                  ? () => playBookmark(
+                      context,
+                      details.book,
+                      b,
+                      details: details,
+                      service: service,
+                    )
+                  : null,
+            ),
       ],
-    );
-  }
-}
-
-class _BookmarkRow extends StatelessWidget {
-  final AudiobookDetails details;
-  final AudiobookBookmark bookmark;
-
-  const _BookmarkRow({required this.details, required this.bookmark});
-
-  @override
-  Widget build(BuildContext context) {
-    final index = details.chapterIndexAt(
-      bookmark.fileIndex,
-      bookmark.positionMs,
-    );
-    final note = bookmark.note;
-    return ListTile(
-      leading: const Icon(Icons.bookmark_outline),
-      title: Text(
-        index == null
-            ? formatClock(bookmark.positionMs)
-            : chapterTitle(details, index),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: note == null
-          ? null
-          : Text(note, textDirection: detectTextDirection(note)),
-      trailing: index == null ? null : Text(formatClock(bookmark.positionMs)),
     );
   }
 }
@@ -487,11 +480,10 @@ class _ChapterRow extends StatelessWidget {
               color: cs.onSurfaceVariant,
             ),
           ),
-          if (canPlay) ContextMenuButton(actions: actions),
+          ContextMenuButton(actions: actions),
         ],
       ),
     );
-    if (!canPlay) return tile;
     return ContextMenuArea(actions: actions, child: tile);
   }
 }

@@ -271,7 +271,15 @@ BookProgressReporter _saveBookProgress(
 ) {
   final books = AudiobookService.instance;
   final log = BookPositionLog(cache: playerCache);
-  final sender = BookProgressSender();
+  final sender = BookProgressSender(
+    onStepUnseen: (from, to) => books.markPlayedThrough(
+      to.bookId,
+      fromFile: from.fileIndex,
+      fromMs: from.positionMs,
+      toFile: to.fileIndex,
+      toMs: to.positionMs,
+    ),
+  );
   final resolver = BookStartResolver(
     log: log,
     hasUnsent: sender.hasUnsent,

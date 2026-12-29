@@ -291,6 +291,20 @@ class SyncManager {
         (entityId == null || o.effectiveEntityId == entityId),
   );
 
+  /// The [entity] ops still waiting, oldest first, with every temp id whose
+  /// create has reached the server already swapped for the real one. Read
+  /// when records are fetched, so a fetch that lands before the queue drains
+  /// can lay the changes still on their way over what the server says.
+  List<SyncOp> queued(SyncEntity entity) => [
+    for (final op in _queue.all())
+      if (op.entity == entity) _remap.rewrite(op),
+  ];
+
+  /// The real id the create behind [tempId] got, once it has reached the
+  /// server.
+  int? resolvedId(SyncEntity entity, int tempId) =>
+      _remap.resolve(entity, tempId);
+
   /// Every op waiting, oldest first, exactly as enqueued.
   @visibleForTesting
   List<SyncOp> get queuedOps => _queue.all();

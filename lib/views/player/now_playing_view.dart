@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,10 +10,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 
+import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
+import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
@@ -72,7 +76,10 @@ void closeNowPlaying(BuildContext context) {
 /// Scrolled up to its tabs, the player stays at hand as a compact bar pinned
 /// above them. Its colours come from the cover.
 class NowPlayingView extends StatelessWidget {
-  const NowPlayingView({super.key});
+  /// Where a book's chapters, bookmarks and marks come from.
+  final AudiobookService? books;
+
+  const NowPlayingView({super.key, this.books});
 
   @override
   Widget build(BuildContext context) {
@@ -87,22 +94,24 @@ class NowPlayingView extends StatelessWidget {
     }
     return CoverTheme(
       coverUrl: item.cover,
-      child: _NowPlayingBody(player: player),
+      child: _NowPlayingBody(player: player, books: books),
     );
   }
 }
 
 class _NowPlayingBody extends StatefulWidget {
   final PlayerController player;
+  final AudiobookService? books;
 
-  const _NowPlayingBody({required this.player});
+  const _NowPlayingBody({required this.player, this.books});
 
   @override
   State<_NowPlayingBody> createState() => _NowPlayingBodyState();
 }
 
-/// What Now Playing's tabs can hold; chapters only for an item with them.
-enum _NowPlayingTab { queue, chapters, info }
+/// What Now Playing's tabs can hold; chapters only for an item with them,
+/// bookmarks only for a book.
+enum _NowPlayingTab { queue, chapters, bookmarks, info }
 
 class _NowPlayingBodyState extends State<_NowPlayingBody>
     with TickerProviderStateMixin {
@@ -159,14 +168,16 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   }
 
   /// Puts the Chapters tab in or out as the item playing has chapters or
-  /// not, staying on the tab that was open where it still exists.
-  void _syncTabs(bool chaptered) {
+  /// not, and the Bookmarks tab as it is a book or not, staying on the tab
+  /// that was open where it still exists.
+  void _syncTabs({required bool chaptered, required bool book}) {
     final tabs = [
       _NowPlayingTab.queue,
       if (chaptered) _NowPlayingTab.chapters,
+      if (book) _NowPlayingTab.bookmarks,
       _NowPlayingTab.info,
     ];
-    if (tabs.length == _shown.length) return;
+    if (listEquals(tabs, _shown)) return;
     final open = _shown[_tabs.index];
     final old = _tabs;
     _shown = tabs;
@@ -224,7 +235,10 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
     final fullExtent = math.max(minFull, _fullHeight ?? 0);
     _collapseOffset = fullExtent - kCompactPlayerHeight;
     final episode = episodeOf(view.item);
-    _syncTabs(player.chapters.isNotEmpty);
+    _syncTabs(
+      chaptered: player.chapters.isNotEmpty,
+      book: player.currentBookId != null,
+    );
     final tab = _shown[_tabs.index];
 
     // On the sheet, the sheet itself is the background, growing out of the
@@ -257,7 +271,11 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                       onHeight: _onFullHeight,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: minFull),
-                        child: _PlayerSection(player: player, view: view),
+                        child: _PlayerSection(
+                          player: player,
+                          view: view,
+                          books: widget.books,
+                        ),
                       ),
                     ),
                     compact: NowPlayingCompactBar(
@@ -283,6 +301,11 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                     _NowPlayingTab.queue => QueueList.sliver(player: player),
                     _NowPlayingTab.chapters => ChapterList.sliver(
                       player: player,
+                      service: widget.books,
+                    ),
+                    _NowPlayingTab.bookmarks => BookmarkList.sliver(
+                      player: player,
+                      service: widget.books,
                     ),
                     _NowPlayingTab.info => SliverToBoxAdapter(
                       child: episode != null
@@ -292,7 +315,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                               showPlaybackButtons: false,
                               scrolls: false,
                             )
-                          : BookInfo(player: player),
+                          : BookInfo(player: player, service: widget.books),
                     ),
                   },
                 ),
@@ -910,8 +933,9 @@ class NowPlayingCompactBar extends StatelessWidget {
 class _PlayerSection extends StatelessWidget {
   final PlayerController player;
   final PlayerViewModel view;
+  final AudiobookService? books;
 
-  const _PlayerSection({required this.player, required this.view});
+  const _PlayerSection({required this.player, required this.view, this.books});
 
   @override
   Widget build(BuildContext context) {
@@ -999,6 +1023,8 @@ class _PlayerSection extends StatelessWidget {
               children: [
                 SpeedButton(player: player, view: live),
                 SleepTimerButton(player: player, view: live),
+                if (player.currentBookId != null)
+                  BookmarkButton(player: player, service: books),
               ],
             ),
           ),
@@ -1129,6 +1155,7 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
               text: switch (tab) {
                 _NowPlayingTab.queue => m.player.queue,
                 _NowPlayingTab.chapters => m.audiobooks.chapters,
+                _NowPlayingTab.bookmarks => m.audiobooks.bookmarks,
                 _NowPlayingTab.info => m.player.info,
               },
             ),

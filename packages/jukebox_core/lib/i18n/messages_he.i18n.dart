@@ -743,6 +743,66 @@ class AudiobooksMessagesHe extends AudiobooksMessages {
   /// "הצגת הזמן בפרק הזה"
   /// ```
   String get showChapterTime => """הצגת הזמן בפרק הזה""";
+
+  /// ```dart
+  /// "סימנייה במקום הזה"
+  /// ```
+  String get addBookmark => """סימנייה במקום הזה""";
+
+  /// ```dart
+  /// "הערה"
+  /// ```
+  String get bookmarkNote => """הערה""";
+
+  /// ```dart
+  /// "לא חובה"
+  /// ```
+  String get bookmarkNoteHint => """לא חובה""";
+
+  /// ```dart
+  /// "הוספת סימנייה"
+  /// ```
+  String get saveBookmark => """הוספת סימנייה""";
+
+  /// ```dart
+  /// "הסימנייה נוספה"
+  /// ```
+  String get bookmarkAdded => """הסימנייה נוספה""";
+
+  /// ```dart
+  /// "עריכת הערה"
+  /// ```
+  String get editNote => """עריכת הערה""";
+
+  /// ```dart
+  /// "שמירה"
+  /// ```
+  String get saveNote => """שמירה""";
+
+  /// ```dart
+  /// "מחיקת סימנייה"
+  /// ```
+  String get deleteBookmark => """מחיקת סימנייה""";
+
+  /// ```dart
+  /// "הסימנייה נמחקה"
+  /// ```
+  String get bookmarkDeleted => """הסימנייה נמחקה""";
+
+  /// ```dart
+  /// "סימון כהואזן"
+  /// ```
+  String get markListened => """סימון כהואזן""";
+
+  /// ```dart
+  /// "סימון כלא הואזן"
+  /// ```
+  String get markNotListened => """סימון כלא הואזן""";
+
+  /// ```dart
+  /// "סימון כהואזן עד כאן"
+  /// ```
+  String get markListenedUpToHere => """סימון כהואזן עד כאן""";
 }
 
 class PlayerMessagesHe extends PlayerMessages {
@@ -2444,6 +2504,18 @@ Map<String, String> get messagesHeMap => {
   """audiobooks.chapters""": """פרקים""",
   """audiobooks.showBookTime""": """הצגת הזמן בכל הספר""",
   """audiobooks.showChapterTime""": """הצגת הזמן בפרק הזה""",
+  """audiobooks.addBookmark""": """סימנייה במקום הזה""",
+  """audiobooks.bookmarkNote""": """הערה""",
+  """audiobooks.bookmarkNoteHint""": """לא חובה""",
+  """audiobooks.saveBookmark""": """הוספת סימנייה""",
+  """audiobooks.bookmarkAdded""": """הסימנייה נוספה""",
+  """audiobooks.editNote""": """עריכת הערה""",
+  """audiobooks.saveNote""": """שמירה""",
+  """audiobooks.deleteBookmark""": """מחיקת סימנייה""",
+  """audiobooks.bookmarkDeleted""": """הסימנייה נמחקה""",
+  """audiobooks.markListened""": """סימון כהואזן""",
+  """audiobooks.markNotListened""": """סימון כלא הואזן""",
+  """audiobooks.markListenedUpToHere""": """סימון כהואזן עד כאן""",
   """player.notificationChannel""": """השמעה""",
   """player.nowPlaying""": """מושמע כעת""",
   """player.miniPlayer""": """נגן""",

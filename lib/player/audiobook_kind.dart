@@ -198,10 +198,60 @@ class AudiobookKind extends PlayableKindSupport {
   SkipIntervals skips(SkipSettings settings) => settings.audiobook;
 }
 
+/// A place in a book: a file of it, and a position within that file.
+typedef BookPlaceRef = ({int bookId, int fileIndex, int positionMs});
+
+/// Where in [item] — a book, or a chapter of one — the place [positionMs]
+/// into book file [fileIndex] lies, measured from the item's start; null
+/// when the item doesn't hold that file.
+Duration? bookPositionIn(
+  Playable item, {
+  required int fileIndex,
+  required int positionMs,
+}) {
+  final file = item.files.indexWhere(
+    (f) => parseBookFileRef(f.ref)?.fileIndex == fileIndex,
+  );
+  if (file < 0) return null;
+  return PlayableTimeline(item).wholePosition(
+    file,
+    Duration(milliseconds: positionMs) - item.files[file].start,
+  );
+}
+
+/// The book file and the position within it that lie [whole] into [item],
+/// read on [line] (the item's own when not given); the reverse of
+/// [bookPositionIn]. Null for an item that is no book.
+BookPlaceRef? bookPlaceIn(
+  Playable item,
+  Duration whole, {
+  PlayableTimeline? line,
+}) {
+  if (item.files.isEmpty) return null;
+  final timeline = line ?? PlayableTimeline(item);
+  final (file, within) = timeline.locate(whole);
+  final ref = parseBookFileRef(item.files[file].ref);
+  if (ref == null) return null;
+  final at = timeline.filePosition(file, within);
+  return (
+    bookId: ref.bookId,
+    fileIndex: ref.fileIndex,
+    positionMs: at.isNegative ? 0 : at.inMilliseconds,
+  );
+}
+
 /// The player's calls for books.
 extension PlayerAudiobooks on PlayerController {
   /// The book playing, whole or one chapter of it.
   int? get currentBookId => bookIdOf(current);
+
+  /// Where the player is in the book playing, whole or one chapter of it, or
+  /// null when no book plays.
+  BookPlaceRef? get bookPlace {
+    final item = current;
+    if (item == null || bookIdOf(item) == null) return null;
+    return bookPlaceIn(item, position.value, line: timeline);
+  }
 
   /// Whether [bookId] is the item playing as a whole book.
   bool isCurrentBook(int bookId) {

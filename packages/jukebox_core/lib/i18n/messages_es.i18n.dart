@@ -69,6 +69,7 @@ class MessagesEs extends Messages {
   NavMessagesEs get nav => NavMessagesEs(this);
   PodcastsMessagesEs get podcasts => PodcastsMessagesEs(this);
   PlayerMessagesEs get player => PlayerMessagesEs(this);
+  CastMessagesEs get cast => CastMessagesEs(this);
   DownloadsMessagesEs get downloads => DownloadsMessagesEs(this);
   OnboardingMessagesEs get onboarding => OnboardingMessagesEs(this);
   NotificationsIntroMessagesEs get notificationsIntro =>
@@ -754,6 +755,110 @@ class PlayerMessagesEs extends PlayerMessages {
   /// "No se pudo reproducir este episodio"
   /// ```
   String get playFailed => """No se pudo reproducir este episodio""";
+}
+
+class CastMessagesEs extends CastMessages {
+  final MessagesEs _parent;
+  const CastMessagesEs(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Enviar"
+  /// ```
+  String get cast => """Enviar""";
+
+  /// ```dart
+  /// "Enviar a un dispositivo"
+  /// ```
+  String get pickerTitle => """Enviar a un dispositivo""";
+
+  /// ```dart
+  /// "Enviando a ${device}"
+  /// ```
+  String castingTo(String device) => """Enviando a ${device}""";
+
+  /// ```dart
+  /// "Conectando con ${device}"
+  /// ```
+  String connectingTo(String device) => """Conectando con ${device}""";
+
+  /// ```dart
+  /// "En ${device}"
+  /// ```
+  String onDevice(String device) => """En ${device}""";
+
+  /// ```dart
+  /// "Buscando dispositivos en tu red…"
+  /// ```
+  String get searching => """Buscando dispositivos en tu red…""";
+
+  /// ```dart
+  /// "El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y ${host} debe ser accesible desde esa red."
+  /// ```
+  String requirements(String host) =>
+      """El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y ${host} debe ser accesible desde esa red.""";
+
+  /// ```dart
+  /// "El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y tu servidor debe ser accesible desde esa red."
+  /// ```
+  String get requirementsNoHost =>
+      """El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y tu servidor debe ser accesible desde esa red.""";
+
+  /// ```dart
+  /// "Dejar de enviar"
+  /// ```
+  String get stopCasting => """Dejar de enviar""";
+
+  /// ```dart
+  /// "No se puede empezar a enviar"
+  /// ```
+  String get cantStart => """No se puede empezar a enviar""";
+
+  /// ```dart
+  /// "Los vídeos de YouTube no se pueden enviar"
+  /// ```
+  String get notForYouTube => """Los vídeos de YouTube no se pueden enviar""";
+
+  /// ```dart
+  /// "Tu servidor Jukebox es demasiado antiguo para enviar. Actualiza Jukebox en tu servidor."
+  /// ```
+  String get errorServerTooOld =>
+      """Tu servidor Jukebox es demasiado antiguo para enviar. Actualiza Jukebox en tu servidor.""";
+
+  /// ```dart
+  /// "Tu servidor no dio un enlace para el televisor. Comprueba tu conexión e inténtalo de nuevo."
+  /// ```
+  String get errorLinkFailed =>
+      """Tu servidor no dio un enlace para el televisor. Comprueba tu conexión e inténtalo de nuevo.""";
+
+  /// ```dart
+  /// "El televisor no pudo reproducir el episodio. Probablemente no puede acceder a ${host} desde su red."
+  /// ```
+  String errorReceiverFailed(String host) =>
+      """El televisor no pudo reproducir el episodio. Probablemente no puede acceder a ${host} desde su red.""";
+
+  /// ```dart
+  /// "El televisor no pudo reproducir el episodio. Probablemente no puede acceder a tu servidor desde su red."
+  /// ```
+  String get errorReceiverFailedNoHost =>
+      """El televisor no pudo reproducir el episodio. Probablemente no puede acceder a tu servidor desde su red.""";
+
+  /// ```dart
+  /// "No se pudo conectar con ${device}."
+  /// ```
+  String errorConnectFailed(String device) =>
+      """No se pudo conectar con ${device}.""";
+
+  /// ```dart
+  /// "No se pudo conectar con el dispositivo."
+  /// ```
+  String get errorConnectFailedNoDevice =>
+      """No se pudo conectar con el dispositivo.""";
+
+  /// ```dart
+  /// "Se perdió la conexión con el televisor. El episodio está en pausa en este dispositivo."
+  /// ```
+  String get errorSessionDropped =>
+      """Se perdió la conexión con el televisor. El episodio está en pausa en este dispositivo.""";
 }
 
 class DownloadsMessagesEs extends DownloadsMessages {
@@ -2178,6 +2283,24 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.close""": """Cerrar""",
   """player.resizePanel""": """Cambiar el tamaño del panel""",
   """player.playFailed""": """No se pudo reproducir este episodio""",
+  """cast.cast""": """Enviar""",
+  """cast.pickerTitle""": """Enviar a un dispositivo""",
+  """cast.searching""": """Buscando dispositivos en tu red…""",
+  """cast.requirementsNoHost""":
+      """El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y tu servidor debe ser accesible desde esa red.""",
+  """cast.stopCasting""": """Dejar de enviar""",
+  """cast.cantStart""": """No se puede empezar a enviar""",
+  """cast.notForYouTube""": """Los vídeos de YouTube no se pueden enviar""",
+  """cast.errorServerTooOld""":
+      """Tu servidor Jukebox es demasiado antiguo para enviar. Actualiza Jukebox en tu servidor.""",
+  """cast.errorLinkFailed""":
+      """Tu servidor no dio un enlace para el televisor. Comprueba tu conexión e inténtalo de nuevo.""",
+  """cast.errorReceiverFailedNoHost""":
+      """El televisor no pudo reproducir el episodio. Probablemente no puede acceder a tu servidor desde su red.""",
+  """cast.errorConnectFailedNoDevice""":
+      """No se pudo conectar con el dispositivo.""",
+  """cast.errorSessionDropped""":
+      """Se perdió la conexión con el televisor. El episodio está en pausa en este dispositivo.""",
   """downloads.title""": """Descargas""",
   """downloads.download""": """Descargar""",
   """downloads.removeDownload""": """Quitar la descarga""",

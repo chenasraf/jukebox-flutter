@@ -134,6 +134,26 @@ player:
   resizePanel: "Cambiar el tamaño del panel"
   playFailed: "No se pudo reproducir este episodio"
 
+cast:
+  cast: "Enviar"
+  pickerTitle: "Enviar a un dispositivo"
+  castingTo(String device): "Enviando a ${device}"
+  connectingTo(String device): "Conectando con ${device}"
+  onDevice(String device): "En ${device}"
+  searching: "Buscando dispositivos en tu red…"
+  requirements(String host): "El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y ${host} debe ser accesible desde esa red."
+  requirementsNoHost: "El televisor o altavoz obtiene el audio directamente de tu servidor. Debe estar en la misma red que este dispositivo, y tu servidor debe ser accesible desde esa red."
+  stopCasting: "Dejar de enviar"
+  cantStart: "No se puede empezar a enviar"
+  notForYouTube: "Los vídeos de YouTube no se pueden enviar"
+  errorServerTooOld: "Tu servidor Jukebox es demasiado antiguo para enviar. Actualiza Jukebox en tu servidor."
+  errorLinkFailed: "Tu servidor no dio un enlace para el televisor. Comprueba tu conexión e inténtalo de nuevo."
+  errorReceiverFailed(String host): "El televisor no pudo reproducir el episodio. Probablemente no puede acceder a ${host} desde su red."
+  errorReceiverFailedNoHost: "El televisor no pudo reproducir el episodio. Probablemente no puede acceder a tu servidor desde su red."
+  errorConnectFailed(String device): "No se pudo conectar con ${device}."
+  errorConnectFailedNoDevice: "No se pudo conectar con el dispositivo."
+  errorSessionDropped: "Se perdió la conexión con el televisor. El episodio está en pausa en este dispositivo."
+
 downloads:
   title: "Descargas"
   download: "Descargar"

@@ -69,6 +69,7 @@ class MessagesHe extends Messages {
   NavMessagesHe get nav => NavMessagesHe(this);
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
+  CastMessagesHe get cast => CastMessagesHe(this);
   DownloadsMessagesHe get downloads => DownloadsMessagesHe(this);
   OnboardingMessagesHe get onboarding => OnboardingMessagesHe(this);
   NotificationsIntroMessagesHe get notificationsIntro =>
@@ -750,6 +751,109 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "לא ניתן להשמיע את הפרק"
   /// ```
   String get playFailed => """לא ניתן להשמיע את הפרק""";
+}
+
+class CastMessagesHe extends CastMessages {
+  final MessagesHe _parent;
+  const CastMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "העברה למסך"
+  /// ```
+  String get cast => """העברה למסך""";
+
+  /// ```dart
+  /// "העברה למכשיר"
+  /// ```
+  String get pickerTitle => """העברה למכשיר""";
+
+  /// ```dart
+  /// "מועבר אל ${device}"
+  /// ```
+  String castingTo(String device) => """מועבר אל ${device}""";
+
+  /// ```dart
+  /// "מתחבר אל ${device}"
+  /// ```
+  String connectingTo(String device) => """מתחבר אל ${device}""";
+
+  /// ```dart
+  /// "ב־${device}"
+  /// ```
+  String onDevice(String device) => """ב־${device}""";
+
+  /// ```dart
+  /// "מחפש מכשירים ברשת שלך…"
+  /// ```
+  String get searching => """מחפש מכשירים ברשת שלך…""";
+
+  /// ```dart
+  /// "הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, ו־${host} צריך להיות נגיש מהרשת הזו."
+  /// ```
+  String requirements(String host) =>
+      """הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, ו־${host} צריך להיות נגיש מהרשת הזו.""";
+
+  /// ```dart
+  /// "הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, והשרת שלך צריך להיות נגיש מהרשת הזו."
+  /// ```
+  String get requirementsNoHost =>
+      """הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, והשרת שלך צריך להיות נגיש מהרשת הזו.""";
+
+  /// ```dart
+  /// "הפסקת ההעברה"
+  /// ```
+  String get stopCasting => """הפסקת ההעברה""";
+
+  /// ```dart
+  /// "לא ניתן להתחיל את ההעברה"
+  /// ```
+  String get cantStart => """לא ניתן להתחיל את ההעברה""";
+
+  /// ```dart
+  /// "לא ניתן להעביר סרטוני YouTube"
+  /// ```
+  String get notForYouTube => """לא ניתן להעביר סרטוני YouTube""";
+
+  /// ```dart
+  /// "שרת ה־Jukebox שלך ישן מדי להעברה. יש לעדכן את Jukebox בשרת."
+  /// ```
+  String get errorServerTooOld =>
+      """שרת ה־Jukebox שלך ישן מדי להעברה. יש לעדכן את Jukebox בשרת.""";
+
+  /// ```dart
+  /// "לא התקבל קישור לטלוויזיה מהשרת. יש לבדוק את החיבור ולנסות שוב."
+  /// ```
+  String get errorLinkFailed =>
+      """לא התקבל קישור לטלוויזיה מהשרת. יש לבדוק את החיבור ולנסות שוב.""";
+
+  /// ```dart
+  /// "הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה אל ${host} מהרשת שלה."
+  /// ```
+  String errorReceiverFailed(String host) =>
+      """הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה אל ${host} מהרשת שלה.""";
+
+  /// ```dart
+  /// "הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה לשרת שלך מהרשת שלה."
+  /// ```
+  String get errorReceiverFailedNoHost =>
+      """הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה לשרת שלך מהרשת שלה.""";
+
+  /// ```dart
+  /// "לא ניתן להתחבר אל ${device}."
+  /// ```
+  String errorConnectFailed(String device) =>
+      """לא ניתן להתחבר אל ${device}.""";
+
+  /// ```dart
+  /// "לא ניתן להתחבר למכשיר."
+  /// ```
+  String get errorConnectFailedNoDevice => """לא ניתן להתחבר למכשיר.""";
+
+  /// ```dart
+  /// "החיבור לטלוויזיה אבד. הפרק מושהה במכשיר הזה."
+  /// ```
+  String get errorSessionDropped =>
+      """החיבור לטלוויזיה אבד. הפרק מושהה במכשיר הזה.""";
 }
 
 class DownloadsMessagesHe extends DownloadsMessages {
@@ -2155,6 +2259,23 @@ Map<String, String> get messagesHeMap => {
   """player.close""": """סגירה""",
   """player.resizePanel""": """שינוי גודל החלונית""",
   """player.playFailed""": """לא ניתן להשמיע את הפרק""",
+  """cast.cast""": """העברה למסך""",
+  """cast.pickerTitle""": """העברה למכשיר""",
+  """cast.searching""": """מחפש מכשירים ברשת שלך…""",
+  """cast.requirementsNoHost""":
+      """הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, והשרת שלך צריך להיות נגיש מהרשת הזו.""",
+  """cast.stopCasting""": """הפסקת ההעברה""",
+  """cast.cantStart""": """לא ניתן להתחיל את ההעברה""",
+  """cast.notForYouTube""": """לא ניתן להעביר סרטוני YouTube""",
+  """cast.errorServerTooOld""":
+      """שרת ה־Jukebox שלך ישן מדי להעברה. יש לעדכן את Jukebox בשרת.""",
+  """cast.errorLinkFailed""":
+      """לא התקבל קישור לטלוויזיה מהשרת. יש לבדוק את החיבור ולנסות שוב.""",
+  """cast.errorReceiverFailedNoHost""":
+      """הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה לשרת שלך מהרשת שלה.""",
+  """cast.errorConnectFailedNoDevice""": """לא ניתן להתחבר למכשיר.""",
+  """cast.errorSessionDropped""":
+      """החיבור לטלוויזיה אבד. הפרק מושהה במכשיר הזה.""",
   """downloads.title""": """הורדות""",
   """downloads.download""": """הורדה""",
   """downloads.removeDownload""": """הסרת ההורדה""",

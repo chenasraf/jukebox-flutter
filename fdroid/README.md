@@ -18,7 +18,11 @@ F-Droid APK — the dependency itself has to differ. The swap is therefore done 
    AVIF-free image widgets);
 3. overwrites `android/app/src/main/kotlin/dev/casraf/jukebox/DataLayerChannel.kt` with
    `fdroid/DataLayerChannel.kt`, a stand-in that reports the watch link unavailable, and drops
-   `play-services-wearable` and `wear-remote-interactions` from `android/app/build.gradle.kts`.
+   `play-services-wearable` and `wear-remote-interactions` from `android/app/build.gradle.kts`;
+4. removes `flutter_chrome_cast` (the Google Cast SDK) from `pubspec.yaml` and its Cast entries
+   (between `cast:begin` and `cast:end`) from `android/app/src/phone/AndroidManifest.xml`, and
+   overwrites `lib/cast/chrome_cast_client.dart` with `fdroid/chrome_cast_client.dart`, which reports
+   casting unsupported so no cast button shows.
 
 Every `AvifNetworkImage` call site is shared and untouched. Each override file exposes the same
 public API as the file it replaces (`AvifNetworkImage`/`AvifMemoryImage`/`AvifAware*Image`; the

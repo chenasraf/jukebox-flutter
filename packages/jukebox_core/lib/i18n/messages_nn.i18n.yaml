@@ -155,6 +155,26 @@ player:
   resizePanel: "Endre storleiken på panelet"
   playFailed: "Kunne ikkje spele av denne episoden"
 
+cast:
+  cast: "Cast"
+  pickerTitle: "Cast til ei eining"
+  castingTo(String device): "Castar til ${device}"
+  connectingTo(String device): "Koplar til ${device}"
+  onDevice(String device): "På ${device}"
+  searching: "Ser etter einingar på nettverket ditt…"
+  requirements(String host): "TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og ${host} må kunne nåast frå det nettverket."
+  requirementsNoHost: "TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og tenaren din må kunne nåast frå det nettverket."
+  stopCasting: "Stopp casting"
+  cantStart: "Kan ikkje starte casting"
+  notForYouTube: "YouTube-videoar kan ikkje castast"
+  errorServerTooOld: "Jukebox-tenaren din er for gammal til casting. Oppdater Jukebox på tenaren."
+  errorLinkFailed: "Fekk ikkje lenkje til TV-en frå tenaren. Sjekk tilkoplinga og prøv igjen."
+  errorReceiverFailed(String host): "TV-en kunne ikkje spele av episoden. Han når truleg ikkje ${host} frå nettverket sitt."
+  errorReceiverFailedNoHost: "TV-en kunne ikkje spele av episoden. Han når truleg ikkje tenaren din frå nettverket sitt."
+  errorConnectFailed(String device): "Kunne ikkje kople til ${device}."
+  errorConnectFailedNoDevice: "Kunne ikkje kople til eininga."
+  errorSessionDropped: "Tilkoplinga til TV-en vart broten. Episoden er pausa på denne eininga."
+
 downloads:
   title: "Nedlastingar"
   download: "Last ned"

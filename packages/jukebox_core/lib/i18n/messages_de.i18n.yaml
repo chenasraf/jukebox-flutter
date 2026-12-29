@@ -134,6 +134,26 @@ player:
   resizePanel: "Größe des Bereichs ändern"
   playFailed: "Diese Folge konnte nicht abgespielt werden"
 
+cast:
+  cast: "Streamen"
+  pickerTitle: "Auf ein Gerät streamen"
+  castingTo(String device): "Wird auf ${device} gestreamt"
+  connectingTo(String device): "Verbinde mit ${device}"
+  onDevice(String device): "Auf ${device}"
+  searching: "Suche nach Geräten in deinem Netzwerk…"
+  requirements(String host): "Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und ${host} muss aus diesem Netzwerk erreichbar sein."
+  requirementsNoHost: "Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und dein Server muss aus diesem Netzwerk erreichbar sein."
+  stopCasting: "Streamen beenden"
+  cantStart: "Streamen kann nicht gestartet werden"
+  notForYouTube: "YouTube-Videos können nicht gestreamt werden"
+  errorServerTooOld: "Dein Jukebox-Server ist zu alt zum Streamen. Aktualisiere Jukebox auf deinem Server."
+  errorLinkFailed: "Vom Server kam kein Link für den Fernseher. Prüfe deine Verbindung und versuche es erneut."
+  errorReceiverFailed(String host): "Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er ${host} aus seinem Netzwerk nicht."
+  errorReceiverFailedNoHost: "Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er deinen Server aus seinem Netzwerk nicht."
+  errorConnectFailed(String device): "Verbindung mit ${device} fehlgeschlagen."
+  errorConnectFailedNoDevice: "Verbindung mit dem Gerät fehlgeschlagen."
+  errorSessionDropped: "Die Verbindung zum Fernseher wurde getrennt. Die Folge ist auf diesem Gerät pausiert."
+
 downloads:
   title: "Downloads"
   download: "Herunterladen"

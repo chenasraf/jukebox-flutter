@@ -69,6 +69,7 @@ class MessagesNn extends Messages {
   NavMessagesNn get nav => NavMessagesNn(this);
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
+  CastMessagesNn get cast => CastMessagesNn(this);
   DownloadsMessagesNn get downloads => DownloadsMessagesNn(this);
   OnboardingMessagesNn get onboarding => OnboardingMessagesNn(this);
   NotificationsIntroMessagesNn get notificationsIntro =>
@@ -751,6 +752,109 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Kunne ikkje spele av denne episoden"
   /// ```
   String get playFailed => """Kunne ikkje spele av denne episoden""";
+}
+
+class CastMessagesNn extends CastMessages {
+  final MessagesNn _parent;
+  const CastMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Cast"
+  /// ```
+  String get cast => """Cast""";
+
+  /// ```dart
+  /// "Cast til ei eining"
+  /// ```
+  String get pickerTitle => """Cast til ei eining""";
+
+  /// ```dart
+  /// "Castar til ${device}"
+  /// ```
+  String castingTo(String device) => """Castar til ${device}""";
+
+  /// ```dart
+  /// "Koplar til ${device}"
+  /// ```
+  String connectingTo(String device) => """Koplar til ${device}""";
+
+  /// ```dart
+  /// "På ${device}"
+  /// ```
+  String onDevice(String device) => """På ${device}""";
+
+  /// ```dart
+  /// "Ser etter einingar på nettverket ditt…"
+  /// ```
+  String get searching => """Ser etter einingar på nettverket ditt…""";
+
+  /// ```dart
+  /// "TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og ${host} må kunne nåast frå det nettverket."
+  /// ```
+  String requirements(String host) =>
+      """TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og ${host} må kunne nåast frå det nettverket.""";
+
+  /// ```dart
+  /// "TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og tenaren din må kunne nåast frå det nettverket."
+  /// ```
+  String get requirementsNoHost =>
+      """TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og tenaren din må kunne nåast frå det nettverket.""";
+
+  /// ```dart
+  /// "Stopp casting"
+  /// ```
+  String get stopCasting => """Stopp casting""";
+
+  /// ```dart
+  /// "Kan ikkje starte casting"
+  /// ```
+  String get cantStart => """Kan ikkje starte casting""";
+
+  /// ```dart
+  /// "YouTube-videoar kan ikkje castast"
+  /// ```
+  String get notForYouTube => """YouTube-videoar kan ikkje castast""";
+
+  /// ```dart
+  /// "Jukebox-tenaren din er for gammal til casting. Oppdater Jukebox på tenaren."
+  /// ```
+  String get errorServerTooOld =>
+      """Jukebox-tenaren din er for gammal til casting. Oppdater Jukebox på tenaren.""";
+
+  /// ```dart
+  /// "Fekk ikkje lenkje til TV-en frå tenaren. Sjekk tilkoplinga og prøv igjen."
+  /// ```
+  String get errorLinkFailed =>
+      """Fekk ikkje lenkje til TV-en frå tenaren. Sjekk tilkoplinga og prøv igjen.""";
+
+  /// ```dart
+  /// "TV-en kunne ikkje spele av episoden. Han når truleg ikkje ${host} frå nettverket sitt."
+  /// ```
+  String errorReceiverFailed(String host) =>
+      """TV-en kunne ikkje spele av episoden. Han når truleg ikkje ${host} frå nettverket sitt.""";
+
+  /// ```dart
+  /// "TV-en kunne ikkje spele av episoden. Han når truleg ikkje tenaren din frå nettverket sitt."
+  /// ```
+  String get errorReceiverFailedNoHost =>
+      """TV-en kunne ikkje spele av episoden. Han når truleg ikkje tenaren din frå nettverket sitt.""";
+
+  /// ```dart
+  /// "Kunne ikkje kople til ${device}."
+  /// ```
+  String errorConnectFailed(String device) =>
+      """Kunne ikkje kople til ${device}.""";
+
+  /// ```dart
+  /// "Kunne ikkje kople til eininga."
+  /// ```
+  String get errorConnectFailedNoDevice => """Kunne ikkje kople til eininga.""";
+
+  /// ```dart
+  /// "Tilkoplinga til TV-en vart broten. Episoden er pausa på denne eininga."
+  /// ```
+  String get errorSessionDropped =>
+      """Tilkoplinga til TV-en vart broten. Episoden er pausa på denne eininga.""";
 }
 
 class DownloadsMessagesNn extends DownloadsMessages {
@@ -2169,6 +2273,23 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.close""": """Lukk""",
   """player.resizePanel""": """Endre storleiken på panelet""",
   """player.playFailed""": """Kunne ikkje spele av denne episoden""",
+  """cast.cast""": """Cast""",
+  """cast.pickerTitle""": """Cast til ei eining""",
+  """cast.searching""": """Ser etter einingar på nettverket ditt…""",
+  """cast.requirementsNoHost""":
+      """TV-en eller høgtalaren hentar lyden sjølv frå tenaren din. Han må vere på same nettverk som denne eininga, og tenaren din må kunne nåast frå det nettverket.""",
+  """cast.stopCasting""": """Stopp casting""",
+  """cast.cantStart""": """Kan ikkje starte casting""",
+  """cast.notForYouTube""": """YouTube-videoar kan ikkje castast""",
+  """cast.errorServerTooOld""":
+      """Jukebox-tenaren din er for gammal til casting. Oppdater Jukebox på tenaren.""",
+  """cast.errorLinkFailed""":
+      """Fekk ikkje lenkje til TV-en frå tenaren. Sjekk tilkoplinga og prøv igjen.""",
+  """cast.errorReceiverFailedNoHost""":
+      """TV-en kunne ikkje spele av episoden. Han når truleg ikkje tenaren din frå nettverket sitt.""",
+  """cast.errorConnectFailedNoDevice""": """Kunne ikkje kople til eininga.""",
+  """cast.errorSessionDropped""":
+      """Tilkoplinga til TV-en vart broten. Episoden er pausa på denne eininga.""",
   """downloads.title""": """Nedlastingar""",
   """downloads.download""": """Last ned""",
   """downloads.removeDownload""": """Fjern nedlastinga""",

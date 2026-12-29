@@ -69,6 +69,7 @@ class MessagesFr extends Messages {
   NavMessagesFr get nav => NavMessagesFr(this);
   PodcastsMessagesFr get podcasts => PodcastsMessagesFr(this);
   PlayerMessagesFr get player => PlayerMessagesFr(this);
+  CastMessagesFr get cast => CastMessagesFr(this);
   DownloadsMessagesFr get downloads => DownloadsMessagesFr(this);
   OnboardingMessagesFr get onboarding => OnboardingMessagesFr(this);
   NotificationsIntroMessagesFr get notificationsIntro =>
@@ -755,6 +756,111 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "Impossible de lire cet épisode"
   /// ```
   String get playFailed => """Impossible de lire cet épisode""";
+}
+
+class CastMessagesFr extends CastMessages {
+  final MessagesFr _parent;
+  const CastMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Caster"
+  /// ```
+  String get cast => """Caster""";
+
+  /// ```dart
+  /// "Caster vers un appareil"
+  /// ```
+  String get pickerTitle => """Caster vers un appareil""";
+
+  /// ```dart
+  /// "Cast vers ${device}"
+  /// ```
+  String castingTo(String device) => """Cast vers ${device}""";
+
+  /// ```dart
+  /// "Connexion à ${device}"
+  /// ```
+  String connectingTo(String device) => """Connexion à ${device}""";
+
+  /// ```dart
+  /// "Sur ${device}"
+  /// ```
+  String onDevice(String device) => """Sur ${device}""";
+
+  /// ```dart
+  /// "Recherche d'appareils sur votre réseau…"
+  /// ```
+  String get searching => """Recherche d'appareils sur votre réseau…""";
+
+  /// ```dart
+  /// "La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et ${host} doit être joignable depuis ce réseau."
+  /// ```
+  String requirements(String host) =>
+      """La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et ${host} doit être joignable depuis ce réseau.""";
+
+  /// ```dart
+  /// "La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et votre serveur doit être joignable depuis ce réseau."
+  /// ```
+  String get requirementsNoHost =>
+      """La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et votre serveur doit être joignable depuis ce réseau.""";
+
+  /// ```dart
+  /// "Arrêter le cast"
+  /// ```
+  String get stopCasting => """Arrêter le cast""";
+
+  /// ```dart
+  /// "Impossible de lancer le cast"
+  /// ```
+  String get cantStart => """Impossible de lancer le cast""";
+
+  /// ```dart
+  /// "Les vidéos YouTube ne peuvent pas être castées"
+  /// ```
+  String get notForYouTube =>
+      """Les vidéos YouTube ne peuvent pas être castées""";
+
+  /// ```dart
+  /// "Votre serveur Jukebox est trop ancien pour le cast. Mettez Jukebox à jour sur votre serveur."
+  /// ```
+  String get errorServerTooOld =>
+      """Votre serveur Jukebox est trop ancien pour le cast. Mettez Jukebox à jour sur votre serveur.""";
+
+  /// ```dart
+  /// "Impossible d'obtenir un lien pour la TV depuis votre serveur. Vérifiez votre connexion et réessayez."
+  /// ```
+  String get errorLinkFailed =>
+      """Impossible d'obtenir un lien pour la TV depuis votre serveur. Vérifiez votre connexion et réessayez.""";
+
+  /// ```dart
+  /// "La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre ${host} depuis son réseau."
+  /// ```
+  String errorReceiverFailed(String host) =>
+      """La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre ${host} depuis son réseau.""";
+
+  /// ```dart
+  /// "La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre votre serveur depuis son réseau."
+  /// ```
+  String get errorReceiverFailedNoHost =>
+      """La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre votre serveur depuis son réseau.""";
+
+  /// ```dart
+  /// "Impossible de se connecter à ${device}."
+  /// ```
+  String errorConnectFailed(String device) =>
+      """Impossible de se connecter à ${device}.""";
+
+  /// ```dart
+  /// "Impossible de se connecter à l'appareil."
+  /// ```
+  String get errorConnectFailedNoDevice =>
+      """Impossible de se connecter à l'appareil.""";
+
+  /// ```dart
+  /// "La connexion à la TV a été perdue. L'épisode est en pause sur cet appareil."
+  /// ```
+  String get errorSessionDropped =>
+      """La connexion à la TV a été perdue. L'épisode est en pause sur cet appareil.""";
 }
 
 class DownloadsMessagesFr extends DownloadsMessages {
@@ -2182,6 +2288,25 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.close""": """Fermer""",
   """player.resizePanel""": """Redimensionner le panneau""",
   """player.playFailed""": """Impossible de lire cet épisode""",
+  """cast.cast""": """Caster""",
+  """cast.pickerTitle""": """Caster vers un appareil""",
+  """cast.searching""": """Recherche d'appareils sur votre réseau…""",
+  """cast.requirementsNoHost""":
+      """La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et votre serveur doit être joignable depuis ce réseau.""",
+  """cast.stopCasting""": """Arrêter le cast""",
+  """cast.cantStart""": """Impossible de lancer le cast""",
+  """cast.notForYouTube""":
+      """Les vidéos YouTube ne peuvent pas être castées""",
+  """cast.errorServerTooOld""":
+      """Votre serveur Jukebox est trop ancien pour le cast. Mettez Jukebox à jour sur votre serveur.""",
+  """cast.errorLinkFailed""":
+      """Impossible d'obtenir un lien pour la TV depuis votre serveur. Vérifiez votre connexion et réessayez.""",
+  """cast.errorReceiverFailedNoHost""":
+      """La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre votre serveur depuis son réseau.""",
+  """cast.errorConnectFailedNoDevice""":
+      """Impossible de se connecter à l'appareil.""",
+  """cast.errorSessionDropped""":
+      """La connexion à la TV a été perdue. L'épisode est en pause sur cet appareil.""",
   """downloads.title""": """Téléchargements""",
   """downloads.download""": """Télécharger""",
   """downloads.removeDownload""": """Supprimer le téléchargement""",

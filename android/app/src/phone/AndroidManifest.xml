@@ -26,6 +26,19 @@
             </intent-filter>
         </service>
 
+        <!-- cast:begin — tool/fdroid/apply.sh removes up to cast:end, since
+             the FLOSS build carries no Cast SDK. The Cast framework reads its
+             options (the Default Media Receiver) from the plugin's provider,
+             and runs its media notification as a media foreground service. -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.felnanuke.google_cast.GoogleCastOptionsProvider" />
+        <service
+            android:name="com.google.android.gms.cast.framework.media.MediaNotificationService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <!-- cast:end -->
+
         <receiver
             android:name="com.ryanheise.audioservice.MediaButtonReceiver"
             android:exported="true"

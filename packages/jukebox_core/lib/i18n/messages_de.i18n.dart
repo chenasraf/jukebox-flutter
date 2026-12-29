@@ -69,6 +69,7 @@ class MessagesDe extends Messages {
   NavMessagesDe get nav => NavMessagesDe(this);
   PodcastsMessagesDe get podcasts => PodcastsMessagesDe(this);
   PlayerMessagesDe get player => PlayerMessagesDe(this);
+  CastMessagesDe get cast => CastMessagesDe(this);
   DownloadsMessagesDe get downloads => DownloadsMessagesDe(this);
   OnboardingMessagesDe get onboarding => OnboardingMessagesDe(this);
   NotificationsIntroMessagesDe get notificationsIntro =>
@@ -756,6 +757,111 @@ class PlayerMessagesDe extends PlayerMessages {
   /// "Diese Folge konnte nicht abgespielt werden"
   /// ```
   String get playFailed => """Diese Folge konnte nicht abgespielt werden""";
+}
+
+class CastMessagesDe extends CastMessages {
+  final MessagesDe _parent;
+  const CastMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Streamen"
+  /// ```
+  String get cast => """Streamen""";
+
+  /// ```dart
+  /// "Auf ein Gerät streamen"
+  /// ```
+  String get pickerTitle => """Auf ein Gerät streamen""";
+
+  /// ```dart
+  /// "Wird auf ${device} gestreamt"
+  /// ```
+  String castingTo(String device) => """Wird auf ${device} gestreamt""";
+
+  /// ```dart
+  /// "Verbinde mit ${device}"
+  /// ```
+  String connectingTo(String device) => """Verbinde mit ${device}""";
+
+  /// ```dart
+  /// "Auf ${device}"
+  /// ```
+  String onDevice(String device) => """Auf ${device}""";
+
+  /// ```dart
+  /// "Suche nach Geräten in deinem Netzwerk…"
+  /// ```
+  String get searching => """Suche nach Geräten in deinem Netzwerk…""";
+
+  /// ```dart
+  /// "Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und ${host} muss aus diesem Netzwerk erreichbar sein."
+  /// ```
+  String requirements(String host) =>
+      """Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und ${host} muss aus diesem Netzwerk erreichbar sein.""";
+
+  /// ```dart
+  /// "Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und dein Server muss aus diesem Netzwerk erreichbar sein."
+  /// ```
+  String get requirementsNoHost =>
+      """Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und dein Server muss aus diesem Netzwerk erreichbar sein.""";
+
+  /// ```dart
+  /// "Streamen beenden"
+  /// ```
+  String get stopCasting => """Streamen beenden""";
+
+  /// ```dart
+  /// "Streamen kann nicht gestartet werden"
+  /// ```
+  String get cantStart => """Streamen kann nicht gestartet werden""";
+
+  /// ```dart
+  /// "YouTube-Videos können nicht gestreamt werden"
+  /// ```
+  String get notForYouTube =>
+      """YouTube-Videos können nicht gestreamt werden""";
+
+  /// ```dart
+  /// "Dein Jukebox-Server ist zu alt zum Streamen. Aktualisiere Jukebox auf deinem Server."
+  /// ```
+  String get errorServerTooOld =>
+      """Dein Jukebox-Server ist zu alt zum Streamen. Aktualisiere Jukebox auf deinem Server.""";
+
+  /// ```dart
+  /// "Vom Server kam kein Link für den Fernseher. Prüfe deine Verbindung und versuche es erneut."
+  /// ```
+  String get errorLinkFailed =>
+      """Vom Server kam kein Link für den Fernseher. Prüfe deine Verbindung und versuche es erneut.""";
+
+  /// ```dart
+  /// "Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er ${host} aus seinem Netzwerk nicht."
+  /// ```
+  String errorReceiverFailed(String host) =>
+      """Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er ${host} aus seinem Netzwerk nicht.""";
+
+  /// ```dart
+  /// "Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er deinen Server aus seinem Netzwerk nicht."
+  /// ```
+  String get errorReceiverFailedNoHost =>
+      """Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er deinen Server aus seinem Netzwerk nicht.""";
+
+  /// ```dart
+  /// "Verbindung mit ${device} fehlgeschlagen."
+  /// ```
+  String errorConnectFailed(String device) =>
+      """Verbindung mit ${device} fehlgeschlagen.""";
+
+  /// ```dart
+  /// "Verbindung mit dem Gerät fehlgeschlagen."
+  /// ```
+  String get errorConnectFailedNoDevice =>
+      """Verbindung mit dem Gerät fehlgeschlagen.""";
+
+  /// ```dart
+  /// "Die Verbindung zum Fernseher wurde getrennt. Die Folge ist auf diesem Gerät pausiert."
+  /// ```
+  String get errorSessionDropped =>
+      """Die Verbindung zum Fernseher wurde getrennt. Die Folge ist auf diesem Gerät pausiert.""";
 }
 
 class DownloadsMessagesDe extends DownloadsMessages {
@@ -2180,6 +2286,24 @@ Bitte melde dich in deinem Browser an.""",
   """player.close""": """Schließen""",
   """player.resizePanel""": """Größe des Bereichs ändern""",
   """player.playFailed""": """Diese Folge konnte nicht abgespielt werden""",
+  """cast.cast""": """Streamen""",
+  """cast.pickerTitle""": """Auf ein Gerät streamen""",
+  """cast.searching""": """Suche nach Geräten in deinem Netzwerk…""",
+  """cast.requirementsNoHost""":
+      """Der Fernseher oder Lautsprecher holt den Ton selbst von deinem Server. Er muss im selben Netzwerk wie dieses Gerät sein, und dein Server muss aus diesem Netzwerk erreichbar sein.""",
+  """cast.stopCasting""": """Streamen beenden""",
+  """cast.cantStart""": """Streamen kann nicht gestartet werden""",
+  """cast.notForYouTube""": """YouTube-Videos können nicht gestreamt werden""",
+  """cast.errorServerTooOld""":
+      """Dein Jukebox-Server ist zu alt zum Streamen. Aktualisiere Jukebox auf deinem Server.""",
+  """cast.errorLinkFailed""":
+      """Vom Server kam kein Link für den Fernseher. Prüfe deine Verbindung und versuche es erneut.""",
+  """cast.errorReceiverFailedNoHost""":
+      """Der Fernseher konnte die Folge nicht abspielen. Wahrscheinlich erreicht er deinen Server aus seinem Netzwerk nicht.""",
+  """cast.errorConnectFailedNoDevice""":
+      """Verbindung mit dem Gerät fehlgeschlagen.""",
+  """cast.errorSessionDropped""":
+      """Die Verbindung zum Fernseher wurde getrennt. Die Folge ist auf diesem Gerät pausiert.""",
   """downloads.title""": """Downloads""",
   """downloads.download""": """Herunterladen""",
   """downloads.removeDownload""": """Download entfernen""",

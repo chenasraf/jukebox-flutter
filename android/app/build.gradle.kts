@@ -17,7 +17,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "dev.casraf.jukebox"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android, which the Cast plugin brings, compiles
+    // against API 37; targetSdk stays as is.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

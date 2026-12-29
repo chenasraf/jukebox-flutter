@@ -10,6 +10,7 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
+import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_scope.dart';
@@ -225,6 +226,7 @@ class _PlayerSection extends StatelessWidget {
                       ),
                     ),
                   ),
+                  CastButton(color: cs.onSurfaceVariant),
                   _NowPlayingMenu(player: player),
                 ],
               ),

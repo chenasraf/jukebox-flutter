@@ -86,11 +86,13 @@
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>NSLocalNetworkUsageDescription</key>
-		<string>Jukebox needs local network access to reach a Nextcloud server on your network, such as one with a .local (mDNS) address.</string>
+		<string>Jukebox needs local network access to reach a Nextcloud server on your network, such as one with a .local (mDNS) address, and to find TVs and speakers you can cast to.</string>
 		<key>NSBonjourServices</key>
 		<array>
 			<string>_http._tcp</string>
 			<string>_https._tcp</string>
+			<string>_googlecast._tcp</string>
+			<string>_CC1AD845._googlecast._tcp</string>
 		</array>
 		<key>AppGroupId</key>
 		<string>group.dev.casraf.jukebox</string>

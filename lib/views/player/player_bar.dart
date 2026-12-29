@@ -6,6 +6,7 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -221,6 +222,7 @@ class _Extras extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const CastButton(),
               SpeedButton(player: player, view: view),
               PlayerViewBuilder(
                 followPosition: view.sleepActive,

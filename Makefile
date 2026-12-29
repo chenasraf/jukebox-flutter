@@ -426,7 +426,7 @@ fdroid-apply:
 
 .PHONY: fdroid-revert
 fdroid-revert:
-	git checkout -- pubspec.yaml pubspec.lock packages/jukebox_core/pubspec.yaml packages/jukebox_core/lib/widgets/avif_image.dart android/app/build.gradle.kts android/app/src/main/kotlin/dev/casraf/jukebox/DataLayerChannel.kt
+	git checkout -- pubspec.yaml pubspec.lock packages/jukebox_core/pubspec.yaml packages/jukebox_core/lib/widgets/avif_image.dart android/app/build.gradle.kts android/app/src/main/kotlin/dev/casraf/jukebox/DataLayerChannel.kt android/app/src/phone/AndroidManifest.xml lib/cast/chrome_cast_client.dart
 	flutter pub get
 
 # Verify the pinned F-Droid lockfile still satisfies the FLOSS pubspec, catching

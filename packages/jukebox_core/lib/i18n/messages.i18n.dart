@@ -68,6 +68,7 @@ class Messages {
   NavMessages get nav => NavMessages(this);
   PodcastsMessages get podcasts => PodcastsMessages(this);
   PlayerMessages get player => PlayerMessages(this);
+  CastMessages get cast => CastMessages(this);
   DownloadsMessages get downloads => DownloadsMessages(this);
   OnboardingMessages get onboarding => OnboardingMessages(this);
   NotificationsIntroMessages get notificationsIntro =>
@@ -751,6 +752,110 @@ class PlayerMessages {
   /// "Couldn't play this episode"
   /// ```
   String get playFailed => """Couldn't play this episode""";
+}
+
+class CastMessages {
+  final Messages _parent;
+  const CastMessages(this._parent);
+
+  /// ```dart
+  /// "Cast"
+  /// ```
+  String get cast => """Cast""";
+
+  /// ```dart
+  /// "Cast to a device"
+  /// ```
+  String get pickerTitle => """Cast to a device""";
+
+  /// ```dart
+  /// "Casting to ${device}"
+  /// ```
+  String castingTo(String device) => """Casting to ${device}""";
+
+  /// ```dart
+  /// "Connecting to ${device}"
+  /// ```
+  String connectingTo(String device) => """Connecting to ${device}""";
+
+  /// ```dart
+  /// "On ${device}"
+  /// ```
+  String onDevice(String device) => """On ${device}""";
+
+  /// ```dart
+  /// "Looking for devices on your network…"
+  /// ```
+  String get searching => """Looking for devices on your network…""";
+
+  /// ```dart
+  /// "The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and ${host} needs to be reachable from that network."
+  /// ```
+  String requirements(String host) =>
+      """The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and ${host} needs to be reachable from that network.""";
+
+  /// ```dart
+  /// "The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and your server needs to be reachable from that network."
+  /// ```
+  String get requirementsNoHost =>
+      """The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and your server needs to be reachable from that network.""";
+
+  /// ```dart
+  /// "Stop casting"
+  /// ```
+  String get stopCasting => """Stop casting""";
+
+  /// ```dart
+  /// "Can't start casting"
+  /// ```
+  String get cantStart => """Can't start casting""";
+
+  /// ```dart
+  /// "YouTube videos can't be cast"
+  /// ```
+  String get notForYouTube => """YouTube videos can't be cast""";
+
+  /// ```dart
+  /// "Your Jukebox server is too old to cast from. Update Jukebox on your server to cast."
+  /// ```
+  String get errorServerTooOld =>
+      """Your Jukebox server is too old to cast from. Update Jukebox on your server to cast.""";
+
+  /// ```dart
+  /// "Couldn't get a link for the TV from your server. Check your connection and try again."
+  /// ```
+  String get errorLinkFailed =>
+      """Couldn't get a link for the TV from your server. Check your connection and try again.""";
+
+  /// ```dart
+  /// "The TV couldn't play the episode. It probably can't reach ${host} from its network."
+  /// ```
+  String errorReceiverFailed(String host) =>
+      """The TV couldn't play the episode. It probably can't reach ${host} from its network.""";
+
+  /// ```dart
+  /// "The TV couldn't play the episode. It probably can't reach your server from its network."
+  /// ```
+  String get errorReceiverFailedNoHost =>
+      """The TV couldn't play the episode. It probably can't reach your server from its network.""";
+
+  /// ```dart
+  /// "Couldn't connect to ${device}."
+  /// ```
+  String errorConnectFailed(String device) =>
+      """Couldn't connect to ${device}.""";
+
+  /// ```dart
+  /// "Couldn't connect to the device."
+  /// ```
+  String get errorConnectFailedNoDevice =>
+      """Couldn't connect to the device.""";
+
+  /// ```dart
+  /// "The connection to the TV was lost. The episode is paused on this device."
+  /// ```
+  String get errorSessionDropped =>
+      """The connection to the TV was lost. The episode is paused on this device.""";
 }
 
 class DownloadsMessages {
@@ -2162,6 +2267,23 @@ Please complete login in your browser.""",
   """player.close""": """Close""",
   """player.resizePanel""": """Resize the panel""",
   """player.playFailed""": """Couldn't play this episode""",
+  """cast.cast""": """Cast""",
+  """cast.pickerTitle""": """Cast to a device""",
+  """cast.searching""": """Looking for devices on your network…""",
+  """cast.requirementsNoHost""":
+      """The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and your server needs to be reachable from that network.""",
+  """cast.stopCasting""": """Stop casting""",
+  """cast.cantStart""": """Can't start casting""",
+  """cast.notForYouTube""": """YouTube videos can't be cast""",
+  """cast.errorServerTooOld""":
+      """Your Jukebox server is too old to cast from. Update Jukebox on your server to cast.""",
+  """cast.errorLinkFailed""":
+      """Couldn't get a link for the TV from your server. Check your connection and try again.""",
+  """cast.errorReceiverFailedNoHost""":
+      """The TV couldn't play the episode. It probably can't reach your server from its network.""",
+  """cast.errorConnectFailedNoDevice""": """Couldn't connect to the device.""",
+  """cast.errorSessionDropped""":
+      """The connection to the TV was lost. The episode is paused on this device.""",
   """downloads.title""": """Downloads""",
   """downloads.download""": """Download""",
   """downloads.removeDownload""": """Remove download""",

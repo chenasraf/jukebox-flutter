@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/cache_store.dart';
 
 /// A [CacheStore] held in memory, so a widget test has no debounced write
@@ -88,6 +89,7 @@ class FakeAudioEngine implements AudioEngine {
     Uri uri, {
     Map<String, String> headers = const {},
     Duration start = Duration.zero,
+    PodcastEpisode? episode,
   }) async {
     loads.add((uri: uri, headers: headers, start: start));
     final failure = failNextLoad;

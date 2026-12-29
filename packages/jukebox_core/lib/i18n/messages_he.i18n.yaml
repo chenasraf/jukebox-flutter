@@ -134,6 +134,26 @@ player:
   resizePanel: "שינוי גודל החלונית"
   playFailed: "לא ניתן להשמיע את הפרק"
 
+cast:
+  cast: "העברה למסך"
+  pickerTitle: "העברה למכשיר"
+  castingTo(String device): "מועבר אל ${device}"
+  connectingTo(String device): "מתחבר אל ${device}"
+  onDevice(String device): "ב־${device}"
+  searching: "מחפש מכשירים ברשת שלך…"
+  requirements(String host): "הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, ו־${host} צריך להיות נגיש מהרשת הזו."
+  requirementsNoHost: "הטלוויזיה או הרמקול מושכים את השמע ישירות מהשרת שלך. הם צריכים להיות באותה רשת כמו המכשיר הזה, והשרת שלך צריך להיות נגיש מהרשת הזו."
+  stopCasting: "הפסקת ההעברה"
+  cantStart: "לא ניתן להתחיל את ההעברה"
+  notForYouTube: "לא ניתן להעביר סרטוני YouTube"
+  errorServerTooOld: "שרת ה־Jukebox שלך ישן מדי להעברה. יש לעדכן את Jukebox בשרת."
+  errorLinkFailed: "לא התקבל קישור לטלוויזיה מהשרת. יש לבדוק את החיבור ולנסות שוב."
+  errorReceiverFailed(String host): "הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה אל ${host} מהרשת שלה."
+  errorReceiverFailedNoHost: "הטלוויזיה לא הצליחה להשמיע את הפרק. כנראה שאין לה גישה לשרת שלך מהרשת שלה."
+  errorConnectFailed(String device): "לא ניתן להתחבר אל ${device}."
+  errorConnectFailedNoDevice: "לא ניתן להתחבר למכשיר."
+  errorSessionDropped: "החיבור לטלוויזיה אבד. הפרק מושהה במכשיר הזה."
+
 downloads:
   title: "הורדות"
   download: "הורדה"

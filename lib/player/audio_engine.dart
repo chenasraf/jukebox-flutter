@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart' as ja;
 
+import 'package:jukebox_core/models/podcast.dart';
+
 /// Where the platform player is with what it was given.
 enum EngineStatus { idle, loading, buffering, ready, completed }
 
@@ -31,10 +33,13 @@ abstract class AudioEngine {
 
   /// Opens [uri], sending [headers] with every request including the range
   /// requests a seek makes, and answers once it is ready to play from [start].
+  /// [episode] is what the stream holds, for an engine that plays it
+  /// somewhere [uri] can't be read from and has to fetch its own.
   Future<void> load(
     Uri uri, {
     Map<String, String> headers = const {},
     Duration start = Duration.zero,
+    PodcastEpisode? episode,
   });
 
   /// Starts playing. Returns once playback has started, not when it ends.
@@ -108,6 +113,7 @@ class JustAudioEngine implements AudioEngine {
     Uri uri, {
     Map<String, String> headers = const {},
     Duration start = Duration.zero,
+    PodcastEpisode? episode,
   }) async {
     await _player.setAudioSource(
       ja.AudioSource.uri(uri, headers: headers),

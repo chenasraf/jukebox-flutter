@@ -88,6 +88,7 @@ class PlayerController extends ChangeNotifier {
     this.sleepFade = const Duration(seconds: 3),
     this.startAt,
   }) : _engine = engine,
+       localEngine = engine,
        _settings = settings ?? PlaybackSettingsService(cache: cache),
        _locate = locate ?? serverStream,
        _now = now ?? DateTime.now {
@@ -96,13 +97,7 @@ class PlayerController extends ChangeNotifier {
       now: now,
       createTimer: createTimer,
     )..addListener(notifyListeners);
-    _subscriptions.addAll([
-      _engine.stateStream.listen(_onEngineState),
-      _engine.positionStream.listen(_onPosition),
-      _engine.durationStream.listen(_onDuration),
-      _engine.bufferedStream.listen((b) => buffered.value = b),
-      _engine.errorStream.listen(_onError),
-    ]);
+    _listenTo(_engine);
   }
 
   static PlayerController? _instance;
@@ -118,7 +113,10 @@ class PlayerController extends ChangeNotifier {
 
   static void install(PlayerController player) => _instance = player;
 
-  final AudioEngine _engine;
+  AudioEngine _engine;
+
+  /// The engine this player was built with, which plays on this device.
+  final AudioEngine localEngine;
   final CacheStore cache;
   final PlaybackSettingsService _settings;
   final StreamLocator _locate;
@@ -134,7 +132,7 @@ class PlayerController extends ChangeNotifier {
 
   late final SleepTimer sleepTimer;
   final _queue = PlayQueue();
-  final List<StreamSubscription<Object?>> _subscriptions = [];
+  final List<StreamSubscription<Object?>> _engineSubscriptions = [];
   final _events = StreamController<PlayerEvent>.broadcast();
 
   final ValueNotifier<Duration> position = ValueNotifier(Duration.zero);
@@ -166,6 +164,10 @@ class PlayerController extends ChangeNotifier {
   Duration _lastSaved = Duration.zero;
 
   Stream<PlayerEvent> get events => _events.stream;
+
+  /// The engine playing now: [localEngine], or the one [routeTo] moved
+  /// playback onto.
+  AudioEngine get engine => _engine;
 
   List<PodcastEpisode> get queue => _queue.items;
   int get currentIndex => _queue.currentIndex;
@@ -434,9 +436,76 @@ class PlayerController extends ChangeNotifier {
     await _engine.setVolume(1);
   }
 
+  // -- Routing --
+
+  /// Moves playback onto [engine], which plays somewhere else: the episode
+  /// carries on there from where it is, playing if it was. This device's
+  /// engine stops.
+  Future<void> routeTo(AudioEngine engine) async {
+    if (identical(engine, _engine)) return;
+    final wasPlaying = isPlaying || (isLoading && _loadedId != null);
+    final at = position.value;
+    final previous = _engine;
+    _leave();
+    _loadGeneration++;
+    _unload();
+    _failed = false;
+    _swapEngine(engine);
+    await previous.stop();
+    if (current == null) return notifyListeners();
+    await _open(autoplay: wasPlaying, start: at, resolveStart: false);
+  }
+
+  /// Brings playback back to [localEngine], paused where the engine it was
+  /// routed to last was, so a play picks up from there on this device.
+  Future<void> routeHome() async {
+    if (identical(_engine, localEngine)) return;
+    final at = position.value;
+    final left = _loaded;
+    // Also when the other engine already stopped on its own: a listener that
+    // heard that stop as a pause ignores a second one.
+    if (left != null && !_completionHandled) {
+      _events.add(PlayerEvent(PlayerEventKind.paused, left, at));
+    }
+    _loadGeneration++;
+    _unload();
+    _failed = false;
+    _swapEngine(localEngine);
+    position.value = at;
+    _changed();
+  }
+
+  void _swapEngine(AudioEngine engine) {
+    for (final s in _engineSubscriptions) {
+      s.cancel();
+    }
+    _engineSubscriptions.clear();
+    _engine = engine;
+    _engineState = EngineState.idle;
+    _heard.pause();
+    _listenTo(engine);
+  }
+
+  void _listenTo(AudioEngine engine) {
+    _engineSubscriptions.addAll([
+      engine.stateStream.listen(_onEngineState),
+      engine.positionStream.listen(_onPosition),
+      engine.durationStream.listen(_onDuration),
+      engine.bufferedStream.listen((b) => buffered.value = b),
+      engine.errorStream.listen(_onError),
+    ]);
+  }
+
   // -- Engine --
 
-  Future<void> _open({required bool autoplay, required Duration start}) async {
+  /// Opens the current episode on the engine at [start], after asking
+  /// [startAt] when [resolveStart] — not for a hand-over, which keeps the
+  /// position the listener is at.
+  Future<void> _open({
+    required bool autoplay,
+    required Duration start,
+    bool resolveStart = true,
+  }) async {
     final episode = current;
     if (episode == null) return;
     _leave();
@@ -449,7 +518,7 @@ class PlayerController extends ChangeNotifier {
     _heard.reset();
     position.value = start;
     buffered.value = Duration.zero;
-    final resolve = startAt;
+    final resolve = resolveStart ? startAt : null;
     _resolving = resolve != null;
     _changed();
     try {
@@ -463,7 +532,12 @@ class PlayerController extends ChangeNotifier {
       final source = _locate(episode);
       // The start goes in with the stream rather than as a seek after it, so
       // nothing from the top plays before the jump.
-      await _engine.load(source.uri, headers: source.headers, start: start);
+      await _engine.load(
+        source.uri,
+        headers: source.headers,
+        start: start,
+        episode: episode,
+      );
       if (generation != _loadGeneration) return;
       await _engine.setSpeed(_speed);
       if (autoplay) await _startEngine(episode);
@@ -573,14 +647,14 @@ class PlayerController extends ChangeNotifier {
 
   @override
   void dispose() {
-    for (final s in _subscriptions) {
+    for (final s in _engineSubscriptions) {
       s.cancel();
     }
     sleepTimer.dispose();
     position.dispose();
     buffered.dispose();
     _events.close();
-    unawaited(_engine.dispose());
+    unawaited(localEngine.dispose());
     if (identical(_instance, this)) _instance = null;
     super.dispose();
   }

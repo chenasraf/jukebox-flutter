@@ -35,6 +35,7 @@ import 'services/window_service.dart';
 import 'theme/app_theme.dart';
 import 'downloads/download_manager.dart';
 import 'downloads/downloads_setup.dart';
+import 'cast/cast_setup.dart';
 import 'player/audio_handler.dart';
 import 'player/listening_sync.dart';
 import 'player/player_controller.dart';
@@ -182,13 +183,14 @@ void main(List<String> args) async {
     unawaited(WearMirrorHost.instance.init());
   }
   LocaleService.instance.apply();
-  initPlayback(
+  final player = initPlayback(
     // The media notification is what carries playback controls on Android
     // 13 and later, so the grant is asked for when it first matters.
     beforeFirstPlay: PlatformInfo.isAndroid
         ? () => LocalNotificationsService.instance.requestPermission()
         : null,
   );
+  initCasting(player);
   ApiClient.onForbidden = _showPermissionDeniedToast;
   SyncDropNotices.instance
     ..start()

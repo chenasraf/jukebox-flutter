@@ -8,6 +8,9 @@
 #   - image widgets:  packages/.../avif_image.dart <- fdroid/avif_image.dart
 #   - the watch link: android/.../DataLayerChannel.kt <- fdroid/DataLayerChannel.kt
 #   - build.gradle.kts: drop play-services-wearable and wear-remote-interactions
+#   - casting:        app pubspec drops flutter_chrome_cast, the phone manifest
+#                     its Cast entries, lib/cast/chrome_cast_client.dart <-
+#                     fdroid/chrome_cast_client.dart
 #
 # Reverse it with `make fdroid-revert` (or `git checkout` of those paths). CI
 # runs this in a throwaway checkout, so it never needs reverting there.
@@ -25,7 +28,12 @@ link_impl="android/app/src/main/kotlin/dev/casraf/jukebox/DataLayerChannel.kt"
 link_override="fdroid/DataLayerChannel.kt"
 gradle="android/app/build.gradle.kts"
 
-for f in "$avif_override" "$link_override"; do
+app_pubspec="pubspec.yaml"
+phone_manifest="android/app/src/phone/AndroidManifest.xml"
+cast_impl="lib/cast/chrome_cast_client.dart"
+cast_override="fdroid/chrome_cast_client.dart"
+
+for f in "$avif_override" "$link_override" "$cast_override"; do
   if [ ! -f "$f" ]; then
     echo "fdroid: missing $f" >&2
     exit 1
@@ -69,6 +77,20 @@ cp "$link_override" "$link_impl"
 # Implementation swap: the AVIF-decoding image widgets become the
 # native-codec-only versions.
 cp "$avif_override" "$avif_impl"
+
+# Casting is the Google Cast SDK (play-services-cast-framework on Android),
+# with no FLOSS equivalent. The plugin goes from the app's pubspec, its client
+# becomes one that reports casting unsupported (so no cast button shows), and
+# the Cast framework's manifest entries go with it.
+if ! grep -q '^  flutter_chrome_cast:' "$app_pubspec"; then
+  echo "fdroid: $app_pubspec has no flutter_chrome_cast dependency — already applied?" >&2
+  exit 1
+fi
+sed -i.bak "/^  flutter_chrome_cast:/d" "$app_pubspec"
+rm -f "$app_pubspec.bak"
+sed -i.bak '/<!-- cast:begin/,/<!-- cast:end -->/d' "$phone_manifest"
+rm -f "$phone_manifest.bak"
+cp "$cast_override" "$cast_impl"
 
 # Reproducibility: pin the post-swap dependency set. The default pubspec.lock
 # tracks flutter_avif, so it can't lock this FLOSS variant; instead swap in the

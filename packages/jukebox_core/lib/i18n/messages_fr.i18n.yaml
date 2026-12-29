@@ -134,6 +134,26 @@ player:
   resizePanel: "Redimensionner le panneau"
   playFailed: "Impossible de lire cet épisode"
 
+cast:
+  cast: "Caster"
+  pickerTitle: "Caster vers un appareil"
+  castingTo(String device): "Cast vers ${device}"
+  connectingTo(String device): "Connexion à ${device}"
+  onDevice(String device): "Sur ${device}"
+  searching: "Recherche d'appareils sur votre réseau…"
+  requirements(String host): "La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et ${host} doit être joignable depuis ce réseau."
+  requirementsNoHost: "La TV ou l'enceinte récupère l'audio directement depuis votre serveur. Elle doit être sur le même réseau que cet appareil, et votre serveur doit être joignable depuis ce réseau."
+  stopCasting: "Arrêter le cast"
+  cantStart: "Impossible de lancer le cast"
+  notForYouTube: "Les vidéos YouTube ne peuvent pas être castées"
+  errorServerTooOld: "Votre serveur Jukebox est trop ancien pour le cast. Mettez Jukebox à jour sur votre serveur."
+  errorLinkFailed: "Impossible d'obtenir un lien pour la TV depuis votre serveur. Vérifiez votre connexion et réessayez."
+  errorReceiverFailed(String host): "La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre ${host} depuis son réseau."
+  errorReceiverFailedNoHost: "La TV n'a pas pu lire l'épisode. Elle ne peut probablement pas joindre votre serveur depuis son réseau."
+  errorConnectFailed(String device): "Impossible de se connecter à ${device}."
+  errorConnectFailedNoDevice: "Impossible de se connecter à l'appareil."
+  errorSessionDropped: "La connexion à la TV a été perdue. L'épisode est en pause sur cet appareil."
+
 downloads:
   title: "Téléchargements"
   download: "Télécharger"

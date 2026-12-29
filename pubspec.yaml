@@ -78,6 +78,7 @@ dependencies:
   media_kit_libs_windows_audio: ^1.0.9
   background_downloader: ^9.8.1
   connectivity_plus: ^7.3.1
+  flutter_chrome_cast: ^2.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

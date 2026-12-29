@@ -134,6 +134,26 @@ player:
   resizePanel: "Resize the panel"
   playFailed: "Couldn't play this episode"
 
+cast:
+  cast: "Cast"
+  pickerTitle: "Cast to a device"
+  castingTo(String device): "Casting to ${device}"
+  connectingTo(String device): "Connecting to ${device}"
+  onDevice(String device): "On ${device}"
+  searching: "Looking for devices on your network…"
+  requirements(String host): "The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and ${host} needs to be reachable from that network."
+  requirementsNoHost: "The TV or speaker fetches the audio from your server itself. It needs to be on the same network as this device, and your server needs to be reachable from that network."
+  stopCasting: "Stop casting"
+  cantStart: "Can't start casting"
+  notForYouTube: "YouTube videos can't be cast"
+  errorServerTooOld: "Your Jukebox server is too old to cast from. Update Jukebox on your server to cast."
+  errorLinkFailed: "Couldn't get a link for the TV from your server. Check your connection and try again."
+  errorReceiverFailed(String host): "The TV couldn't play the episode. It probably can't reach ${host} from its network."
+  errorReceiverFailedNoHost: "The TV couldn't play the episode. It probably can't reach your server from its network."
+  errorConnectFailed(String device): "Couldn't connect to ${device}."
+  errorConnectFailedNoDevice: "Couldn't connect to the device."
+  errorSessionDropped: "The connection to the TV was lost. The episode is paused on this device."
+
 downloads:
   title: "Downloads"
   download: "Download"

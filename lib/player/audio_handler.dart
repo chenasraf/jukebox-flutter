@@ -13,6 +13,7 @@ import 'package:jukebox_core/sync/sync_manager.dart';
 import 'package:jukebox_core/sync/sync_op.dart';
 import 'package:jukebox_core/utils/platform_info.dart';
 
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/player/audio_engine.dart';
 import 'package:jukebox/player/listening_report.dart';
 import 'package:jukebox/player/listening_reporter.dart';
@@ -36,14 +37,15 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   List<int> _publishedQueue = const [];
 
   static MediaItem mediaItemFor(PodcastEpisode episode, Duration? duration) {
-    final art = coverUrlOnServer(episode.image);
+    final kept = DownloadManager.maybeInstance?.coverFile(episode.image);
+    final art = kept == null ? coverUrlOnServer(episode.image) : null;
     return MediaItem(
       id: '${episode.id}',
       title: episode.title ?? m.podcasts.untitledEpisode,
       album: episode.podcastTitle,
       artist: episode.podcastTitle,
       duration: duration,
-      artUri: art == null ? null : Uri.tryParse(art),
+      artUri: kept?.uri ?? (art == null ? null : Uri.tryParse(art)),
       artHeaders: art == null
           ? null
           : AuthService.instance.credentials?.basicAuthHeaders,
@@ -164,9 +166,16 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
   if (PlatformInfo.isWindows || PlatformInfo.isLinux) {
     JustAudioMediaKit.ensureInitialized();
   }
-  final player = PlayerController(engine: JustAudioEngine(), cache: playerCache)
-    ..beforeFirstPlay = beforeFirstPlay
-    ..restore();
+  final player =
+      PlayerController(
+          engine: JustAudioEngine(),
+          cache: playerCache,
+          locate: preferDownloaded(
+            (id) => DownloadManager.maybeInstance?.localFile(id),
+          ),
+        )
+        ..beforeFirstPlay = beforeFirstPlay
+        ..restore();
   PlayerController.install(player);
   _reportListening(player);
   if (AuthService.instance.isLoggedIn) unawaited(player.refreshSettings());
@@ -189,15 +198,28 @@ void _reportListening(PlayerController player) {
     sender: sender,
     log: log,
     device: () => listeningDeviceId(playerCache),
-    guidOf: (e) => e.guid ?? podcasts.cachedEpisode(e)?.guid,
-    onRecorded: (episode, report) => podcasts.recordListening(
-      episode,
-      position: report.action == ListeningAction.complete
+    guidOf: (e) =>
+        e.guid ??
+        podcasts.cachedEpisode(e)?.guid ??
+        DownloadManager.maybeInstance?.entry(e.id)?.episode.guid,
+    onRecorded: (episode, report) {
+      final position = report.action == ListeningAction.complete
           ? (report.total ?? report.position)
-          : report.position,
-      played: report.action == ListeningAction.complete,
-      at: report.timestamp,
-    ),
+          : report.position;
+      final played = report.action == ListeningAction.complete;
+      podcasts.recordListening(
+        episode,
+        position: position,
+        played: played,
+        at: report.timestamp,
+      );
+      DownloadManager.maybeInstance?.recordListening(
+        episode,
+        position: position,
+        played: played,
+        at: report.timestamp,
+      );
+    },
     onDelivered: (report) => _reachedServer(podcasts, player, report),
   );
   SyncManager.instance.onApplied.listen((applied) {

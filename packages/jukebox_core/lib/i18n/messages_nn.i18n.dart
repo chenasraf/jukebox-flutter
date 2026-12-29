@@ -69,6 +69,7 @@ class MessagesNn extends Messages {
   NavMessagesNn get nav => NavMessagesNn(this);
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
+  DownloadsMessagesNn get downloads => DownloadsMessagesNn(this);
   OnboardingMessagesNn get onboarding => OnboardingMessagesNn(this);
   NotificationsIntroMessagesNn get notificationsIntro =>
       NotificationsIntroMessagesNn(this);
@@ -750,6 +751,186 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Kunne ikkje spele av denne episoden"
   /// ```
   String get playFailed => """Kunne ikkje spele av denne episoden""";
+}
+
+class DownloadsMessagesNn extends DownloadsMessages {
+  final MessagesNn _parent;
+  const DownloadsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Nedlastingar"
+  /// ```
+  String get title => """Nedlastingar""";
+
+  /// ```dart
+  /// "Last ned"
+  /// ```
+  String get download => """Last ned""";
+
+  /// ```dart
+  /// "Fjern nedlastinga"
+  /// ```
+  String get removeDownload => """Fjern nedlastinga""";
+
+  /// ```dart
+  /// "Avbryt nedlastinga"
+  /// ```
+  String get cancelDownload => """Avbryt nedlastinga""";
+
+  /// ```dart
+  /// "Prøv å laste ned på nytt"
+  /// ```
+  String get retryDownload => """Prøv å laste ned på nytt""";
+
+  /// ```dart
+  /// "Lasta ned"
+  /// ```
+  String get onDevice => """Lasta ned""";
+
+  /// ```dart
+  /// "Ventar på nedlasting"
+  /// ```
+  String get queued => """Ventar på nedlasting""";
+
+  /// ```dart
+  /// "Ventar på Wi-Fi"
+  /// ```
+  String get waitingForWifi => """Ventar på Wi-Fi""";
+
+  /// ```dart
+  /// "Nedlastinga feila"
+  /// ```
+  String get failed => """Nedlastinga feila""";
+
+  /// ```dart
+  /// "${percent} %"
+  /// ```
+  String percent(int percent) => """${percent} %""";
+
+  /// ```dart
+  /// "Lastar ned"
+  /// ```
+  String get started => """Lastar ned""";
+
+  /// ```dart
+  /// "Nedlastinga er fjerna"
+  /// ```
+  String get removed => """Nedlastinga er fjerna""";
+
+  /// ```dart
+  /// "${size} brukt på denne eininga"
+  /// ```
+  String storageUsed(String size) => """${size} brukt på denne eininga""";
+
+  /// ```dart
+  /// "${size} kB"
+  /// ```
+  String sizeKilobytes(String size) => """${size} kB""";
+
+  /// ```dart
+  /// "${size} MB"
+  /// ```
+  String sizeMegabytes(String size) => """${size} MB""";
+
+  /// ```dart
+  /// "${size} GB"
+  /// ```
+  String sizeGigabytes(String size) => """${size} GB""";
+
+  /// ```dart
+  /// "Ingen nedlastingar"
+  /// ```
+  String get emptyTitle => """Ingen nedlastingar""";
+
+  /// ```dart
+  /// "Last ned episodar frå menyen deira for å lytte utan samband."
+  /// ```
+  String get emptyBody =>
+      """Last ned episodar frå menyen deira for å lytte utan samband.""";
+
+  /// ```dart
+  /// "Lastar ned"
+  /// ```
+  String get inProgress => """Lastar ned""";
+
+  /// ```dart
+  /// "På denne eininga"
+  /// ```
+  String get onThisDevice => """På denne eininga""";
+
+  /// ```dart
+  /// "Slett dei du har lytta til"
+  /// ```
+  String get deletePlayed => """Slett dei du har lytta til""";
+
+  /// ```dart
+  /// "Slett alle"
+  /// ```
+  String get deleteAll => """Slett alle""";
+
+  /// ```dart
+  /// "Slett"
+  /// ```
+  String get delete => """Slett""";
+
+  /// ```dart
+  /// "Slette denne nedlastinga?"
+  /// ```
+  String get deleteOneTitle => """Slette denne nedlastinga?""";
+
+  /// ```dart
+  /// "Episoden blir verande på tenaren din, og du kan laste han ned på nytt."
+  /// ```
+  String get deleteOneBody =>
+      """Episoden blir verande på tenaren din, og du kan laste han ned på nytt.""";
+
+  /// ```dart
+  /// "Slette episodar du har lytta til?"
+  /// ```
+  String get deletePlayedTitle => """Slette episodar du har lytta til?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 episode du har lytta til blir sletta frå denne eininga.', many: '${count} episodar du har lytta til blir sletta frå denne eininga.')}"
+  /// ```
+  String deletePlayedBody(int count) =>
+      """${_plural(count, one: '1 episode du har lytta til blir sletta frå denne eininga.', many: '${count} episodar du har lytta til blir sletta frå denne eininga.')}""";
+
+  /// ```dart
+  /// "Slette alle nedlastingar?"
+  /// ```
+  String get deleteAllTitle => """Slette alle nedlastingar?""";
+
+  /// ```dart
+  /// "Alle nedlasta episodar blir sletta frå denne eininga. Dei blir verande på tenaren din."
+  /// ```
+  String get deleteAllBody =>
+      """Alle nedlasta episodar blir sletta frå denne eininga. Dei blir verande på tenaren din.""";
+
+  /// ```dart
+  /// "Ingen episodar du har lytta til å slette"
+  /// ```
+  String get nothingPlayed => """Ingen episodar du har lytta til å slette""";
+
+  /// ```dart
+  /// "Nedlastingane dine"
+  /// ```
+  String get offlineDownloads => """Nedlastingane dine""";
+
+  /// ```dart
+  /// "Last ned over mobildata"
+  /// ```
+  String get overMobileData => """Last ned over mobildata""";
+
+  /// ```dart
+  /// "Når dette er av, ventar nedlastingar på Wi-Fi."
+  /// ```
+  String get overMobileDataBody =>
+      """Når dette er av, ventar nedlastingar på Wi-Fi.""";
+
+  /// ```dart
+  /// "Lastar ned ein episode"
+  /// ```
+  String get notificationRunning => """Lastar ned ein episode""";
 }
 
 class OnboardingMessagesNn extends OnboardingMessages {
@@ -1988,6 +2169,38 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.close""": """Lukk""",
   """player.resizePanel""": """Endre storleiken på panelet""",
   """player.playFailed""": """Kunne ikkje spele av denne episoden""",
+  """downloads.title""": """Nedlastingar""",
+  """downloads.download""": """Last ned""",
+  """downloads.removeDownload""": """Fjern nedlastinga""",
+  """downloads.cancelDownload""": """Avbryt nedlastinga""",
+  """downloads.retryDownload""": """Prøv å laste ned på nytt""",
+  """downloads.onDevice""": """Lasta ned""",
+  """downloads.queued""": """Ventar på nedlasting""",
+  """downloads.waitingForWifi""": """Ventar på Wi-Fi""",
+  """downloads.failed""": """Nedlastinga feila""",
+  """downloads.started""": """Lastar ned""",
+  """downloads.removed""": """Nedlastinga er fjerna""",
+  """downloads.emptyTitle""": """Ingen nedlastingar""",
+  """downloads.emptyBody""":
+      """Last ned episodar frå menyen deira for å lytte utan samband.""",
+  """downloads.inProgress""": """Lastar ned""",
+  """downloads.onThisDevice""": """På denne eininga""",
+  """downloads.deletePlayed""": """Slett dei du har lytta til""",
+  """downloads.deleteAll""": """Slett alle""",
+  """downloads.delete""": """Slett""",
+  """downloads.deleteOneTitle""": """Slette denne nedlastinga?""",
+  """downloads.deleteOneBody""":
+      """Episoden blir verande på tenaren din, og du kan laste han ned på nytt.""",
+  """downloads.deletePlayedTitle""": """Slette episodar du har lytta til?""",
+  """downloads.deleteAllTitle""": """Slette alle nedlastingar?""",
+  """downloads.deleteAllBody""":
+      """Alle nedlasta episodar blir sletta frå denne eininga. Dei blir verande på tenaren din.""",
+  """downloads.nothingPlayed""": """Ingen episodar du har lytta til å slette""",
+  """downloads.offlineDownloads""": """Nedlastingane dine""",
+  """downloads.overMobileData""": """Last ned over mobildata""",
+  """downloads.overMobileDataBody""":
+      """Når dette er av, ventar nedlastingar på Wi-Fi.""",
+  """downloads.notificationRunning""": """Lastar ned ein episode""",
   """onboarding.next""": """Neste""",
   """onboarding.back""": """Tilbake""",
   """onboarding.skip""": """Hopp over""",

@@ -5,6 +5,8 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/services/locale_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox_core/services/theming_service.dart';
+import 'package:jukebox_core/utils/platform_info.dart';
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/views/settings/settings_tiles.dart';
 
 class GeneralSettingsView extends StatefulWidget {
@@ -55,6 +57,11 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
     await ThemingService.instance.setUseServerThemeColor(value);
   }
 
+  Future<void> _setDownloadOverMobileData(bool value) async {
+    await PrefsService.instance.setDownloadOverMobileData(value);
+    await DownloadManager.maybeInstance?.mobileDataChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final prefs = context.watch<PrefsService>();
@@ -96,6 +103,19 @@ class _GeneralSettingsViewState extends State<GeneralSettingsView> {
               ),
             ],
           ),
+          // A desktop's network is never metered as far as the app can tell.
+          if (PlatformInfo.isMobile && DownloadManager.maybeInstance != null)
+            SettingsGroup(
+              children: [
+                SwitchSettingTile(
+                  icon: Icons.signal_cellular_alt_rounded,
+                  title: m.downloads.overMobileData,
+                  subtitle: m.downloads.overMobileDataBody,
+                  value: prefs.downloadOverMobileData,
+                  onChanged: _setDownloadOverMobileData,
+                ),
+              ],
+            ),
         ],
       ),
     );

@@ -5,8 +5,10 @@ import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/utils/html_text.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/widgets/adaptive_panel.dart';
@@ -131,6 +133,10 @@ class _EpisodeDetailsState extends State<EpisodeDetails> {
               episode: episode,
               onDone: () => Navigator.of(context).maybePop(),
             ),
+          ],
+          if (DownloadManager.maybeInstance != null) ...[
+            SizedBox(height: widget.showPlaybackButtons ? 8 : 16),
+            EpisodeDownloadButton(episode: episode),
           ],
           if (progress != null) ...[
             const SizedBox(height: 16),

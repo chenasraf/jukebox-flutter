@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/sync/sync_manager.dart';
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/theme/app_theme.dart';
 import 'package:jukebox/views/about/about_view.dart';
+import 'package:jukebox/views/downloads/downloads_view.dart';
 import 'package:jukebox/views/notifications/notifications_controller.dart';
 import 'package:jukebox/widgets/sync_status.dart';
 import 'package:jukebox/widgets/unread_badge.dart';
@@ -187,6 +191,17 @@ class UserMenuButton extends StatelessWidget {
             ],
           ),
         ),
+        if (DownloadManager.maybeInstance != null)
+          PopupMenuItem<String>(
+            value: 'downloads',
+            child: Row(
+              children: [
+                const Icon(Icons.download_for_offline_outlined, size: 18),
+                const SizedBox(width: 8),
+                Text(m.downloads.title),
+              ],
+            ),
+          ),
         const PopupMenuDivider(),
         PopupMenuItem<String>(
           value: 'settings',
@@ -223,6 +238,8 @@ class UserMenuButton extends StatelessWidget {
 
     if (value == 'notifications') {
       onOpenNotifications();
+    } else if (value == 'downloads') {
+      if (context.mounted) unawaited(openDownloads(context));
     } else if (value == 'settings') {
       onOpenSettings();
     } else if (value == 'about') {

@@ -69,6 +69,7 @@ class MessagesFr extends Messages {
   NavMessagesFr get nav => NavMessagesFr(this);
   PodcastsMessagesFr get podcasts => PodcastsMessagesFr(this);
   PlayerMessagesFr get player => PlayerMessagesFr(this);
+  DownloadsMessagesFr get downloads => DownloadsMessagesFr(this);
   OnboardingMessagesFr get onboarding => OnboardingMessagesFr(this);
   NotificationsIntroMessagesFr get notificationsIntro =>
       NotificationsIntroMessagesFr(this);
@@ -754,6 +755,186 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "Impossible de lire cet épisode"
   /// ```
   String get playFailed => """Impossible de lire cet épisode""";
+}
+
+class DownloadsMessagesFr extends DownloadsMessages {
+  final MessagesFr _parent;
+  const DownloadsMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Téléchargements"
+  /// ```
+  String get title => """Téléchargements""";
+
+  /// ```dart
+  /// "Télécharger"
+  /// ```
+  String get download => """Télécharger""";
+
+  /// ```dart
+  /// "Supprimer le téléchargement"
+  /// ```
+  String get removeDownload => """Supprimer le téléchargement""";
+
+  /// ```dart
+  /// "Annuler le téléchargement"
+  /// ```
+  String get cancelDownload => """Annuler le téléchargement""";
+
+  /// ```dart
+  /// "Réessayer le téléchargement"
+  /// ```
+  String get retryDownload => """Réessayer le téléchargement""";
+
+  /// ```dart
+  /// "Téléchargé"
+  /// ```
+  String get onDevice => """Téléchargé""";
+
+  /// ```dart
+  /// "En attente de téléchargement"
+  /// ```
+  String get queued => """En attente de téléchargement""";
+
+  /// ```dart
+  /// "En attente du Wi-Fi"
+  /// ```
+  String get waitingForWifi => """En attente du Wi-Fi""";
+
+  /// ```dart
+  /// "Échec du téléchargement"
+  /// ```
+  String get failed => """Échec du téléchargement""";
+
+  /// ```dart
+  /// "${percent} %"
+  /// ```
+  String percent(int percent) => """${percent} %""";
+
+  /// ```dart
+  /// "Téléchargement en cours"
+  /// ```
+  String get started => """Téléchargement en cours""";
+
+  /// ```dart
+  /// "Téléchargement supprimé"
+  /// ```
+  String get removed => """Téléchargement supprimé""";
+
+  /// ```dart
+  /// "${size} utilisés sur cet appareil"
+  /// ```
+  String storageUsed(String size) => """${size} utilisés sur cet appareil""";
+
+  /// ```dart
+  /// "${size} Ko"
+  /// ```
+  String sizeKilobytes(String size) => """${size} Ko""";
+
+  /// ```dart
+  /// "${size} Mo"
+  /// ```
+  String sizeMegabytes(String size) => """${size} Mo""";
+
+  /// ```dart
+  /// "${size} Go"
+  /// ```
+  String sizeGigabytes(String size) => """${size} Go""";
+
+  /// ```dart
+  /// "Aucun téléchargement"
+  /// ```
+  String get emptyTitle => """Aucun téléchargement""";
+
+  /// ```dart
+  /// "Téléchargez des épisodes depuis leur menu pour les écouter sans connexion."
+  /// ```
+  String get emptyBody =>
+      """Téléchargez des épisodes depuis leur menu pour les écouter sans connexion.""";
+
+  /// ```dart
+  /// "Téléchargement en cours"
+  /// ```
+  String get inProgress => """Téléchargement en cours""";
+
+  /// ```dart
+  /// "Sur cet appareil"
+  /// ```
+  String get onThisDevice => """Sur cet appareil""";
+
+  /// ```dart
+  /// "Supprimer les écoutés"
+  /// ```
+  String get deletePlayed => """Supprimer les écoutés""";
+
+  /// ```dart
+  /// "Tout supprimer"
+  /// ```
+  String get deleteAll => """Tout supprimer""";
+
+  /// ```dart
+  /// "Supprimer"
+  /// ```
+  String get delete => """Supprimer""";
+
+  /// ```dart
+  /// "Supprimer ce téléchargement ?"
+  /// ```
+  String get deleteOneTitle => """Supprimer ce téléchargement ?""";
+
+  /// ```dart
+  /// "L'épisode reste sur votre serveur et vous pouvez le télécharger à nouveau."
+  /// ```
+  String get deleteOneBody =>
+      """L'épisode reste sur votre serveur et vous pouvez le télécharger à nouveau.""";
+
+  /// ```dart
+  /// "Supprimer les épisodes écoutés ?"
+  /// ```
+  String get deletePlayedTitle => """Supprimer les épisodes écoutés ?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 épisode écouté est supprimé de cet appareil.', many: '${count} épisodes écoutés sont supprimés de cet appareil.')}"
+  /// ```
+  String deletePlayedBody(int count) =>
+      """${_plural(count, one: '1 épisode écouté est supprimé de cet appareil.', many: '${count} épisodes écoutés sont supprimés de cet appareil.')}""";
+
+  /// ```dart
+  /// "Supprimer tous les téléchargements ?"
+  /// ```
+  String get deleteAllTitle => """Supprimer tous les téléchargements ?""";
+
+  /// ```dart
+  /// "Tous les épisodes téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur."
+  /// ```
+  String get deleteAllBody =>
+      """Tous les épisodes téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur.""";
+
+  /// ```dart
+  /// "Aucun épisode écouté à supprimer"
+  /// ```
+  String get nothingPlayed => """Aucun épisode écouté à supprimer""";
+
+  /// ```dart
+  /// "Vos téléchargements"
+  /// ```
+  String get offlineDownloads => """Vos téléchargements""";
+
+  /// ```dart
+  /// "Télécharger avec les données mobiles"
+  /// ```
+  String get overMobileData => """Télécharger avec les données mobiles""";
+
+  /// ```dart
+  /// "Désactivé, les téléchargements attendent le Wi-Fi."
+  /// ```
+  String get overMobileDataBody =>
+      """Désactivé, les téléchargements attendent le Wi-Fi.""";
+
+  /// ```dart
+  /// "Téléchargement d'un épisode"
+  /// ```
+  String get notificationRunning => """Téléchargement d'un épisode""";
 }
 
 class OnboardingMessagesFr extends OnboardingMessages {
@@ -2001,6 +2182,38 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.close""": """Fermer""",
   """player.resizePanel""": """Redimensionner le panneau""",
   """player.playFailed""": """Impossible de lire cet épisode""",
+  """downloads.title""": """Téléchargements""",
+  """downloads.download""": """Télécharger""",
+  """downloads.removeDownload""": """Supprimer le téléchargement""",
+  """downloads.cancelDownload""": """Annuler le téléchargement""",
+  """downloads.retryDownload""": """Réessayer le téléchargement""",
+  """downloads.onDevice""": """Téléchargé""",
+  """downloads.queued""": """En attente de téléchargement""",
+  """downloads.waitingForWifi""": """En attente du Wi-Fi""",
+  """downloads.failed""": """Échec du téléchargement""",
+  """downloads.started""": """Téléchargement en cours""",
+  """downloads.removed""": """Téléchargement supprimé""",
+  """downloads.emptyTitle""": """Aucun téléchargement""",
+  """downloads.emptyBody""":
+      """Téléchargez des épisodes depuis leur menu pour les écouter sans connexion.""",
+  """downloads.inProgress""": """Téléchargement en cours""",
+  """downloads.onThisDevice""": """Sur cet appareil""",
+  """downloads.deletePlayed""": """Supprimer les écoutés""",
+  """downloads.deleteAll""": """Tout supprimer""",
+  """downloads.delete""": """Supprimer""",
+  """downloads.deleteOneTitle""": """Supprimer ce téléchargement ?""",
+  """downloads.deleteOneBody""":
+      """L'épisode reste sur votre serveur et vous pouvez le télécharger à nouveau.""",
+  """downloads.deletePlayedTitle""": """Supprimer les épisodes écoutés ?""",
+  """downloads.deleteAllTitle""": """Supprimer tous les téléchargements ?""",
+  """downloads.deleteAllBody""":
+      """Tous les épisodes téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur.""",
+  """downloads.nothingPlayed""": """Aucun épisode écouté à supprimer""",
+  """downloads.offlineDownloads""": """Vos téléchargements""",
+  """downloads.overMobileData""": """Télécharger avec les données mobiles""",
+  """downloads.overMobileDataBody""":
+      """Désactivé, les téléchargements attendent le Wi-Fi.""",
+  """downloads.notificationRunning""": """Téléchargement d'un épisode""",
   """onboarding.next""": """Suivant""",
   """onboarding.back""": """Retour""",
   """onboarding.skip""": """Ignorer""",

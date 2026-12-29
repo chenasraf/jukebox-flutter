@@ -40,6 +40,10 @@ class PodcastService {
   List<PodcastEpisode>? cachedEpisodes(int subscriptionId) =>
       cache.getList(_episodesKey(subscriptionId), PodcastEpisode.fromJson);
 
+  /// Told of every list of episodes read from the server, so copies kept
+  /// elsewhere — downloads — stay as fresh as the lists.
+  void Function(List<PodcastEpisode> episodes)? onEpisodesFetched;
+
   final _listening = StreamController<ListeningChange>.broadcast();
 
   /// An episode's listening changed: on this device as it plays, or on the
@@ -131,6 +135,7 @@ class PodcastService {
       fromJson: _episodes,
     );
     cache.setList(_key('next'), episodes, (e) => e.toJson());
+    onEpisodesFetched?.call(episodes);
     return episodes;
   }
 
@@ -140,6 +145,7 @@ class PodcastService {
       fromJson: _episodes,
     );
     cache.setList(_episodesKey(subscriptionId), episodes, (e) => e.toJson());
+    onEpisodesFetched?.call(episodes);
     return episodes;
   }
 

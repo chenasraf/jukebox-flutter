@@ -33,6 +33,8 @@ import 'services/wear_relay_host.dart';
 import 'package:jukebox_core/services/theming_service.dart';
 import 'services/window_service.dart';
 import 'theme/app_theme.dart';
+import 'downloads/download_manager.dart';
+import 'downloads/downloads_setup.dart';
 import 'player/audio_handler.dart';
 import 'player/listening_sync.dart';
 import 'player/player_controller.dart';
@@ -129,11 +131,13 @@ void main(List<String> args) async {
   AuthService.instance.hydrateFromCache();
   ThemingService.instance.loadCached();
   registerListeningSync();
+  final downloads = initDownloads();
 
   if (AuthService.instance.isLoggedIn) {
     // Awaited: the home view needs these on first frame to avoid an empty flash.
     await Future.wait([
       loadStartupCaches(),
+      downloads.load(),
       ServerVersionService.instance.loadCached(),
       SyncManager.instance.init(),
     ]);
@@ -314,6 +318,7 @@ class JukeboxAppState extends State<JukeboxApp> {
       player.restore();
       unawaited(player.refreshSettings());
     }
+    unawaited(DownloadManager.maybeInstance?.load());
     _isLoggedIn = true;
     rootNavigatorKey.currentState?.pushReplacementNamed(_nextPostLoginRoute());
     if (mounted) setState(() {});
@@ -338,6 +343,8 @@ class JukeboxAppState extends State<JukeboxApp> {
 
   Future<void> _onLogout() async {
     await PlayerController.maybeInstance?.clear();
+    // Before the credentials go: the account's folder is named after them.
+    await DownloadManager.maybeInstance?.clearAccount();
     await UnifiedPushService.instance.disable();
     await cancelBackgroundNotificationPoll();
     await LocalNotificationsService.instance.cancelAll();

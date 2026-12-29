@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
 /// A podcast's square cover, read through the image cache with the session's
-/// sign-in. A podcast without one, or whose cover can't be had, shows a
-/// podcast glyph instead.
+/// sign-in, or from the copy kept with a download. A podcast without one, or
+/// whose cover can't be had, shows a podcast glyph instead.
 class PodcastCover extends StatelessWidget {
   final String? url;
   final double radius;
@@ -31,12 +32,15 @@ class PodcastCover extends StatelessWidget {
         child: Icon(Icons.podcasts, size: iconSize, color: cs.onSurfaceVariant),
       ),
     );
+    final kept = DownloadManager.maybeInstance?.coverFile(url);
     final resolved = coverUrlOnServer(url);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: AspectRatio(
         aspectRatio: 1,
-        child: resolved == null
+        child: kept != null
+            ? AvifFileImage(kept, fit: BoxFit.cover, errorWidget: placeholder)
+            : resolved == null
             ? placeholder
             : AvifNetworkImage(
                 imageUrl: resolved,

@@ -68,6 +68,7 @@ class Messages {
   NavMessages get nav => NavMessages(this);
   PodcastsMessages get podcasts => PodcastsMessages(this);
   PlayerMessages get player => PlayerMessages(this);
+  DownloadsMessages get downloads => DownloadsMessages(this);
   OnboardingMessages get onboarding => OnboardingMessages(this);
   NotificationsIntroMessages get notificationsIntro =>
       NotificationsIntroMessages(this);
@@ -750,6 +751,185 @@ class PlayerMessages {
   /// "Couldn't play this episode"
   /// ```
   String get playFailed => """Couldn't play this episode""";
+}
+
+class DownloadsMessages {
+  final Messages _parent;
+  const DownloadsMessages(this._parent);
+
+  /// ```dart
+  /// "Downloads"
+  /// ```
+  String get title => """Downloads""";
+
+  /// ```dart
+  /// "Download"
+  /// ```
+  String get download => """Download""";
+
+  /// ```dart
+  /// "Remove download"
+  /// ```
+  String get removeDownload => """Remove download""";
+
+  /// ```dart
+  /// "Cancel download"
+  /// ```
+  String get cancelDownload => """Cancel download""";
+
+  /// ```dart
+  /// "Try downloading again"
+  /// ```
+  String get retryDownload => """Try downloading again""";
+
+  /// ```dart
+  /// "Downloaded"
+  /// ```
+  String get onDevice => """Downloaded""";
+
+  /// ```dart
+  /// "Waiting to download"
+  /// ```
+  String get queued => """Waiting to download""";
+
+  /// ```dart
+  /// "Waiting for Wi-Fi"
+  /// ```
+  String get waitingForWifi => """Waiting for Wi-Fi""";
+
+  /// ```dart
+  /// "Download failed"
+  /// ```
+  String get failed => """Download failed""";
+
+  /// ```dart
+  /// "${percent}%"
+  /// ```
+  String percent(int percent) => """${percent}%""";
+
+  /// ```dart
+  /// "Downloading"
+  /// ```
+  String get started => """Downloading""";
+
+  /// ```dart
+  /// "Download removed"
+  /// ```
+  String get removed => """Download removed""";
+
+  /// ```dart
+  /// "${size} used on this device"
+  /// ```
+  String storageUsed(String size) => """${size} used on this device""";
+
+  /// ```dart
+  /// "${size} KB"
+  /// ```
+  String sizeKilobytes(String size) => """${size} KB""";
+
+  /// ```dart
+  /// "${size} MB"
+  /// ```
+  String sizeMegabytes(String size) => """${size} MB""";
+
+  /// ```dart
+  /// "${size} GB"
+  /// ```
+  String sizeGigabytes(String size) => """${size} GB""";
+
+  /// ```dart
+  /// "No downloads"
+  /// ```
+  String get emptyTitle => """No downloads""";
+
+  /// ```dart
+  /// "Download episodes from their menu to listen with no connection."
+  /// ```
+  String get emptyBody =>
+      """Download episodes from their menu to listen with no connection.""";
+
+  /// ```dart
+  /// "Downloading"
+  /// ```
+  String get inProgress => """Downloading""";
+
+  /// ```dart
+  /// "On this device"
+  /// ```
+  String get onThisDevice => """On this device""";
+
+  /// ```dart
+  /// "Delete played"
+  /// ```
+  String get deletePlayed => """Delete played""";
+
+  /// ```dart
+  /// "Delete all"
+  /// ```
+  String get deleteAll => """Delete all""";
+
+  /// ```dart
+  /// "Delete"
+  /// ```
+  String get delete => """Delete""";
+
+  /// ```dart
+  /// "Delete this download?"
+  /// ```
+  String get deleteOneTitle => """Delete this download?""";
+
+  /// ```dart
+  /// "The episode stays on your server, and you can download it again."
+  /// ```
+  String get deleteOneBody =>
+      """The episode stays on your server, and you can download it again.""";
+
+  /// ```dart
+  /// "Delete played episodes?"
+  /// ```
+  String get deletePlayedTitle => """Delete played episodes?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 played episode is deleted from this device.', many: '${count} played episodes are deleted from this device.')}"
+  /// ```
+  String deletePlayedBody(int count) =>
+      """${_plural(count, one: '1 played episode is deleted from this device.', many: '${count} played episodes are deleted from this device.')}""";
+
+  /// ```dart
+  /// "Delete all downloads?"
+  /// ```
+  String get deleteAllTitle => """Delete all downloads?""";
+
+  /// ```dart
+  /// "Every downloaded episode is deleted from this device. They stay on your server."
+  /// ```
+  String get deleteAllBody =>
+      """Every downloaded episode is deleted from this device. They stay on your server.""";
+
+  /// ```dart
+  /// "No played episodes to delete"
+  /// ```
+  String get nothingPlayed => """No played episodes to delete""";
+
+  /// ```dart
+  /// "Your downloads"
+  /// ```
+  String get offlineDownloads => """Your downloads""";
+
+  /// ```dart
+  /// "Download over mobile data"
+  /// ```
+  String get overMobileData => """Download over mobile data""";
+
+  /// ```dart
+  /// "When off, downloads wait for Wi-Fi."
+  /// ```
+  String get overMobileDataBody => """When off, downloads wait for Wi-Fi.""";
+
+  /// ```dart
+  /// "Downloading an episode"
+  /// ```
+  String get notificationRunning => """Downloading an episode""";
 }
 
 class OnboardingMessages {
@@ -1982,6 +2162,37 @@ Please complete login in your browser.""",
   """player.close""": """Close""",
   """player.resizePanel""": """Resize the panel""",
   """player.playFailed""": """Couldn't play this episode""",
+  """downloads.title""": """Downloads""",
+  """downloads.download""": """Download""",
+  """downloads.removeDownload""": """Remove download""",
+  """downloads.cancelDownload""": """Cancel download""",
+  """downloads.retryDownload""": """Try downloading again""",
+  """downloads.onDevice""": """Downloaded""",
+  """downloads.queued""": """Waiting to download""",
+  """downloads.waitingForWifi""": """Waiting for Wi-Fi""",
+  """downloads.failed""": """Download failed""",
+  """downloads.started""": """Downloading""",
+  """downloads.removed""": """Download removed""",
+  """downloads.emptyTitle""": """No downloads""",
+  """downloads.emptyBody""":
+      """Download episodes from their menu to listen with no connection.""",
+  """downloads.inProgress""": """Downloading""",
+  """downloads.onThisDevice""": """On this device""",
+  """downloads.deletePlayed""": """Delete played""",
+  """downloads.deleteAll""": """Delete all""",
+  """downloads.delete""": """Delete""",
+  """downloads.deleteOneTitle""": """Delete this download?""",
+  """downloads.deleteOneBody""":
+      """The episode stays on your server, and you can download it again.""",
+  """downloads.deletePlayedTitle""": """Delete played episodes?""",
+  """downloads.deleteAllTitle""": """Delete all downloads?""",
+  """downloads.deleteAllBody""":
+      """Every downloaded episode is deleted from this device. They stay on your server.""",
+  """downloads.nothingPlayed""": """No played episodes to delete""",
+  """downloads.offlineDownloads""": """Your downloads""",
+  """downloads.overMobileData""": """Download over mobile data""",
+  """downloads.overMobileDataBody""": """When off, downloads wait for Wi-Fi.""",
+  """downloads.notificationRunning""": """Downloading an episode""",
   """onboarding.next""": """Next""",
   """onboarding.back""": """Back""",
   """onboarding.skip""": """Skip""",

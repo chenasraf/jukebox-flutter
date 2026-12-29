@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
@@ -57,6 +58,17 @@ typedef StartAt =
     headers: api.authHeaders,
   );
 }
+
+/// Plays an episode from its download when this device has one, which needs
+/// no connection and no sign-in, and from [fallback] otherwise.
+StreamLocator preferDownloaded(
+  File? Function(int episodeId) localFile, {
+  StreamLocator fallback = serverStream,
+}) => (episode) {
+  final file = localFile(episode.id);
+  if (file != null) return (uri: file.uri, headers: const <String, String>{});
+  return fallback(episode);
+};
 
 /// The one player in the app: what's queued, what's playing and how, over an
 /// [AudioEngine]. System controls, the mini player and Now Playing all drive

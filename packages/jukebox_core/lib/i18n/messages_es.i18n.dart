@@ -69,6 +69,7 @@ class MessagesEs extends Messages {
   NavMessagesEs get nav => NavMessagesEs(this);
   PodcastsMessagesEs get podcasts => PodcastsMessagesEs(this);
   PlayerMessagesEs get player => PlayerMessagesEs(this);
+  DownloadsMessagesEs get downloads => DownloadsMessagesEs(this);
   OnboardingMessagesEs get onboarding => OnboardingMessagesEs(this);
   NotificationsIntroMessagesEs get notificationsIntro =>
       NotificationsIntroMessagesEs(this);
@@ -753,6 +754,186 @@ class PlayerMessagesEs extends PlayerMessages {
   /// "No se pudo reproducir este episodio"
   /// ```
   String get playFailed => """No se pudo reproducir este episodio""";
+}
+
+class DownloadsMessagesEs extends DownloadsMessages {
+  final MessagesEs _parent;
+  const DownloadsMessagesEs(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Descargas"
+  /// ```
+  String get title => """Descargas""";
+
+  /// ```dart
+  /// "Descargar"
+  /// ```
+  String get download => """Descargar""";
+
+  /// ```dart
+  /// "Quitar la descarga"
+  /// ```
+  String get removeDownload => """Quitar la descarga""";
+
+  /// ```dart
+  /// "Cancelar la descarga"
+  /// ```
+  String get cancelDownload => """Cancelar la descarga""";
+
+  /// ```dart
+  /// "Volver a descargar"
+  /// ```
+  String get retryDownload => """Volver a descargar""";
+
+  /// ```dart
+  /// "Descargado"
+  /// ```
+  String get onDevice => """Descargado""";
+
+  /// ```dart
+  /// "Esperando para descargar"
+  /// ```
+  String get queued => """Esperando para descargar""";
+
+  /// ```dart
+  /// "Esperando wifi"
+  /// ```
+  String get waitingForWifi => """Esperando wifi""";
+
+  /// ```dart
+  /// "No se pudo descargar"
+  /// ```
+  String get failed => """No se pudo descargar""";
+
+  /// ```dart
+  /// "${percent} %"
+  /// ```
+  String percent(int percent) => """${percent} %""";
+
+  /// ```dart
+  /// "Descargando"
+  /// ```
+  String get started => """Descargando""";
+
+  /// ```dart
+  /// "Descarga quitada"
+  /// ```
+  String get removed => """Descarga quitada""";
+
+  /// ```dart
+  /// "${size} usados en este dispositivo"
+  /// ```
+  String storageUsed(String size) => """${size} usados en este dispositivo""";
+
+  /// ```dart
+  /// "${size} KB"
+  /// ```
+  String sizeKilobytes(String size) => """${size} KB""";
+
+  /// ```dart
+  /// "${size} MB"
+  /// ```
+  String sizeMegabytes(String size) => """${size} MB""";
+
+  /// ```dart
+  /// "${size} GB"
+  /// ```
+  String sizeGigabytes(String size) => """${size} GB""";
+
+  /// ```dart
+  /// "No hay descargas"
+  /// ```
+  String get emptyTitle => """No hay descargas""";
+
+  /// ```dart
+  /// "Descarga episodios desde su menú para escucharlos sin conexión."
+  /// ```
+  String get emptyBody =>
+      """Descarga episodios desde su menú para escucharlos sin conexión.""";
+
+  /// ```dart
+  /// "Descargando"
+  /// ```
+  String get inProgress => """Descargando""";
+
+  /// ```dart
+  /// "En este dispositivo"
+  /// ```
+  String get onThisDevice => """En este dispositivo""";
+
+  /// ```dart
+  /// "Borrar los escuchados"
+  /// ```
+  String get deletePlayed => """Borrar los escuchados""";
+
+  /// ```dart
+  /// "Borrar todo"
+  /// ```
+  String get deleteAll => """Borrar todo""";
+
+  /// ```dart
+  /// "Borrar"
+  /// ```
+  String get delete => """Borrar""";
+
+  /// ```dart
+  /// "¿Borrar esta descarga?"
+  /// ```
+  String get deleteOneTitle => """¿Borrar esta descarga?""";
+
+  /// ```dart
+  /// "El episodio sigue en tu servidor y puedes volver a descargarlo."
+  /// ```
+  String get deleteOneBody =>
+      """El episodio sigue en tu servidor y puedes volver a descargarlo.""";
+
+  /// ```dart
+  /// "¿Borrar los episodios escuchados?"
+  /// ```
+  String get deletePlayedTitle => """¿Borrar los episodios escuchados?""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'Se borra 1 episodio escuchado de este dispositivo.', many: 'Se borran ${count} episodios escuchados de este dispositivo.')}"
+  /// ```
+  String deletePlayedBody(int count) =>
+      """${_plural(count, one: 'Se borra 1 episodio escuchado de este dispositivo.', many: 'Se borran ${count} episodios escuchados de este dispositivo.')}""";
+
+  /// ```dart
+  /// "¿Borrar todas las descargas?"
+  /// ```
+  String get deleteAllTitle => """¿Borrar todas las descargas?""";
+
+  /// ```dart
+  /// "Se borran de este dispositivo todos los episodios descargados. Siguen en tu servidor."
+  /// ```
+  String get deleteAllBody =>
+      """Se borran de este dispositivo todos los episodios descargados. Siguen en tu servidor.""";
+
+  /// ```dart
+  /// "No hay episodios escuchados que borrar"
+  /// ```
+  String get nothingPlayed => """No hay episodios escuchados que borrar""";
+
+  /// ```dart
+  /// "Tus descargas"
+  /// ```
+  String get offlineDownloads => """Tus descargas""";
+
+  /// ```dart
+  /// "Descargar con datos móviles"
+  /// ```
+  String get overMobileData => """Descargar con datos móviles""";
+
+  /// ```dart
+  /// "Si está desactivado, las descargas esperan al wifi."
+  /// ```
+  String get overMobileDataBody =>
+      """Si está desactivado, las descargas esperan al wifi.""";
+
+  /// ```dart
+  /// "Descargando un episodio"
+  /// ```
+  String get notificationRunning => """Descargando un episodio""";
 }
 
 class OnboardingMessagesEs extends OnboardingMessages {
@@ -1997,6 +2178,38 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.close""": """Cerrar""",
   """player.resizePanel""": """Cambiar el tamaño del panel""",
   """player.playFailed""": """No se pudo reproducir este episodio""",
+  """downloads.title""": """Descargas""",
+  """downloads.download""": """Descargar""",
+  """downloads.removeDownload""": """Quitar la descarga""",
+  """downloads.cancelDownload""": """Cancelar la descarga""",
+  """downloads.retryDownload""": """Volver a descargar""",
+  """downloads.onDevice""": """Descargado""",
+  """downloads.queued""": """Esperando para descargar""",
+  """downloads.waitingForWifi""": """Esperando wifi""",
+  """downloads.failed""": """No se pudo descargar""",
+  """downloads.started""": """Descargando""",
+  """downloads.removed""": """Descarga quitada""",
+  """downloads.emptyTitle""": """No hay descargas""",
+  """downloads.emptyBody""":
+      """Descarga episodios desde su menú para escucharlos sin conexión.""",
+  """downloads.inProgress""": """Descargando""",
+  """downloads.onThisDevice""": """En este dispositivo""",
+  """downloads.deletePlayed""": """Borrar los escuchados""",
+  """downloads.deleteAll""": """Borrar todo""",
+  """downloads.delete""": """Borrar""",
+  """downloads.deleteOneTitle""": """¿Borrar esta descarga?""",
+  """downloads.deleteOneBody""":
+      """El episodio sigue en tu servidor y puedes volver a descargarlo.""",
+  """downloads.deletePlayedTitle""": """¿Borrar los episodios escuchados?""",
+  """downloads.deleteAllTitle""": """¿Borrar todas las descargas?""",
+  """downloads.deleteAllBody""":
+      """Se borran de este dispositivo todos los episodios descargados. Siguen en tu servidor.""",
+  """downloads.nothingPlayed""": """No hay episodios escuchados que borrar""",
+  """downloads.offlineDownloads""": """Tus descargas""",
+  """downloads.overMobileData""": """Descargar con datos móviles""",
+  """downloads.overMobileDataBody""":
+      """Si está desactivado, las descargas esperan al wifi.""",
+  """downloads.notificationRunning""": """Descargando un episodio""",
   """onboarding.next""": """Siguiente""",
   """onboarding.back""": """Atrás""",
   """onboarding.skip""": """Omitir""",

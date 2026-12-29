@@ -9,12 +9,14 @@ import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/sleep_timer.dart';
+import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 
 /// Opens Now Playing over everything, sliding up from the mini player.
 Future<void> openNowPlaying(BuildContext context) {
@@ -223,7 +225,7 @@ class _PlayerSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 48),
+                  _NowPlayingMenu(player: player),
                 ],
               ),
             ),
@@ -310,6 +312,37 @@ class _PlayerSection extends StatelessWidget {
             const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The ⋮ at the top of Now Playing, with what can be done to the episode
+/// playing beyond playing it.
+class _NowPlayingMenu extends StatelessWidget {
+  final PlayerController player;
+
+  const _NowPlayingMenu({required this.player});
+
+  @override
+  Widget build(BuildContext context) {
+    final episode = player.current;
+    final download = episode == null
+        ? null
+        : downloadMenuAction(context, episode);
+    if (download == null) return const SizedBox(width: 48);
+    return Builder(
+      builder: (anchor) => IconButton(
+        tooltip: m.player.moreActions,
+        icon: const Icon(Icons.more_vert_rounded),
+        onPressed: () {
+          // Read when opened, so it reflects a download that finished while
+          // the page was open.
+          final current = player.current;
+          if (current == null) return;
+          final action = downloadMenuAction(context, current);
+          showContextMenuBelow(anchor, [?action]);
+        },
       ),
     );
   }

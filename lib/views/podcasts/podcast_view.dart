@@ -10,6 +10,7 @@ import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
@@ -379,8 +380,8 @@ class _ListBar extends StatelessWidget {
 }
 
 /// One episode in a podcast's list: its title, date and length, whether it's
-/// played or saved on the server, and for one in progress a bar along the
-/// bottom with the time left.
+/// played, saved on the server or downloaded to this device, and for one in
+/// progress a bar along the bottom with the time left.
 class EpisodeRow extends StatelessWidget {
   final PodcastEpisode episode;
   final VoidCallback onTap;
@@ -506,6 +507,7 @@ class EpisodeRow extends StatelessWidget {
                   icon: Icons.cloud_done_outlined,
                   label: m.podcasts.downloaded,
                 ),
+              EpisodeDownloadTag(episodeId: episode.id),
             ],
           ),
         ],

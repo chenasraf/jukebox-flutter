@@ -69,6 +69,7 @@ class MessagesHe extends Messages {
   NavMessagesHe get nav => NavMessagesHe(this);
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
+  DownloadsMessagesHe get downloads => DownloadsMessagesHe(this);
   OnboardingMessagesHe get onboarding => OnboardingMessagesHe(this);
   NotificationsIntroMessagesHe get notificationsIntro =>
       NotificationsIntroMessagesHe(this);
@@ -749,6 +750,185 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "לא ניתן להשמיע את הפרק"
   /// ```
   String get playFailed => """לא ניתן להשמיע את הפרק""";
+}
+
+class DownloadsMessagesHe extends DownloadsMessages {
+  final MessagesHe _parent;
+  const DownloadsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "הורדות"
+  /// ```
+  String get title => """הורדות""";
+
+  /// ```dart
+  /// "הורדה"
+  /// ```
+  String get download => """הורדה""";
+
+  /// ```dart
+  /// "הסרת ההורדה"
+  /// ```
+  String get removeDownload => """הסרת ההורדה""";
+
+  /// ```dart
+  /// "ביטול ההורדה"
+  /// ```
+  String get cancelDownload => """ביטול ההורדה""";
+
+  /// ```dart
+  /// "ניסיון הורדה חוזר"
+  /// ```
+  String get retryDownload => """ניסיון הורדה חוזר""";
+
+  /// ```dart
+  /// "הורד"
+  /// ```
+  String get onDevice => """הורד""";
+
+  /// ```dart
+  /// "ממתין להורדה"
+  /// ```
+  String get queued => """ממתין להורדה""";
+
+  /// ```dart
+  /// "ממתין ל-Wi-Fi"
+  /// ```
+  String get waitingForWifi => """ממתין ל-Wi-Fi""";
+
+  /// ```dart
+  /// "ההורדה נכשלה"
+  /// ```
+  String get failed => """ההורדה נכשלה""";
+
+  /// ```dart
+  /// "${percent}%"
+  /// ```
+  String percent(int percent) => """${percent}%""";
+
+  /// ```dart
+  /// "בהורדה"
+  /// ```
+  String get started => """בהורדה""";
+
+  /// ```dart
+  /// "ההורדה הוסרה"
+  /// ```
+  String get removed => """ההורדה הוסרה""";
+
+  /// ```dart
+  /// "${size} בשימוש במכשיר זה"
+  /// ```
+  String storageUsed(String size) => """${size} בשימוש במכשיר זה""";
+
+  /// ```dart
+  /// "${size} KB"
+  /// ```
+  String sizeKilobytes(String size) => """${size} KB""";
+
+  /// ```dart
+  /// "${size} MB"
+  /// ```
+  String sizeMegabytes(String size) => """${size} MB""";
+
+  /// ```dart
+  /// "${size} GB"
+  /// ```
+  String sizeGigabytes(String size) => """${size} GB""";
+
+  /// ```dart
+  /// "אין הורדות"
+  /// ```
+  String get emptyTitle => """אין הורדות""";
+
+  /// ```dart
+  /// "אפשר להוריד פרקים מהתפריט שלהם כדי להאזין בלי חיבור."
+  /// ```
+  String get emptyBody =>
+      """אפשר להוריד פרקים מהתפריט שלהם כדי להאזין בלי חיבור.""";
+
+  /// ```dart
+  /// "בהורדה"
+  /// ```
+  String get inProgress => """בהורדה""";
+
+  /// ```dart
+  /// "במכשיר זה"
+  /// ```
+  String get onThisDevice => """במכשיר זה""";
+
+  /// ```dart
+  /// "מחיקת פרקים שהושמעו"
+  /// ```
+  String get deletePlayed => """מחיקת פרקים שהושמעו""";
+
+  /// ```dart
+  /// "מחיקת הכול"
+  /// ```
+  String get deleteAll => """מחיקת הכול""";
+
+  /// ```dart
+  /// "מחיקה"
+  /// ```
+  String get delete => """מחיקה""";
+
+  /// ```dart
+  /// "למחוק את ההורדה?"
+  /// ```
+  String get deleteOneTitle => """למחוק את ההורדה?""";
+
+  /// ```dart
+  /// "הפרק נשאר בשרת שלך ואפשר להוריד אותו שוב."
+  /// ```
+  String get deleteOneBody => """הפרק נשאר בשרת שלך ואפשר להוריד אותו שוב.""";
+
+  /// ```dart
+  /// "למחוק פרקים שהושמעו?"
+  /// ```
+  String get deletePlayedTitle => """למחוק פרקים שהושמעו?""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'פרק אחד שהושמע יימחק מהמכשיר.', two: '2 פרקים שהושמעו יימחקו מהמכשיר.', many: '${count} פרקים שהושמעו יימחקו מהמכשיר.')}"
+  /// ```
+  String deletePlayedBody(int count) =>
+      """${_plural(count, one: 'פרק אחד שהושמע יימחק מהמכשיר.', two: '2 פרקים שהושמעו יימחקו מהמכשיר.', many: '${count} פרקים שהושמעו יימחקו מהמכשיר.')}""";
+
+  /// ```dart
+  /// "למחוק את כל ההורדות?"
+  /// ```
+  String get deleteAllTitle => """למחוק את כל ההורדות?""";
+
+  /// ```dart
+  /// "כל הפרקים שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך."
+  /// ```
+  String get deleteAllBody =>
+      """כל הפרקים שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך.""";
+
+  /// ```dart
+  /// "אין פרקים שהושמעו למחיקה"
+  /// ```
+  String get nothingPlayed => """אין פרקים שהושמעו למחיקה""";
+
+  /// ```dart
+  /// "ההורדות שלך"
+  /// ```
+  String get offlineDownloads => """ההורדות שלך""";
+
+  /// ```dart
+  /// "הורדה דרך חבילת הגלישה"
+  /// ```
+  String get overMobileData => """הורדה דרך חבילת הגלישה""";
+
+  /// ```dart
+  /// "כשהאפשרות כבויה, ההורדות ממתינות ל-Wi-Fi."
+  /// ```
+  String get overMobileDataBody =>
+      """כשהאפשרות כבויה, ההורדות ממתינות ל-Wi-Fi.""";
+
+  /// ```dart
+  /// "מוריד פרק"
+  /// ```
+  String get notificationRunning => """מוריד פרק""";
 }
 
 class OnboardingMessagesHe extends OnboardingMessages {
@@ -1975,6 +2155,38 @@ Map<String, String> get messagesHeMap => {
   """player.close""": """סגירה""",
   """player.resizePanel""": """שינוי גודל החלונית""",
   """player.playFailed""": """לא ניתן להשמיע את הפרק""",
+  """downloads.title""": """הורדות""",
+  """downloads.download""": """הורדה""",
+  """downloads.removeDownload""": """הסרת ההורדה""",
+  """downloads.cancelDownload""": """ביטול ההורדה""",
+  """downloads.retryDownload""": """ניסיון הורדה חוזר""",
+  """downloads.onDevice""": """הורד""",
+  """downloads.queued""": """ממתין להורדה""",
+  """downloads.waitingForWifi""": """ממתין ל-Wi-Fi""",
+  """downloads.failed""": """ההורדה נכשלה""",
+  """downloads.started""": """בהורדה""",
+  """downloads.removed""": """ההורדה הוסרה""",
+  """downloads.emptyTitle""": """אין הורדות""",
+  """downloads.emptyBody""":
+      """אפשר להוריד פרקים מהתפריט שלהם כדי להאזין בלי חיבור.""",
+  """downloads.inProgress""": """בהורדה""",
+  """downloads.onThisDevice""": """במכשיר זה""",
+  """downloads.deletePlayed""": """מחיקת פרקים שהושמעו""",
+  """downloads.deleteAll""": """מחיקת הכול""",
+  """downloads.delete""": """מחיקה""",
+  """downloads.deleteOneTitle""": """למחוק את ההורדה?""",
+  """downloads.deleteOneBody""":
+      """הפרק נשאר בשרת שלך ואפשר להוריד אותו שוב.""",
+  """downloads.deletePlayedTitle""": """למחוק פרקים שהושמעו?""",
+  """downloads.deleteAllTitle""": """למחוק את כל ההורדות?""",
+  """downloads.deleteAllBody""":
+      """כל הפרקים שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך.""",
+  """downloads.nothingPlayed""": """אין פרקים שהושמעו למחיקה""",
+  """downloads.offlineDownloads""": """ההורדות שלך""",
+  """downloads.overMobileData""": """הורדה דרך חבילת הגלישה""",
+  """downloads.overMobileDataBody""":
+      """כשהאפשרות כבויה, ההורדות ממתינות ל-Wi-Fi.""",
+  """downloads.notificationRunning""": """מוריד פרק""",
   """onboarding.next""": """הבא""",
   """onboarding.back""": """חזור""",
   """onboarding.skip""": """דלג""",

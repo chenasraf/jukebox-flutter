@@ -7,9 +7,13 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
+import 'package:jukebox/downloads/download_index.dart';
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/downloads/download_widgets.dart';
+import 'package:jukebox/views/downloads/downloads_view.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/player/player_scope.dart';
@@ -49,6 +53,7 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
+    DownloadManager.maybeInstance?.addListener(_onDownloadsChanged);
     PrefsService.instance.addListener(_offerAppBar);
     _controller.load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -61,6 +66,7 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
   @override
   void dispose() {
     _controller.removeListener(_onChanged);
+    DownloadManager.maybeInstance?.removeListener(_onDownloadsChanged);
     PrefsService.instance.removeListener(_offerAppBar);
     if (widget.refreshHolder?.value == _controller.refresh) {
       widget.refreshHolder?.value = null;
@@ -73,12 +79,24 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
     if (mounted) setState(() {});
   }
 
+  /// Only matters while the lists couldn't be read, when the downloads are
+  /// all this section has to show.
+  void _onDownloadsChanged() {
+    if (_controller.subscriptions == null && _controller.failed) _onChanged();
+  }
+
   void _offerAppBar() {
     final holder = widget.appBarSpec;
     if (holder == null || !mounted) return;
     final grid = PrefsService.instance.podcastsAsGrid;
     holder.value = HomeAppBarSpec(
       actions: [
+        if (DownloadManager.maybeInstance != null)
+          IconButton(
+            tooltip: m.downloads.title,
+            icon: const Icon(Icons.download_for_offline_outlined),
+            onPressed: () => openDownloads(context),
+          ),
         IconButton(
           tooltip: grid ? m.podcasts.showAsList : m.podcasts.showAsGrid,
           icon: Icon(
@@ -113,6 +131,16 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
   Widget build(BuildContext context) {
     final subs = _controller.subscriptions;
     if (subs == null) {
+      final downloaded = DownloadManager.maybeInstance?.entries ?? const [];
+      if (_controller.failed && downloaded.isNotEmpty) {
+        return _DownloadedOnly(
+          entries: downloaded,
+          scrollController: widget.scrollController,
+          service: _controller.service,
+          onRefresh: _pullToRefresh,
+          onRetry: _controller.refresh,
+        );
+      }
       if (_controller.failed) {
         return _Message(
           icon: Icons.cloud_off_outlined,
@@ -219,6 +247,100 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
   }
 }
 
+/// The section with no lists to show — never read, and the server out of
+/// reach — but episodes on this device to listen to.
+class _DownloadedOnly extends StatelessWidget {
+  final List<DownloadEntry> entries;
+  final ScrollController scrollController;
+  final PodcastService service;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onRetry;
+
+  const _DownloadedOnly({
+    required this.entries,
+    required this.scrollController,
+    required this.service,
+    required this.onRefresh,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gutter = math.max(
+          0.0,
+          (constraints.maxWidth - kReadableWidth) / 2,
+        );
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: CustomScrollView(
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  gutter + 16,
+                  12,
+                  gutter + 8,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.cloud_off_outlined,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          m.podcasts.loadFailed,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: onRetry,
+                        child: Text(m.common.retry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _Header(title: m.downloads.offlineDownloads, start: gutter + 16),
+              SliverPadding(
+                padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
+                sliver: SliverList.separated(
+                  itemCount: entries.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final episode = entries[i].episode;
+                    void details() =>
+                        showEpisodeDetails(context, episode, service: service);
+                    return EpisodeRow(
+                      episode: episode,
+                      onTap: () => PlayerScope.read(context) == null
+                          ? details()
+                          : playEpisode(context, episode),
+                      onShowDetails: details,
+                    );
+                  },
+                ),
+              ),
+              SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _Header extends StatelessWidget {
   final String title;
   final double start;
@@ -311,10 +433,19 @@ class _ContinueCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PlayStateOverlay(
-                episodeId: episode.id,
-                iconSize: width / 5,
-                child: PodcastCover(url: episode.image),
+              Stack(
+                children: [
+                  PlayStateOverlay(
+                    episodeId: episode.id,
+                    iconSize: width / 5,
+                    child: PodcastCover(url: episode.image),
+                  ),
+                  PositionedDirectional(
+                    top: 6,
+                    end: 6,
+                    child: CoverDownloadBadge(episodeId: episode.id),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               Text(

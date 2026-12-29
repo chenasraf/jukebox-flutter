@@ -4,6 +4,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
 import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 
@@ -29,14 +30,15 @@ void addEpisodeToQueue(BuildContext context, PodcastEpisode episode) {
   );
 }
 
-/// The playback entries of an episode's menu, followed by [more]. Empty when
-/// nothing can play here.
+/// The playback entries of an episode's menu, then downloading it, followed
+/// by [more]. Without a player here only the download entry and [more].
 List<ContextMenuAction> episodeMenuActions(
   BuildContext context,
   PodcastEpisode episode, {
   List<ContextMenuAction> more = const [],
 }) {
-  if (PlayerScope.read(context) == null) return more;
+  final download = downloadMenuAction(context, episode);
+  if (PlayerScope.read(context) == null) return [?download, ...more];
   return [
     ContextMenuAction(
       icon: Icons.play_arrow_rounded,
@@ -53,6 +55,7 @@ List<ContextMenuAction> episodeMenuActions(
       label: m.player.addToQueue,
       onSelected: () => addEpisodeToQueue(context, episode),
     ),
+    ?download,
     ...more,
   ];
 }

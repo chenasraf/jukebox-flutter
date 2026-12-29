@@ -4,9 +4,11 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
+  audio_service_win
   connectivity_plus
   flutter_avif_windows
   flutter_secure_storage_windows
+  media_kit_libs_windows_audio
   screen_retriever_windows
   url_launcher_windows
   share_plus

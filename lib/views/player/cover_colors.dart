@@ -1,0 +1,126 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox_core/services/auth_service.dart';
+import 'package:jukebox_core/widgets/avif_image.dart';
+
+import 'package:jukebox/services/podcast_service.dart';
+import 'package:jukebox/theme/app_theme.dart';
+
+/// The cover at [url] as an image provider, read with the session's sign-in,
+/// or null when there is no cover.
+ImageProvider? coverImageProvider(String? url) {
+  final resolved = coverUrlOnServer(url);
+  if (resolved == null) return null;
+  return AvifAwareNetworkImage(
+    resolved,
+    headers: AuthService.instance.credentials?.basicAuthHeaders ?? const {},
+  );
+}
+
+/// Material colours drawn from a cover, so the player takes on the look of
+/// what's playing. Until they're worked out, and for an episode without a
+/// cover, the app's own colours stand in.
+class CoverColors extends StatefulWidget {
+  final String? coverUrl;
+  final Widget Function(BuildContext context, ColorScheme scheme) builder;
+
+  const CoverColors({super.key, required this.coverUrl, required this.builder});
+
+  @override
+  State<CoverColors> createState() => _CoverColorsState();
+}
+
+class _CoverColorsState extends State<CoverColors> {
+  /// Schemes already worked out, by cover and brightness: working one out
+  /// decodes the image and runs a quantizer over it, which is too slow to
+  /// repeat on every open of Now Playing.
+  static final Map<String, ColorScheme> _known = {};
+
+  ColorScheme? _scheme;
+  String? _for;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(CoverColors oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.coverUrl != widget.coverUrl) _resolve();
+  }
+
+  void _resolve() {
+    final brightness = Theme.of(context).brightness;
+    final provider = coverImageProvider(widget.coverUrl);
+    final key = '${brightness.name}:${widget.coverUrl}';
+    if (key == _for) return;
+    _for = key;
+    if (provider == null) {
+      _scheme = null;
+      return;
+    }
+    final known = _known[key];
+    if (known != null) {
+      _scheme = known;
+      return;
+    }
+    ColorScheme.fromImageProvider(provider: provider, brightness: brightness)
+        .then((scheme) {
+          _known[key] = scheme;
+          if (mounted && _for == key) setState(() => _scheme = scheme);
+        })
+        .catchError((Object _) {
+          // An unreadable cover keeps the app's colours.
+        });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _scheme ?? Theme.of(context).colorScheme);
+}
+
+/// [base] recoloured from [scheme]: every colour ThemeData works out from its
+/// scheme — scaffold, canvas, indicator, the app's surface extension — is
+/// worked out again, so nothing under it keeps the app's accent. Shapes and
+/// type stay the app's.
+ThemeData coverTheme(ThemeData base, ColorScheme scheme) {
+  if (identical(scheme, base.colorScheme)) return base;
+  final themed = ThemeData.from(
+    colorScheme: scheme,
+    textTheme: base.textTheme.apply(
+      bodyColor: scheme.onSurface,
+      displayColor: scheme.onSurface,
+    ),
+    useMaterial3: true,
+  );
+  return themed.copyWith(
+    platform: base.platform,
+    visualDensity: base.visualDensity,
+    pageTransitionsTheme: base.pageTransitionsTheme,
+    cardTheme: base.cardTheme,
+    popupMenuTheme: base.popupMenuTheme,
+    bottomSheetTheme: base.bottomSheetTheme,
+    extensions: [
+      ...base.extensions.values.where((e) => e is! AppSurfaces),
+      AppSurfaces.fromScheme(scheme),
+    ],
+  );
+}
+
+/// Gives everything under it the colours of the cover at [coverUrl], the
+/// app's own standing in until they're worked out.
+class CoverTheme extends StatelessWidget {
+  final String? coverUrl;
+  final Widget child;
+
+  const CoverTheme({super.key, required this.coverUrl, required this.child});
+
+  @override
+  Widget build(BuildContext context) => CoverColors(
+    coverUrl: coverUrl,
+    builder: (context, scheme) =>
+        Theme(data: coverTheme(Theme.of(context), scheme), child: child),
+  );
+}

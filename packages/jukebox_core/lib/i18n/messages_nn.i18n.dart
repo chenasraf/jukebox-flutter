@@ -68,6 +68,7 @@ class MessagesNn extends Messages {
   HomeMessagesNn get home => HomeMessagesNn(this);
   NavMessagesNn get nav => NavMessagesNn(this);
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
+  PlayerMessagesNn get player => PlayerMessagesNn(this);
   OnboardingMessagesNn get onboarding => OnboardingMessagesNn(this);
   NotificationsIntroMessagesNn get notificationsIntro =>
       NotificationsIntroMessagesNn(this);
@@ -578,6 +579,177 @@ class PodcastsMessagesNn extends PodcastsMessages {
   /// "Episode utan tittel"
   /// ```
   String get untitledEpisode => """Episode utan tittel""";
+}
+
+class PlayerMessagesNn extends PlayerMessages {
+  final MessagesNn _parent;
+  const PlayerMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Avspeling"
+  /// ```
+  String get notificationChannel => """Avspeling""";
+
+  /// ```dart
+  /// "Spelar no"
+  /// ```
+  String get nowPlaying => """Spelar no""";
+
+  /// ```dart
+  /// "Spelar"
+  /// ```
+  String get miniPlayer => """Spelar""";
+
+  /// ```dart
+  /// "Spelar"
+  /// ```
+  String get playing => """Spelar""";
+
+  /// ```dart
+  /// "Pausa"
+  /// ```
+  String get paused => """Pausa""";
+
+  /// ```dart
+  /// "Spel av"
+  /// ```
+  String get play => """Spel av""";
+
+  /// ```dart
+  /// "Pause"
+  /// ```
+  String get pause => """Pause""";
+
+  /// ```dart
+  /// "Hald fram"
+  /// ```
+  String get resume => """Hald fram""";
+
+  /// ```dart
+  /// "Spel av som neste"
+  /// ```
+  String get playNext => """Spel av som neste""";
+
+  /// ```dart
+  /// "Legg til i køen"
+  /// ```
+  String get addToQueue => """Legg til i køen""";
+
+  /// ```dart
+  /// "Blir spela som neste"
+  /// ```
+  String get playingNext => """Blir spela som neste""";
+
+  /// ```dart
+  /// "Lagt til i køen"
+  /// ```
+  String get addedToQueue => """Lagt til i køen""";
+
+  /// ```dart
+  /// "Allereie i køen"
+  /// ```
+  String get alreadyQueued => """Allereie i køen""";
+
+  /// ```dart
+  /// "Detaljar"
+  /// ```
+  String get details => """Detaljar""";
+
+  /// ```dart
+  /// "Fleire handlingar"
+  /// ```
+  String get moreActions => """Fleire handlingar""";
+
+  /// ```dart
+  /// "Førre"
+  /// ```
+  String get previous => """Førre""";
+
+  /// ```dart
+  /// "Neste"
+  /// ```
+  String get next => """Neste""";
+
+  /// ```dart
+  /// "${seconds} sekund tilbake"
+  /// ```
+  String skipBack(int seconds) => """${seconds} sekund tilbake""";
+
+  /// ```dart
+  /// "${seconds} sekund fram"
+  /// ```
+  String skipForward(int seconds) => """${seconds} sekund fram""";
+
+  /// ```dart
+  /// "Avspelingsfart"
+  /// ```
+  String get speed => """Avspelingsfart""";
+
+  /// ```dart
+  /// "Sovetidtakar"
+  /// ```
+  String get sleepTimer => """Sovetidtakar""";
+
+  /// ```dart
+  /// "${_plural(minutes, one: '1 minutt', many: '${minutes} minutt')}"
+  /// ```
+  String sleepMinutes(int minutes) =>
+      """${_plural(minutes, one: '1 minutt', many: '${minutes} minutt')}""";
+
+  /// ```dart
+  /// "Slutten av episoden"
+  /// ```
+  String get sleepEndOfEpisode => """Slutten av episoden""";
+
+  /// ```dart
+  /// "Slutt"
+  /// ```
+  String get sleepEndOfEpisodeShort => """Slutt""";
+
+  /// ```dart
+  /// "Slå av"
+  /// ```
+  String get sleepOff => """Slå av""";
+
+  /// ```dart
+  /// "Kø"
+  /// ```
+  String get queue => """Kø""";
+
+  /// ```dart
+  /// "Info"
+  /// ```
+  String get info => """Info""";
+
+  /// ```dart
+  /// "Ingenting i køen."
+  /// ```
+  String get queueEmpty => """Ingenting i køen.""";
+
+  /// ```dart
+  /// "Endre rekkjefølgje"
+  /// ```
+  String get reorder => """Endre rekkjefølgje""";
+
+  /// ```dart
+  /// "Fjern frå køen"
+  /// ```
+  String get removeFromQueue => """Fjern frå køen""";
+
+  /// ```dart
+  /// "Lukk"
+  /// ```
+  String get close => """Lukk""";
+
+  /// ```dart
+  /// "Endre storleiken på panelet"
+  /// ```
+  String get resizePanel => """Endre storleiken på panelet""";
+
+  /// ```dart
+  /// "Kunne ikkje spele av denne episoden"
+  /// ```
+  String get playFailed => """Kunne ikkje spele av denne episoden""";
 }
 
 class OnboardingMessagesNn extends OnboardingMessages {
@@ -1786,6 +1958,36 @@ Fullfør innlogginga i nettlesaren din.""",
   """podcasts.notesLoadFailed""": """Kunne ikkje laste programnotata""",
   """podcasts.settingFailed""": """Kunne ikkje lagre innstillinga""",
   """podcasts.untitledEpisode""": """Episode utan tittel""",
+  """player.notificationChannel""": """Avspeling""",
+  """player.nowPlaying""": """Spelar no""",
+  """player.miniPlayer""": """Spelar""",
+  """player.playing""": """Spelar""",
+  """player.paused""": """Pausa""",
+  """player.play""": """Spel av""",
+  """player.pause""": """Pause""",
+  """player.resume""": """Hald fram""",
+  """player.playNext""": """Spel av som neste""",
+  """player.addToQueue""": """Legg til i køen""",
+  """player.playingNext""": """Blir spela som neste""",
+  """player.addedToQueue""": """Lagt til i køen""",
+  """player.alreadyQueued""": """Allereie i køen""",
+  """player.details""": """Detaljar""",
+  """player.moreActions""": """Fleire handlingar""",
+  """player.previous""": """Førre""",
+  """player.next""": """Neste""",
+  """player.speed""": """Avspelingsfart""",
+  """player.sleepTimer""": """Sovetidtakar""",
+  """player.sleepEndOfEpisode""": """Slutten av episoden""",
+  """player.sleepEndOfEpisodeShort""": """Slutt""",
+  """player.sleepOff""": """Slå av""",
+  """player.queue""": """Kø""",
+  """player.info""": """Info""",
+  """player.queueEmpty""": """Ingenting i køen.""",
+  """player.reorder""": """Endre rekkjefølgje""",
+  """player.removeFromQueue""": """Fjern frå køen""",
+  """player.close""": """Lukk""",
+  """player.resizePanel""": """Endre storleiken på panelet""",
+  """player.playFailed""": """Kunne ikkje spele av denne episoden""",
   """onboarding.next""": """Neste""",
   """onboarding.back""": """Tilbake""",
   """onboarding.skip""": """Hopp over""",

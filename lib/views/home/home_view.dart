@@ -19,6 +19,7 @@ import 'package:jukebox/services/unified_push_service.dart';
 import 'package:jukebox/utils/form_factor.dart';
 import 'package:jukebox/utils/modal_route.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
+import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
 import 'package:jukebox_core/services/server_version_service.dart';
 import 'package:jukebox/widgets/refresh_shortcuts.dart';
@@ -514,36 +515,39 @@ class _HomeViewBodyState extends State<_HomeViewBody>
             onRefresh: refreshTab,
             child: Scaffold(
               body: SafeArea(
-                child: Row(
-                  children: [
-                    if (showNav) ...[
-                      HomeNavRail(
-                        extended: extendedRail,
-                        trailing: userMenu(showName: extendedRail),
-                        selectedIndex: tabIndex,
-                        onDestinationSelected: _goToTab,
-                        destinations: destinations,
-                        nested: const {},
-                      ),
-                      const VerticalDivider(width: 1, thickness: 1),
-                    ],
-                    Expanded(
-                      child: Column(
-                        children: [
-                          appBar,
-                          Expanded(
-                            child: _withFloatingNav(
-                              section: currentSection,
-                              destinations: const [],
-                              tabIndex: tabIndex,
-                              wide: true,
-                              child: body,
+                child: PlayerDock(
+                  wide: true,
+                  child: Row(
+                    children: [
+                      if (showNav) ...[
+                        HomeNavRail(
+                          extended: extendedRail,
+                          trailing: userMenu(showName: extendedRail),
+                          selectedIndex: tabIndex,
+                          onDestinationSelected: _goToTab,
+                          destinations: destinations,
+                          nested: const {},
+                        ),
+                        const VerticalDivider(width: 1, thickness: 1),
+                      ],
+                      Expanded(
+                        child: Column(
+                          children: [
+                            appBar,
+                            Expanded(
+                              child: _withFloatingNav(
+                                section: currentSection,
+                                destinations: const [],
+                                tabIndex: tabIndex,
+                                wide: true,
+                                child: body,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -559,7 +563,7 @@ class _HomeViewBodyState extends State<_HomeViewBody>
               destinations: showNav ? destinations : const [],
               tabIndex: tabIndex,
               wide: false,
-              child: body,
+              child: PlayerDock(wide: false, child: body),
             ),
           ),
         );

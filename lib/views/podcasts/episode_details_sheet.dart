@@ -7,6 +7,7 @@ import 'package:jukebox_core/utils/text_direction.dart';
 
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/widgets/adaptive_panel.dart';
 import 'package:jukebox/widgets/linkified_text.dart';
@@ -30,7 +31,15 @@ class EpisodeDetails extends StatefulWidget {
   final PodcastEpisode episode;
   final PodcastService? service;
 
-  const EpisodeDetails({super.key, required this.episode, this.service});
+  /// Off where the details sit inside the player, which has its own.
+  final bool showPlaybackButtons;
+
+  const EpisodeDetails({
+    super.key,
+    required this.episode,
+    this.service,
+    this.showPlaybackButtons = true,
+  });
 
   @override
   State<EpisodeDetails> createState() => _EpisodeDetailsState();
@@ -114,6 +123,13 @@ class _EpisodeDetailsState extends State<EpisodeDetails> {
                     label: m.podcasts.downloaded,
                   ),
               ],
+            ),
+          ],
+          if (widget.showPlaybackButtons) ...[
+            const SizedBox(height: 16),
+            EpisodePlaybackButtons(
+              episode: episode,
+              onDone: () => Navigator.of(context).maybePop(),
             ),
           ],
           if (progress != null) ...[

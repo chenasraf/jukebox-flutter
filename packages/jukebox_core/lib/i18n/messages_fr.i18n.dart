@@ -68,6 +68,7 @@ class MessagesFr extends Messages {
   HomeMessagesFr get home => HomeMessagesFr(this);
   NavMessagesFr get nav => NavMessagesFr(this);
   PodcastsMessagesFr get podcasts => PodcastsMessagesFr(this);
+  PlayerMessagesFr get player => PlayerMessagesFr(this);
   OnboardingMessagesFr get onboarding => OnboardingMessagesFr(this);
   NotificationsIntroMessagesFr get notificationsIntro =>
       NotificationsIntroMessagesFr(this);
@@ -582,6 +583,177 @@ class PodcastsMessagesFr extends PodcastsMessages {
   /// "Épisode sans titre"
   /// ```
   String get untitledEpisode => """Épisode sans titre""";
+}
+
+class PlayerMessagesFr extends PlayerMessages {
+  final MessagesFr _parent;
+  const PlayerMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Lecture"
+  /// ```
+  String get notificationChannel => """Lecture""";
+
+  /// ```dart
+  /// "En cours de lecture"
+  /// ```
+  String get nowPlaying => """En cours de lecture""";
+
+  /// ```dart
+  /// "Lecteur"
+  /// ```
+  String get miniPlayer => """Lecteur""";
+
+  /// ```dart
+  /// "En lecture"
+  /// ```
+  String get playing => """En lecture""";
+
+  /// ```dart
+  /// "En pause"
+  /// ```
+  String get paused => """En pause""";
+
+  /// ```dart
+  /// "Lire"
+  /// ```
+  String get play => """Lire""";
+
+  /// ```dart
+  /// "Pause"
+  /// ```
+  String get pause => """Pause""";
+
+  /// ```dart
+  /// "Reprendre"
+  /// ```
+  String get resume => """Reprendre""";
+
+  /// ```dart
+  /// "Lire ensuite"
+  /// ```
+  String get playNext => """Lire ensuite""";
+
+  /// ```dart
+  /// "Ajouter à la file d'attente"
+  /// ```
+  String get addToQueue => """Ajouter à la file d'attente""";
+
+  /// ```dart
+  /// "Sera lu ensuite"
+  /// ```
+  String get playingNext => """Sera lu ensuite""";
+
+  /// ```dart
+  /// "Ajouté à la file d'attente"
+  /// ```
+  String get addedToQueue => """Ajouté à la file d'attente""";
+
+  /// ```dart
+  /// "Déjà dans la file d'attente"
+  /// ```
+  String get alreadyQueued => """Déjà dans la file d'attente""";
+
+  /// ```dart
+  /// "Détails"
+  /// ```
+  String get details => """Détails""";
+
+  /// ```dart
+  /// "Plus d'actions"
+  /// ```
+  String get moreActions => """Plus d'actions""";
+
+  /// ```dart
+  /// "Précédent"
+  /// ```
+  String get previous => """Précédent""";
+
+  /// ```dart
+  /// "Suivant"
+  /// ```
+  String get next => """Suivant""";
+
+  /// ```dart
+  /// "Reculer de ${seconds} secondes"
+  /// ```
+  String skipBack(int seconds) => """Reculer de ${seconds} secondes""";
+
+  /// ```dart
+  /// "Avancer de ${seconds} secondes"
+  /// ```
+  String skipForward(int seconds) => """Avancer de ${seconds} secondes""";
+
+  /// ```dart
+  /// "Vitesse de lecture"
+  /// ```
+  String get speed => """Vitesse de lecture""";
+
+  /// ```dart
+  /// "Minuteur de veille"
+  /// ```
+  String get sleepTimer => """Minuteur de veille""";
+
+  /// ```dart
+  /// "${_plural(minutes, one: '1 minute', many: '${minutes} minutes')}"
+  /// ```
+  String sleepMinutes(int minutes) =>
+      """${_plural(minutes, one: '1 minute', many: '${minutes} minutes')}""";
+
+  /// ```dart
+  /// "Fin de l'épisode"
+  /// ```
+  String get sleepEndOfEpisode => """Fin de l'épisode""";
+
+  /// ```dart
+  /// "Fin"
+  /// ```
+  String get sleepEndOfEpisodeShort => """Fin""";
+
+  /// ```dart
+  /// "Désactiver"
+  /// ```
+  String get sleepOff => """Désactiver""";
+
+  /// ```dart
+  /// "File d'attente"
+  /// ```
+  String get queue => """File d'attente""";
+
+  /// ```dart
+  /// "Infos"
+  /// ```
+  String get info => """Infos""";
+
+  /// ```dart
+  /// "La file d'attente est vide."
+  /// ```
+  String get queueEmpty => """La file d'attente est vide.""";
+
+  /// ```dart
+  /// "Réorganiser"
+  /// ```
+  String get reorder => """Réorganiser""";
+
+  /// ```dart
+  /// "Retirer de la file d'attente"
+  /// ```
+  String get removeFromQueue => """Retirer de la file d'attente""";
+
+  /// ```dart
+  /// "Fermer"
+  /// ```
+  String get close => """Fermer""";
+
+  /// ```dart
+  /// "Redimensionner le panneau"
+  /// ```
+  String get resizePanel => """Redimensionner le panneau""";
+
+  /// ```dart
+  /// "Impossible de lire cet épisode"
+  /// ```
+  String get playFailed => """Impossible de lire cet épisode""";
 }
 
 class OnboardingMessagesFr extends OnboardingMessages {
@@ -1799,6 +1971,36 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """podcasts.notesLoadFailed""": """Impossible de charger les notes""",
   """podcasts.settingFailed""": """Impossible d'enregistrer le réglage""",
   """podcasts.untitledEpisode""": """Épisode sans titre""",
+  """player.notificationChannel""": """Lecture""",
+  """player.nowPlaying""": """En cours de lecture""",
+  """player.miniPlayer""": """Lecteur""",
+  """player.playing""": """En lecture""",
+  """player.paused""": """En pause""",
+  """player.play""": """Lire""",
+  """player.pause""": """Pause""",
+  """player.resume""": """Reprendre""",
+  """player.playNext""": """Lire ensuite""",
+  """player.addToQueue""": """Ajouter à la file d'attente""",
+  """player.playingNext""": """Sera lu ensuite""",
+  """player.addedToQueue""": """Ajouté à la file d'attente""",
+  """player.alreadyQueued""": """Déjà dans la file d'attente""",
+  """player.details""": """Détails""",
+  """player.moreActions""": """Plus d'actions""",
+  """player.previous""": """Précédent""",
+  """player.next""": """Suivant""",
+  """player.speed""": """Vitesse de lecture""",
+  """player.sleepTimer""": """Minuteur de veille""",
+  """player.sleepEndOfEpisode""": """Fin de l'épisode""",
+  """player.sleepEndOfEpisodeShort""": """Fin""",
+  """player.sleepOff""": """Désactiver""",
+  """player.queue""": """File d'attente""",
+  """player.info""": """Infos""",
+  """player.queueEmpty""": """La file d'attente est vide.""",
+  """player.reorder""": """Réorganiser""",
+  """player.removeFromQueue""": """Retirer de la file d'attente""",
+  """player.close""": """Fermer""",
+  """player.resizePanel""": """Redimensionner le panneau""",
+  """player.playFailed""": """Impossible de lire cet épisode""",
   """onboarding.next""": """Suivant""",
   """onboarding.back""": """Retour""",
   """onboarding.skip""": """Ignorer""",

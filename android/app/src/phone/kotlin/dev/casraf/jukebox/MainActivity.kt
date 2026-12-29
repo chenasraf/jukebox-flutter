@@ -4,11 +4,15 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import androidx.core.graphics.drawable.toBitmap
 import java.io.ByteArrayOutputStream
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+/**
+ * Shares its engine with the playback service, so an episode playing on with
+ * the activity gone is still the same Dart player the app comes back to.
+ */
+class MainActivity : AudioServiceActivity() {
     private val appsChannel = "dev.casraf.jukebox/apps"
     private val dataLayer by lazy { DataLayerChannel(applicationContext) }
 

@@ -68,6 +68,7 @@ class MessagesHe extends Messages {
   HomeMessagesHe get home => HomeMessagesHe(this);
   NavMessagesHe get nav => NavMessagesHe(this);
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
+  PlayerMessagesHe get player => PlayerMessagesHe(this);
   OnboardingMessagesHe get onboarding => OnboardingMessagesHe(this);
   NotificationsIntroMessagesHe get notificationsIntro =>
       NotificationsIntroMessagesHe(this);
@@ -577,6 +578,177 @@ class PodcastsMessagesHe extends PodcastsMessages {
   /// "פרק ללא שם"
   /// ```
   String get untitledEpisode => """פרק ללא שם""";
+}
+
+class PlayerMessagesHe extends PlayerMessages {
+  final MessagesHe _parent;
+  const PlayerMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "השמעה"
+  /// ```
+  String get notificationChannel => """השמעה""";
+
+  /// ```dart
+  /// "מושמע כעת"
+  /// ```
+  String get nowPlaying => """מושמע כעת""";
+
+  /// ```dart
+  /// "נגן"
+  /// ```
+  String get miniPlayer => """נגן""";
+
+  /// ```dart
+  /// "מושמע"
+  /// ```
+  String get playing => """מושמע""";
+
+  /// ```dart
+  /// "מושהה"
+  /// ```
+  String get paused => """מושהה""";
+
+  /// ```dart
+  /// "השמעה"
+  /// ```
+  String get play => """השמעה""";
+
+  /// ```dart
+  /// "השהיה"
+  /// ```
+  String get pause => """השהיה""";
+
+  /// ```dart
+  /// "המשך"
+  /// ```
+  String get resume => """המשך""";
+
+  /// ```dart
+  /// "השמעה בהמשך"
+  /// ```
+  String get playNext => """השמעה בהמשך""";
+
+  /// ```dart
+  /// "הוספה לתור"
+  /// ```
+  String get addToQueue => """הוספה לתור""";
+
+  /// ```dart
+  /// "יושמע בהמשך"
+  /// ```
+  String get playingNext => """יושמע בהמשך""";
+
+  /// ```dart
+  /// "נוסף לתור"
+  /// ```
+  String get addedToQueue => """נוסף לתור""";
+
+  /// ```dart
+  /// "כבר נמצא בתור"
+  /// ```
+  String get alreadyQueued => """כבר נמצא בתור""";
+
+  /// ```dart
+  /// "פרטים"
+  /// ```
+  String get details => """פרטים""";
+
+  /// ```dart
+  /// "פעולות נוספות"
+  /// ```
+  String get moreActions => """פעולות נוספות""";
+
+  /// ```dart
+  /// "הקודם"
+  /// ```
+  String get previous => """הקודם""";
+
+  /// ```dart
+  /// "הבא"
+  /// ```
+  String get next => """הבא""";
+
+  /// ```dart
+  /// "${seconds} שניות אחורה"
+  /// ```
+  String skipBack(int seconds) => """${seconds} שניות אחורה""";
+
+  /// ```dart
+  /// "${seconds} שניות קדימה"
+  /// ```
+  String skipForward(int seconds) => """${seconds} שניות קדימה""";
+
+  /// ```dart
+  /// "מהירות השמעה"
+  /// ```
+  String get speed => """מהירות השמעה""";
+
+  /// ```dart
+  /// "טיימר שינה"
+  /// ```
+  String get sleepTimer => """טיימר שינה""";
+
+  /// ```dart
+  /// "${_plural(minutes, one: 'דקה אחת', two: '2 דקות', many: '${minutes} דקות')}"
+  /// ```
+  String sleepMinutes(int minutes) =>
+      """${_plural(minutes, one: 'דקה אחת', two: '2 דקות', many: '${minutes} דקות')}""";
+
+  /// ```dart
+  /// "בסוף הפרק"
+  /// ```
+  String get sleepEndOfEpisode => """בסוף הפרק""";
+
+  /// ```dart
+  /// "סוף"
+  /// ```
+  String get sleepEndOfEpisodeShort => """סוף""";
+
+  /// ```dart
+  /// "כיבוי"
+  /// ```
+  String get sleepOff => """כיבוי""";
+
+  /// ```dart
+  /// "תור"
+  /// ```
+  String get queue => """תור""";
+
+  /// ```dart
+  /// "מידע"
+  /// ```
+  String get info => """מידע""";
+
+  /// ```dart
+  /// "התור ריק."
+  /// ```
+  String get queueEmpty => """התור ריק.""";
+
+  /// ```dart
+  /// "שינוי סדר"
+  /// ```
+  String get reorder => """שינוי סדר""";
+
+  /// ```dart
+  /// "הסרה מהתור"
+  /// ```
+  String get removeFromQueue => """הסרה מהתור""";
+
+  /// ```dart
+  /// "סגירה"
+  /// ```
+  String get close => """סגירה""";
+
+  /// ```dart
+  /// "שינוי גודל החלונית"
+  /// ```
+  String get resizePanel => """שינוי גודל החלונית""";
+
+  /// ```dart
+  /// "לא ניתן להשמיע את הפרק"
+  /// ```
+  String get playFailed => """לא ניתן להשמיע את הפרק""";
 }
 
 class OnboardingMessagesHe extends OnboardingMessages {
@@ -1773,6 +1945,36 @@ Map<String, String> get messagesHeMap => {
   """podcasts.notesLoadFailed""": """לא ניתן לטעון את תיאור הפרק""",
   """podcasts.settingFailed""": """לא ניתן לשמור את ההגדרה""",
   """podcasts.untitledEpisode""": """פרק ללא שם""",
+  """player.notificationChannel""": """השמעה""",
+  """player.nowPlaying""": """מושמע כעת""",
+  """player.miniPlayer""": """נגן""",
+  """player.playing""": """מושמע""",
+  """player.paused""": """מושהה""",
+  """player.play""": """השמעה""",
+  """player.pause""": """השהיה""",
+  """player.resume""": """המשך""",
+  """player.playNext""": """השמעה בהמשך""",
+  """player.addToQueue""": """הוספה לתור""",
+  """player.playingNext""": """יושמע בהמשך""",
+  """player.addedToQueue""": """נוסף לתור""",
+  """player.alreadyQueued""": """כבר נמצא בתור""",
+  """player.details""": """פרטים""",
+  """player.moreActions""": """פעולות נוספות""",
+  """player.previous""": """הקודם""",
+  """player.next""": """הבא""",
+  """player.speed""": """מהירות השמעה""",
+  """player.sleepTimer""": """טיימר שינה""",
+  """player.sleepEndOfEpisode""": """בסוף הפרק""",
+  """player.sleepEndOfEpisodeShort""": """סוף""",
+  """player.sleepOff""": """כיבוי""",
+  """player.queue""": """תור""",
+  """player.info""": """מידע""",
+  """player.queueEmpty""": """התור ריק.""",
+  """player.reorder""": """שינוי סדר""",
+  """player.removeFromQueue""": """הסרה מהתור""",
+  """player.close""": """סגירה""",
+  """player.resizePanel""": """שינוי גודל החלונית""",
+  """player.playFailed""": """לא ניתן להשמיע את הפרק""",
   """onboarding.next""": """הבא""",
   """onboarding.back""": """חזור""",
   """onboarding.skip""": """דלג""",

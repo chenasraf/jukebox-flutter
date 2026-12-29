@@ -1,0 +1,277 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:jukebox/player/audio_engine.dart';
+import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/sleep_timer.dart';
+import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/services/auth_service.dart';
+import 'package:jukebox_core/services/cache_store.dart';
+
+import '../helpers/fake_audio_engine.dart';
+
+PodcastEpisode ep(int id, {int duration = 3600}) => PodcastEpisode(
+  id: id,
+  title: 'Episode $id',
+  podcastTitle: 'Show',
+  duration: duration,
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeAudioEngine engine;
+  late CacheStore cache;
+  late PlayerController player;
+
+  PlayerController build() => PlayerController(
+    engine: engine,
+    cache: cache,
+    locate: (e) => (
+      uri: Uri.parse('https://cloud.example/stream/${e.id}'),
+      headers: const {'Authorization': 'Basic abc'},
+    ),
+    sleepFade: Duration.zero,
+  );
+
+  setUp(() {
+    engine = FakeAudioEngine();
+    cache = CacheStore('player_controller_test.json');
+    player = build();
+  });
+
+  tearDown(() => player.dispose());
+
+  test('playing an episode streams it with the sign-in headers', () async {
+    await player.playEpisode(ep(1));
+    final load = engine.loads.single;
+    expect(load.uri.toString(), 'https://cloud.example/stream/1');
+    expect(load.headers['Authorization'], 'Basic abc');
+    expect(load.start, Duration.zero);
+    expect(engine.plays, 1);
+    expect(player.isPlaying, isTrue);
+    expect(player.current?.id, 1);
+  });
+
+  test('the stream is the server endpoint, signed in as the account', () async {
+    const secureStorage = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(secureStorage, (call) async => null);
+    await AuthService.instance.adoptCredentials(
+      const NextcloudCredentials(
+        serverUrl: 'https://cloud.example/nc',
+        loginName: 'ada',
+        appPassword: 'secret',
+      ),
+    );
+    final source = serverStream(ep(42));
+    expect(
+      source.uri.toString(),
+      'https://cloud.example/nc/ocs/v2.php/apps/jukebox/api/podcasts/episodes/42/stream',
+    );
+    expect(source.headers['Authorization'], startsWith('Basic '));
+    expect(source.headers['OCS-APIREQUEST'], 'true');
+  });
+
+  test('play replaces the queue; next and add queue without playing', () async {
+    await player.playEpisode(ep(1));
+    player.addToQueue(ep(3));
+    player.playNext(ep(2));
+    expect([for (final e in player.queue) e.id], [1, 2, 3]);
+    expect(engine.loads, hasLength(1));
+
+    await player.playEpisode(ep(9));
+    expect([for (final e in player.queue) e.id], [9]);
+  });
+
+  test('adding to an empty queue readies the episode without playing it', () {
+    player.addToQueue(ep(5));
+    expect(player.current?.id, 5);
+    expect(player.isPlaying, isFalse);
+    expect(engine.loads, isEmpty);
+  });
+
+  test('an episode ending goes on to the next one', () async {
+    await player.playEpisode(ep(1));
+    player.addToQueue(ep(2));
+    engine.finish();
+    await pumpEventQueue();
+    expect(player.current?.id, 2);
+    expect(engine.loads.map((l) => l.uri.pathSegments.last), ['1', '2']);
+    expect(player.isPlaying, isTrue);
+  });
+
+  test('the last episode ending stops, back at its start', () async {
+    await player.playEpisode(ep(1));
+    engine.finish();
+    await pumpEventQueue();
+    expect(player.current?.id, 1);
+    expect(player.isPlaying, isFalse);
+    expect(player.position.value, Duration.zero);
+  });
+
+  test('sleeping at the end of the episode stops there', () async {
+    await player.playEpisode(ep(1));
+    player.addToQueue(ep(2));
+    player.sleepAtEndOfEpisode();
+    engine.finish();
+    await pumpEventQueue();
+    expect(player.current?.id, 1);
+    expect(player.isPlaying, isFalse);
+    expect(player.sleepTimer.mode, SleepMode.off);
+    expect(engine.loads, hasLength(1));
+  });
+
+  test('skips jump by the intervals and stay inside the episode', () async {
+    await player.playEpisode(ep(1, duration: 100));
+    engine.emitPosition(const Duration(seconds: 50));
+    await player.skipForward();
+    expect(engine.seeks.last, const Duration(seconds: 80));
+    await player.skipBack();
+    expect(engine.seeks.last, const Duration(seconds: 65));
+    engine.emitPosition(const Duration(seconds: 5));
+    await player.skipBack();
+    expect(engine.seeks.last, Duration.zero);
+  });
+
+  test('skipping forward stops short of the very end', () async {
+    engine.loadedDuration = const Duration(seconds: 100);
+    await player.playEpisode(ep(1, duration: 100));
+    engine.emitPosition(const Duration(seconds: 90));
+    await player.skipForward();
+    expect(engine.seeks.last, const Duration(milliseconds: 99500));
+  });
+
+  test('previous restarts the episode once it is under way', () async {
+    await player.playAll([ep(1), ep(2)], index: 1);
+    engine.emitPosition(const Duration(seconds: 30));
+    await player.previous();
+    expect(player.current?.id, 2);
+    expect(engine.seeks.last, Duration.zero);
+    engine.emitPosition(const Duration(seconds: 1));
+    await player.previous();
+    expect(player.current?.id, 1);
+  });
+
+  test('removing the current episode while playing plays the next', () async {
+    await player.playAll([ep(1), ep(2)]);
+    await player.removeAt(0);
+    expect(player.current?.id, 2);
+    expect(engine.loads.last.uri.pathSegments.last, '2');
+    expect(player.isPlaying, isTrue);
+  });
+
+  test('removing the last episode clears the player', () async {
+    await player.playEpisode(ep(1));
+    await player.removeAt(0);
+    expect(player.current, isNull);
+    expect(engine.stops, 1);
+  });
+
+  test('speed reaches the engine and is applied to each new stream', () async {
+    await player.setSpeed(1.5);
+    expect(engine.speeds.last, 1.5);
+    await player.playEpisode(ep(1));
+    expect(engine.speeds.last, 1.5);
+  });
+
+  test('a timed sleep pauses playback when it runs out', () async {
+    void Function() fire = () {};
+    player.dispose();
+    engine = FakeAudioEngine();
+    player = PlayerController(
+      engine: engine,
+      cache: cache,
+      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+      sleepFade: Duration.zero,
+      createTimer: (d, f) {
+        fire = f;
+        return _NeverTimer();
+      },
+    );
+    await player.playEpisode(ep(1));
+    player.setSleepTimer(const Duration(minutes: 10));
+    fire();
+    await pumpEventQueue();
+    expect(player.isPlaying, isFalse);
+    expect(engine.volumes.last, 1);
+  });
+
+  test(
+    'a stream that fails to open is reported, and play tries again',
+    () async {
+      engine.failNextLoad = Exception('404');
+      await player.playEpisode(ep(1));
+      expect(player.failed, isTrue);
+      expect(player.isPlaying, isFalse);
+      await player.play();
+      expect(engine.loads, hasLength(2));
+      expect(player.failed, isFalse);
+      expect(player.isPlaying, isTrue);
+    },
+  );
+
+  test('events report starts, pauses, seeks and completions', () async {
+    final events = <PlayerEventKind>[];
+    player.events.listen((e) => events.add(e.kind));
+    await player.playEpisode(ep(1));
+    await player.seek(const Duration(minutes: 1));
+    await player.pause();
+    engine.finish();
+    await pumpEventQueue();
+    expect(events, [
+      PlayerEventKind.started,
+      PlayerEventKind.seeked,
+      PlayerEventKind.paused,
+      PlayerEventKind.completed,
+    ]);
+  });
+
+  test('a cold start restores the queue and position, paused', () async {
+    await player.playAll([ep(1), ep(2)], index: 1);
+    await player.setSpeed(2);
+    await player.seek(const Duration(minutes: 12));
+    await player.pause();
+
+    final restoredEngine = FakeAudioEngine();
+    final restored = PlayerController(
+      engine: restoredEngine,
+      cache: cache,
+      locate: (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+    )..restore();
+    addTearDown(restored.dispose);
+
+    expect([for (final e in restored.queue) e.id], [1, 2]);
+    expect(restored.current?.id, 2);
+    expect(restored.position.value, const Duration(minutes: 12));
+    expect(restored.speed, 2);
+    expect(restored.isPlaying, isFalse);
+    expect(restoredEngine.loads, isEmpty);
+
+    await restored.play();
+    expect(restoredEngine.loads.single.start, const Duration(minutes: 12));
+    expect(restoredEngine.plays, 1);
+  });
+
+  test('engine states map onto loading and playing', () async {
+    await player.playEpisode(ep(1));
+    engine.emit(playing: true, status: EngineStatus.buffering);
+    expect(player.isLoading, isTrue);
+    engine.emit(status: EngineStatus.ready);
+    expect(player.isLoading, isFalse);
+    expect(player.isPlaying, isTrue);
+  });
+}
+
+class _NeverTimer implements Timer {
+  @override
+  void cancel() {}
+  @override
+  bool get isActive => true;
+  @override
+  int get tick => 0;
+}

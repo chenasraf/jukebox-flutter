@@ -67,6 +67,7 @@ class Messages {
   HomeMessages get home => HomeMessages(this);
   NavMessages get nav => NavMessages(this);
   PodcastsMessages get podcasts => PodcastsMessages(this);
+  PlayerMessages get player => PlayerMessages(this);
   OnboardingMessages get onboarding => OnboardingMessages(this);
   NotificationsIntroMessages get notificationsIntro =>
       NotificationsIntroMessages(this);
@@ -578,6 +579,177 @@ class PodcastsMessages {
   /// "Untitled episode"
   /// ```
   String get untitledEpisode => """Untitled episode""";
+}
+
+class PlayerMessages {
+  final Messages _parent;
+  const PlayerMessages(this._parent);
+
+  /// ```dart
+  /// "Playback"
+  /// ```
+  String get notificationChannel => """Playback""";
+
+  /// ```dart
+  /// "Now playing"
+  /// ```
+  String get nowPlaying => """Now playing""";
+
+  /// ```dart
+  /// "Player"
+  /// ```
+  String get miniPlayer => """Player""";
+
+  /// ```dart
+  /// "Playing"
+  /// ```
+  String get playing => """Playing""";
+
+  /// ```dart
+  /// "Paused"
+  /// ```
+  String get paused => """Paused""";
+
+  /// ```dart
+  /// "Play"
+  /// ```
+  String get play => """Play""";
+
+  /// ```dart
+  /// "Pause"
+  /// ```
+  String get pause => """Pause""";
+
+  /// ```dart
+  /// "Resume"
+  /// ```
+  String get resume => """Resume""";
+
+  /// ```dart
+  /// "Play next"
+  /// ```
+  String get playNext => """Play next""";
+
+  /// ```dart
+  /// "Add to queue"
+  /// ```
+  String get addToQueue => """Add to queue""";
+
+  /// ```dart
+  /// "Plays next"
+  /// ```
+  String get playingNext => """Plays next""";
+
+  /// ```dart
+  /// "Added to the queue"
+  /// ```
+  String get addedToQueue => """Added to the queue""";
+
+  /// ```dart
+  /// "Already in the queue"
+  /// ```
+  String get alreadyQueued => """Already in the queue""";
+
+  /// ```dart
+  /// "Details"
+  /// ```
+  String get details => """Details""";
+
+  /// ```dart
+  /// "More actions"
+  /// ```
+  String get moreActions => """More actions""";
+
+  /// ```dart
+  /// "Previous"
+  /// ```
+  String get previous => """Previous""";
+
+  /// ```dart
+  /// "Next"
+  /// ```
+  String get next => """Next""";
+
+  /// ```dart
+  /// "Back ${seconds} seconds"
+  /// ```
+  String skipBack(int seconds) => """Back ${seconds} seconds""";
+
+  /// ```dart
+  /// "Forward ${seconds} seconds"
+  /// ```
+  String skipForward(int seconds) => """Forward ${seconds} seconds""";
+
+  /// ```dart
+  /// "Playback speed"
+  /// ```
+  String get speed => """Playback speed""";
+
+  /// ```dart
+  /// "Sleep timer"
+  /// ```
+  String get sleepTimer => """Sleep timer""";
+
+  /// ```dart
+  /// "${_plural(minutes, one: '1 minute', many: '${minutes} minutes')}"
+  /// ```
+  String sleepMinutes(int minutes) =>
+      """${_plural(minutes, one: '1 minute', many: '${minutes} minutes')}""";
+
+  /// ```dart
+  /// "End of episode"
+  /// ```
+  String get sleepEndOfEpisode => """End of episode""";
+
+  /// ```dart
+  /// "End"
+  /// ```
+  String get sleepEndOfEpisodeShort => """End""";
+
+  /// ```dart
+  /// "Turn off"
+  /// ```
+  String get sleepOff => """Turn off""";
+
+  /// ```dart
+  /// "Queue"
+  /// ```
+  String get queue => """Queue""";
+
+  /// ```dart
+  /// "Info"
+  /// ```
+  String get info => """Info""";
+
+  /// ```dart
+  /// "Nothing is queued."
+  /// ```
+  String get queueEmpty => """Nothing is queued.""";
+
+  /// ```dart
+  /// "Reorder"
+  /// ```
+  String get reorder => """Reorder""";
+
+  /// ```dart
+  /// "Remove from queue"
+  /// ```
+  String get removeFromQueue => """Remove from queue""";
+
+  /// ```dart
+  /// "Close"
+  /// ```
+  String get close => """Close""";
+
+  /// ```dart
+  /// "Resize the panel"
+  /// ```
+  String get resizePanel => """Resize the panel""";
+
+  /// ```dart
+  /// "Couldn't play this episode"
+  /// ```
+  String get playFailed => """Couldn't play this episode""";
 }
 
 class OnboardingMessages {
@@ -1780,6 +1952,36 @@ Please complete login in your browser.""",
   """podcasts.notesLoadFailed""": """Couldn't load the show notes""",
   """podcasts.settingFailed""": """Couldn't save the setting""",
   """podcasts.untitledEpisode""": """Untitled episode""",
+  """player.notificationChannel""": """Playback""",
+  """player.nowPlaying""": """Now playing""",
+  """player.miniPlayer""": """Player""",
+  """player.playing""": """Playing""",
+  """player.paused""": """Paused""",
+  """player.play""": """Play""",
+  """player.pause""": """Pause""",
+  """player.resume""": """Resume""",
+  """player.playNext""": """Play next""",
+  """player.addToQueue""": """Add to queue""",
+  """player.playingNext""": """Plays next""",
+  """player.addedToQueue""": """Added to the queue""",
+  """player.alreadyQueued""": """Already in the queue""",
+  """player.details""": """Details""",
+  """player.moreActions""": """More actions""",
+  """player.previous""": """Previous""",
+  """player.next""": """Next""",
+  """player.speed""": """Playback speed""",
+  """player.sleepTimer""": """Sleep timer""",
+  """player.sleepEndOfEpisode""": """End of episode""",
+  """player.sleepEndOfEpisodeShort""": """End""",
+  """player.sleepOff""": """Turn off""",
+  """player.queue""": """Queue""",
+  """player.info""": """Info""",
+  """player.queueEmpty""": """Nothing is queued.""",
+  """player.reorder""": """Reorder""",
+  """player.removeFromQueue""": """Remove from queue""",
+  """player.close""": """Close""",
+  """player.resizePanel""": """Resize the panel""",
+  """player.playFailed""": """Couldn't play this episode""",
   """onboarding.next""": """Next""",
   """onboarding.back""": """Back""",
   """onboarding.skip""": """Skip""",

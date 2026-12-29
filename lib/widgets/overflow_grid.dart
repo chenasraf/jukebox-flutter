@@ -535,10 +535,12 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   ) {
     final theme = Theme.of(context);
     final media = MediaQuery.of(context);
-    final maxHeight = math.max(
-      200.0,
-      media.size.height - anchor.bottom - _margin - media.padding.bottom,
-    );
+    // A control near the foot of the window, such as the player bar's, has
+    // its room above rather than below.
+    final below =
+        media.size.height - anchor.bottom - _margin - media.padding.bottom;
+    final above = anchor.top - _margin - media.padding.top;
+    final maxHeight = math.max(200.0, math.max(below, above));
     return capturedThemes.wrap(
       CustomSingleChildLayout(
         delegate: _PopoverLayout(
@@ -591,8 +593,8 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   }
 }
 
-/// Hangs the popover under its anchor, aligned to the anchor's end edge and
-/// kept inside the screen.
+/// Hangs the popover under its anchor, or over it when it fits only there,
+/// aligned to the anchor's end edge and kept inside the screen.
 class _PopoverLayout extends SingleChildLayoutDelegate {
   _PopoverLayout({
     required this.anchor,
@@ -615,9 +617,13 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
         : anchor.right - childSize.width;
     final maxX = size.width - childSize.width - margin;
     final maxY = size.height - childSize.height - margin;
+    final fitsBelow = anchor.bottom + childSize.height <= size.height - margin;
+    final y = fitsBelow || anchor.top < size.height - anchor.bottom
+        ? anchor.bottom
+        : anchor.top - childSize.height;
     return Offset(
       x.clamp(margin, math.max(margin, maxX)),
-      anchor.bottom.clamp(margin, math.max(margin, maxY)),
+      y.clamp(margin, math.max(margin, maxY)),
     );
   }
 

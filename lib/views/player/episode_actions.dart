@@ -1,0 +1,111 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/podcast.dart';
+
+import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/widgets/context_menu.dart';
+
+/// Plays [episode] at once, in place of whatever was queued.
+void playEpisode(BuildContext context, PodcastEpisode episode) {
+  PlayerScope.read(context)?.playEpisode(episode);
+}
+
+void playEpisodeNext(BuildContext context, PodcastEpisode episode) {
+  final player = PlayerScope.read(context);
+  if (player == null) return;
+  player.playNext(episode);
+  showAppToast(message: m.player.playingNext);
+}
+
+void addEpisodeToQueue(BuildContext context, PodcastEpisode episode) {
+  final player = PlayerScope.read(context);
+  if (player == null) return;
+  final queued = player.queue.any((e) => e.id == episode.id);
+  player.addToQueue(episode);
+  showAppToast(
+    message: queued ? m.player.alreadyQueued : m.player.addedToQueue,
+  );
+}
+
+/// The playback entries of an episode's menu, followed by [more]. Empty when
+/// nothing can play here.
+List<ContextMenuAction> episodeMenuActions(
+  BuildContext context,
+  PodcastEpisode episode, {
+  List<ContextMenuAction> more = const [],
+}) {
+  if (PlayerScope.read(context) == null) return more;
+  return [
+    ContextMenuAction(
+      icon: Icons.play_arrow_rounded,
+      label: m.player.play,
+      onSelected: () => playEpisode(context, episode),
+    ),
+    ContextMenuAction(
+      icon: Icons.playlist_play_rounded,
+      label: m.player.playNext,
+      onSelected: () => playEpisodeNext(context, episode),
+    ),
+    ContextMenuAction(
+      icon: Icons.playlist_add_rounded,
+      label: m.player.addToQueue,
+      onSelected: () => addEpisodeToQueue(context, episode),
+    ),
+    ...more,
+  ];
+}
+
+/// Play, Play next and Add to queue as a row of buttons, for the episode's
+/// details.
+class EpisodePlaybackButtons extends StatelessWidget {
+  final PodcastEpisode episode;
+
+  /// Run after a button has done its work, such as closing the sheet the
+  /// buttons sit in.
+  final VoidCallback? onDone;
+
+  const EpisodePlaybackButtons({super.key, required this.episode, this.onDone});
+
+  @override
+  Widget build(BuildContext context) {
+    final player = PlayerScope.maybeOf(context);
+    if (player == null) return const SizedBox.shrink();
+    final isCurrent = player.current?.id == episode.id;
+    void run(void Function(BuildContext, PodcastEpisode) action) {
+      action(context, episode);
+      onDone?.call();
+    }
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        FilledButton.icon(
+          onPressed: isCurrent && player.isPlaying
+              ? null
+              : () {
+                  if (!isCurrent) return run(playEpisode);
+                  player.play();
+                  onDone?.call();
+                },
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: Text(isCurrent ? m.player.resume : m.player.play),
+        ),
+        if (!isCurrent) ...[
+          OutlinedButton.icon(
+            onPressed: () => run(playEpisodeNext),
+            icon: const Icon(Icons.playlist_play_rounded),
+            label: Text(m.player.playNext),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => run(addEpisodeToQueue),
+            icon: const Icon(Icons.playlist_add_rounded),
+            label: Text(m.player.addToQueue),
+          ),
+        ],
+      ],
+    );
+  }
+}

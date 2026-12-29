@@ -68,6 +68,7 @@ class MessagesDe extends Messages {
   HomeMessagesDe get home => HomeMessagesDe(this);
   NavMessagesDe get nav => NavMessagesDe(this);
   PodcastsMessagesDe get podcasts => PodcastsMessagesDe(this);
+  PlayerMessagesDe get player => PlayerMessagesDe(this);
   OnboardingMessagesDe get onboarding => OnboardingMessagesDe(this);
   NotificationsIntroMessagesDe get notificationsIntro =>
       NotificationsIntroMessagesDe(this);
@@ -583,6 +584,177 @@ class PodcastsMessagesDe extends PodcastsMessages {
   /// "Folge ohne Titel"
   /// ```
   String get untitledEpisode => """Folge ohne Titel""";
+}
+
+class PlayerMessagesDe extends PlayerMessages {
+  final MessagesDe _parent;
+  const PlayerMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Wiedergabe"
+  /// ```
+  String get notificationChannel => """Wiedergabe""";
+
+  /// ```dart
+  /// "Aktuelle Wiedergabe"
+  /// ```
+  String get nowPlaying => """Aktuelle Wiedergabe""";
+
+  /// ```dart
+  /// "Player"
+  /// ```
+  String get miniPlayer => """Player""";
+
+  /// ```dart
+  /// "Wird abgespielt"
+  /// ```
+  String get playing => """Wird abgespielt""";
+
+  /// ```dart
+  /// "Pausiert"
+  /// ```
+  String get paused => """Pausiert""";
+
+  /// ```dart
+  /// "Abspielen"
+  /// ```
+  String get play => """Abspielen""";
+
+  /// ```dart
+  /// "Pause"
+  /// ```
+  String get pause => """Pause""";
+
+  /// ```dart
+  /// "Fortsetzen"
+  /// ```
+  String get resume => """Fortsetzen""";
+
+  /// ```dart
+  /// "Als Nächstes abspielen"
+  /// ```
+  String get playNext => """Als Nächstes abspielen""";
+
+  /// ```dart
+  /// "Zur Warteschlange hinzufügen"
+  /// ```
+  String get addToQueue => """Zur Warteschlange hinzufügen""";
+
+  /// ```dart
+  /// "Wird als Nächstes abgespielt"
+  /// ```
+  String get playingNext => """Wird als Nächstes abgespielt""";
+
+  /// ```dart
+  /// "Zur Warteschlange hinzugefügt"
+  /// ```
+  String get addedToQueue => """Zur Warteschlange hinzugefügt""";
+
+  /// ```dart
+  /// "Schon in der Warteschlange"
+  /// ```
+  String get alreadyQueued => """Schon in der Warteschlange""";
+
+  /// ```dart
+  /// "Details"
+  /// ```
+  String get details => """Details""";
+
+  /// ```dart
+  /// "Weitere Aktionen"
+  /// ```
+  String get moreActions => """Weitere Aktionen""";
+
+  /// ```dart
+  /// "Zurück"
+  /// ```
+  String get previous => """Zurück""";
+
+  /// ```dart
+  /// "Weiter"
+  /// ```
+  String get next => """Weiter""";
+
+  /// ```dart
+  /// "${seconds} Sekunden zurück"
+  /// ```
+  String skipBack(int seconds) => """${seconds} Sekunden zurück""";
+
+  /// ```dart
+  /// "${seconds} Sekunden vor"
+  /// ```
+  String skipForward(int seconds) => """${seconds} Sekunden vor""";
+
+  /// ```dart
+  /// "Wiedergabegeschwindigkeit"
+  /// ```
+  String get speed => """Wiedergabegeschwindigkeit""";
+
+  /// ```dart
+  /// "Schlaftimer"
+  /// ```
+  String get sleepTimer => """Schlaftimer""";
+
+  /// ```dart
+  /// "${_plural(minutes, one: '1 Minute', many: '${minutes} Minuten')}"
+  /// ```
+  String sleepMinutes(int minutes) =>
+      """${_plural(minutes, one: '1 Minute', many: '${minutes} Minuten')}""";
+
+  /// ```dart
+  /// "Ende der Folge"
+  /// ```
+  String get sleepEndOfEpisode => """Ende der Folge""";
+
+  /// ```dart
+  /// "Ende"
+  /// ```
+  String get sleepEndOfEpisodeShort => """Ende""";
+
+  /// ```dart
+  /// "Ausschalten"
+  /// ```
+  String get sleepOff => """Ausschalten""";
+
+  /// ```dart
+  /// "Warteschlange"
+  /// ```
+  String get queue => """Warteschlange""";
+
+  /// ```dart
+  /// "Info"
+  /// ```
+  String get info => """Info""";
+
+  /// ```dart
+  /// "Die Warteschlange ist leer."
+  /// ```
+  String get queueEmpty => """Die Warteschlange ist leer.""";
+
+  /// ```dart
+  /// "Verschieben"
+  /// ```
+  String get reorder => """Verschieben""";
+
+  /// ```dart
+  /// "Aus der Warteschlange entfernen"
+  /// ```
+  String get removeFromQueue => """Aus der Warteschlange entfernen""";
+
+  /// ```dart
+  /// "Schließen"
+  /// ```
+  String get close => """Schließen""";
+
+  /// ```dart
+  /// "Größe des Bereichs ändern"
+  /// ```
+  String get resizePanel => """Größe des Bereichs ändern""";
+
+  /// ```dart
+  /// "Diese Folge konnte nicht abgespielt werden"
+  /// ```
+  String get playFailed => """Diese Folge konnte nicht abgespielt werden""";
 }
 
 class OnboardingMessagesDe extends OnboardingMessages {
@@ -1798,6 +1970,36 @@ Bitte melde dich in deinem Browser an.""",
   """podcasts.settingFailed""":
       """Die Einstellung konnte nicht gespeichert werden""",
   """podcasts.untitledEpisode""": """Folge ohne Titel""",
+  """player.notificationChannel""": """Wiedergabe""",
+  """player.nowPlaying""": """Aktuelle Wiedergabe""",
+  """player.miniPlayer""": """Player""",
+  """player.playing""": """Wird abgespielt""",
+  """player.paused""": """Pausiert""",
+  """player.play""": """Abspielen""",
+  """player.pause""": """Pause""",
+  """player.resume""": """Fortsetzen""",
+  """player.playNext""": """Als Nächstes abspielen""",
+  """player.addToQueue""": """Zur Warteschlange hinzufügen""",
+  """player.playingNext""": """Wird als Nächstes abgespielt""",
+  """player.addedToQueue""": """Zur Warteschlange hinzugefügt""",
+  """player.alreadyQueued""": """Schon in der Warteschlange""",
+  """player.details""": """Details""",
+  """player.moreActions""": """Weitere Aktionen""",
+  """player.previous""": """Zurück""",
+  """player.next""": """Weiter""",
+  """player.speed""": """Wiedergabegeschwindigkeit""",
+  """player.sleepTimer""": """Schlaftimer""",
+  """player.sleepEndOfEpisode""": """Ende der Folge""",
+  """player.sleepEndOfEpisodeShort""": """Ende""",
+  """player.sleepOff""": """Ausschalten""",
+  """player.queue""": """Warteschlange""",
+  """player.info""": """Info""",
+  """player.queueEmpty""": """Die Warteschlange ist leer.""",
+  """player.reorder""": """Verschieben""",
+  """player.removeFromQueue""": """Aus der Warteschlange entfernen""",
+  """player.close""": """Schließen""",
+  """player.resizePanel""": """Größe des Bereichs ändern""",
+  """player.playFailed""": """Diese Folge konnte nicht abgespielt werden""",
   """onboarding.next""": """Weiter""",
   """onboarding.back""": """Zurück""",
   """onboarding.skip""": """Überspringen""",

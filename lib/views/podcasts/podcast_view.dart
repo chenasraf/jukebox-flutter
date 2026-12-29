@@ -10,9 +10,14 @@ import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/player/episode_actions.dart';
+import 'package:jukebox/views/player/player_dock.dart';
+import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_controller.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 
 /// A podcast's page: a large cover header over its episodes, with the
@@ -83,7 +88,6 @@ class _PodcastViewState extends State<PodcastView> {
   Widget build(BuildContext context) {
     final sub = _controller.subscription;
     final episodes = _controller.episodes;
-    final bottom = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(
@@ -93,45 +97,55 @@ class _PodcastViewState extends State<PodcastView> {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final gutter = math.max(
-            0.0,
-            (constraints.maxWidth - kReadableWidth) / 2,
-          );
-          return RefreshIndicator(
-            onRefresh: _pullToRefresh,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
-                  sliver: SliverToBoxAdapter(
-                    child: _PodcastHeader(
-                      subscription: sub,
-                      wide: constraints.maxWidth >= 600,
+      body: PlayerDock(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final gutter = math.max(
+              0.0,
+              (constraints.maxWidth - kReadableWidth) / 2,
+            );
+            return RefreshIndicator(
+              onRefresh: _pullToRefresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsetsDirectional.symmetric(
+                      horizontal: gutter,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _PodcastHeader(
+                        subscription: sub,
+                        wide: constraints.maxWidth >= 600,
+                      ),
                     ),
                   ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
-                  sliver: SliverToBoxAdapter(
-                    child: _ListBar(
-                      subscription: sub,
-                      count: episodes?.length,
-                      onOrder: (order) =>
-                          _apply(_controller.setEpisodeOrder(order)),
-                      onHidePlayed: (hide) =>
-                          _apply(_controller.setHidePlayed(hide)),
+                  SliverPadding(
+                    padding: EdgeInsetsDirectional.symmetric(
+                      horizontal: gutter,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _ListBar(
+                        subscription: sub,
+                        count: episodes?.length,
+                        onOrder: (order) =>
+                            _apply(_controller.setEpisodeOrder(order)),
+                        onHidePlayed: (hide) =>
+                            _apply(_controller.setHidePlayed(hide)),
+                      ),
                     ),
                   ),
-                ),
-                ..._episodeSlivers(episodes, gutter),
-                SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
-              ],
-            ),
-          );
-        },
+                  ..._episodeSlivers(episodes, gutter),
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.paddingOf(context).bottom + 16,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -191,7 +205,14 @@ class _PodcastViewState extends State<PodcastView> {
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, i) => EpisodeRow(
             episode: episodes[i],
-            onTap: () => showEpisodeDetails(
+            onTap: () => PlayerScope.read(context) == null
+                ? showEpisodeDetails(
+                    context,
+                    episodes[i],
+                    service: _controller.service,
+                  )
+                : playEpisode(context, episodes[i]),
+            onShowDetails: () => showEpisodeDetails(
               context,
               episodes[i],
               service: _controller.service,
@@ -364,12 +385,34 @@ class EpisodeRow extends StatelessWidget {
   final PodcastEpisode episode;
   final VoidCallback onTap;
 
-  const EpisodeRow({super.key, required this.episode, required this.onTap});
+  /// Opens the episode's details, offered in its menu.
+  final VoidCallback? onShowDetails;
+
+  const EpisodeRow({
+    super.key,
+    required this.episode,
+    required this.onTap,
+    this.onShowDetails,
+  });
+
+  List<ContextMenuAction> _actions(BuildContext context) => episodeMenuActions(
+    context,
+    episode,
+    more: [
+      if (onShowDetails != null)
+        ContextMenuAction(
+          icon: Icons.info_outline_rounded,
+          label: m.player.details,
+          onSelected: onShowDetails!,
+        ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final playState = episodePlayState(context, episode.id);
     final progress = episode.progress;
     final timeLeft = formatTimeLeft(episode);
     final duration = episode.duration;
@@ -387,11 +430,44 @@ class EpisodeRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            episode.title ?? m.podcasts.untitledEpisode,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (playState != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
+                  child: PlayingBars(
+                    paused: playState == EpisodePlayState.paused,
+                    size: 14,
+                    color: cs.primary,
+                  ),
+                ),
+              Expanded(
+                child: Text(
+                  episode.title ?? m.podcasts.untitledEpisode,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: playState != null ? cs.primary : null,
+                  ),
+                ),
+              ),
+              if (PlayerScope.read(context) != null)
+                Builder(
+                  builder: (anchor) => SizedBox(
+                    width: 32,
+                    height: 24,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      iconSize: 20,
+                      tooltip: m.player.moreActions,
+                      onPressed: () =>
+                          showContextMenuBelow(anchor, _actions(context)),
+                      icon: const Icon(Icons.more_vert_rounded),
+                    ),
+                  ),
+                ),
+            ],
           ),
           if (summary != null && summary.isNotEmpty) ...[
             const SizedBox(height: 2),
@@ -433,19 +509,25 @@ class EpisodeRow extends StatelessWidget {
       ),
     );
 
-    return InkWell(
-      onTap: onTap,
-      child: Stack(
-        children: [
-          Opacity(opacity: episode.played ? 0.55 : 1, child: content),
-          if (progress != null)
-            PositionedDirectional(
-              start: 16,
-              end: 16,
-              bottom: 4,
-              child: EpisodeProgressBar(value: progress, height: 3),
+    return ContextMenuArea(
+      actions: () => _actions(context),
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Opacity(
+              opacity: episode.played && playState == null ? 0.55 : 1,
+              child: content,
             ),
-        ],
+            if (progress != null)
+              PositionedDirectional(
+                start: 16,
+                end: 16,
+                bottom: 4,
+                child: EpisodeProgressBar(value: progress, height: 3),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -11,7 +11,11 @@ import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
+import 'package:jukebox/views/player/episode_actions.dart';
+import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/views/podcasts/podcast_view.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/views/podcasts/podcasts_controller.dart';
@@ -281,42 +285,62 @@ class _ContinueCard extends StatelessWidget {
     final theme = Theme.of(context);
     final progress = episode.progress;
     final timeLeft = formatTimeLeft(episode);
+    void details() => showEpisodeDetails(context, episode, service: service);
     return SizedBox(
       width: width,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => showEpisodeDetails(context, episode, service: service),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PodcastCover(url: episode.image),
-            const SizedBox(height: 8),
-            Text(
-              episode.title ?? m.podcasts.untitledEpisode,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
+      child: ContextMenuArea(
+        actions: () => episodeMenuActions(
+          context,
+          episode,
+          more: [
+            ContextMenuAction(
+              icon: Icons.info_outline_rounded,
+              label: m.player.details,
+              onSelected: details,
             ),
-            Text(
-              episode.podcastTitle ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+          ],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => PlayerScope.read(context) == null
+              ? details()
+              : playEpisode(context, episode),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PlayStateOverlay(
+                episodeId: episode.id,
+                iconSize: width / 5,
+                child: PodcastCover(url: episode.image),
               ),
-            ),
-            const SizedBox(height: 8),
-            if (progress != null) EpisodeProgressBar(value: progress),
-            if (timeLeft != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
               Text(
-                timeLeft,
+                episode.title ?? m.podcasts.untitledEpisode,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall,
+                style: theme.textTheme.titleSmall,
               ),
+              Text(
+                episode.podcastTitle ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (progress != null) EpisodeProgressBar(value: progress),
+              if (timeLeft != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  timeLeft,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -33,6 +33,9 @@ import 'services/wear_relay_host.dart';
 import 'package:jukebox_core/services/theming_service.dart';
 import 'services/window_service.dart';
 import 'theme/app_theme.dart';
+import 'player/audio_handler.dart';
+import 'player/player_controller.dart';
+import 'views/player/player_scope.dart';
 import 'package:jukebox_core/sync/sync_drop_notices.dart';
 import 'package:jukebox_core/sync/sync_manager.dart';
 import 'package:jukebox_core/utils/platform_info.dart';
@@ -173,6 +176,13 @@ void main(List<String> args) async {
     unawaited(WearMirrorHost.instance.init());
   }
   LocaleService.instance.apply();
+  initPlayback(
+    // The media notification is what carries playback controls on Android
+    // 13 and later, so the grant is asked for when it first matters.
+    beforeFirstPlay: PlatformInfo.isAndroid
+        ? () => LocalNotificationsService.instance.requestPermission()
+        : null,
+  );
   ApiClient.onForbidden = _showPermissionDeniedToast;
   SyncDropNotices.instance
     ..start()
@@ -297,6 +307,11 @@ class JukeboxAppState extends State<JukeboxApp> {
   Future<void> _onLoginSuccess() async {
     await ServerVersionService.instance.fetch();
     await ThemingService.instance.fetchTheme();
+    final player = PlayerController.maybeInstance;
+    if (player != null) {
+      player.restore();
+      unawaited(player.refreshSettings());
+    }
     _isLoggedIn = true;
     rootNavigatorKey.currentState?.pushReplacementNamed(_nextPostLoginRoute());
     if (mounted) setState(() {});
@@ -320,6 +335,7 @@ class JukeboxAppState extends State<JukeboxApp> {
   }
 
   Future<void> _onLogout() async {
+    await PlayerController.maybeInstance?.clear();
     await UnifiedPushService.instance.disable();
     await cancelBackgroundNotificationPoll();
     await LocalNotificationsService.instance.cancelAll();
@@ -342,80 +358,88 @@ class JukeboxAppState extends State<JukeboxApp> {
   Widget build(BuildContext context) {
     final color = ThemingService.instance.effectiveColor;
     final locale = LocaleService.instance.effectiveLocale;
+    final player = PlayerController.maybeInstance;
     return ChangeNotifierProvider<PrefsService>.value(
       value: PrefsService.instance,
       child: Directionality(
         textDirection: LocaleService.instance.textDirection,
-        child: MaterialApp(
-          // Key on an explicit-change counter, not the locale value: a
-          // background locale re-resolution must update translations in place,
-          // not rebuild the navigator and close whatever route is open.
-          key: ValueKey(LocaleService.instance.revision),
-          debugShowCheckedModeBanner: false,
-          navigatorKey: rootNavigatorKey,
-          locale: locale,
-          supportedLocales: supportedLocales,
-          localizationsDelegates: localizationsDelegates,
-          title: m.common.appTitle,
-          theme: buildAppTheme(color, Brightness.light),
-          darkTheme: buildAppTheme(color, Brightness.dark),
-          themeMode: ThemingService.instance.themeMode,
-          builder: (context, child) {
-            if (child == null) return const SizedBox.shrink();
-            final wrapped = PlatformInfo.isDesktopHost
-                ? _EscapePopWrapper(child: child)
-                : child;
-            // The title bar is the window's own chrome and stands outside the
-            // app: above the toasts, which belong to what the app is doing.
-            return LegacyMaterialBridge(
-              child: InputKindScope(
-                child: MacTitleBar(
-                  // Outermost within the app, so a toast floats over routes,
-                  // sheets and dialogs alike. It owns the overlay the toasts
-                  // are inserted into, and sets the text direction for
-                  // everything under it.
-                  child: AppToastHost(
-                    textDirection: LocaleService.instance.textDirection,
-                    child: SessionExpiredBanner(
-                      suppressed: _reauthOpen,
-                      onSignIn: _onReauthRequested,
-                      child: ServerRedirectBanner(
+        child: _withPlayer(
+          player,
+          MaterialApp(
+            // Key on an explicit-change counter, not the locale value: a
+            // background locale re-resolution must update translations in place,
+            // not rebuild the navigator and close whatever route is open.
+            key: ValueKey(LocaleService.instance.revision),
+            debugShowCheckedModeBanner: false,
+            navigatorKey: rootNavigatorKey,
+            locale: locale,
+            supportedLocales: supportedLocales,
+            localizationsDelegates: localizationsDelegates,
+            title: m.common.appTitle,
+            theme: buildAppTheme(color, Brightness.light),
+            darkTheme: buildAppTheme(color, Brightness.dark),
+            themeMode: ThemingService.instance.themeMode,
+            builder: (context, child) {
+              if (child == null) return const SizedBox.shrink();
+              final wrapped = PlatformInfo.isDesktopHost
+                  ? _EscapePopWrapper(child: child)
+                  : child;
+              // The title bar is the window's own chrome and stands outside the
+              // app: above the toasts, which belong to what the app is doing.
+              return LegacyMaterialBridge(
+                child: InputKindScope(
+                  child: MacTitleBar(
+                    // Outermost within the app, so a toast floats over routes,
+                    // sheets and dialogs alike. It owns the overlay the toasts
+                    // are inserted into, and sets the text direction for
+                    // everything under it.
+                    child: AppToastHost(
+                      textDirection: LocaleService.instance.textDirection,
+                      child: SessionExpiredBanner(
                         suppressed: _reauthOpen,
                         onSignIn: _onReauthRequested,
-                        child: wrapped,
+                        child: ServerRedirectBanner(
+                          suppressed: _reauthOpen,
+                          onSignIn: _onReauthRequested,
+                          child: wrapped,
+                        ),
                       ),
                     ),
                   ),
                 ),
+              );
+            },
+            onGenerateInitialRoutes: (initialRoute) => [
+              MaterialPageRoute(
+                builder: (_) => _isLoggedIn
+                    ? _resolveLoggedInInitial()
+                    : LoginView(onLoginSuccess: _onLoginSuccess),
               ),
-            );
-          },
-          onGenerateInitialRoutes: (initialRoute) => [
-            MaterialPageRoute(
-              builder: (_) => _isLoggedIn
-                  ? _resolveLoggedInInitial()
-                  : LoginView(onLoginSuccess: _onLoginSuccess),
-            ),
-          ],
-          onGenerateRoute: (settings) {
-            switch (settings.name) {
-              case '/home':
-                return MaterialPageRoute(
-                  builder: (_) => HomeView(onLogout: _onLogout),
-                );
-              case '/notifications-intro':
-                return MaterialPageRoute(
-                  builder: (_) => NotificationsIntroView(onDone: _onIntroDone),
-                );
-              case '/login':
-              default:
-                return MaterialPageRoute(
-                  builder: (_) => LoginView(onLoginSuccess: _onLoginSuccess),
-                );
-            }
-          },
+            ],
+            onGenerateRoute: (settings) {
+              switch (settings.name) {
+                case '/home':
+                  return MaterialPageRoute(
+                    builder: (_) => HomeView(onLogout: _onLogout),
+                  );
+                case '/notifications-intro':
+                  return MaterialPageRoute(
+                    builder: (_) =>
+                        NotificationsIntroView(onDone: _onIntroDone),
+                  );
+                case '/login':
+                default:
+                  return MaterialPageRoute(
+                    builder: (_) => LoginView(onLoginSuccess: _onLoginSuccess),
+                  );
+              }
+            },
+          ),
         ),
       ),
     );
   }
+
+  static Widget _withPlayer(PlayerController? player, Widget app) =>
+      player == null ? app : PlayerScope(player: player, child: app);
 }

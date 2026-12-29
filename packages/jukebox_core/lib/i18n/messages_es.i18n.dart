@@ -68,6 +68,7 @@ class MessagesEs extends Messages {
   HomeMessagesEs get home => HomeMessagesEs(this);
   NavMessagesEs get nav => NavMessagesEs(this);
   PodcastsMessagesEs get podcasts => PodcastsMessagesEs(this);
+  PlayerMessagesEs get player => PlayerMessagesEs(this);
   OnboardingMessagesEs get onboarding => OnboardingMessagesEs(this);
   NotificationsIntroMessagesEs get notificationsIntro =>
       NotificationsIntroMessagesEs(this);
@@ -581,6 +582,177 @@ class PodcastsMessagesEs extends PodcastsMessages {
   /// "Episodio sin título"
   /// ```
   String get untitledEpisode => """Episodio sin título""";
+}
+
+class PlayerMessagesEs extends PlayerMessages {
+  final MessagesEs _parent;
+  const PlayerMessagesEs(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Reproducción"
+  /// ```
+  String get notificationChannel => """Reproducción""";
+
+  /// ```dart
+  /// "Reproduciendo ahora"
+  /// ```
+  String get nowPlaying => """Reproduciendo ahora""";
+
+  /// ```dart
+  /// "Reproductor"
+  /// ```
+  String get miniPlayer => """Reproductor""";
+
+  /// ```dart
+  /// "Reproduciendo"
+  /// ```
+  String get playing => """Reproduciendo""";
+
+  /// ```dart
+  /// "En pausa"
+  /// ```
+  String get paused => """En pausa""";
+
+  /// ```dart
+  /// "Reproducir"
+  /// ```
+  String get play => """Reproducir""";
+
+  /// ```dart
+  /// "Pausar"
+  /// ```
+  String get pause => """Pausar""";
+
+  /// ```dart
+  /// "Continuar"
+  /// ```
+  String get resume => """Continuar""";
+
+  /// ```dart
+  /// "Reproducir a continuación"
+  /// ```
+  String get playNext => """Reproducir a continuación""";
+
+  /// ```dart
+  /// "Añadir a la cola"
+  /// ```
+  String get addToQueue => """Añadir a la cola""";
+
+  /// ```dart
+  /// "Se reproducirá a continuación"
+  /// ```
+  String get playingNext => """Se reproducirá a continuación""";
+
+  /// ```dart
+  /// "Añadido a la cola"
+  /// ```
+  String get addedToQueue => """Añadido a la cola""";
+
+  /// ```dart
+  /// "Ya está en la cola"
+  /// ```
+  String get alreadyQueued => """Ya está en la cola""";
+
+  /// ```dart
+  /// "Detalles"
+  /// ```
+  String get details => """Detalles""";
+
+  /// ```dart
+  /// "Más acciones"
+  /// ```
+  String get moreActions => """Más acciones""";
+
+  /// ```dart
+  /// "Anterior"
+  /// ```
+  String get previous => """Anterior""";
+
+  /// ```dart
+  /// "Siguiente"
+  /// ```
+  String get next => """Siguiente""";
+
+  /// ```dart
+  /// "Retroceder ${seconds} segundos"
+  /// ```
+  String skipBack(int seconds) => """Retroceder ${seconds} segundos""";
+
+  /// ```dart
+  /// "Avanzar ${seconds} segundos"
+  /// ```
+  String skipForward(int seconds) => """Avanzar ${seconds} segundos""";
+
+  /// ```dart
+  /// "Velocidad de reproducción"
+  /// ```
+  String get speed => """Velocidad de reproducción""";
+
+  /// ```dart
+  /// "Temporizador de apagado"
+  /// ```
+  String get sleepTimer => """Temporizador de apagado""";
+
+  /// ```dart
+  /// "${_plural(minutes, one: '1 minuto', many: '${minutes} minutos')}"
+  /// ```
+  String sleepMinutes(int minutes) =>
+      """${_plural(minutes, one: '1 minuto', many: '${minutes} minutos')}""";
+
+  /// ```dart
+  /// "Al final del episodio"
+  /// ```
+  String get sleepEndOfEpisode => """Al final del episodio""";
+
+  /// ```dart
+  /// "Final"
+  /// ```
+  String get sleepEndOfEpisodeShort => """Final""";
+
+  /// ```dart
+  /// "Desactivar"
+  /// ```
+  String get sleepOff => """Desactivar""";
+
+  /// ```dart
+  /// "Cola"
+  /// ```
+  String get queue => """Cola""";
+
+  /// ```dart
+  /// "Información"
+  /// ```
+  String get info => """Información""";
+
+  /// ```dart
+  /// "No hay nada en la cola."
+  /// ```
+  String get queueEmpty => """No hay nada en la cola.""";
+
+  /// ```dart
+  /// "Reordenar"
+  /// ```
+  String get reorder => """Reordenar""";
+
+  /// ```dart
+  /// "Quitar de la cola"
+  /// ```
+  String get removeFromQueue => """Quitar de la cola""";
+
+  /// ```dart
+  /// "Cerrar"
+  /// ```
+  String get close => """Cerrar""";
+
+  /// ```dart
+  /// "Cambiar el tamaño del panel"
+  /// ```
+  String get resizePanel => """Cambiar el tamaño del panel""";
+
+  /// ```dart
+  /// "No se pudo reproducir este episodio"
+  /// ```
+  String get playFailed => """No se pudo reproducir este episodio""";
 }
 
 class OnboardingMessagesEs extends OnboardingMessages {
@@ -1795,6 +1967,36 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """podcasts.notesLoadFailed""": """No se pudieron cargar las notas""",
   """podcasts.settingFailed""": """No se pudo guardar el ajuste""",
   """podcasts.untitledEpisode""": """Episodio sin título""",
+  """player.notificationChannel""": """Reproducción""",
+  """player.nowPlaying""": """Reproduciendo ahora""",
+  """player.miniPlayer""": """Reproductor""",
+  """player.playing""": """Reproduciendo""",
+  """player.paused""": """En pausa""",
+  """player.play""": """Reproducir""",
+  """player.pause""": """Pausar""",
+  """player.resume""": """Continuar""",
+  """player.playNext""": """Reproducir a continuación""",
+  """player.addToQueue""": """Añadir a la cola""",
+  """player.playingNext""": """Se reproducirá a continuación""",
+  """player.addedToQueue""": """Añadido a la cola""",
+  """player.alreadyQueued""": """Ya está en la cola""",
+  """player.details""": """Detalles""",
+  """player.moreActions""": """Más acciones""",
+  """player.previous""": """Anterior""",
+  """player.next""": """Siguiente""",
+  """player.speed""": """Velocidad de reproducción""",
+  """player.sleepTimer""": """Temporizador de apagado""",
+  """player.sleepEndOfEpisode""": """Al final del episodio""",
+  """player.sleepEndOfEpisodeShort""": """Final""",
+  """player.sleepOff""": """Desactivar""",
+  """player.queue""": """Cola""",
+  """player.info""": """Información""",
+  """player.queueEmpty""": """No hay nada en la cola.""",
+  """player.reorder""": """Reordenar""",
+  """player.removeFromQueue""": """Quitar de la cola""",
+  """player.close""": """Cerrar""",
+  """player.resizePanel""": """Cambiar el tamaño del panel""",
+  """player.playFailed""": """No se pudo reproducir este episodio""",
   """onboarding.next""": """Siguiente""",
   """onboarding.back""": """Atrás""",
   """onboarding.skip""": """Omitir""",

@@ -16,7 +16,7 @@ void main() {
   });
 
   test('unknown and repeated ids are dropped from an order', () {
-    expect(decodeNavOrder('gone,home,home'), [NavSection.home]);
+    expect(decodeNavOrder('gone,podcasts,podcasts'), [NavSection.podcasts]);
   });
 
   test('an order with sections missing gains them back', () {
@@ -28,9 +28,9 @@ void main() {
   });
 
   test('the hidden set drops unknown ids and round-trips', () {
-    expect(decodeNavDisabled('home,gone'), {NavSection.home});
-    expect(decodeNavDisabled(encodeNavDisabled({NavSection.home})), {
-      NavSection.home,
+    expect(decodeNavDisabled('podcasts,gone'), {NavSection.podcasts});
+    expect(decodeNavDisabled(encodeNavDisabled({NavSection.podcasts})), {
+      NavSection.podcasts,
     });
     expect(decodeNavDisabled(null), isEmpty);
   });

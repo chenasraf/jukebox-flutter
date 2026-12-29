@@ -62,11 +62,42 @@ home:
   serverAppMissingBody: "Cette application est un client pour l'application Jukebox sur Nextcloud. Il semble que Jukebox ne soit pas encore installé sur votre serveur. Demandez à votre administrateur de l'installer depuis le magasin d'applications Nextcloud, ou installez-le vous-même si vous avez un accès administrateur."
   openAppStore: Ouvrir les apps Nextcloud
   learnMore: En savoir plus
-  emptyTitle: "Bienvenue dans Jukebox"
-  emptyBody: "Votre musique, vos podcasts, livres audio, radios et vidéos depuis Nextcloud."
+  serverAppOutdatedTitle: "Jukebox doit être mis à jour"
+  serverAppOutdatedBody(String version): "Cette application nécessite Jukebox ${version} ou une version plus récente sur votre Nextcloud. Demandez à votre administrateur de le mettre à jour depuis le magasin d'applications Nextcloud, ou faites-le vous-même si vous avez un accès administrateur."
 
 nav:
-  home: "Accueil"
+  podcasts: "Podcasts"
+
+podcasts:
+  continueListening: "Reprendre l'écoute"
+  subscriptions: "Abonnements"
+  emptyTitle: "Aucun podcast pour le moment"
+  emptyBody: "Les podcasts auxquels vous vous abonnez dans Jukebox sur Nextcloud apparaissent ici."
+  loadFailed: "Impossible de charger vos podcasts"
+  episodesLoadFailed: "Impossible de charger les épisodes"
+  showAsGrid: "Afficher en grille"
+  showAsList: "Afficher en liste"
+  favorite: "Favori"
+  played: "Écouté"
+  downloaded: "Enregistré sur le serveur"
+  timeLeft(String time): "Encore ${time}"
+  durationHoursMinutes(int hours, int minutes): "${hours} h ${minutes} min"
+  durationHours(int hours): "${hours} h"
+  durationMinutes(int minutes): "${minutes} min"
+  durationUnderMinute: "Moins d'une minute"
+  newestFirst: "Les plus récents d'abord"
+  oldestFirst: "Les plus anciens d'abord"
+  hidePlayed: "Masquer les épisodes écoutés"
+  episodeCount(int count): "${_plural(count, one: '1 épisode', many: '${count} épisodes')}"
+  noEpisodes: "Aucun épisode pour le moment"
+  allEpisodesPlayed: "Vous avez écouté tous les épisodes"
+  showMore: "Afficher plus"
+  showLess: "Afficher moins"
+  showNotes: "Notes de l'épisode"
+  noShowNotes: "Cet épisode n'a pas de notes."
+  notesLoadFailed: "Impossible de charger les notes"
+  settingFailed: "Impossible d'enregistrer le réglage"
+  untitledEpisode: "Épisode sans titre"
 
 onboarding:
   next: Suivant

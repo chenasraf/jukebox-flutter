@@ -62,11 +62,42 @@ home:
   serverAppMissingBody: "Diese App ist ein Client für die Jukebox-App auf Nextcloud. Es scheint, dass Jukebox noch nicht auf deinem Server installiert ist. Bitte deinen Administrator, es aus dem Nextcloud App Store zu installieren, oder installiere es selbst, wenn du Administratorzugang hast."
   openAppStore: "Nextcloud-Apps öffnen"
   learnMore: Mehr erfahren
-  emptyTitle: "Willkommen bei Jukebox"
-  emptyBody: "Deine Musik, Podcasts, Hörbücher, Radiosender und Videos aus Nextcloud."
+  serverAppOutdatedTitle: "Jukebox braucht ein Update"
+  serverAppOutdatedBody(String version): "Diese App braucht Jukebox ${version} oder neuer auf deiner Nextcloud. Bitte deinen Administrator, es im Nextcloud App Store zu aktualisieren, oder aktualisiere es selbst, wenn du Administratorzugang hast."
 
 nav:
-  home: "Startseite"
+  podcasts: "Podcasts"
+
+podcasts:
+  continueListening: "Weiterhören"
+  subscriptions: "Abonnements"
+  emptyTitle: "Noch keine Podcasts"
+  emptyBody: "Podcasts, die du in Jukebox auf Nextcloud abonnierst, erscheinen hier."
+  loadFailed: "Deine Podcasts konnten nicht geladen werden"
+  episodesLoadFailed: "Die Folgen konnten nicht geladen werden"
+  showAsGrid: "Als Raster anzeigen"
+  showAsList: "Als Liste anzeigen"
+  favorite: "Favorit"
+  played: "Gehört"
+  downloaded: "Auf dem Server gespeichert"
+  timeLeft(String time): "Noch ${time}"
+  durationHoursMinutes(int hours, int minutes): "${hours} Std. ${minutes} Min."
+  durationHours(int hours): "${hours} Std."
+  durationMinutes(int minutes): "${minutes} Min."
+  durationUnderMinute: "Unter einer Minute"
+  newestFirst: "Neueste zuerst"
+  oldestFirst: "Älteste zuerst"
+  hidePlayed: "Gehörte Folgen ausblenden"
+  episodeCount(int count): "${_plural(count, one: '1 Folge', many: '${count} Folgen')}"
+  noEpisodes: "Noch keine Folgen"
+  allEpisodesPlayed: "Du hast alle Folgen gehört"
+  showMore: "Mehr anzeigen"
+  showLess: "Weniger anzeigen"
+  showNotes: "Shownotes"
+  noShowNotes: "Diese Folge hat keine Shownotes."
+  notesLoadFailed: "Die Shownotes konnten nicht geladen werden"
+  settingFailed: "Die Einstellung konnte nicht gespeichert werden"
+  untitledEpisode: "Folge ohne Titel"
 
 onboarding:
   next: Weiter

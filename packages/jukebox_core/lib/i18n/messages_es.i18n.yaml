@@ -62,11 +62,42 @@ home:
   serverAppMissingBody: "Esta app es un cliente para la app Jukebox en Nextcloud. Parece que Jukebox aún no está instalado en tu servidor. Pide a tu administrador que lo instale desde la tienda de apps de Nextcloud, o instálalo tú mismo si tienes acceso de administrador."
   openAppStore: Abrir apps de Nextcloud
   learnMore: "Más información"
-  emptyTitle: "Te damos la bienvenida a Jukebox"
-  emptyBody: "Tu música, pódcasts, audiolibros, radio y vídeos de Nextcloud."
+  serverAppOutdatedTitle: "Jukebox necesita una actualización"
+  serverAppOutdatedBody(String version): "Esta app necesita Jukebox ${version} o posterior en tu Nextcloud. Pide a tu administrador que lo actualice desde la tienda de apps de Nextcloud, o actualízalo tú mismo si tienes acceso de administrador."
 
 nav:
-  home: "Inicio"
+  podcasts: "Pódcasts"
+
+podcasts:
+  continueListening: "Seguir escuchando"
+  subscriptions: "Suscripciones"
+  emptyTitle: "Aún no hay pódcasts"
+  emptyBody: "Los pódcasts a los que te suscribas en Jukebox en Nextcloud aparecen aquí."
+  loadFailed: "No se pudieron cargar tus pódcasts"
+  episodesLoadFailed: "No se pudieron cargar los episodios"
+  showAsGrid: "Ver como cuadrícula"
+  showAsList: "Ver como lista"
+  favorite: "Favorito"
+  played: "Escuchado"
+  downloaded: "Guardado en el servidor"
+  timeLeft(String time): "Quedan ${time}"
+  durationHoursMinutes(int hours, int minutes): "${hours} h ${minutes} min"
+  durationHours(int hours): "${hours} h"
+  durationMinutes(int minutes): "${minutes} min"
+  durationUnderMinute: "Menos de un minuto"
+  newestFirst: "Más recientes primero"
+  oldestFirst: "Más antiguos primero"
+  hidePlayed: "Ocultar episodios escuchados"
+  episodeCount(int count): "${_plural(count, one: '1 episodio', many: '${count} episodios')}"
+  noEpisodes: "Aún no hay episodios"
+  allEpisodesPlayed: "Has escuchado todos los episodios"
+  showMore: "Ver más"
+  showLess: "Ver menos"
+  showNotes: "Notas del episodio"
+  noShowNotes: "Este episodio no tiene notas."
+  notesLoadFailed: "No se pudieron cargar las notas"
+  settingFailed: "No se pudo guardar el ajuste"
+  untitledEpisode: "Episodio sin título"
 
 onboarding:
   next: Siguiente

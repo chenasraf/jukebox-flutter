@@ -2,23 +2,26 @@
 /// ordering (which the user can customize) and for resolving notification
 /// deep links to a tab.
 enum NavSection {
-  home;
+  podcasts;
 
   /// Serialized form persisted in prefs and emitted by [encodeNavOrder].
   String get id => switch (this) {
-    NavSection.home => 'home',
+    NavSection.podcasts => 'podcasts',
   };
 
   static NavSection? fromId(String? id) => switch (id) {
-    'home' => NavSection.home,
+    'podcasts' => NavSection.podcasts,
     _ => null,
   };
 }
 
+/// The most destinations the navigation holds.
+const int kMaxNavSections = 6;
+
 /// The default order, used when the user hasn't reordered yet or when the
 /// persisted value is missing entries (e.g. after upgrading to a build that
 /// added a section).
-const List<NavSection> kDefaultNavOrder = [NavSection.home];
+const List<NavSection> kDefaultNavOrder = [NavSection.podcasts];
 
 /// Parse a comma-separated list of section ids into a complete ordered list.
 /// Unknown ids are dropped, so the result always contains every [NavSection]

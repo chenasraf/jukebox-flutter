@@ -24,6 +24,16 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
   });
 
+  testWidgets('an outdated server asks for an update', (tester) async {
+    await tester.pumpWidget(
+      wrapForTest(ServerAppMissingView(onRetry: () {}, outdated: true)),
+    );
+
+    expect(find.text('Jukebox needs an update'), findsOneWidget);
+    expect(find.textContaining('Jukebox 1.0.0 or later'), findsOneWidget);
+    expect(find.text('Jukebox is not installed'), findsNothing);
+  });
+
   testWidgets('tapping retry calls callback', (tester) async {
     var called = 0;
     await tester.pumpWidget(

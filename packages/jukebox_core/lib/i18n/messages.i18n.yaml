@@ -62,11 +62,42 @@ home:
   serverAppMissingBody: "This app is a client for the Jukebox app on Nextcloud. It looks like Jukebox isn't installed on your server yet. Ask your administrator to install it from the Nextcloud app store, or install it yourself if you have admin access."
   openAppStore: Open Nextcloud apps
   learnMore: Learn more
-  emptyTitle: "Welcome to Jukebox"
-  emptyBody: "Your music, podcasts, audiobooks, radio and videos from Nextcloud."
+  serverAppOutdatedTitle: "Jukebox needs an update"
+  serverAppOutdatedBody(String version): "This app needs Jukebox ${version} or later on your Nextcloud. Ask your administrator to update it from the Nextcloud app store, or update it yourself if you have admin access."
 
 nav:
-  home: "Home"
+  podcasts: "Podcasts"
+
+podcasts:
+  continueListening: "Continue listening"
+  subscriptions: "Subscriptions"
+  emptyTitle: "No podcasts yet"
+  emptyBody: "Podcasts you subscribe to in Jukebox on Nextcloud show up here."
+  loadFailed: "Couldn't load your podcasts"
+  episodesLoadFailed: "Couldn't load the episodes"
+  showAsGrid: "Show as grid"
+  showAsList: "Show as list"
+  favorite: "Favorite"
+  played: "Played"
+  downloaded: "Saved on server"
+  timeLeft(String time): "${time} left"
+  durationHoursMinutes(int hours, int minutes): "${hours} h ${minutes} min"
+  durationHours(int hours): "${hours} h"
+  durationMinutes(int minutes): "${minutes} min"
+  durationUnderMinute: "Under a minute"
+  newestFirst: "Newest first"
+  oldestFirst: "Oldest first"
+  hidePlayed: "Hide played episodes"
+  episodeCount(int count): "${_plural(count, one: '1 episode', many: '${count} episodes')}"
+  noEpisodes: "No episodes yet"
+  allEpisodesPlayed: "You've played every episode"
+  showMore: "Show more"
+  showLess: "Show less"
+  showNotes: "Show notes"
+  noShowNotes: "This episode has no show notes."
+  notesLoadFailed: "Couldn't load the show notes"
+  settingFailed: "Couldn't save the setting"
+  untitledEpisode: "Untitled episode"
 
 onboarding:
   next: Next

@@ -67,6 +67,7 @@ class MessagesNn extends Messages {
   LoginMessagesNn get login => LoginMessagesNn(this);
   HomeMessagesNn get home => HomeMessagesNn(this);
   NavMessagesNn get nav => NavMessagesNn(this);
+  PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
   OnboardingMessagesNn get onboarding => OnboardingMessagesNn(this);
   NotificationsIntroMessagesNn get notificationsIntro =>
       NotificationsIntroMessagesNn(this);
@@ -405,15 +406,15 @@ class HomeMessagesNn extends HomeMessages {
   String get learnMore => """Lær meir""";
 
   /// ```dart
-  /// "Velkomen til Jukebox"
+  /// "Jukebox må oppdaterast"
   /// ```
-  String get emptyTitle => """Velkomen til Jukebox""";
+  String get serverAppOutdatedTitle => """Jukebox må oppdaterast""";
 
   /// ```dart
-  /// "Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud."
+  /// "Denne appen treng Jukebox ${version} eller nyare på Nextcloud-en din. Spør administratoren om å oppdatere han frå Nextcloud app-butikken, eller oppdater han sjølv viss du har administratortilgang."
   /// ```
-  String get emptyBody =>
-      """Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud.""";
+  String serverAppOutdatedBody(String version) =>
+      """Denne appen treng Jukebox ${version} eller nyare på Nextcloud-en din. Spør administratoren om å oppdatere han frå Nextcloud app-butikken, eller oppdater han sjølv viss du har administratortilgang.""";
 }
 
 class NavMessagesNn extends NavMessages {
@@ -421,9 +422,162 @@ class NavMessagesNn extends NavMessages {
   const NavMessagesNn(this._parent) : super(_parent);
 
   /// ```dart
-  /// "Heim"
+  /// "Podkastar"
   /// ```
-  String get home => """Heim""";
+  String get podcasts => """Podkastar""";
+}
+
+class PodcastsMessagesNn extends PodcastsMessages {
+  final MessagesNn _parent;
+  const PodcastsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Lytt vidare"
+  /// ```
+  String get continueListening => """Lytt vidare""";
+
+  /// ```dart
+  /// "Abonnement"
+  /// ```
+  String get subscriptions => """Abonnement""";
+
+  /// ```dart
+  /// "Ingen podkastar enno"
+  /// ```
+  String get emptyTitle => """Ingen podkastar enno""";
+
+  /// ```dart
+  /// "Podkastar du abonnerer på i Jukebox på Nextcloud, dukkar opp her."
+  /// ```
+  String get emptyBody =>
+      """Podkastar du abonnerer på i Jukebox på Nextcloud, dukkar opp her.""";
+
+  /// ```dart
+  /// "Kunne ikkje laste podkastane dine"
+  /// ```
+  String get loadFailed => """Kunne ikkje laste podkastane dine""";
+
+  /// ```dart
+  /// "Kunne ikkje laste episodane"
+  /// ```
+  String get episodesLoadFailed => """Kunne ikkje laste episodane""";
+
+  /// ```dart
+  /// "Vis som rutenett"
+  /// ```
+  String get showAsGrid => """Vis som rutenett""";
+
+  /// ```dart
+  /// "Vis som liste"
+  /// ```
+  String get showAsList => """Vis som liste""";
+
+  /// ```dart
+  /// "Favoritt"
+  /// ```
+  String get favorite => """Favoritt""";
+
+  /// ```dart
+  /// "Lytta til"
+  /// ```
+  String get played => """Lytta til""";
+
+  /// ```dart
+  /// "Lagra på tenaren"
+  /// ```
+  String get downloaded => """Lagra på tenaren""";
+
+  /// ```dart
+  /// "${time} att"
+  /// ```
+  String timeLeft(String time) => """${time} att""";
+
+  /// ```dart
+  /// "${hours} t ${minutes} min"
+  /// ```
+  String durationHoursMinutes(int hours, int minutes) =>
+      """${hours} t ${minutes} min""";
+
+  /// ```dart
+  /// "${hours} t"
+  /// ```
+  String durationHours(int hours) => """${hours} t""";
+
+  /// ```dart
+  /// "${minutes} min"
+  /// ```
+  String durationMinutes(int minutes) => """${minutes} min""";
+
+  /// ```dart
+  /// "Under eitt minutt"
+  /// ```
+  String get durationUnderMinute => """Under eitt minutt""";
+
+  /// ```dart
+  /// "Nyaste først"
+  /// ```
+  String get newestFirst => """Nyaste først""";
+
+  /// ```dart
+  /// "Eldste først"
+  /// ```
+  String get oldestFirst => """Eldste først""";
+
+  /// ```dart
+  /// "Gøym episodar du har lytta til"
+  /// ```
+  String get hidePlayed => """Gøym episodar du har lytta til""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 episode', many: '${count} episodar')}"
+  /// ```
+  String episodeCount(int count) =>
+      """${_plural(count, one: '1 episode', many: '${count} episodar')}""";
+
+  /// ```dart
+  /// "Ingen episodar enno"
+  /// ```
+  String get noEpisodes => """Ingen episodar enno""";
+
+  /// ```dart
+  /// "Du har lytta til alle episodane"
+  /// ```
+  String get allEpisodesPlayed => """Du har lytta til alle episodane""";
+
+  /// ```dart
+  /// "Vis meir"
+  /// ```
+  String get showMore => """Vis meir""";
+
+  /// ```dart
+  /// "Vis mindre"
+  /// ```
+  String get showLess => """Vis mindre""";
+
+  /// ```dart
+  /// "Programnotat"
+  /// ```
+  String get showNotes => """Programnotat""";
+
+  /// ```dart
+  /// "Denne episoden har ingen programnotat."
+  /// ```
+  String get noShowNotes => """Denne episoden har ingen programnotat.""";
+
+  /// ```dart
+  /// "Kunne ikkje laste programnotata"
+  /// ```
+  String get notesLoadFailed => """Kunne ikkje laste programnotata""";
+
+  /// ```dart
+  /// "Kunne ikkje lagre innstillinga"
+  /// ```
+  String get settingFailed => """Kunne ikkje lagre innstillinga""";
+
+  /// ```dart
+  /// "Episode utan tittel"
+  /// ```
+  String get untitledEpisode => """Episode utan tittel""";
 }
 
 class OnboardingMessagesNn extends OnboardingMessages {
@@ -1605,10 +1759,33 @@ Fullfør innlogginga i nettlesaren din.""",
       """Denne appen er ein klient for Jukebox-appen i Nextcloud. Det ser ut til at Jukebox ikkje er installert på tenaren din enno. Spør administratoren om dei kan installere den frå Nextcloud app-butikken, eller installer den sjølv viss du har administratortilgang.""",
   """home.openAppStore""": """Opne Nextcloud appar""",
   """home.learnMore""": """Lær meir""",
-  """home.emptyTitle""": """Velkomen til Jukebox""",
-  """home.emptyBody""":
-      """Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud.""",
-  """nav.home""": """Heim""",
+  """home.serverAppOutdatedTitle""": """Jukebox må oppdaterast""",
+  """nav.podcasts""": """Podkastar""",
+  """podcasts.continueListening""": """Lytt vidare""",
+  """podcasts.subscriptions""": """Abonnement""",
+  """podcasts.emptyTitle""": """Ingen podkastar enno""",
+  """podcasts.emptyBody""":
+      """Podkastar du abonnerer på i Jukebox på Nextcloud, dukkar opp her.""",
+  """podcasts.loadFailed""": """Kunne ikkje laste podkastane dine""",
+  """podcasts.episodesLoadFailed""": """Kunne ikkje laste episodane""",
+  """podcasts.showAsGrid""": """Vis som rutenett""",
+  """podcasts.showAsList""": """Vis som liste""",
+  """podcasts.favorite""": """Favoritt""",
+  """podcasts.played""": """Lytta til""",
+  """podcasts.downloaded""": """Lagra på tenaren""",
+  """podcasts.durationUnderMinute""": """Under eitt minutt""",
+  """podcasts.newestFirst""": """Nyaste først""",
+  """podcasts.oldestFirst""": """Eldste først""",
+  """podcasts.hidePlayed""": """Gøym episodar du har lytta til""",
+  """podcasts.noEpisodes""": """Ingen episodar enno""",
+  """podcasts.allEpisodesPlayed""": """Du har lytta til alle episodane""",
+  """podcasts.showMore""": """Vis meir""",
+  """podcasts.showLess""": """Vis mindre""",
+  """podcasts.showNotes""": """Programnotat""",
+  """podcasts.noShowNotes""": """Denne episoden har ingen programnotat.""",
+  """podcasts.notesLoadFailed""": """Kunne ikkje laste programnotata""",
+  """podcasts.settingFailed""": """Kunne ikkje lagre innstillinga""",
+  """podcasts.untitledEpisode""": """Episode utan tittel""",
   """onboarding.next""": """Neste""",
   """onboarding.back""": """Tilbake""",
   """onboarding.skip""": """Hopp over""",

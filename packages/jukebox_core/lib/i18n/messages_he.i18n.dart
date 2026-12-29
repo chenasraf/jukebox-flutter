@@ -67,6 +67,7 @@ class MessagesHe extends Messages {
   LoginMessagesHe get login => LoginMessagesHe(this);
   HomeMessagesHe get home => HomeMessagesHe(this);
   NavMessagesHe get nav => NavMessagesHe(this);
+  PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
   OnboardingMessagesHe get onboarding => OnboardingMessagesHe(this);
   NotificationsIntroMessagesHe get notificationsIntro =>
       NotificationsIntroMessagesHe(this);
@@ -404,15 +405,15 @@ class HomeMessagesHe extends HomeMessages {
   String get learnMore => """למד עוד""";
 
   /// ```dart
-  /// "ברוכים הבאים ל-Jukebox"
+  /// "יש לעדכן את Jukebox"
   /// ```
-  String get emptyTitle => """ברוכים הבאים ל-Jukebox""";
+  String get serverAppOutdatedTitle => """יש לעדכן את Jukebox""";
 
   /// ```dart
-  /// "המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud."
+  /// "האפליקציה דורשת Jukebox ${version} ומעלה ב-Nextcloud שלך. בקשו ממנהל המערכת לעדכן אותו מחנות האפליקציות של Nextcloud, או עדכנו בעצמכם אם יש לכם הרשאות מנהל."
   /// ```
-  String get emptyBody =>
-      """המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud.""";
+  String serverAppOutdatedBody(String version) =>
+      """האפליקציה דורשת Jukebox ${version} ומעלה ב-Nextcloud שלך. בקשו ממנהל המערכת לעדכן אותו מחנות האפליקציות של Nextcloud, או עדכנו בעצמכם אם יש לכם הרשאות מנהל.""";
 }
 
 class NavMessagesHe extends NavMessages {
@@ -420,9 +421,162 @@ class NavMessagesHe extends NavMessages {
   const NavMessagesHe(this._parent) : super(_parent);
 
   /// ```dart
-  /// "בית"
+  /// "פודקאסטים"
   /// ```
-  String get home => """בית""";
+  String get podcasts => """פודקאסטים""";
+}
+
+class PodcastsMessagesHe extends PodcastsMessages {
+  final MessagesHe _parent;
+  const PodcastsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "המשך האזנה"
+  /// ```
+  String get continueListening => """המשך האזנה""";
+
+  /// ```dart
+  /// "מינויים"
+  /// ```
+  String get subscriptions => """מינויים""";
+
+  /// ```dart
+  /// "עדיין אין פודקאסטים"
+  /// ```
+  String get emptyTitle => """עדיין אין פודקאסטים""";
+
+  /// ```dart
+  /// "פודקאסטים שנרשמתם אליהם ב-Jukebox ב-Nextcloud יופיעו כאן."
+  /// ```
+  String get emptyBody =>
+      """פודקאסטים שנרשמתם אליהם ב-Jukebox ב-Nextcloud יופיעו כאן.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הפודקאסטים שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את הפודקאסטים שלך""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הפרקים"
+  /// ```
+  String get episodesLoadFailed => """לא ניתן לטעון את הפרקים""";
+
+  /// ```dart
+  /// "הצגה כרשת"
+  /// ```
+  String get showAsGrid => """הצגה כרשת""";
+
+  /// ```dart
+  /// "הצגה כרשימה"
+  /// ```
+  String get showAsList => """הצגה כרשימה""";
+
+  /// ```dart
+  /// "מועדף"
+  /// ```
+  String get favorite => """מועדף""";
+
+  /// ```dart
+  /// "הושמע"
+  /// ```
+  String get played => """הושמע""";
+
+  /// ```dart
+  /// "שמור בשרת"
+  /// ```
+  String get downloaded => """שמור בשרת""";
+
+  /// ```dart
+  /// "נותרו ${time}"
+  /// ```
+  String timeLeft(String time) => """נותרו ${time}""";
+
+  /// ```dart
+  /// "${hours} שע' ${minutes} דק'"
+  /// ```
+  String durationHoursMinutes(int hours, int minutes) =>
+      """${hours} שע' ${minutes} דק'""";
+
+  /// ```dart
+  /// "${hours} שע'"
+  /// ```
+  String durationHours(int hours) => """${hours} שע'""";
+
+  /// ```dart
+  /// "${minutes} דק'"
+  /// ```
+  String durationMinutes(int minutes) => """${minutes} דק'""";
+
+  /// ```dart
+  /// "פחות מדקה"
+  /// ```
+  String get durationUnderMinute => """פחות מדקה""";
+
+  /// ```dart
+  /// "החדשים קודם"
+  /// ```
+  String get newestFirst => """החדשים קודם""";
+
+  /// ```dart
+  /// "הישנים קודם"
+  /// ```
+  String get oldestFirst => """הישנים קודם""";
+
+  /// ```dart
+  /// "הסתרת פרקים שהושמעו"
+  /// ```
+  String get hidePlayed => """הסתרת פרקים שהושמעו""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}"
+  /// ```
+  String episodeCount(int count) =>
+      """${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}""";
+
+  /// ```dart
+  /// "עדיין אין פרקים"
+  /// ```
+  String get noEpisodes => """עדיין אין פרקים""";
+
+  /// ```dart
+  /// "האזנתם לכל הפרקים"
+  /// ```
+  String get allEpisodesPlayed => """האזנתם לכל הפרקים""";
+
+  /// ```dart
+  /// "הצג עוד"
+  /// ```
+  String get showMore => """הצג עוד""";
+
+  /// ```dart
+  /// "הצג פחות"
+  /// ```
+  String get showLess => """הצג פחות""";
+
+  /// ```dart
+  /// "תיאור הפרק"
+  /// ```
+  String get showNotes => """תיאור הפרק""";
+
+  /// ```dart
+  /// "לפרק זה אין תיאור."
+  /// ```
+  String get noShowNotes => """לפרק זה אין תיאור.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את תיאור הפרק"
+  /// ```
+  String get notesLoadFailed => """לא ניתן לטעון את תיאור הפרק""";
+
+  /// ```dart
+  /// "לא ניתן לשמור את ההגדרה"
+  /// ```
+  String get settingFailed => """לא ניתן לשמור את ההגדרה""";
+
+  /// ```dart
+  /// "פרק ללא שם"
+  /// ```
+  String get untitledEpisode => """פרק ללא שם""";
 }
 
 class OnboardingMessagesHe extends OnboardingMessages {
@@ -1592,10 +1746,33 @@ Map<String, String> get messagesHeMap => {
       """אפליקציה זו היא לקוח עבור אפליקציית Jukebox ב-Nextcloud. נראה ש-Jukebox עדיין לא מותקן בשרת שלך. בקש ממנהל המערכת להתקין אותו מחנות האפליקציות של Nextcloud, או התקן בעצמך אם יש לך הרשאות מנהל.""",
   """home.openAppStore""": """פתח אפליקציות Nextcloud""",
   """home.learnMore""": """למד עוד""",
-  """home.emptyTitle""": """ברוכים הבאים ל-Jukebox""",
-  """home.emptyBody""":
-      """המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud.""",
-  """nav.home""": """בית""",
+  """home.serverAppOutdatedTitle""": """יש לעדכן את Jukebox""",
+  """nav.podcasts""": """פודקאסטים""",
+  """podcasts.continueListening""": """המשך האזנה""",
+  """podcasts.subscriptions""": """מינויים""",
+  """podcasts.emptyTitle""": """עדיין אין פודקאסטים""",
+  """podcasts.emptyBody""":
+      """פודקאסטים שנרשמתם אליהם ב-Jukebox ב-Nextcloud יופיעו כאן.""",
+  """podcasts.loadFailed""": """לא ניתן לטעון את הפודקאסטים שלך""",
+  """podcasts.episodesLoadFailed""": """לא ניתן לטעון את הפרקים""",
+  """podcasts.showAsGrid""": """הצגה כרשת""",
+  """podcasts.showAsList""": """הצגה כרשימה""",
+  """podcasts.favorite""": """מועדף""",
+  """podcasts.played""": """הושמע""",
+  """podcasts.downloaded""": """שמור בשרת""",
+  """podcasts.durationUnderMinute""": """פחות מדקה""",
+  """podcasts.newestFirst""": """החדשים קודם""",
+  """podcasts.oldestFirst""": """הישנים קודם""",
+  """podcasts.hidePlayed""": """הסתרת פרקים שהושמעו""",
+  """podcasts.noEpisodes""": """עדיין אין פרקים""",
+  """podcasts.allEpisodesPlayed""": """האזנתם לכל הפרקים""",
+  """podcasts.showMore""": """הצג עוד""",
+  """podcasts.showLess""": """הצג פחות""",
+  """podcasts.showNotes""": """תיאור הפרק""",
+  """podcasts.noShowNotes""": """לפרק זה אין תיאור.""",
+  """podcasts.notesLoadFailed""": """לא ניתן לטעון את תיאור הפרק""",
+  """podcasts.settingFailed""": """לא ניתן לשמור את ההגדרה""",
+  """podcasts.untitledEpisode""": """פרק ללא שם""",
   """onboarding.next""": """הבא""",
   """onboarding.back""": """חזור""",
   """onboarding.skip""": """דלג""",

@@ -3,11 +3,19 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/services/auth_service.dart';
+import 'package:jukebox_core/services/server_version_service.dart';
 
+/// What the app shows in place of its sections when the server's Jukebox app
+/// is missing, or with [outdated], installed but too old for this app.
 class ServerAppMissingView extends StatelessWidget {
   final VoidCallback onRetry;
+  final bool outdated;
 
-  const ServerAppMissingView({super.key, required this.onRetry});
+  const ServerAppMissingView({
+    super.key,
+    required this.onRetry,
+    this.outdated = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,19 +33,25 @@ class ServerAppMissingView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Icon(
-              Icons.extension_off_outlined,
+              outdated ? Icons.update : Icons.extension_off_outlined,
               size: 72,
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 24),
             Text(
-              m.home.serverAppMissingTitle,
+              outdated
+                  ? m.home.serverAppOutdatedTitle
+                  : m.home.serverAppMissingTitle,
               style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
-              m.home.serverAppMissingBody,
+              outdated
+                  ? m.home.serverAppOutdatedBody(
+                      kMinimumJukeboxVersion.toString(),
+                    )
+                  : m.home.serverAppMissingBody,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

@@ -83,10 +83,42 @@ home:
     viss du har administratortilgang."
   openAppStore: Opne Nextcloud appar
   learnMore: Lær meir
-  emptyTitle: "Velkomen til Jukebox"
-  emptyBody: "Musikken, podkastane, lydbøkene, radioen og videoane dine frå Nextcloud."
+  serverAppOutdatedTitle: "Jukebox må oppdaterast"
+  serverAppOutdatedBody(String version): "Denne appen treng Jukebox ${version} eller nyare på Nextcloud-en din. Spør administratoren om å oppdatere han frå Nextcloud app-butikken, eller oppdater han sjølv viss du har administratortilgang."
+
 nav:
-  home: "Heim"
+  podcasts: "Podkastar"
+
+podcasts:
+  continueListening: "Lytt vidare"
+  subscriptions: "Abonnement"
+  emptyTitle: "Ingen podkastar enno"
+  emptyBody: "Podkastar du abonnerer på i Jukebox på Nextcloud, dukkar opp her."
+  loadFailed: "Kunne ikkje laste podkastane dine"
+  episodesLoadFailed: "Kunne ikkje laste episodane"
+  showAsGrid: "Vis som rutenett"
+  showAsList: "Vis som liste"
+  favorite: "Favoritt"
+  played: "Lytta til"
+  downloaded: "Lagra på tenaren"
+  timeLeft(String time): "${time} att"
+  durationHoursMinutes(int hours, int minutes): "${hours} t ${minutes} min"
+  durationHours(int hours): "${hours} t"
+  durationMinutes(int minutes): "${minutes} min"
+  durationUnderMinute: "Under eitt minutt"
+  newestFirst: "Nyaste først"
+  oldestFirst: "Eldste først"
+  hidePlayed: "Gøym episodar du har lytta til"
+  episodeCount(int count): "${_plural(count, one: '1 episode', many: '${count} episodar')}"
+  noEpisodes: "Ingen episodar enno"
+  allEpisodesPlayed: "Du har lytta til alle episodane"
+  showMore: "Vis meir"
+  showLess: "Vis mindre"
+  showNotes: "Programnotat"
+  noShowNotes: "Denne episoden har ingen programnotat."
+  notesLoadFailed: "Kunne ikkje laste programnotata"
+  settingFailed: "Kunne ikkje lagre innstillinga"
+  untitledEpisode: "Episode utan tittel"
 
 onboarding:
   next: Neste

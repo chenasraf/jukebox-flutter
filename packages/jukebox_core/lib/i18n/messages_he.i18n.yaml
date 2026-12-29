@@ -62,11 +62,42 @@ home:
   serverAppMissingBody: "אפליקציה זו היא לקוח עבור אפליקציית Jukebox ב-Nextcloud. נראה ש-Jukebox עדיין לא מותקן בשרת שלך. בקש ממנהל המערכת להתקין אותו מחנות האפליקציות של Nextcloud, או התקן בעצמך אם יש לך הרשאות מנהל."
   openAppStore: פתח אפליקציות Nextcloud
   learnMore: למד עוד
-  emptyTitle: "ברוכים הבאים ל-Jukebox"
-  emptyBody: "המוזיקה, הפודקאסטים, ספרי השמע, הרדיו והסרטונים שלך מ-Nextcloud."
+  serverAppOutdatedTitle: "יש לעדכן את Jukebox"
+  serverAppOutdatedBody(String version): "האפליקציה דורשת Jukebox ${version} ומעלה ב-Nextcloud שלך. בקשו ממנהל המערכת לעדכן אותו מחנות האפליקציות של Nextcloud, או עדכנו בעצמכם אם יש לכם הרשאות מנהל."
 
 nav:
-  home: "בית"
+  podcasts: "פודקאסטים"
+
+podcasts:
+  continueListening: "המשך האזנה"
+  subscriptions: "מינויים"
+  emptyTitle: "עדיין אין פודקאסטים"
+  emptyBody: "פודקאסטים שנרשמתם אליהם ב-Jukebox ב-Nextcloud יופיעו כאן."
+  loadFailed: "לא ניתן לטעון את הפודקאסטים שלך"
+  episodesLoadFailed: "לא ניתן לטעון את הפרקים"
+  showAsGrid: "הצגה כרשת"
+  showAsList: "הצגה כרשימה"
+  favorite: "מועדף"
+  played: "הושמע"
+  downloaded: "שמור בשרת"
+  timeLeft(String time): "נותרו ${time}"
+  durationHoursMinutes(int hours, int minutes): "${hours} שע' ${minutes} דק'"
+  durationHours(int hours): "${hours} שע'"
+  durationMinutes(int minutes): "${minutes} דק'"
+  durationUnderMinute: "פחות מדקה"
+  newestFirst: "החדשים קודם"
+  oldestFirst: "הישנים קודם"
+  hidePlayed: "הסתרת פרקים שהושמעו"
+  episodeCount(int count): "${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}"
+  noEpisodes: "עדיין אין פרקים"
+  allEpisodesPlayed: "האזנתם לכל הפרקים"
+  showMore: "הצג עוד"
+  showLess: "הצג פחות"
+  showNotes: "תיאור הפרק"
+  noShowNotes: "לפרק זה אין תיאור."
+  notesLoadFailed: "לא ניתן לטעון את תיאור הפרק"
+  settingFailed: "לא ניתן לשמור את ההגדרה"
+  untitledEpisode: "פרק ללא שם"
 
 onboarding:
   next: הבא

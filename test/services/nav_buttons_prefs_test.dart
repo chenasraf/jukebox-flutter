@@ -52,18 +52,18 @@ void main() {
   );
 
   test('picking what the other button holds swaps the two', () async {
-    await prefs.setNavButton('home', main: true, value: 'search');
+    await prefs.setNavButton('podcasts', main: true, value: 'search');
 
-    expect(prefs.navMainButton('home'), 'search');
-    expect(prefs.navSideButton('home'), 'action');
+    expect(prefs.navMainButton('podcasts'), 'search');
+    expect(prefs.navSideButton('podcasts'), 'action');
   });
 
   test('nothing can sit in both buttons', () async {
-    await prefs.setNavButton('home', main: true, value: 'none');
-    await prefs.setNavButton('home', main: false, value: 'none');
+    await prefs.setNavButton('podcasts', main: true, value: 'none');
+    await prefs.setNavButton('podcasts', main: false, value: 'none');
 
-    expect(prefs.navMainButton('home'), 'none');
-    expect(prefs.navSideButton('home'), 'none');
+    expect(prefs.navMainButton('podcasts'), 'none');
+    expect(prefs.navSideButton('podcasts'), 'none');
   });
 
   test('a tab outside the known set is left alone', () async {
@@ -73,10 +73,10 @@ void main() {
   });
 
   test('the choice survives a reload', () async {
-    await prefs.setNavButton('home', main: false, value: 'action');
+    await prefs.setNavButton('podcasts', main: false, value: 'action');
     await prefs.load();
 
-    expect(prefs.navMainButton('home'), 'search');
-    expect(prefs.navSideButton('home'), 'action');
+    expect(prefs.navMainButton('podcasts'), 'search');
+    expect(prefs.navSideButton('podcasts'), 'action');
   });
 }

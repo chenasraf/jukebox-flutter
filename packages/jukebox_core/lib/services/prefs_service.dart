@@ -23,7 +23,7 @@ class PrefsService extends ChangeNotifier {
   static const _unifiedPushEnabledKey = 'unified_push_enabled';
   static const _localeKey = 'locale';
   static const _themeModeKey = 'theme_mode';
-  static const navButtonTabs = {'home'};
+  static const navButtonTabs = {'podcasts'};
   static const navButtonChoices = {'action', 'search', 'none'};
   static String _navMainKey(String tab) => 'nav_main_button_$tab';
   static String _navSideKey(String tab) => 'nav_side_button_$tab';
@@ -42,6 +42,7 @@ class PrefsService extends ChangeNotifier {
   static const _wearCrownTurnsPagesKey = 'wear_crown_turns_pages';
   static const _windowBoundsKey = 'window_bounds';
   static const _windowMaximizedKey = 'window_maximized';
+  static const _podcastsAsGridKey = 'podcasts_as_grid';
 
   /// Allowed auto-refresh intervals in seconds. 0 means "off" (no background
   /// polling; manual pull-to-refresh only).
@@ -184,6 +185,11 @@ class PrefsService extends ChangeNotifier {
   bool _windowMaximized = false;
   bool get windowMaximized => _windowMaximized;
 
+  /// Whether the podcast subscriptions show as a grid of covers rather than a
+  /// list. Per device: a phone and a desktop window each suit their own.
+  bool _podcastsAsGrid = true;
+  bool get podcastsAsGrid => _podcastsAsGrid;
+
   Future<void> load() async {
     // One platform-channel round trip instead of a read per key — measurably
     // shaves cold-start time on iOS Keychain / Android Keystore. A store that
@@ -254,6 +260,7 @@ class PrefsService extends ChangeNotifier {
 
     _windowBounds = decodeWindowBounds(all[_windowBoundsKey]);
     _windowMaximized = all[_windowMaximizedKey] == 'true';
+    _podcastsAsGrid = all[_podcastsAsGridKey] != 'false';
   }
 
   /// Null for a key that has never been written, which for the appearance
@@ -291,6 +298,13 @@ class PrefsService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setPodcastsAsGrid(bool value) async {
+    if (_podcastsAsGrid == value) return;
+    _podcastsAsGrid = value;
+    notifyListeners();
+    await _storage.write(key: _podcastsAsGridKey, value: value.toString());
+  }
+
   Future<void> clear() async {
     _notificationsEnabled = true;
     _pollIntervalMinutes = 15;
@@ -313,6 +327,7 @@ class PrefsService extends ChangeNotifier {
     _devForceAllFeatures = false;
     _wearPollSeconds = 60;
     _wearCrownTurnsPages = false;
+    _podcastsAsGrid = true;
     final keys = [
       _notificationsEnabledKey,
       _pollIntervalMinutesKey,
@@ -334,6 +349,7 @@ class PrefsService extends ChangeNotifier {
       _devForceAllFeaturesKey,
       _wearPollSecondsKey,
       _wearCrownTurnsPagesKey,
+      _podcastsAsGridKey,
     ];
     await Future.wait([for (final key in keys) _storage.delete(key: key)]);
     notifyListeners();

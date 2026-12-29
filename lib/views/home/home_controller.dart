@@ -2,27 +2,34 @@ import 'package:flutter/foundation.dart';
 import 'package:jukebox_core/services/server_version_service.dart';
 
 /// Decides what the home screen can show: the sections, or the notice that
-/// the Jukebox app is missing from the server.
+/// the server's Jukebox app is missing or too old for this app.
 class HomeController extends ChangeNotifier {
   bool _isLoading = true;
   bool get isLoading => _isLoading;
 
-  /// True when the Jukebox app is not enabled on the user's Nextcloud.
-  bool _serverAppMissing = false;
-  bool get serverAppMissing => _serverAppMissing;
+  JukeboxSupport _support = JukeboxSupport.unknown;
+  JukeboxSupport get support => _support;
 
+  /// True when the server can't serve the sections, so they must not call it.
+  /// An unknown answer — offline, or a server that would not say — keeps the
+  /// sections: they work from cache, and a wrong "missing" is a dead end.
+  bool get serverAppMissing =>
+      _support == JukeboxSupport.missing || _support == JukeboxSupport.outdated;
+
+  /// Reads the server's capabilities, painting a cached answer first.
   Future<void> load() async {
     final versions = ServerVersionService.instance;
-    // A cached answer paints at once; a fresh one follows.
-    if (versions.jukeboxInstalled != null) _apply(versions.jukeboxInstalled!);
+    if (versions.jukeboxSupport != JukeboxSupport.unknown) {
+      _apply(versions.jukeboxSupport);
+      if (versions.answeredJustNow) return;
+    }
     await versions.fetch();
-    // Unknown — offline, or a server that would not say — keeps the
-    // sections: they work from cache, and a wrong "missing" is a dead end.
-    _apply(versions.jukeboxInstalled ?? true);
+    _apply(versions.jukeboxSupport);
   }
 
-  void _apply(bool installed) {
-    _serverAppMissing = !installed;
+  void _apply(JukeboxSupport support) {
+    if (!_isLoading && support == _support) return;
+    _support = support;
     _isLoading = false;
     notifyListeners();
   }

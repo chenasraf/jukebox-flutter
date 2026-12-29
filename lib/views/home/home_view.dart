@@ -19,7 +19,8 @@ import 'package:jukebox/services/unified_push_service.dart';
 import 'package:jukebox/utils/form_factor.dart';
 import 'package:jukebox/utils/modal_route.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
-import 'package:jukebox/views/home/home_section_view.dart';
+import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
+import 'package:jukebox_core/services/server_version_service.dart';
 import 'package:jukebox/widgets/refresh_shortcuts.dart';
 import 'package:jukebox/views/notifications/notifications_controller.dart';
 import 'package:jukebox/views/notifications/notifications_view.dart';
@@ -199,6 +200,8 @@ class _HomeViewBodyState extends State<_HomeViewBody>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // The server may have gained, lost or updated Jukebox meanwhile.
+      context.read<HomeController>().load();
       _notificationsController.refresh();
       _consumePendingDeepLink();
       _consumePendingShare();
@@ -417,11 +420,11 @@ class _HomeViewBodyState extends State<_HomeViewBody>
   }
 
   String _sectionTitle(NavSection s) => switch (s) {
-    NavSection.home => m.nav.home,
+    NavSection.podcasts => m.nav.podcasts,
   };
 
   IconData _sectionIcon(NavSection s) => switch (s) {
-    NavSection.home => Icons.home_outlined,
+    NavSection.podcasts => Icons.podcasts,
   };
 
   @override
@@ -574,13 +577,18 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     }
 
     if (controller.serverAppMissing) {
-      return ServerAppMissingView(onRetry: controller.load);
+      return ServerAppMissingView(
+        onRetry: controller.load,
+        outdated: controller.support == JukeboxSupport.outdated,
+      );
     }
 
     Widget pageFor(NavSection s) => switch (s) {
-      NavSection.home => HomeSectionView(
-        key: const ValueKey('home'),
-        scrollController: _tabScrollers[NavSection.home]!,
+      NavSection.podcasts => PodcastsSectionView(
+        key: const ValueKey('podcasts'),
+        scrollController: _tabScrollers[s]!,
+        refreshHolder: _tabRefreshers[s],
+        appBarSpec: _tabAppBarSpecs[s],
       ),
     };
     final tabIndex = _tabIndex.clamp(0, order.length - 1);

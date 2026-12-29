@@ -63,13 +63,13 @@ void main() {
   test('clear puts every setting back to its default', () async {
     await prefs.setThemeMode('dark');
     await prefs.setWearPollSeconds(120);
-    await prefs.setNavButton('home', main: true, value: 'none');
+    await prefs.setNavButton('podcasts', main: true, value: 'none');
 
     await prefs.clear();
 
     expect(prefs.themeMode, isNull);
     expect(prefs.wearPollSeconds, 60);
-    expect(prefs.navMainButton('home'), 'action');
+    expect(prefs.navMainButton('podcasts'), 'action');
     expect(store, isEmpty);
   });
 }

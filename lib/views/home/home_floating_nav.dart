@@ -124,6 +124,25 @@ const double _slotGap = 10;
 /// Room between the active destination's label and the next slot.
 const double _labelGap = 16;
 
+/// The narrowest a label is worth showing at; less and the pill scrolls
+/// instead of squeezing it.
+const double _minLabelWidth = 64;
+
+/// The widest a label grows in a pill that scrolls, so the selected
+/// destination doesn't push the others far out of reach.
+const double _scrollingLabelWidth = 120;
+
+/// Whether [count] destinations, with room for the selected one's label,
+/// overflow a pill at most [maxWidth] wide, so it scrolls rather than drop or
+/// shrink them.
+bool navPillScrolls(int count, double maxWidth) =>
+    _slotWidth * count +
+        _slotGap * (count - 1) +
+        _pillPadding * 2 +
+        _labelGap +
+        _minLabelWidth >
+    maxWidth;
+
 /// Floating navigation bar: a stadium pill of destinations with the active
 /// section's primary action in a button beside it, laid over the page content.
 ///
@@ -181,6 +200,36 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
   bool _menuOpen = false;
   final GlobalKey _actionKey = GlobalKey();
 
+  /// One per destination, so a pill that scrolls can bring the selected one
+  /// into view.
+  final List<GlobalKey> _slotKeys = [];
+
+  /// Whether the pill was last laid out scrolling.
+  bool _pillScrolls = false;
+
+  void _syncSlotKeys() {
+    final count = widget.destinations.length;
+    while (_slotKeys.length < count) {
+      _slotKeys.add(GlobalKey());
+    }
+    if (_slotKeys.length > count) {
+      _slotKeys.removeRange(count, _slotKeys.length);
+    }
+  }
+
+  void _revealSelected() {
+    final index = widget.currentIndex;
+    if (index < 0 || index >= _slotKeys.length) return;
+    final slot = _slotKeys[index].currentContext;
+    if (!_pillScrolls || slot == null) return;
+    Scrollable.ensureVisible(
+      slot,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -197,6 +246,11 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
     // section leaves an open fan with nothing behind it.
     if (widget.action?.menu != oldWidget.action?.menu || !widget.visible) {
       _closeMenu();
+    }
+    if (widget.currentIndex != oldWidget.currentIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _revealSelected();
+      });
     }
   }
 
@@ -234,6 +288,7 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
     final action = widget.action;
     final hasMenu = action != null && action.menu.isNotEmpty;
     final showPill = widget.destinations.length > 1;
+    _syncSlotKeys();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _publishFootprint();
@@ -379,18 +434,23 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
         height: _barHeight,
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final count = widget.destinations.length;
+            final scrolls = navPillScrolls(count, constraints.maxWidth);
+            _pillScrolls = scrolls;
             // What is left for the active destination's label once every slot
             // has its icon. Caps the label so a long translation ellipsizes
             // instead of pushing the pill past the button beside it.
-            final maxLabelWidth = math.max(
-              0.0,
-              constraints.maxWidth -
-                  _slotWidth * widget.destinations.length -
-                  _slotGap * (widget.destinations.length - 1) -
-                  _pillPadding * 2 -
-                  _labelGap,
-            );
-            return AnimatedBuilder(
+            final maxLabelWidth = scrolls
+                ? _scrollingLabelWidth
+                : math.max(
+                    0.0,
+                    constraints.maxWidth -
+                        _slotWidth * count -
+                        _slotGap * (count - 1) -
+                        _pillPadding * 2 -
+                        _labelGap,
+                  );
+            final row = AnimatedBuilder(
               animation: Listenable.merge([widget.pageController, widget.jump]),
               builder: (context, _) {
                 final page = widget.pageController.hasClients
@@ -403,8 +463,9 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
                     mainAxisSize: MainAxisSize.min,
                     spacing: _slotGap,
                     children: [
-                      for (var i = 0; i < widget.destinations.length; i++)
+                      for (var i = 0; i < count; i++)
                         _NavSlot(
+                          key: _slotKeys[i],
                           destination: widget.destinations[i],
                           selection: _selectionOf(i, page),
                           maxLabelWidth: maxLabelWidth,
@@ -414,6 +475,11 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
                   ),
                 );
               },
+            );
+            if (!scrolls) return row;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Center(child: row),
             );
           },
         ),
@@ -429,6 +495,7 @@ class _NavSlot extends StatelessWidget {
   final VoidCallback onTap;
 
   const _NavSlot({
+    super.key,
     required this.destination,
     required this.selection,
     required this.maxLabelWidth,

@@ -67,6 +67,7 @@ class MessagesFr extends Messages {
   LoginMessagesFr get login => LoginMessagesFr(this);
   HomeMessagesFr get home => HomeMessagesFr(this);
   NavMessagesFr get nav => NavMessagesFr(this);
+  PodcastsMessagesFr get podcasts => PodcastsMessagesFr(this);
   OnboardingMessagesFr get onboarding => OnboardingMessagesFr(this);
   NotificationsIntroMessagesFr get notificationsIntro =>
       NotificationsIntroMessagesFr(this);
@@ -409,15 +410,15 @@ class HomeMessagesFr extends HomeMessages {
   String get learnMore => """En savoir plus""";
 
   /// ```dart
-  /// "Bienvenue dans Jukebox"
+  /// "Jukebox doit être mis à jour"
   /// ```
-  String get emptyTitle => """Bienvenue dans Jukebox""";
+  String get serverAppOutdatedTitle => """Jukebox doit être mis à jour""";
 
   /// ```dart
-  /// "Votre musique, vos podcasts, livres audio, radios et vidéos depuis Nextcloud."
+  /// "Cette application nécessite Jukebox ${version} ou une version plus récente sur votre Nextcloud. Demandez à votre administrateur de le mettre à jour depuis le magasin d'applications Nextcloud, ou faites-le vous-même si vous avez un accès administrateur."
   /// ```
-  String get emptyBody =>
-      """Votre musique, vos podcasts, livres audio, radios et vidéos depuis Nextcloud.""";
+  String serverAppOutdatedBody(String version) =>
+      """Cette application nécessite Jukebox ${version} ou une version plus récente sur votre Nextcloud. Demandez à votre administrateur de le mettre à jour depuis le magasin d'applications Nextcloud, ou faites-le vous-même si vous avez un accès administrateur.""";
 }
 
 class NavMessagesFr extends NavMessages {
@@ -425,9 +426,162 @@ class NavMessagesFr extends NavMessages {
   const NavMessagesFr(this._parent) : super(_parent);
 
   /// ```dart
-  /// "Accueil"
+  /// "Podcasts"
   /// ```
-  String get home => """Accueil""";
+  String get podcasts => """Podcasts""";
+}
+
+class PodcastsMessagesFr extends PodcastsMessages {
+  final MessagesFr _parent;
+  const PodcastsMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Reprendre l'écoute"
+  /// ```
+  String get continueListening => """Reprendre l'écoute""";
+
+  /// ```dart
+  /// "Abonnements"
+  /// ```
+  String get subscriptions => """Abonnements""";
+
+  /// ```dart
+  /// "Aucun podcast pour le moment"
+  /// ```
+  String get emptyTitle => """Aucun podcast pour le moment""";
+
+  /// ```dart
+  /// "Les podcasts auxquels vous vous abonnez dans Jukebox sur Nextcloud apparaissent ici."
+  /// ```
+  String get emptyBody =>
+      """Les podcasts auxquels vous vous abonnez dans Jukebox sur Nextcloud apparaissent ici.""";
+
+  /// ```dart
+  /// "Impossible de charger vos podcasts"
+  /// ```
+  String get loadFailed => """Impossible de charger vos podcasts""";
+
+  /// ```dart
+  /// "Impossible de charger les épisodes"
+  /// ```
+  String get episodesLoadFailed => """Impossible de charger les épisodes""";
+
+  /// ```dart
+  /// "Afficher en grille"
+  /// ```
+  String get showAsGrid => """Afficher en grille""";
+
+  /// ```dart
+  /// "Afficher en liste"
+  /// ```
+  String get showAsList => """Afficher en liste""";
+
+  /// ```dart
+  /// "Favori"
+  /// ```
+  String get favorite => """Favori""";
+
+  /// ```dart
+  /// "Écouté"
+  /// ```
+  String get played => """Écouté""";
+
+  /// ```dart
+  /// "Enregistré sur le serveur"
+  /// ```
+  String get downloaded => """Enregistré sur le serveur""";
+
+  /// ```dart
+  /// "Encore ${time}"
+  /// ```
+  String timeLeft(String time) => """Encore ${time}""";
+
+  /// ```dart
+  /// "${hours} h ${minutes} min"
+  /// ```
+  String durationHoursMinutes(int hours, int minutes) =>
+      """${hours} h ${minutes} min""";
+
+  /// ```dart
+  /// "${hours} h"
+  /// ```
+  String durationHours(int hours) => """${hours} h""";
+
+  /// ```dart
+  /// "${minutes} min"
+  /// ```
+  String durationMinutes(int minutes) => """${minutes} min""";
+
+  /// ```dart
+  /// "Moins d'une minute"
+  /// ```
+  String get durationUnderMinute => """Moins d'une minute""";
+
+  /// ```dart
+  /// "Les plus récents d'abord"
+  /// ```
+  String get newestFirst => """Les plus récents d'abord""";
+
+  /// ```dart
+  /// "Les plus anciens d'abord"
+  /// ```
+  String get oldestFirst => """Les plus anciens d'abord""";
+
+  /// ```dart
+  /// "Masquer les épisodes écoutés"
+  /// ```
+  String get hidePlayed => """Masquer les épisodes écoutés""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 épisode', many: '${count} épisodes')}"
+  /// ```
+  String episodeCount(int count) =>
+      """${_plural(count, one: '1 épisode', many: '${count} épisodes')}""";
+
+  /// ```dart
+  /// "Aucun épisode pour le moment"
+  /// ```
+  String get noEpisodes => """Aucun épisode pour le moment""";
+
+  /// ```dart
+  /// "Vous avez écouté tous les épisodes"
+  /// ```
+  String get allEpisodesPlayed => """Vous avez écouté tous les épisodes""";
+
+  /// ```dart
+  /// "Afficher plus"
+  /// ```
+  String get showMore => """Afficher plus""";
+
+  /// ```dart
+  /// "Afficher moins"
+  /// ```
+  String get showLess => """Afficher moins""";
+
+  /// ```dart
+  /// "Notes de l'épisode"
+  /// ```
+  String get showNotes => """Notes de l'épisode""";
+
+  /// ```dart
+  /// "Cet épisode n'a pas de notes."
+  /// ```
+  String get noShowNotes => """Cet épisode n'a pas de notes.""";
+
+  /// ```dart
+  /// "Impossible de charger les notes"
+  /// ```
+  String get notesLoadFailed => """Impossible de charger les notes""";
+
+  /// ```dart
+  /// "Impossible d'enregistrer le réglage"
+  /// ```
+  String get settingFailed => """Impossible d'enregistrer le réglage""";
+
+  /// ```dart
+  /// "Épisode sans titre"
+  /// ```
+  String get untitledEpisode => """Épisode sans titre""";
 }
 
 class OnboardingMessagesFr extends OnboardingMessages {
@@ -1618,10 +1772,33 @@ Veuillez terminer la connexion dans votre navigateur.""",
       """Cette application est un client pour l'application Jukebox sur Nextcloud. Il semble que Jukebox ne soit pas encore installé sur votre serveur. Demandez à votre administrateur de l'installer depuis le magasin d'applications Nextcloud, ou installez-le vous-même si vous avez un accès administrateur.""",
   """home.openAppStore""": """Ouvrir les apps Nextcloud""",
   """home.learnMore""": """En savoir plus""",
-  """home.emptyTitle""": """Bienvenue dans Jukebox""",
-  """home.emptyBody""":
-      """Votre musique, vos podcasts, livres audio, radios et vidéos depuis Nextcloud.""",
-  """nav.home""": """Accueil""",
+  """home.serverAppOutdatedTitle""": """Jukebox doit être mis à jour""",
+  """nav.podcasts""": """Podcasts""",
+  """podcasts.continueListening""": """Reprendre l'écoute""",
+  """podcasts.subscriptions""": """Abonnements""",
+  """podcasts.emptyTitle""": """Aucun podcast pour le moment""",
+  """podcasts.emptyBody""":
+      """Les podcasts auxquels vous vous abonnez dans Jukebox sur Nextcloud apparaissent ici.""",
+  """podcasts.loadFailed""": """Impossible de charger vos podcasts""",
+  """podcasts.episodesLoadFailed""": """Impossible de charger les épisodes""",
+  """podcasts.showAsGrid""": """Afficher en grille""",
+  """podcasts.showAsList""": """Afficher en liste""",
+  """podcasts.favorite""": """Favori""",
+  """podcasts.played""": """Écouté""",
+  """podcasts.downloaded""": """Enregistré sur le serveur""",
+  """podcasts.durationUnderMinute""": """Moins d'une minute""",
+  """podcasts.newestFirst""": """Les plus récents d'abord""",
+  """podcasts.oldestFirst""": """Les plus anciens d'abord""",
+  """podcasts.hidePlayed""": """Masquer les épisodes écoutés""",
+  """podcasts.noEpisodes""": """Aucun épisode pour le moment""",
+  """podcasts.allEpisodesPlayed""": """Vous avez écouté tous les épisodes""",
+  """podcasts.showMore""": """Afficher plus""",
+  """podcasts.showLess""": """Afficher moins""",
+  """podcasts.showNotes""": """Notes de l'épisode""",
+  """podcasts.noShowNotes""": """Cet épisode n'a pas de notes.""",
+  """podcasts.notesLoadFailed""": """Impossible de charger les notes""",
+  """podcasts.settingFailed""": """Impossible d'enregistrer le réglage""",
+  """podcasts.untitledEpisode""": """Épisode sans titre""",
   """onboarding.next""": """Suivant""",
   """onboarding.back""": """Retour""",
   """onboarding.skip""": """Ignorer""",

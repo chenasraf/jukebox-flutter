@@ -176,12 +176,12 @@ String? notificationPayloadFor(NcNotification n) =>
     notificationDeepLinkFor(n)?.encode();
 
 /// Where tapping [n] leads, or null when it leads nowhere: Jukebox's own
-/// notifications open the app on its home section, carrying the object they
-/// are about.
+/// notifications, new podcast episodes among them, open the app on its
+/// Podcasts section, carrying the object they are about.
 DeepLink? notificationDeepLinkFor(NcNotification n) {
   if (n.app != kJukeboxAppId) return null;
   return DeepLink(
-    section: NavSection.home,
+    section: NavSection.podcasts,
     objectType: n.objectType.isEmpty ? null : n.objectType,
     objectId: n.objectId.isEmpty ? null : n.objectId,
   );

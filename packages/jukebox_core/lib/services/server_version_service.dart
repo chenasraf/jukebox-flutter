@@ -11,18 +11,61 @@ import 'package:jukebox_core/utils/version.dart';
 /// The Nextcloud app id of the server half.
 const kJukeboxAppId = 'jukebox';
 
+/// The first Jukebox release this app works with.
+const kMinimumJukeboxVersion = Version([1, 0, 0]);
+
+/// Whether the signed-in server can serve this app.
+enum JukeboxSupport {
+  /// The server hasn't been asked yet, or couldn't be. The sections show what
+  /// they have cached rather than a dead end that may be wrong.
+  unknown,
+
+  /// The Jukebox app isn't enabled for the account.
+  missing,
+
+  /// Jukebox is there but older than [kMinimumJukeboxVersion], or too old to
+  /// say which version it is.
+  outdated,
+
+  supported,
+}
+
+/// Version `0.0.0` is what a development checkout of the server reports. It
+/// is newer than any release it would be compared against.
+bool isDevelopmentJukeboxVersion(Version version) =>
+    version.compareTo(const Version([0])) == 0;
+
+/// What [JukeboxSupport] the server's answers add up to. [known] is whether
+/// the capabilities have been read at all; [version] is
+/// `capabilities.jukebox.version`, null when the server publishes none; and
+/// [installed] is whether the account's apps include Jukebox.
+JukeboxSupport decideJukeboxSupport({
+  required bool known,
+  Version? version,
+  bool? installed,
+}) {
+  if (!known) return JukeboxSupport.unknown;
+  if (version == null) {
+    // Releases before the capability still list the app, which tells a server
+    // that needs updating apart from one that needs installing.
+    return installed == true ? JukeboxSupport.outdated : JukeboxSupport.missing;
+  }
+  if (isDevelopmentJukeboxVersion(version)) return JukeboxSupport.supported;
+  return version.satisfies('>=', kMinimumJukeboxVersion)
+      ? JukeboxSupport.supported
+      : JukeboxSupport.outdated;
+}
+
 /// Owns the Nextcloud and Jukebox server state: versions, theming
 /// capabilities, and whether the Jukebox app is enabled for the account.
 ///
 /// Reads `/ocs/v2.php/cloud/capabilities` (public; can be probed pre-login
 /// with `fetch(serverUrl: ...)`) and takes the Jukebox version from
-/// `capabilities.jukebox.version` when the server publishes one:
+/// `capabilities.jukebox.version` when the server publishes one. Jukebox
+/// publishes it to signed-in requests only:
 ///
 /// ```json
-/// "jukebox": {
-///   "version": { "major": 0, "minor": 1, "micro": 0,
-///                "string": "0.1.0", "array": [0, 1, 0] }
-/// }
+/// "jukebox": { "version": "1.0.0" }
 /// ```
 ///
 /// Whether the app is enabled comes from the account's navigation entries
@@ -39,6 +82,29 @@ class ServerVersionService {
   Version? get jukeboxVersion => _jukeboxVersion;
 
   bool? _jukeboxInstalled;
+
+  /// Whether an authenticated capabilities read has landed, in this run or
+  /// one whose answer is cached. Without it a missing version means nothing.
+  bool _capabilitiesKnown = false;
+
+  Future<void>? _inFlight;
+
+  DateTime? _answeredAt;
+
+  /// Whether a signed-in read was answered moments ago, as one is right after
+  /// signing in, so asking again would only repeat it.
+  bool get answeredJustNow {
+    final at = _answeredAt;
+    return at != null &&
+        DateTime.now().difference(at) < const Duration(seconds: 30);
+  }
+
+  /// Whether this server can serve the app, from the last answers it gave.
+  JukeboxSupport get jukeboxSupport => decideJukeboxSupport(
+    known: _capabilitiesKnown,
+    version: _jukeboxVersion,
+    installed: _jukeboxInstalled,
+  );
 
   /// Whether the Jukebox app is enabled for the signed-in account. Null until
   /// the server has been asked, and left at its last answer while it can't be.
@@ -74,6 +140,7 @@ class ServerVersionService {
     _serverVersion = Version.tryParse(_cache.get<String>('serverVersion'));
     _jukeboxVersion = Version.tryParse(_cache.get<String>('jukeboxVersion'));
     _jukeboxInstalled = _cache.get<bool>('jukeboxInstalled');
+    _capabilitiesKnown = _cache.get<bool>('capabilitiesKnown') ?? false;
     _themingCaps = _cache.getObject('themingCaps');
     _webPush = _cache.get<bool>('webPush') ?? false;
   }
@@ -82,6 +149,7 @@ class ServerVersionService {
     _cache.set<String?>('serverVersion', _serverVersion?.toString());
     _cache.set<String?>('jukeboxVersion', _jukeboxVersion?.toString());
     _cache.set<bool?>('jukeboxInstalled', _jukeboxInstalled);
+    _cache.set<bool>('capabilitiesKnown', _capabilitiesKnown);
     _cache.set<Map<String, dynamic>?>('themingCaps', _themingCaps);
     _cache.set<bool>('webPush', _webPush);
   }
@@ -90,7 +158,15 @@ class ServerVersionService {
   /// With [serverUrl], runs unauthenticated against a prospective server
   /// (onboarding); without it, uses the logged-in session and also refreshes
   /// [jukeboxInstalled].
-  Future<void> fetch({String? serverUrl}) async {
+  ///
+  /// A signed-in read already under way is joined rather than repeated, so
+  /// startup, sign-in and the home screen asking at once cost one request.
+  Future<void> fetch({String? serverUrl}) {
+    if (serverUrl != null) return _fetch(serverUrl: serverUrl);
+    return _inFlight ??= _fetch().whenComplete(() => _inFlight = null);
+  }
+
+  Future<void> _fetch({String? serverUrl}) async {
     final creds = AuthService.instance.credentials;
     final baseUrl = serverUrl ?? creds?.serverUrl;
     if (baseUrl == null) return;
@@ -101,6 +177,7 @@ class ServerVersionService {
     };
     final authenticated = serverUrl == null && creds != null;
     if (authenticated) headers.addAll(creds.basicAuthHeaders);
+    var answered = false;
 
     try {
       final uri = Uri.parse(
@@ -118,7 +195,8 @@ class ServerVersionService {
       );
 
       final caps = payload['capabilities'] as Map<String, dynamic>?;
-      _parseJukeboxCapability(caps?[kJukeboxAppId] as Map<String, dynamic>?);
+      _parseJukeboxCapability(caps?[kJukeboxAppId]);
+      answered = true;
       _themingCaps = caps?['theming'] as Map<String, dynamic>?;
       final push = (caps?['notifications'] as Map<String, dynamic>?)?['push'];
       _webPush = push is List && push.contains('webpush');
@@ -128,17 +206,28 @@ class ServerVersionService {
 
     if (authenticated) {
       await _fetchInstalled(baseUrl, headers);
+      if (answered) {
+        _capabilitiesKnown = true;
+        _answeredAt = DateTime.now();
+      }
       _persist();
     }
   }
 
-  void _parseJukeboxCapability(Map<String, dynamic>? jukeboxCaps) {
-    if (jukeboxCaps == null) return;
+  /// A server that answered without the capability has no Jukebox version to
+  /// remember, whatever an earlier answer said.
+  void _parseJukeboxCapability(Object? jukeboxCaps) {
+    if (jukeboxCaps is! Map) {
+      _jukeboxVersion = null;
+      return;
+    }
     final versionField = jukeboxCaps['version'];
     if (versionField is Map<String, dynamic>) {
       _jukeboxVersion = Version.tryParse(versionField['string'] as String?);
     } else if (versionField is String) {
       _jukeboxVersion = Version.tryParse(versionField);
+    } else {
+      _jukeboxVersion = null;
     }
   }
 
@@ -175,6 +264,8 @@ class ServerVersionService {
     _serverVersion = null;
     _jukeboxVersion = null;
     _jukeboxInstalled = null;
+    _capabilitiesKnown = false;
+    _answeredAt = null;
     _themingCaps = null;
     _webPush = false;
     unawaited(_cache.clear());
@@ -189,19 +280,27 @@ class ServerVersionService {
   /// `capabilities.jukebox.version`. Fails closed while the version is
   /// unknown.
   ///
-  /// With the debug force-all-features pref on, the server is treated as
-  /// newer than any [version], so every [ServerFeature] gate opens.
+  /// With the debug force-all-features pref on, or against a development
+  /// build of the server, the server is treated as newer than any [version],
+  /// so every [ServerFeature] gate opens.
   bool isServerJukeboxVersion(String op, String version) {
-    if (PrefsService.instance.devForceAllFeatures) {
+    final current = _jukeboxVersion;
+    if (PrefsService.instance.devForceAllFeatures ||
+        (current != null && isDevelopmentJukeboxVersion(current))) {
       return op == '>=' || op == '>' || op == '!=';
     }
-    return _jukeboxVersion?.satisfies(op, Version.parse(version)) ?? false;
+    return current?.satisfies(op, Version.parse(version)) ?? false;
   }
 
   @visibleForTesting
-  void debugSeed({Version? jukeboxVersion, bool? jukeboxInstalled}) {
+  void debugSeed({
+    Version? jukeboxVersion,
+    bool? jukeboxInstalled,
+    bool capabilitiesKnown = false,
+  }) {
     _jukeboxVersion = jukeboxVersion;
     _jukeboxInstalled = jukeboxInstalled;
+    _capabilitiesKnown = capabilitiesKnown;
   }
 }
 

@@ -1,6 +1,8 @@
 import 'package:jukebox_core/services/cache_store.dart';
 
-final List<CacheStore> _startupCaches = [];
+import 'package:jukebox/services/podcast_service.dart';
+
+final List<CacheStore> _startupCaches = [PodcastService.instance.cache];
 
 /// The service caches the app reads from disk before its first frame. A
 /// [CacheStore] holds nothing until it is loaded, so a cache missing here reads

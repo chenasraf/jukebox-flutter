@@ -320,4 +320,84 @@ void main() {
     );
     expect(opacity.opacity, 0);
   });
+
+  group('six destinations', () {
+    const six = <NavDestination>[
+      (icon: Icons.library_music, label: 'Music'),
+      (icon: Icons.movie, label: 'Videos'),
+      (icon: Icons.podcasts, label: 'Podcasts'),
+      (icon: Icons.menu_book, label: 'Audiobooks'),
+      (icon: Icons.radio, label: 'Radio'),
+      (icon: Icons.queue_music, label: 'Playlists'),
+    ];
+
+    test('scroll only once they no longer fit beside a label', () {
+      expect(navPillScrolls(6, 600), isFalse);
+      expect(navPillScrolls(6, 360), isTrue);
+      expect(navPillScrolls(2, 200), isFalse);
+    });
+
+    testWidgets('scroll on a narrow phone and keep every one', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(harness(six, index: 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(HomeFloatingNav),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
+      for (final d in six) {
+        expect(find.byIcon(d.icon, skipOffstage: false), findsOneWidget);
+      }
+      expect(revealedWidth(tester, 'Music'), greaterThan(0));
+    });
+
+    testWidgets('bring the selected one into view', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      Widget at(int index) => wrapForTest(
+        HomeFloatingNav(
+          pageController: PageController(initialPage: index),
+          currentIndex: index,
+          onTap: (_) {},
+          destinations: six,
+          action: null,
+        ),
+      );
+      await tester.pumpWidget(at(0));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(at(5));
+      await tester.pumpAndSettle();
+
+      final icon = tester.getRect(find.byIcon(Icons.queue_music));
+      expect(icon.right, lessThanOrEqualTo(320));
+      expect(icon.left, greaterThanOrEqualTo(0));
+    });
+
+    testWidgets('fit without scrolling on a wide window', (tester) async {
+      tester.view.physicalSize = const Size(900, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(harness(six, index: 2));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(HomeFloatingNav),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+    });
+  });
 }

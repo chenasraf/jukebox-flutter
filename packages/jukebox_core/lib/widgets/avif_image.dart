@@ -39,6 +39,7 @@ class _NativeAvifCodec implements AvifCodec {
   _NativeAvifCodec(this._codec);
 
   final ui.Codec _codec;
+  bool _disposed = false;
 
   @override
   int get frameCount => _codec.frameCount;
@@ -57,8 +58,18 @@ class _NativeAvifCodec implements AvifCodec {
     return AvifFrameInfo(image: frame.image, duration: frame.duration);
   }
 
+  // The image cache can release a completer after the engine has already freed
+  // the codec's native side; a second dispose then throws instead of doing nothing.
   @override
-  void dispose() => _codec.dispose();
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    try {
+      _codec.dispose();
+    } on StateError {
+      // Already gone natively: nothing left to release.
+    }
+  }
 }
 
 /// [ImageProvider] that displays a remote image, decoding AVIF when the server

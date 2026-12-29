@@ -5,6 +5,8 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/now_playing_view.dart';
+import 'package:jukebox/views/player/player_controls.dart';
+import 'package:jukebox/views/player/player_glide_paint.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
@@ -27,6 +29,33 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// What a travelling copy last painted, on screen.
+List<Rect> painted(WidgetTester tester, Finder copy) {
+  final box = tester.renderObject<RenderGlidePaint>(copy);
+  final origin = box.localToGlobal(Offset.zero);
+  return [for (final rect in box.painted) rect.shift(origin)];
+}
+
+void expectNear(Rect actual, Rect expected, {double within = 2}) {
+  expect(actual.left, closeTo(expected.left, within));
+  expect(actual.top, closeTo(expected.top, within));
+  expect(actual.width, closeTo(expected.width, within));
+  expect(actual.height, closeTo(expected.height, within));
+}
+
+/// [middle] sits strictly between [a] and [b] wherever those two differ.
+void expectBetween(Rect middle, Rect a, Rect b) {
+  void check(double m, double x, double y) {
+    if ((x - y).abs() < 1) return;
+    expect(m, inExclusiveRange(x < y ? x : y, x < y ? y : x));
+  }
+
+  check(middle.center.dx, a.center.dx, b.center.dx);
+  check(middle.center.dy, a.center.dy, b.center.dy);
+  check(middle.width, a.width, b.width);
+  check(middle.height, a.height, b.height);
 }
 
 const _screen = Size(400, 860);
@@ -318,6 +347,96 @@ void main() {
       expectNear(tester.getRect(glided('Show 1')), fullSubtitle);
     });
 
+    testWidgets('progress and play/pause travel into Now Playing', (
+      tester,
+    ) async {
+      await player.playEpisode(ep(1));
+      final sheet = await dock(tester);
+      engine.emitPosition(const Duration(minutes: 30));
+      await tester.pump();
+      Finder inMini(Finder f) =>
+          find.descendant(of: find.byType(MiniPlayer), matching: f);
+      final miniLine = tester.getRect(inMini(find.byType(PlayerProgressLine)));
+      final miniPlay = tester.getRect(inMini(find.byType(PlayPauseButton)));
+
+      await tester.tap(find.text('Episode 1'));
+      await settle(tester);
+      final fullTrack = seekTrackIn(tester.getRect(find.byType(Slider)));
+      final fullPlay = tester.getRect(
+        find.descendant(
+          of: find.byType(TransportRow),
+          matching: find.byType(PlayPauseButton),
+        ),
+      );
+      final progress = find.byKey(const ValueKey('glide-progress'));
+      final play = find.byKey(const ValueKey('glide-play'));
+
+      void expectLive(List<Rect> drawn, double fraction) =>
+          expect(drawn[1].width, closeTo(drawn[0].width * fraction, 0.5));
+
+      sheet.jumpTo(0.001);
+      await tester.pump();
+      expectNear(painted(tester, progress)[0], miniLine);
+      expectLive(painted(tester, progress), 0.5);
+      expectNear(painted(tester, play)[0], miniPlay);
+
+      sheet.jumpTo(0.5);
+      await tester.pump();
+      expectBetween(painted(tester, progress)[0], miniLine, fullTrack);
+      expectBetween(painted(tester, play)[0], miniPlay, fullPlay);
+      engine.emitPosition(const Duration(minutes: 45));
+      await tester.pump();
+      expectLive(painted(tester, progress), 0.75);
+
+      sheet.jumpTo(0.999);
+      await tester.pump();
+      expectNear(painted(tester, progress)[0], fullTrack);
+      expectLive(painted(tester, progress), 0.75);
+      expectNear(painted(tester, play)[0], fullPlay);
+
+      // Settled at either end, the real buttons take the taps.
+      sheet.jumpTo(1);
+      await tester.pump();
+      expect(play, findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TransportRow),
+          matching: find.byTooltip('Pause'),
+        ),
+      );
+      await tester.pump();
+      expect(engine.pauses, 1);
+      sheet.jumpTo(0);
+      await tester.pump();
+      await tester.tap(inMini(find.byTooltip('Play')));
+      await tester.pump();
+      expect(engine.plays, 2);
+    });
+
+    testWidgets("the mini player's card grows into Now Playing", (
+      tester,
+    ) async {
+      player.queueEpisode(ep(1));
+      final sheet = await dock(tester);
+      final miniCard = tester.getRect(find.byType(MiniPlayer));
+      final scheme = Theme.of(
+        tester.element(find.byType(MiniPlayer)),
+      ).colorScheme;
+
+      sheet.jumpTo(0.5);
+      await tester.pump();
+      final frame = find.byKey(const ValueKey('player-sheet-frame'));
+      expectBetween(tester.getRect(frame), miniCard, Offset.zero & _screen);
+      expect(
+        tester.widget<Material>(frame).color,
+        Color.lerp(miniPlayerBackground(scheme), scheme.surface, 0.5),
+      );
+      expect(
+        tester.widget<Material>(frame).borderRadius,
+        BorderRadius.circular(8),
+      );
+    });
+
     testWidgets('back closes it', (tester) async {
       player.queueEpisode(ep(1));
       final sheet = await dock(tester);
@@ -455,6 +574,103 @@ void main() {
         midTitle.height,
         inExclusiveRange(compactTitle.height, fullTitle.height),
       );
+    });
+
+    testWidgets('everything the bar shares travels into it, background too', (
+      tester,
+    ) async {
+      await player.playEpisodes([for (var i = 1; i <= 30; i++) ep(i)]);
+      engine.emitPosition(const Duration(minutes: 15));
+      await open(tester);
+      final collapse = await collapseOffset(tester);
+      Finder inFull(Finder f) =>
+          find.descendant(of: find.byType(TransportRow), matching: f);
+      // The button a tooltip belongs to, the box the copy travels between.
+      Finder button(Finder Function(Finder) within, String tooltip) => within(
+        find.ancestor(
+          of: find.byTooltip(tooltip),
+          matching: find.byType(IconButton),
+        ),
+      ).first;
+      const tooltips = [
+        'Previous',
+        'Back 15 seconds',
+        'Forward 30 seconds',
+        'Next',
+      ];
+      final fullTrack = seekTrackIn(tester.getRect(find.byType(Slider)));
+      final fullPlay = tester.getRect(inFull(find.byType(PlayPauseButton)));
+      final fullButtons = {
+        for (final t in tooltips) t: tester.getRect(button(inFull, t)),
+      };
+
+      final gesture = await tester.startGesture(const Offset(200, 700));
+      await gesture.moveBy(const Offset(0, -30));
+      await gesture.moveBy(Offset(0, -(collapse / 2 - 30)));
+      await tester.pump();
+      Finder hero(Finder f) => find.descendant(
+        of: find.byKey(const ValueKey('now-playing-hero')),
+        matching: f,
+      );
+      final midTrack = painted(
+        tester,
+        hero(find.byKey(const ValueKey('glide-progress'))),
+      );
+      final midPlay = painted(
+        tester,
+        hero(find.byKey(const ValueKey('glide-play'))),
+      )[0];
+      final icons = {
+        'Previous': Icons.skip_previous_rounded,
+        'Back 15 seconds': Icons.rotate_left_rounded,
+        'Forward 30 seconds': Icons.rotate_right_rounded,
+        'Next': Icons.skip_next_rounded,
+      };
+      final midButtons = {
+        for (final MapEntry(:key, :value) in icons.entries)
+          key: painted(
+            tester,
+            hero(find.byKey(ValueKey('glide-${value.codePoint}'))),
+          )[0],
+      };
+      final background = find.byKey(const ValueKey('compact-background'));
+      final midBackground = tester.getRect(background);
+      final midColor = tester
+          .widget<Material>(
+            find.descendant(of: background, matching: find.byType(Material)),
+          )
+          .color!;
+      expect(midTrack[1].width, closeTo(midTrack[0].width * 0.25, 0.5));
+
+      await gesture.up();
+      await settle(tester);
+      expect(scrollOf(tester).offset, closeTo(collapse, 0.5));
+      final compactLine = tester.getRect(
+        inCompact(find.byType(PlayerProgressLine)),
+      );
+      final compactPlay = tester.getRect(
+        inCompact(find.byType(PlayPauseButton)),
+      );
+      expectBetween(midTrack[0], fullTrack, compactLine);
+      expectBetween(midPlay, fullPlay, compactPlay);
+      for (final t in tooltips) {
+        expectBetween(
+          midButtons[t]!,
+          fullButtons[t]!,
+          tester.getRect(button(inCompact, t)),
+        );
+      }
+
+      // The full player's area shrinks into the bar's card, taking on its
+      // colour on the way.
+      final card = tester.getRect(background);
+      expect(card.height, kCompactPlayerHeight);
+      expect(midBackground.top, card.top);
+      expect(
+        midBackground.height,
+        inExclusiveRange(card.height, _screen.height - 48),
+      );
+      expect(midColor.a, inExclusiveRange(0.0, 1.0));
     });
 
     testWidgets('keeps the content clear of the system gesture area', (

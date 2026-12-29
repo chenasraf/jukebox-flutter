@@ -1,18 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/now_playing_view.dart';
 import 'package:jukebox/views/player/player_controls.dart';
+import 'package:jukebox/views/player/player_glide_paint.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 
-/// The player sheet while it is open or on its way: it grows from the mini
-/// player's spot to the whole screen with the sheet's value, Now Playing
-/// fading in inside it, while the cover, title and subtitle travel from their
-/// spots in the mini player to theirs in Now Playing, growing into its type.
+/// The player sheet while it is open or on its way. The mini player's own
+/// card grows into the whole screen with the sheet's value, its colour,
+/// corners and shadow blending into Now Playing's, the cover's wash building
+/// up across the whole way. Now Playing's other controls fade in inside it,
+/// while the cover, title, subtitle, progress and play/pause travel from
+/// their spots in the mini player to theirs in Now Playing.
 ///
 /// [mini] is where the mini player rests and [screen] the whole overlay, both
 /// in the overlay's coordinates; [media] is the screen's own, with the
@@ -47,15 +51,9 @@ class PlayerSheetOverlay extends StatelessWidget {
           coverUrl: view.coverUrl,
           child: Builder(
             builder: (context) {
-              final theme = Theme.of(context);
-              final scheme = theme.colorScheme;
+              final scheme = Theme.of(context).colorScheme;
               final miniBackground = miniPlayerBackground(scheme);
-              final row = MiniPlayerRow(
-                player: player,
-                view: view,
-                casting: casting,
-                showArt: false,
-              );
+              final backdrop = NowPlayingBackdrop(coverUrl: view.coverUrl);
               return AnimatedBuilder(
                 animation: sheet,
                 child: const NowPlayingView(),
@@ -63,9 +61,15 @@ class PlayerSheetOverlay extends StatelessWidget {
                   final t = sheet.value;
                   final reduce = sheet.reduceMotion;
                   final frame = reduce ? full : Rect.lerp(mini, full, t)!;
-                  final rowOpacity = reduce
-                      ? 0.0
-                      : (1 - t / 0.3).clamp(0.0, 1.0);
+                  // Laid out at full size throughout and carried up with the
+                  // sheet's top edge, so nothing in it reflows on the way.
+                  Widget fullSize(Widget child) => Positioned(
+                    left: -frame.left,
+                    top: 0,
+                    width: full.width,
+                    height: full.height,
+                    child: child,
+                  );
                   return Stack(
                     children: [
                       Positioned.fromRect(
@@ -73,11 +77,10 @@ class PlayerSheetOverlay extends StatelessWidget {
                         child: Opacity(
                           opacity: reduce ? t : 1,
                           child: Material(
-                            color: Color.lerp(
-                              miniBackground,
-                              scheme.surface,
-                              t,
-                            ),
+                            key: const ValueKey('player-sheet-frame'),
+                            color: reduce
+                                ? scheme.surface
+                                : Color.lerp(miniBackground, scheme.surface, t),
                             elevation: reduce ? 0 : 3 * (1 - t),
                             shadowColor: Colors.black45,
                             borderRadius: BorderRadius.circular(
@@ -87,15 +90,14 @@ class PlayerSheetOverlay extends StatelessWidget {
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                // Laid out at full size throughout and carried
-                                // up with the sheet's top edge, so nothing in
-                                // it reflows on the way.
-                                Positioned(
-                                  left: -frame.left,
-                                  top: 0,
-                                  width: full.width,
-                                  height: full.height,
-                                  child: IgnorePointer(
+                                fullSize(
+                                  Opacity(
+                                    opacity: reduce ? 1 : t,
+                                    child: backdrop,
+                                  ),
+                                ),
+                                fullSize(
+                                  IgnorePointer(
                                     ignoring: t < 1,
                                     child: Opacity(
                                       opacity: reduce
@@ -108,19 +110,6 @@ class PlayerSheetOverlay extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                if (rowOpacity > 0)
-                                  Positioned(
-                                    left: 0,
-                                    right: 0,
-                                    top: 0,
-                                    height: kMiniPlayerHeight,
-                                    child: IgnorePointer(
-                                      child: Opacity(
-                                        opacity: rowOpacity,
-                                        child: row,
-                                      ),
-                                    ),
-                                  ),
                               ],
                             ),
                           ),
@@ -129,18 +118,21 @@ class PlayerSheetOverlay extends StatelessWidget {
                       if (!reduce && t < 1)
                         Positioned.fill(
                           key: const ValueKey('player-sheet-glide'),
-                          child: GlideLayer(
-                            t: t,
-                            items: _items(
-                              theme,
-                              view,
-                              casting,
-                              coverSize,
-                              t,
-                              // Now Playing rides up with the sheet's top
-                              // edge; the copies head for where its spots
-                              // rest once it is open.
-                              Offset(0, -frame.top),
+                          child: IgnorePointer(
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: _copies(
+                                context,
+                                player,
+                                view,
+                                casting,
+                                coverSize,
+                                t,
+                                // Now Playing rides up with the sheet's top
+                                // edge; the copies head for where its spots
+                                // rest once it is open.
+                                Offset(0, -frame.top),
+                              ),
                             ),
                           ),
                         ),
@@ -155,65 +147,103 @@ class PlayerSheetOverlay extends StatelessWidget {
     );
   }
 
-  List<GlideItem> _items(
-    ThemeData theme,
+  List<Widget> _copies(
+    BuildContext context,
+    PlayerController player,
     PlayerViewModel view,
     String? casting,
     double coverSize,
     double t,
     Offset rest,
   ) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     // Now Playing opens at its top, with the full player showing. Only when
     // it was left scrolled down to its tabs is the compact bar the one there.
     final toFull = anchors.full.cover.currentContext != null;
     final to = toFull ? anchors.full : anchors.compact;
-    final toTitle = toFull
-        ? NowPlayingTitle.titleStyle(theme)
-        : NowPlayingCompactBar.titleStyle(theme);
-    final toSubtitle = toFull
-        ? NowPlayingTitle.subtitleStyle(theme)
-        : NowPlayingCompactBar.subtitleStyle(theme);
     return [
-      GlideItem(
-        from: anchors.mini.cover,
-        to: to.cover,
-        toShift: rest,
-        size: coverSize,
-        child: PodcastCover(
-          url: view.coverUrl,
-          radius: scaledCoverRadius(
-            from: (8, kMiniCoverSize),
-            to: toFull ? (20, coverSize) : (10, kCompactPlayerHeight - 16),
-            t: t,
-            drawnAt: coverSize,
+      GlideLayer(
+        t: t,
+        items: [
+          GlideItem(
+            from: anchors.mini.cover,
+            to: to.cover,
+            toShift: rest,
+            size: coverSize,
+            child: PodcastCover(
+              url: view.coverUrl,
+              radius: scaledCoverRadius(
+                from: (8, kMiniCoverSize),
+                to: toFull ? (20, coverSize) : (10, kCompactCoverSize),
+                t: t,
+                drawnAt: coverSize,
+              ),
+              iconSize: 96,
+            ),
           ),
-          iconSize: 96,
-        ),
+          GlideItem(
+            from: anchors.mini.title,
+            to: to.title,
+            toShift: rest,
+            child: GlideText(
+              view.title,
+              from: MiniPlayerTitle.titleStyle(theme),
+              to: toFull
+                  ? NowPlayingTitle.titleStyle(theme)
+                  : NowPlayingCompactBar.titleStyle(theme),
+              t: t,
+              toLines: toFull ? 2 : 1,
+              toCentered: toFull,
+            ),
+          ),
+          GlideItem(
+            from: anchors.mini.subtitle,
+            to: to.subtitle,
+            toShift: rest,
+            child: GlideText(
+              t < 0.5
+                  ? MiniPlayerTitle.subtitleOf(view, casting)
+                  : view.subtitle,
+              from: MiniPlayerTitle.subtitleStyle(theme, view),
+              to: toFull
+                  ? NowPlayingTitle.subtitleStyle(theme)
+                  : NowPlayingCompactBar.subtitleStyle(theme),
+              t: t,
+              toCentered: toFull,
+            ),
+          ),
+        ],
       ),
-      GlideItem(
-        from: anchors.mini.title,
-        to: to.title,
-        toShift: rest,
-        child: GlideText(
-          view.title,
-          from: MiniPlayerTitle.titleStyle(theme),
-          to: toTitle,
-          t: t,
-          toLines: toFull ? 2 : 1,
-          toCentered: toFull,
-        ),
+      glideProgress(
+        key: const ValueKey('glide-progress'),
+        player: player,
+        from: GlideProgressEnd.line((anchors.mini.progress, Offset.zero)),
+        to: toFull
+            ? GlideProgressEnd.slider(
+                (to.progress, rest),
+                elapsed: (to.elapsed, rest),
+                remaining: (to.remaining, rest),
+              )
+            : GlideProgressEnd.line((to.progress, rest)),
+        t: t,
+        // The thumb and times only show once the bar is nearly in place.
+        extras: toFull ? ((t - 0.8) / 0.2).clamp(0.0, 1.0) : 0,
+        theme: theme,
+        direction: Directionality.of(context),
       ),
-      GlideItem(
-        from: anchors.mini.subtitle,
-        to: to.subtitle,
-        toShift: rest,
-        child: GlideText(
-          t < 0.5 ? MiniPlayerTitle.subtitleOf(view, casting) : view.subtitle,
-          from: MiniPlayerTitle.subtitleStyle(theme, view),
-          to: toSubtitle,
-          t: t,
-          toCentered: toFull,
+      glidePlay(
+        key: const ValueKey('glide-play'),
+        player: player,
+        from: GlideIconEnd(
+          (anchors.mini.play, Offset.zero),
+          iconSize: MiniPlayerRow.playIcon,
+          color: cs.primary,
         ),
+        to: toFull
+            ? fullPlayEnd(cs, (to.play, rest))
+            : compactPlayEnd(cs, (to.play, rest)),
+        t: t,
       ),
     ];
   }

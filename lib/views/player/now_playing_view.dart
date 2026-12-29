@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -15,7 +16,9 @@ import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/player_controls.dart';
+import 'package:jukebox/views/player/player_glide_paint.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/player/queue_list.dart';
@@ -28,10 +31,17 @@ const double kCompactPlayerHeight = 72;
 
 const double _tabsHeight = 48;
 
-const double _compactCover = kCompactPlayerHeight - 16;
+const double kCompactCoverSize = kCompactPlayerHeight - 16;
 
 /// Width each control in the compact bar takes.
-const double _compactButton = 40;
+const double kCompactButtonSize = 40;
+
+/// Icon sizes of the transport in the full player and in the compact bar,
+/// for the copies that travel between them.
+const double kFullPlaySize = 64;
+const double kFullTrackIcon = 30;
+const double kFullSkipIcon = 32;
+const double kCompactIcon = 24;
 
 /// The narrowest the compact bar lets its title get before it drops controls.
 const double _compactTitleMin = 96;
@@ -159,7 +169,6 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final view = PlayerViewModel.of(player, player.position.value);
-    final cover = coverImageProvider(view.coverUrl);
     final media = MediaQuery.of(context);
     final viewport = media.size.height - media.padding.top;
     final minFull = math.max(kCompactPlayerHeight + 1, viewport - _tabsHeight);
@@ -173,35 +182,15 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
     );
     final episode = episodeOf(view.item);
 
+    // On the sheet, the sheet itself is the background, growing out of the
+    // mini player's.
+    final onSheet = PlayerSheetScope.maybeOf(context) != null;
     return Material(
-      color: cs.surface,
+      color: onSheet ? Colors.transparent : cs.surface,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (cover != null)
-            ImageFiltered(
-              imageFilter: ui.ImageFilter.blur(sigmaX: 48, sigmaY: 48),
-              child: Image(
-                image: cover,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-            ),
-          // Keeps text readable over any cover, in either brightness.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  cs.surface.withValues(alpha: 0.72),
-                  cs.surface.withValues(alpha: 0.92),
-                  cs.surface,
-                ],
-                stops: const [0, 0.55, 1],
-              ),
-            ),
-          ),
+          if (!onSheet) NowPlayingBackdrop(coverUrl: view.coverUrl),
           SafeArea(
             bottom: false,
             child: CustomScrollView(
@@ -215,7 +204,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                   pinned: true,
                   delegate: _PlayerHeader(
                     maxHeight: fullExtent,
-                    background: cs.surface,
+                    player: player,
                     anchors: _anchors,
                     view: view,
                     coverSize: nowPlayingCoverSize(media.size),
@@ -262,6 +251,48 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Now Playing's background: the cover blurred, under a wash of the surface
+/// that keeps text readable over any cover, in either brightness.
+class NowPlayingBackdrop extends StatelessWidget {
+  final String? coverUrl;
+
+  const NowPlayingBackdrop({super.key, required this.coverUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final cover = coverImageProvider(coverUrl);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (cover != null)
+          ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 48, sigmaY: 48),
+            child: Image(
+              image: cover,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                cs.surface.withValues(alpha: 0.72),
+                cs.surface.withValues(alpha: 0.92),
+                cs.surface,
+              ],
+              stops: const [0, 0.55, 1],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -325,12 +356,15 @@ class _SnapToCollapse extends ScrollPhysics {
 
 /// The player at the head of Now Playing: full while there is room, shrinking
 /// into the compact bar as the tabs are scrolled up to the top, where the bar
-/// then stays pinned. On the way the cover and title travel from their spots
-/// in the full player to theirs in the bar, step for step with the scroll,
-/// while the other controls cross-fade.
+/// then stays pinned. Step for step with the scroll, the full player's area
+/// shrinks into the bar's card, its colour and corners blending into the
+/// bar's, and everything the two share (cover, title, subtitle, progress,
+/// play/pause and the transport the bar has room for) travels from its spot
+/// in the full player to its spot in the bar. The rest of the full player
+/// fades away.
 class _PlayerHeader extends SliverPersistentHeaderDelegate {
   final double maxHeight;
-  final Color background;
+  final PlayerController player;
   final PlayerSheetAnchors anchors;
   final PlayerViewModel view;
   final double coverSize;
@@ -339,7 +373,7 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
 
   _PlayerHeader({
     required this.maxHeight,
-    required this.background,
+    required this.player,
     required this.anchors,
     required this.view,
     required this.coverSize,
@@ -358,12 +392,60 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
     final range = maxExtent - minExtent;
     final collapse = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final shown = NowPlayingCompactBar.controlsFor(
+      MediaQuery.sizeOf(context).width,
+    );
+    final full = anchors.full;
+    final compact = anchors.compact;
+    final extent = math.max(minExtent, maxExtent - shrinkOffset);
     // The full player scrolls away under the travelling copies, which start
     // from where its spots sit before any scrolling.
     final home = Offset(0, shrinkOffset);
+    GlideSpot fromSpot(GlobalKey key) => (key, home);
+    GlideSpot toSpot(GlobalKey key) => (key, Offset.zero);
+    Widget icon(
+      GlobalKey from,
+      GlobalKey to,
+      IconData icon, {
+      required double fromSize,
+      required double toSize,
+      required Color color,
+      String? label,
+    }) => glideIcon(
+      key: ValueKey('glide-${icon.codePoint}'),
+      from: GlideIconEnd(fromSpot(from), iconSize: fromSize, color: color),
+      to: GlideIconEnd(toSpot(to), iconSize: toSize, color: color),
+      t: collapse,
+      icon: () => icon,
+      label: label,
+    );
+    Color enabled(bool on) =>
+        on ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.38);
+
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
+        if (collapse > 0)
+          Positioned(
+            key: const ValueKey('compact-background'),
+            left: 0,
+            right: 0,
+            top: 0,
+            height: lerpDouble(extent, minExtent, collapse),
+            child: Material(
+              color: Color.lerp(
+                cs.surface.withValues(alpha: 0),
+                miniPlayerBackground(cs),
+                collapse,
+              ),
+              elevation: 3 * collapse,
+              shadowColor: Colors.black45,
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(16 * collapse),
+              ),
+            ),
+          ),
         if (collapse < 1)
           Positioned(
             key: const ValueKey('full'),
@@ -376,11 +458,16 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
               child: PlayerGlideScope(
                 anchors: anchors,
                 hidden: collapse > 0,
+                // What the bar has no room for fades with the rest.
+                keep: {
+                  if (!shown.track) ...[full.previous, full.next],
+                  if (!shown.skips) ...[full.skipBack, full.skipForward],
+                },
                 child: OverflowBox(
                   alignment: Alignment.topCenter,
                   minHeight: 0,
                   maxHeight: double.infinity,
-                  child: full,
+                  child: this.full,
                 ),
               ),
             ),
@@ -392,68 +479,128 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
             right: 0,
             top: 0,
             height: minExtent,
-            child: ColoredBox(
-              color: background.withValues(alpha: collapse),
-              child: Opacity(
-                opacity: collapse,
-                child: PlayerGlideScope(
-                  anchors: anchors,
-                  hidden: collapse < 1,
-                  child: compact,
-                ),
-              ),
+            child: PlayerGlideScope(
+              anchors: anchors,
+              hidden: collapse < 1,
+              child: this.compact,
             ),
           ),
         if (collapse > 0 && collapse < 1)
           Positioned.fill(
             key: const ValueKey('now-playing-hero'),
-            child: GlideLayer(
-              t: collapse,
-              items: [
-                GlideItem(
-                  from: anchors.full.cover,
-                  fromShift: home,
-                  to: anchors.compact.cover,
-                  size: coverSize,
-                  child: PodcastCover(
-                    url: view.coverUrl,
-                    radius: scaledCoverRadius(
-                      from: (20, coverSize),
-                      to: (10, _compactCover),
-                      t: collapse,
-                      drawnAt: coverSize,
+            child: IgnorePointer(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  glideProgress(
+                    key: const ValueKey('glide-progress'),
+                    player: player,
+                    from: GlideProgressEnd.slider(
+                      fromSpot(full.progress),
+                      elapsed: fromSpot(full.elapsed),
+                      remaining: fromSpot(full.remaining),
                     ),
-                    iconSize: 96,
-                  ),
-                ),
-                GlideItem(
-                  from: anchors.full.title,
-                  fromShift: home,
-                  to: anchors.compact.title,
-                  child: GlideText(
-                    view.title,
-                    from: NowPlayingTitle.titleStyle(theme),
-                    to: NowPlayingCompactBar.titleStyle(theme),
+                    to: GlideProgressEnd.line(toSpot(compact.progress)),
                     t: collapse,
-                    fromLines: 2,
-                    toLines: 1,
-                    fromCentered: true,
+                    extras: (1 - collapse / 0.2).clamp(0.0, 1.0),
+                    theme: theme,
+                    direction: Directionality.of(context),
                   ),
-                ),
-                if (view.subtitle.isNotEmpty)
-                  GlideItem(
-                    from: anchors.full.subtitle,
-                    fromShift: home,
-                    to: anchors.compact.subtitle,
-                    child: GlideText(
-                      view.subtitle,
-                      from: NowPlayingTitle.subtitleStyle(theme),
-                      to: NowPlayingCompactBar.subtitleStyle(theme),
-                      t: collapse,
-                      fromCentered: true,
+                  glidePlay(
+                    key: const ValueKey('glide-play'),
+                    player: player,
+                    from: fullPlayEnd(cs, fromSpot(full.play)),
+                    to: compactPlayEnd(cs, toSpot(compact.play)),
+                    t: collapse,
+                  ),
+                  if (shown.track) ...[
+                    icon(
+                      full.previous,
+                      compact.previous,
+                      Icons.skip_previous_rounded,
+                      fromSize: kFullTrackIcon,
+                      toSize: kCompactIcon,
+                      color: enabled(view.canPrevious),
                     ),
+                    icon(
+                      full.next,
+                      compact.next,
+                      Icons.skip_next_rounded,
+                      fromSize: kFullTrackIcon,
+                      toSize: kCompactIcon,
+                      color: enabled(view.canNext),
+                    ),
+                  ],
+                  if (shown.skips) ...[
+                    icon(
+                      full.skipBack,
+                      compact.skipBack,
+                      Icons.rotate_left_rounded,
+                      fromSize: kFullSkipIcon,
+                      toSize: kCompactIcon,
+                      color: cs.onSurface,
+                      label: '${view.skips.back}',
+                    ),
+                    icon(
+                      full.skipForward,
+                      compact.skipForward,
+                      Icons.rotate_right_rounded,
+                      fromSize: kFullSkipIcon,
+                      toSize: kCompactIcon,
+                      color: cs.onSurface,
+                      label: '${view.skips.forward}',
+                    ),
+                  ],
+                  GlideLayer(
+                    t: collapse,
+                    items: [
+                      GlideItem(
+                        from: anchors.full.cover,
+                        fromShift: home,
+                        to: anchors.compact.cover,
+                        size: coverSize,
+                        child: PodcastCover(
+                          url: view.coverUrl,
+                          radius: scaledCoverRadius(
+                            from: (20, coverSize),
+                            to: (10, kCompactCoverSize),
+                            t: collapse,
+                            drawnAt: coverSize,
+                          ),
+                          iconSize: 96,
+                        ),
+                      ),
+                      GlideItem(
+                        from: anchors.full.title,
+                        fromShift: home,
+                        to: anchors.compact.title,
+                        child: GlideText(
+                          view.title,
+                          from: NowPlayingTitle.titleStyle(theme),
+                          to: NowPlayingCompactBar.titleStyle(theme),
+                          t: collapse,
+                          fromLines: 2,
+                          toLines: 1,
+                          fromCentered: true,
+                        ),
+                      ),
+                      if (view.subtitle.isNotEmpty)
+                        GlideItem(
+                          from: anchors.full.subtitle,
+                          fromShift: home,
+                          to: anchors.compact.subtitle,
+                          child: GlideText(
+                            view.subtitle,
+                            from: NowPlayingTitle.subtitleStyle(theme),
+                            to: NowPlayingCompactBar.subtitleStyle(theme),
+                            t: collapse,
+                            fromCentered: true,
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ],
+              ),
             ),
           ),
       ],
@@ -463,6 +610,36 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(_PlayerHeader oldDelegate) => true;
 }
+
+/// The play/pause copy, its icon following the playing as it travels.
+Widget glidePlay({
+  Key? key,
+  required PlayerController player,
+  required GlideIconEnd from,
+  required GlideIconEnd to,
+  required double t,
+}) => glideIcon(
+  key: key,
+  from: from,
+  to: to,
+  t: t,
+  repaint: player,
+  icon: () => PlayerViewModel.of(player, player.position.value).playing
+      ? Icons.pause_rounded
+      : Icons.play_arrow_rounded,
+);
+
+/// The big round play/pause of the full player.
+GlideIconEnd fullPlayEnd(ColorScheme cs, GlideSpot spot) => GlideIconEnd(
+  spot,
+  iconSize: kFullPlaySize * 0.6,
+  color: cs.onPrimary,
+  fill: cs.primary,
+);
+
+/// The compact bar's play/pause.
+GlideIconEnd compactPlayEnd(ColorScheme cs, GlideSpot spot) =>
+    GlideIconEnd(spot, iconSize: kCompactButtonSize * 0.6, color: cs.primary);
 
 /// Now Playing shrunk to a bar above its tabs: cover, title, play/pause, and
 /// previous/next and the skips for as many as the width leaves room for. A
@@ -484,104 +661,147 @@ class NowPlayingCompactBar extends StatelessWidget {
   static TextStyle? subtitleStyle(ThemeData theme) => theme.textTheme.bodySmall
       ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
+  static const _padding = EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8);
+
+  /// Which controls a bar [width] across has room for, besides play/pause:
+  /// previous/next, and the skips too.
+  static ({bool track, bool skips}) controlsFor(double width) {
+    final room =
+        width - _padding.horizontal - kCompactCoverSize - 12 - _compactTitleMin;
+    final fits = (room / kCompactButtonSize).floor();
+    return (track: fits >= 3, skips: fits >= 5);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final sheet = PlayerSheetScope.maybeOf(context)?.sheet;
+    Widget spot(GlobalKey Function(GlideSpots s) key, Widget child) =>
+        PlayerSheetGlideTarget(anchor: (a) => key(a.compact), child: child);
     Widget bar = Material(
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onExpand,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final room =
-                  constraints.maxWidth - _compactCover - 12 - _compactTitleMin;
-              final fits = (room / _compactButton).floor();
-              final track = fits >= 3;
-              final skips = fits >= 5;
-              return Theme(
-                data: theme.copyWith(visualDensity: VisualDensity.compact),
-                child: Row(
-                  children: [
-                    PlayerSheetGlideTarget(
-                      anchor: (a) => a.compact.cover,
-                      child: SizedBox.square(
-                        dimension: _compactCover,
-                        child: PodcastCover(
-                          url: view.coverUrl,
-                          radius: 10,
-                          iconSize: 24,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          PlayerSheetGlideTarget(
-                            anchor: (a) => a.compact.title,
-                            child: Text(
-                              view.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: titleStyle(theme),
+        child: Stack(
+          children: [
+            Padding(
+              padding: _padding,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final shown = controlsFor(
+                    constraints.maxWidth + _padding.horizontal,
+                  );
+                  final track = shown.track;
+                  final skips = shown.skips;
+                  return Theme(
+                    data: theme.copyWith(visualDensity: VisualDensity.compact),
+                    child: Row(
+                      children: [
+                        PlayerSheetGlideTarget(
+                          anchor: (a) => a.compact.cover,
+                          child: SizedBox.square(
+                            dimension: kCompactCoverSize,
+                            child: PodcastCover(
+                              url: view.coverUrl,
+                              radius: 10,
+                              iconSize: 24,
                             ),
                           ),
-                          if (view.subtitle.isNotEmpty)
-                            PlayerSheetGlideTarget(
-                              anchor: (a) => a.compact.subtitle,
-                              child: Text(
-                                view.subtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: subtitleStyle(theme),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              PlayerSheetGlideTarget(
+                                anchor: (a) => a.compact.title,
+                                child: Text(
+                                  view.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: titleStyle(theme),
+                                ),
                               ),
+                              if (view.subtitle.isNotEmpty)
+                                PlayerSheetGlideTarget(
+                                  anchor: (a) => a.compact.subtitle,
+                                  child: Text(
+                                    view.subtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: subtitleStyle(theme),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (track)
+                          spot(
+                            (s) => s.previous,
+                            IconButton(
+                              tooltip: m.player.previous,
+                              onPressed: view.canPrevious
+                                  ? player.previous
+                                  : null,
+                              icon: const Icon(Icons.skip_previous_rounded),
                             ),
-                        ],
-                      ),
+                          ),
+                        if (skips)
+                          spot(
+                            (s) => s.skipBack,
+                            SkipButton(
+                              forward: false,
+                              seconds: view.skips.back,
+                              onPressed: player.skipBack,
+                              size: kCompactIcon,
+                            ),
+                          ),
+                        spot(
+                          (s) => s.play,
+                          PlayPauseButton(
+                            player: player,
+                            view: view,
+                            size: kCompactButtonSize,
+                            foreground: cs.primary,
+                          ),
+                        ),
+                        if (skips)
+                          spot(
+                            (s) => s.skipForward,
+                            SkipButton(
+                              forward: true,
+                              seconds: view.skips.forward,
+                              onPressed: player.skipForward,
+                              size: kCompactIcon,
+                            ),
+                          ),
+                        if (track)
+                          spot(
+                            (s) => s.next,
+                            IconButton(
+                              tooltip: m.player.next,
+                              onPressed: view.canNext ? player.next : null,
+                              icon: const Icon(Icons.skip_next_rounded),
+                            ),
+                          ),
+                      ],
                     ),
-                    if (track)
-                      IconButton(
-                        tooltip: m.player.previous,
-                        onPressed: view.canPrevious ? player.previous : null,
-                        icon: const Icon(Icons.skip_previous_rounded),
-                      ),
-                    if (skips)
-                      SkipButton(
-                        forward: false,
-                        seconds: view.skips.back,
-                        onPressed: player.skipBack,
-                        size: 24,
-                      ),
-                    PlayPauseButton(
-                      player: player,
-                      view: view,
-                      size: _compactButton,
-                      foreground: cs.primary,
-                    ),
-                    if (skips)
-                      SkipButton(
-                        forward: true,
-                        seconds: view.skips.forward,
-                        onPressed: player.skipForward,
-                        size: 24,
-                      ),
-                    if (track)
-                      IconButton(
-                        tooltip: m.player.next,
-                        onPressed: view.canNext ? player.next : null,
-                        icon: const Icon(Icons.skip_next_rounded),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
+                  );
+                },
+              ),
+            ),
+            PositionedDirectional(
+              start: 12,
+              end: 12,
+              bottom: 3,
+              child: spot(
+                (s) => s.progress,
+                PlayerProgressLine(color: cs.primary),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -659,7 +879,11 @@ class _PlayerSection extends StatelessWidget {
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-            child: PlayerSeekBar(player: player, color: cs.primary),
+            child: PlayerSeekBar(
+              player: player,
+              color: cs.primary,
+              spots: (a) => a.full,
+            ),
           ),
           const SizedBox(height: 8),
           Padding(
@@ -669,6 +893,7 @@ class _PlayerSection extends StatelessWidget {
               view: view,
               accent: cs.primary,
               onAccent: cs.onPrimary,
+              spots: (a) => a.full,
             ),
           ),
           const SizedBox(height: 8),

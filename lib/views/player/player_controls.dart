@@ -6,7 +6,47 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/widgets/adaptive_panel.dart';
+
+/// Thickness of the seek bar's track.
+const double kSeekTrackHeight = 3;
+
+/// How far the seek bar's track stops short of each end of the slider, the
+/// room its thumb's touch ring takes.
+const double kSeekTrackInset = 14;
+
+/// Where the track runs in a seek bar's slider laid out as [slider].
+Rect seekTrackIn(Rect slider) => Rect.fromLTWH(
+  slider.left + kSeekTrackInset,
+  slider.center.dy - kSeekTrackHeight / 2,
+  slider.width - 2 * kSeekTrackInset,
+  kSeekTrackHeight,
+);
+
+/// A thin line of how far playback is, along the foot of the mini player and
+/// the compact bar.
+class PlayerProgressLine extends StatelessWidget {
+  final Color color;
+
+  const PlayerProgressLine({super.key, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return PlayerViewBuilder(
+      followPosition: true,
+      builder: (context, _, view) => ClipRRect(
+        borderRadius: BorderRadius.circular(1),
+        child: LinearProgressIndicator(
+          value: view.progress ?? 0,
+          minHeight: 2,
+          color: color,
+          backgroundColor: color.withValues(alpha: 0.2),
+        ),
+      ),
+    );
+  }
+}
 
 /// Builds from the player in scope, nothing when there is none or nothing is
 /// queued. With [followPosition] it rebuilds as playback moves, which only
@@ -178,13 +218,24 @@ class PlayerSeekBar extends StatefulWidget {
   final Color? labelColor;
   final bool inline;
 
+  /// The spots its slider and times register in, for a travelling copy.
+  final GlideSpots Function(PlayerSheetAnchors anchors)? spots;
+
   const PlayerSeekBar({
     super.key,
     required this.player,
     this.color,
     this.labelColor,
     this.inline = false,
+    this.spots,
   });
+
+  /// The seek bar's time labels.
+  static TextStyle? labelStyle(ThemeData theme, {Color? color}) =>
+      theme.textTheme.labelSmall?.copyWith(
+        color: color ?? theme.colorScheme.onSurfaceVariant,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 
   @override
   State<PlayerSeekBar> createState() => _PlayerSeekBarState();
@@ -196,7 +247,9 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ValueListenableBuilder<Duration>(
+    final glide = PlayerGlideScope.maybeOf(context);
+    final spots = glide == null ? null : widget.spots?.call(glide.anchors);
+    final bar = ValueListenableBuilder<Duration>(
       valueListenable: widget.player.position,
       builder: (context, position, _) {
         final view = PlayerViewModel.of(widget.player, position);
@@ -204,14 +257,17 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
         final shown = _dragging != null && total != null
             ? PlayerViewModel.of(widget.player, total * _dragging!)
             : view;
-        final labelStyle = theme.textTheme.labelSmall?.copyWith(
-          color: widget.labelColor ?? theme.colorScheme.onSurfaceVariant,
-          fontFeatures: const [FontFeature.tabularFigures()],
+        final labelStyle = PlayerSeekBar.labelStyle(
+          theme,
+          color: widget.labelColor,
         );
         final slider = SliderTheme(
+          key: spots?.progress,
           data: SliderTheme.of(context).copyWith(
-            trackHeight: 3,
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+            trackHeight: kSeekTrackHeight,
+            overlayShape: const RoundSliderOverlayShape(
+              overlayRadius: kSeekTrackInset,
+            ),
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
             activeTrackColor: widget.color,
             thumbColor: widget.color,
@@ -248,9 +304,17 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
               child: Row(
                 children: [
-                  Text(shown.elapsedLabel, style: labelStyle),
+                  Text(
+                    key: spots?.elapsed,
+                    shown.elapsedLabel,
+                    style: labelStyle,
+                  ),
                   const Spacer(),
-                  Text(shown.remainingLabel, style: labelStyle),
+                  Text(
+                    key: spots?.remaining,
+                    shown.remainingLabel,
+                    style: labelStyle,
+                  ),
                 ],
               ),
             ),
@@ -258,6 +322,8 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
         );
       },
     );
+    if (spots == null) return bar;
+    return PlayerSheetGlideTarget(child: bar);
   }
 }
 
@@ -464,6 +530,9 @@ class TransportRow extends StatelessWidget {
   final Color? accent;
   final Color? onAccent;
 
+  /// The spots its buttons register in, for travelling copies.
+  final GlideSpots Function(PlayerSheetAnchors anchors)? spots;
+
   const TransportRow({
     super.key,
     required this.player,
@@ -472,46 +541,77 @@ class TransportRow extends StatelessWidget {
     this.color,
     this.accent,
     this.onAccent,
+    this.spots,
   });
 
   @override
   Widget build(BuildContext context) {
+    final spots = this.spots;
+    // Only play/pause travels from the mini player; the rest have no spot
+    // there and fade in with the player around them.
+    Widget spot(
+      GlobalKey Function(GlideSpots s) key,
+      Widget child, {
+      bool sheetGlides = false,
+    }) => spots == null
+        ? child
+        : PlayerSheetGlideTarget(
+            anchor: (a) => key(spots(a)),
+            sheetGlides: sheetGlides,
+            child: child,
+          );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        IconButton(
-          tooltip: m.player.previous,
-          color: color,
-          iconSize: 30,
-          onPressed: view.canPrevious ? player.previous : null,
-          icon: const Icon(Icons.skip_previous_rounded),
+        spot(
+          (s) => s.previous,
+          IconButton(
+            tooltip: m.player.previous,
+            color: color,
+            iconSize: 30,
+            onPressed: view.canPrevious ? player.previous : null,
+            icon: const Icon(Icons.skip_previous_rounded),
+          ),
         ),
-        SkipButton(
-          forward: false,
-          seconds: view.skips.back,
-          onPressed: player.skipBack,
-          color: color,
+        spot(
+          (s) => s.skipBack,
+          SkipButton(
+            forward: false,
+            seconds: view.skips.back,
+            onPressed: player.skipBack,
+            color: color,
+          ),
         ),
-        PlayPauseButton(
-          player: player,
-          view: view,
-          size: playSize,
-          filled: true,
-          color: accent,
-          foreground: onAccent,
+        spot(
+          (s) => s.play,
+          sheetGlides: true,
+          PlayPauseButton(
+            player: player,
+            view: view,
+            size: playSize,
+            filled: true,
+            color: accent,
+            foreground: onAccent,
+          ),
         ),
-        SkipButton(
-          forward: true,
-          seconds: view.skips.forward,
-          onPressed: player.skipForward,
-          color: color,
+        spot(
+          (s) => s.skipForward,
+          SkipButton(
+            forward: true,
+            seconds: view.skips.forward,
+            onPressed: player.skipForward,
+            color: color,
+          ),
         ),
-        IconButton(
-          tooltip: m.player.next,
-          color: color,
-          iconSize: 30,
-          onPressed: view.canNext ? player.next : null,
-          icon: const Icon(Icons.skip_next_rounded),
+        spot(
+          (s) => s.next,
+          IconButton(
+            tooltip: m.player.next,
+            color: color,
+            iconSize: 30,
+            onPressed: view.canNext ? player.next : null,
+            icon: const Icon(Icons.skip_next_rounded),
+          ),
         ),
       ],
     );

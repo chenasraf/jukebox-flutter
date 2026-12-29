@@ -201,14 +201,32 @@ class _PlayerSheetDragAreaState extends State<PlayerSheetDragArea> {
 
 /// Where one layout of the player shows its cover, title and subtitle.
 class GlideSpots {
+  final GlobalKey background;
   final GlobalKey cover;
   final GlobalKey title;
   final GlobalKey subtitle;
+  final GlobalKey play;
+  final GlobalKey progress;
+  final GlobalKey elapsed;
+  final GlobalKey remaining;
+  final GlobalKey previous;
+  final GlobalKey next;
+  final GlobalKey skipBack;
+  final GlobalKey skipForward;
 
   GlideSpots(String name)
-    : cover = GlobalKey(debugLabel: '$name cover'),
+    : background = GlobalKey(debugLabel: '$name background'),
+      cover = GlobalKey(debugLabel: '$name cover'),
       title = GlobalKey(debugLabel: '$name title'),
-      subtitle = GlobalKey(debugLabel: '$name subtitle');
+      subtitle = GlobalKey(debugLabel: '$name subtitle'),
+      play = GlobalKey(debugLabel: '$name play'),
+      progress = GlobalKey(debugLabel: '$name progress'),
+      elapsed = GlobalKey(debugLabel: '$name elapsed'),
+      remaining = GlobalKey(debugLabel: '$name remaining'),
+      previous = GlobalKey(debugLabel: '$name previous'),
+      next = GlobalKey(debugLabel: '$name next'),
+      skipBack = GlobalKey(debugLabel: '$name skip back'),
+      skipForward = GlobalKey(debugLabel: '$name skip forward');
 }
 
 /// Where the cover and the title sit in the mini player, in Now Playing and
@@ -226,10 +244,15 @@ class PlayerGlideScope extends InheritedWidget {
   final PlayerSheetAnchors anchors;
   final bool hidden;
 
+  /// Spots left showing while the rest are [hidden]: ones with nothing to
+  /// travel to, which fade with the controls around them instead.
+  final Set<GlobalKey> keep;
+
   const PlayerGlideScope({
     super.key,
     required this.anchors,
     this.hidden = false,
+    this.keep = const {},
     required super.child,
   });
 
@@ -238,7 +261,9 @@ class PlayerGlideScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(PlayerGlideScope oldWidget) =>
-      oldWidget.anchors != anchors || oldWidget.hidden != hidden;
+      oldWidget.anchors != anchors ||
+      oldWidget.hidden != hidden ||
+      !setEquals(oldWidget.keep, keep);
 }
 
 /// The phone's player sheet, for the mini player and Now Playing under it.
@@ -271,12 +296,19 @@ bool playerSheetGliding(PlayerSheetController sheet) =>
 /// a travelling copy is on its way to or from it, so the two never show at
 /// once.
 class PlayerSheetGlideTarget extends StatelessWidget {
-  final GlobalKey Function(PlayerSheetAnchors anchors) anchor;
+  /// The spot it registers as; none where the key sits further in.
+  final GlobalKey Function(PlayerSheetAnchors anchors)? anchor;
+
+  /// Whether it travels from the mini player as the sheet opens. Off for a
+  /// control the mini player hasn't got, which fades in with the rest.
+  final bool sheetGlides;
+
   final Widget child;
 
   const PlayerSheetGlideTarget({
     super.key,
-    required this.anchor,
+    this.anchor,
+    this.sheetGlides = true,
     required this.child,
   });
 
@@ -284,17 +316,19 @@ class PlayerSheetGlideTarget extends StatelessWidget {
   Widget build(BuildContext context) {
     final glide = PlayerGlideScope.maybeOf(context);
     if (glide == null) return child;
-    final sheet = PlayerSheetScope.maybeOf(context)?.sheet;
+    final key = anchor?.call(glide.anchors);
+    final hidden = glide.hidden && !glide.keep.contains(key);
+    final sheet = sheetGlides ? PlayerSheetScope.maybeOf(context)?.sheet : null;
     Widget hide(bool hidden, Widget child) =>
         Opacity(opacity: hidden ? 0 : 1, child: child);
     return KeyedSubtree(
-      key: anchor(glide.anchors),
+      key: key,
       child: sheet == null
-          ? hide(glide.hidden, child)
+          ? hide(hidden, child)
           : AnimatedBuilder(
               animation: sheet,
               builder: (context, child) =>
-                  hide(glide.hidden || playerSheetGliding(sheet), child!),
+                  hide(hidden || playerSheetGliding(sheet), child!),
               child: child,
             ),
     );

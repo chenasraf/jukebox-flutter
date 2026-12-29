@@ -114,13 +114,13 @@ class MiniPlayer extends StatelessWidget {
   }
 }
 
-/// The inside of the mini player. Without [showArt] the cover and title leave
-/// their spots empty, for the opening sheet that carries them elsewhere.
+/// The inside of the mini player.
 class MiniPlayerRow extends StatelessWidget {
   final PlayerController player;
   final PlayerViewModel view;
   final String? casting;
-  final bool showArt;
+
+  /// Where its parts register, for the opening sheet to carry them from.
   final PlayerSheetAnchors? anchors;
 
   const MiniPlayerRow({
@@ -128,17 +128,17 @@ class MiniPlayerRow extends StatelessWidget {
     required this.player,
     required this.view,
     this.casting,
-    this.showArt = true,
     this.anchors,
   });
+
+  /// Size of the play/pause button, and of the icon in it.
+  static const double playSize = 48;
+  static const double playIcon = playSize * 0.6;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget art(GlobalKey? key, Widget child) => KeyedSubtree(
-      key: key,
-      child: Opacity(opacity: showArt ? 1 : 0, child: child),
-    );
+    final spots = anchors?.mini;
     return SizedBox(
       height: kMiniPlayerHeight,
       child: Stack(
@@ -147,32 +147,28 @@ class MiniPlayerRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 8),
             child: Row(
               children: [
-                art(
-                  anchors?.mini.cover,
-                  SizedBox.square(
-                    dimension: kMiniCoverSize,
-                    child: PodcastCover(
-                      url: view.coverUrl,
-                      radius: 8,
-                      iconSize: 22,
-                    ),
+                SizedBox.square(
+                  key: spots?.cover,
+                  dimension: kMiniCoverSize,
+                  child: PodcastCover(
+                    url: view.coverUrl,
+                    radius: 8,
+                    iconSize: 22,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: art(
-                    null,
-                    MiniPlayerTitle(
-                      view: view,
-                      casting: casting,
-                      spots: anchors?.mini,
-                    ),
+                  child: MiniPlayerTitle(
+                    view: view,
+                    casting: casting,
+                    spots: spots,
                   ),
                 ),
                 PlayPauseButton(
+                  key: spots?.play,
                   player: player,
                   view: view,
-                  size: 48,
+                  size: playSize,
                   foreground: scheme.primary,
                 ),
               ],
@@ -182,7 +178,10 @@ class MiniPlayerRow extends StatelessWidget {
             start: 12,
             end: 12,
             bottom: 3,
-            child: _MiniProgress(color: scheme.primary),
+            child: PlayerProgressLine(
+              key: spots?.progress,
+              color: scheme.primary,
+            ),
           ),
         ],
       ),
@@ -256,28 +255,6 @@ class _CastMenuArea extends StatelessWidget {
     return ContextMenuArea(
       actions: () => [?castMenuAction(context)],
       child: child,
-    );
-  }
-}
-
-class _MiniProgress extends StatelessWidget {
-  final Color color;
-
-  const _MiniProgress({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return PlayerViewBuilder(
-      followPosition: true,
-      builder: (context, _, view) => ClipRRect(
-        borderRadius: BorderRadius.circular(1),
-        child: LinearProgressIndicator(
-          value: view.progress ?? 0,
-          minHeight: 2,
-          color: color,
-          backgroundColor: color.withValues(alpha: 0.2),
-        ),
-      ),
     );
   }
 }

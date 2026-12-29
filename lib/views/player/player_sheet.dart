@@ -18,8 +18,14 @@ class PlayerSheetController extends ChangeNotifier
   final AnimationController _motion;
 
   /// A release faster than this, in logical pixels a second, settles the way
-  /// it was flung, wherever the player was let go.
-  static const double flingVelocity = 350;
+  /// it was flung, wherever the player was let go. A thumb flicking the player
+  /// often slows down just as it lifts, so this is kept low.
+  static const double flingVelocity = 150;
+
+  /// A slower release still carries on the way the drag went once it has
+  /// moved the player this much of its travel: a short, deliberate push opens
+  /// or closes it instead of falling back.
+  static const double commitDistance = 0.1;
 
   static final SpringDescription _spring = SpringDescription.withDampingRatio(
     mass: 1,
@@ -37,6 +43,11 @@ class PlayerSheetController extends ChangeNotifier
 
   int _run = 0;
 
+  // Where the player was when the drag being followed began, and which way
+  // the finger last moved: a drag pulled back the other way isn't a push
+  double? _dragOrigin;
+  double _lastDy = 0;
+
   @override
   double get value => _motion.value;
 
@@ -47,17 +58,28 @@ class PlayerSheetController extends ChangeNotifier
   void dragBy(double dy) {
     _run++;
     _motion.stop();
+    _dragOrigin ??= value;
+    if (dy != 0) _lastDy = dy;
     if (travel <= 0) return;
     _motion.value = (value - dy / travel).clamp(0.0, 1.0);
   }
 
   /// Lets go of a drag released at [velocity] (logical pixels a second,
-  /// positive downwards): a fling decides by its direction, a slow release by
-  /// how far open the player is.
+  /// positive downwards): a fling decides by its direction; a slower release
+  /// by the way the drag moved the player, once it moved it far enough; a
+  /// barely moved one by how far open the player is.
   void settle(double velocity) {
+    final origin = _dragOrigin ?? value;
+    _dragOrigin = null;
+    final moved = value - origin;
+    // Finger moving up opens: the last movement has to agree with the push
+    final stillPushing = moved > 0 ? _lastDy < 0 : _lastDy > 0;
+    _lastDy = 0;
     final double target;
     if (velocity.abs() >= flingVelocity) {
       target = velocity < 0 ? 1 : 0;
+    } else if (moved.abs() >= commitDistance && stillPushing) {
+      target = moved > 0 ? 1 : 0;
     } else {
       target = value >= 0.5 ? 1 : 0;
     }
@@ -70,12 +92,14 @@ class PlayerSheetController extends ChangeNotifier
 
   void jumpTo(double to) {
     _run++;
+    _dragOrigin = null;
     _motion.stop();
     _motion.value = to.clamp(0.0, 1.0);
   }
 
   void _go(double target, {double velocity = 0}) {
     final run = ++_run;
+    _dragOrigin = null;
     if (value == target) {
       _motion.stop();
       return;
@@ -157,6 +181,9 @@ class _PlayerSheetDragAreaState extends State<PlayerSheetDragArea> {
               (drag) {
                 drag
                   ..minFlingDistance = kSheetFlingDistance
+                  // Counted from where the finger landed, so the touch slop
+                  // doesn't swallow most of a short flick
+                  ..dragStartBehavior = DragStartBehavior.down
                   ..onStart = ((d) {
                     _dragging = true;
                     widget.onStart?.call(d);

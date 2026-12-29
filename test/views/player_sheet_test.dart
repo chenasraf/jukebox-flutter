@@ -143,10 +143,28 @@ void main() {
       player.queueEpisode(ep(1));
       final sheet = await dock(tester);
 
-      // Slow and short: back down.
+      // Slow and barely moved: back down.
       await tester.timedDrag(
         find.text('Episode 1'),
-        const Offset(0, -120),
+        Offset(0, -sheet.travel * PlayerSheetController.commitDistance * 0.5),
+        const Duration(seconds: 2),
+      );
+      await settle(tester);
+      expect(sheet.value, 0);
+
+      // Slow but a deliberate push up: carries on open.
+      await tester.timedDrag(
+        find.text('Episode 1'),
+        Offset(0, -sheet.travel * PlayerSheetController.commitDistance * 1.5),
+        const Duration(seconds: 2),
+      );
+      await settle(tester);
+      expect(sheet.value, 1);
+
+      // A slow push down from the header carries on closed.
+      await tester.timedDrag(
+        find.text('Now playing'),
+        Offset(0, sheet.travel * PlayerSheetController.commitDistance * 1.5),
         const Duration(seconds: 2),
       );
       await settle(tester);

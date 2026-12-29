@@ -474,7 +474,9 @@ Future<T?> showAnchoredPopover<T>(
   required WidgetBuilder builder,
 }) {
   final box = anchorContext.findRenderObject()! as RenderBox;
-  final navigator = Navigator.of(anchorContext);
+  // Over the player and the navigation, which stand above a section's own
+  // navigator.
+  final navigator = Navigator.of(anchorContext, rootNavigator: true);
   final overlayBox =
       navigator.overlay!.context.findRenderObject()! as RenderBox;
   final anchor = Rect.fromPoints(

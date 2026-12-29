@@ -53,8 +53,14 @@ Future<void> _show(
   List<ContextMenuAction> actions,
 ) async {
   if (actions.isEmpty) return;
+  // Over the player and the navigation, which stand above a section's own
+  // navigator.
   final overlay =
-      Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
+      Navigator.of(
+            context,
+            rootNavigator: true,
+          ).overlay?.context.findRenderObject()
+          as RenderBox?;
   if (overlay == null) return;
   final anchor = Rect.fromPoints(
     overlay.globalToLocal(globalAnchor.topLeft),
@@ -63,6 +69,7 @@ Future<void> _show(
   final error = Theme.of(context).colorScheme.error;
   final picked = await showMenu<int>(
     context: context,
+    useRootNavigator: true,
     position: RelativeRect.fromRect(anchor, Offset.zero & overlay.size),
     items: [
       for (var i = 0; i < actions.length; i++)
@@ -234,7 +241,7 @@ class _DraggableWithMenuState<T extends Object>
   void _started() {
     final box = context.findRenderObject() as RenderBox?;
     _origin = box?.localToGlobal(Offset.zero) ?? Offset.zero;
-    _menuContext = Navigator.of(context).overlay?.context;
+    _menuContext = Navigator.of(context, rootNavigator: true).overlay?.context;
     widget.onDragStarted();
   }
 

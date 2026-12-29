@@ -12,7 +12,6 @@ import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
-import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -98,55 +97,49 @@ class _PodcastViewState extends State<PodcastView> {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: PlayerDock(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final gutter = math.max(
-              0.0,
-              (constraints.maxWidth - kReadableWidth) / 2,
-            );
-            return RefreshIndicator(
-              onRefresh: _pullToRefresh,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: gutter,
-                    ),
-                    sliver: SliverToBoxAdapter(
-                      child: _PodcastHeader(
-                        subscription: sub,
-                        wide: constraints.maxWidth >= 600,
-                      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final gutter = math.max(
+            0.0,
+            (constraints.maxWidth - kReadableWidth) / 2,
+          );
+          return RefreshIndicator(
+            onRefresh: _pullToRefresh,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
+                  sliver: SliverToBoxAdapter(
+                    child: _PodcastHeader(
+                      subscription: sub,
+                      wide: constraints.maxWidth >= 600,
                     ),
                   ),
-                  SliverPadding(
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: gutter,
-                    ),
-                    sliver: SliverToBoxAdapter(
-                      child: _ListBar(
-                        subscription: sub,
-                        count: episodes?.length,
-                        onOrder: (order) =>
-                            _apply(_controller.setEpisodeOrder(order)),
-                        onHidePlayed: (hide) =>
-                            _apply(_controller.setHidePlayed(hide)),
-                      ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
+                  sliver: SliverToBoxAdapter(
+                    child: _ListBar(
+                      subscription: sub,
+                      count: episodes?.length,
+                      onOrder: (order) =>
+                          _apply(_controller.setEpisodeOrder(order)),
+                      onHidePlayed: (hide) =>
+                          _apply(_controller.setHidePlayed(hide)),
                     ),
                   ),
-                  ..._episodeSlivers(episodes, gutter),
-                  SliverPadding(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom + 16,
-                    ),
+                ),
+                ..._episodeSlivers(episodes, gutter),
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom + 16,
                   ),
-                ],
-              ),
-            );
-          },
-        ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// What a section wants the shared home AppBar to show while its tab is
-/// active. Home owns the actual `AppBar` widget so the Scaffold's AppBar stays
-/// the same instance across tab switches; a section just hands it the leading
-/// / title / actions to display.
+/// What a section wants the app bar over its root page to show. The home
+/// shell builds the `AppBar` itself, with the account button and the desktop
+/// refresh; a section just hands it the leading / title / actions to display.
 class HomeAppBarSpec {
   final Widget? leading;
   final double? leadingWidth;

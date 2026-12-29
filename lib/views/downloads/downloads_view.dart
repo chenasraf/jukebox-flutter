@@ -11,14 +11,15 @@ import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
-import 'package:jukebox/views/player/player_dock.dart';
+import 'package:jukebox/views/home/section_navigator.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 
-Future<void> openDownloads(BuildContext context) => Navigator.of(
+/// Opens Downloads inside the section showing, under the player.
+Future<void> openDownloads(BuildContext context) => sectionNavigatorOf(
   context,
 ).push(MaterialPageRoute<void>(builder: (_) => const DownloadsView()));
 
@@ -88,15 +89,9 @@ class DownloadsView extends StatelessWidget {
                 ),
             ],
           ),
-          body: PlayerDock(
-            child: downloads.isEmpty
-                ? const _Empty()
-                : _List(
-                    downloads: downloads,
-                    entries: entries,
-                    pending: pending,
-                  ),
-          ),
+          body: downloads.isEmpty
+              ? const _Empty()
+              : _List(downloads: downloads, entries: entries, pending: pending),
         );
       },
     );

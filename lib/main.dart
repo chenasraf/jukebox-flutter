@@ -250,10 +250,9 @@ class _PopRouteIntent extends Intent {
 class _PopRouteAction extends Action<_PopRouteIntent> {
   @override
   Object? invoke(covariant _PopRouteIntent intent) {
-    final nav = rootNavigatorKey.currentState;
-    if (nav?.canPop() == true) {
-      nav!.maybePop();
-    }
+    // Asked even with nothing above home, whose own back handling closes the
+    // player and walks back through the section's pages.
+    rootNavigatorKey.currentState?.maybePop();
     return null;
   }
 }

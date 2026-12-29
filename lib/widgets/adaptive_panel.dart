@@ -29,6 +29,9 @@ Future<T?> showAdaptivePanel<T>(
   }
   return showModalBottomSheet<T>(
     context: anchorContext,
+    // Over the player and the navigation, which stand above a section's own
+    // navigator.
+    useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (context) =>
@@ -64,6 +67,7 @@ Future<T?> showSheetOrDialog<T>(
   }
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,

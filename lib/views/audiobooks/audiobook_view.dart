@@ -12,7 +12,6 @@ import 'package:jukebox/utils/audiobook_format.dart';
 import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/audiobooks/audiobook_controller.dart';
 import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
-import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 
 /// A book's page: a large cover header over its bookmarks and chapters, with
@@ -67,72 +66,70 @@ class _AudiobookViewState extends State<AudiobookView> {
       appBar: AppBar(
         title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: PlayerDock(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final gutter = math.max(
-              0.0,
-              (constraints.maxWidth - kReadableWidth) / 2,
-            );
-            final padding = EdgeInsetsDirectional.symmetric(horizontal: gutter);
-            return RefreshIndicator(
-              onRefresh: _pullToRefresh,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final gutter = math.max(
+            0.0,
+            (constraints.maxWidth - kReadableWidth) / 2,
+          );
+          final padding = EdgeInsetsDirectional.symmetric(horizontal: gutter);
+          return RefreshIndicator(
+            onRefresh: _pullToRefresh,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverToBoxAdapter(
+                    child: _BookHeader(
+                      book: book,
+                      details: details,
+                      service: _controller.service,
+                      wide: constraints.maxWidth >= 600,
+                    ),
+                  ),
+                ),
+                if (details == null)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: _controller.failed
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(m.audiobooks.bookLoadFailed),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: _controller.refresh,
+                                  child: Text(m.common.retry),
+                                ),
+                              ],
+                            )
+                          : const CircularProgressIndicator(),
+                    ),
+                  )
+                else ...[
                   SliverPadding(
                     padding: padding,
-                    sliver: SliverToBoxAdapter(
-                      child: _BookHeader(
-                        book: book,
-                        details: details,
-                        service: _controller.service,
-                        wide: constraints.maxWidth >= 600,
-                      ),
+                    sliver: _BookmarksSliver(
+                      details: details,
+                      bookmarks: _controller.bookmarks,
                     ),
                   ),
-                  if (details == null)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: _controller.failed
-                            ? Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(m.audiobooks.bookLoadFailed),
-                                  const SizedBox(height: 8),
-                                  TextButton(
-                                    onPressed: _controller.refresh,
-                                    child: Text(m.common.retry),
-                                  ),
-                                ],
-                              )
-                            : const CircularProgressIndicator(),
-                      ),
-                    )
-                  else ...[
-                    SliverPadding(
-                      padding: padding,
-                      sliver: _BookmarksSliver(
-                        details: details,
-                        bookmarks: _controller.bookmarks,
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: padding,
-                      sliver: _ChaptersSliver(details: details),
-                    ),
-                  ],
                   SliverPadding(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom + 16,
-                    ),
+                    padding: padding,
+                    sliver: _ChaptersSliver(details: details),
                   ),
                 ],
-              ),
-            );
-          },
-        ),
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom + 16,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

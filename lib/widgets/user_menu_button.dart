@@ -118,7 +118,9 @@ class UserMenuButton extends StatelessWidget {
     Widget avatar,
   ) async {
     final theme = Theme.of(context);
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final overlay =
+        Overlay.of(context, rootOverlay: true).context.findRenderObject()
+            as RenderBox;
     final button = context.findRenderObject() as RenderBox;
     final position = RelativeRect.fromRect(
       Rect.fromPoints(
@@ -133,6 +135,7 @@ class UserMenuButton extends StatelessWidget {
 
     final value = await showMenu<String>(
       context: context,
+      useRootNavigator: true,
       position: position,
       constraints: const BoxConstraints(minWidth: 260, maxWidth: 320),
       items: [
@@ -246,6 +249,7 @@ class UserMenuButton extends StatelessWidget {
       if (context.mounted) {
         Navigator.of(
           context,
+          rootNavigator: true,
         ).push(MaterialPageRoute(builder: (_) => const AboutView()));
       }
     } else if (value == 'logout') {

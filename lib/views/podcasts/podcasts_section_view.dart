@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/downloads/download_index.dart';
@@ -25,6 +26,10 @@ import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/views/podcasts/podcasts_controller.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 
+/// The object type of a notification about one podcast, its object id the
+/// subscription's.
+const kPodcastLinkType = 'podcast';
+
 /// The Podcasts section: episodes to continue across the top, then every
 /// podcast the user subscribes to, as a grid of covers or a list.
 class PodcastsSectionView extends StatefulWidget {
@@ -33,12 +38,17 @@ class PodcastsSectionView extends StatefulWidget {
   final ValueNotifier<HomeAppBarSpec?>? appBarSpec;
   final PodcastsController? controller;
 
+  /// A notification's link into the section: a podcast's opens its page,
+  /// once the subscriptions are known. Cleared once handled.
+  final ValueNotifier<DeepLink?>? deepLink;
+
   const PodcastsSectionView({
     super.key,
     required this.scrollController,
     this.refreshHolder,
     this.appBarSpec,
     this.controller,
+    this.deepLink,
   });
 
   @override
@@ -55,16 +65,19 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
     _controller.addListener(_onChanged);
     DownloadManager.maybeInstance?.addListener(_onDownloadsChanged);
     PrefsService.instance.addListener(_offerAppBar);
+    widget.deepLink?.addListener(_followLink);
     _controller.load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.refreshHolder?.value = _controller.refresh;
       _offerAppBar();
+      _followLink();
     });
   }
 
   @override
   void dispose() {
+    widget.deepLink?.removeListener(_followLink);
     _controller.removeListener(_onChanged);
     DownloadManager.maybeInstance?.removeListener(_onDownloadsChanged);
     PrefsService.instance.removeListener(_offerAppBar);
@@ -77,6 +90,27 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
 
   void _onChanged() {
     if (mounted) setState(() {});
+    _followLink();
+  }
+
+  void _followLink() {
+    final holder = widget.deepLink;
+    final link = holder?.value;
+    if (holder == null || link == null || !mounted) return;
+    if (link.objectType != kPodcastLinkType) {
+      holder.value = null;
+      return;
+    }
+    final subs = _controller.subscriptions;
+    final id = int.tryParse(link.objectId ?? '');
+    final match = subs?.where((s) => s.id == id).firstOrNull;
+    if (match != null) {
+      holder.value = null;
+      _openPodcast(match);
+    } else if (subs != null && !_controller.refreshing) {
+      // Unsubscribed since the notification was sent.
+      holder.value = null;
+    }
   }
 
   /// Only matters while the lists couldn't be read, when the downloads are

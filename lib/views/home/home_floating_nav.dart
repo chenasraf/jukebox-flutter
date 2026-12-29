@@ -177,6 +177,11 @@ class HomeFloatingNav extends StatefulWidget {
   /// what a section must keep clear of is only knowable once drawn.
   final ValueNotifier<double>? footprintHolder;
 
+  /// Slot whether the trailing button's menu is open is published into, a
+  /// frame late: every handler of a back press that closes the menu then
+  /// still sees the press as the menu's.
+  final ValueNotifier<bool>? menuOpenHolder;
+
   const HomeFloatingNav({
     super.key,
     required this.pageController,
@@ -188,6 +193,7 @@ class HomeFloatingNav extends StatefulWidget {
     this.jump,
     this.visible = true,
     this.footprintHolder,
+    this.menuOpenHolder,
   });
 
   @override
@@ -256,6 +262,7 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
 
   @override
   void dispose() {
+    widget.menuOpenHolder?.value = false;
     _menuController.dispose();
     super.dispose();
   }
@@ -291,7 +298,9 @@ class _HomeFloatingNavState extends State<HomeFloatingNav>
     _syncSlotKeys();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _publishFootprint();
+      if (!mounted) return;
+      _publishFootprint();
+      widget.menuOpenHolder?.value = _menuOpen;
     });
 
     final side = widget.sideAction;

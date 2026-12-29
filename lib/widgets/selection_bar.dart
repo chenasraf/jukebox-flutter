@@ -152,6 +152,7 @@ class _MoreButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return PopupMenuButton<int>(
       tooltip: m.common.more,
+      useRootNavigator: true,
       onSelected: (i) => actions[i].onTap?.call(),
       itemBuilder: (_) => [
         for (var i = 0; i < actions.length; i++)

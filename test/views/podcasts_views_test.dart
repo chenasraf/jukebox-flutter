@@ -8,7 +8,9 @@ import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/views/podcasts/podcast_view.dart';
 import 'package:jukebox/views/podcasts/podcasts_controller.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
+import 'package:jukebox_core/models/nav_section.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import '../helpers/test_app.dart';
@@ -157,6 +159,63 @@ void main() {
       reason: 'the favourite comes first',
     );
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+  });
+
+  testWidgets('a notification about a podcast opens its page', (tester) async {
+    final link = ValueNotifier<DeepLink?>(
+      const DeepLink(
+        section: NavSection.podcasts,
+        objectType: kPodcastLinkType,
+        objectId: '2',
+      ),
+    );
+    addTearDown(link.dispose);
+    final controller = PodcastsController(service: _FakePodcastService());
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      wrapForTest(
+        PodcastsSectionView(
+          scrollController: ScrollController(),
+          controller: controller,
+          deepLink: link,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<PodcastView>(find.byType(PodcastView)).subscription.id,
+      2,
+    );
+    expect(link.value, isNull);
+  });
+
+  testWidgets('a link to a podcast no longer subscribed to is dropped', (
+    tester,
+  ) async {
+    final link = ValueNotifier<DeepLink?>(
+      const DeepLink(
+        section: NavSection.podcasts,
+        objectType: kPodcastLinkType,
+        objectId: '99',
+      ),
+    );
+    addTearDown(link.dispose);
+    final controller = PodcastsController(service: _FakePodcastService());
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      wrapForTest(
+        PodcastsSectionView(
+          scrollController: ScrollController(),
+          controller: controller,
+          deepLink: link,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PodcastView), findsNothing);
+    expect(link.value, isNull);
   });
 
   testWidgets('the section lists podcasts as rows in list mode', (

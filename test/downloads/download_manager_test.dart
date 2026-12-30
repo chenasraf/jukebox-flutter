@@ -45,6 +45,14 @@ void main() {
     return manager;
   }
 
+  // Moving the file into place is real disk work, which the event queue alone
+  // doesn't wait for under load.
+  Future<void> untilDownloaded(DownloadManager manager, int id) async {
+    for (var i = 0; i < 200 && !manager.isDownloaded(id); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
   Future<void> downloadAndFinish(
     DownloadManager manager,
     int id, {
@@ -55,11 +63,7 @@ void main() {
     await manager.download(downloadEpisode(id, played: played));
     final job = transport.started.lastWhere((j) => j.id.endsWith('-$id'));
     transport.finish(job, List.filled(size, 1), contentType: contentType);
-    // Moving the file into place is real disk work, which the event queue
-    // alone doesn't wait for under load.
-    for (var i = 0; i < 200 && !manager.isDownloaded(id); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
+    await untilDownloaded(manager, id);
   }
 
   test('a finished download is kept under the account, named by episode with '
@@ -76,7 +80,7 @@ void main() {
     expect(manager.progressOf(5)?.fraction, 0.4);
 
     transport.finish(job, List.filled(100, 7), contentType: 'audio/mp4');
-    await pumpEventQueue();
+    await untilDownloaded(manager, 5);
 
     final entry = manager.entry(5)!;
     expect(entry.fileName, '5.m4a');
@@ -101,7 +105,7 @@ void main() {
         ogg,
         contentType: 'application/octet-stream',
       );
-      await pumpEventQueue();
+      await untilDownloaded(manager, 6);
       expect(manager.entry(6)!.fileName, '6.ogg');
     },
   );

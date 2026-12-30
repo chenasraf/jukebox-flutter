@@ -219,6 +219,8 @@ radio:
   unfavorite: "Fjern frå favorittar"
   favoriteFailed: "Kunne ikkje endre favorittane dine"
   untitled: "Kanal utan namn"
+  showAsGrid: "Vis som rutenett"
+  showAsList: "Vis som liste"
 
 videos:
   continueWatching: "Hald fram med å sjå"

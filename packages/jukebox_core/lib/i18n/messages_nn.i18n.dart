@@ -1080,6 +1080,16 @@ class RadioMessagesNn extends RadioMessages {
   /// "Kanal utan namn"
   /// ```
   String get untitled => """Kanal utan namn""";
+
+  /// ```dart
+  /// "Vis som rutenett"
+  /// ```
+  String get showAsGrid => """Vis som rutenett""";
+
+  /// ```dart
+  /// "Vis som liste"
+  /// ```
+  String get showAsList => """Vis som liste""";
 }
 
 class VideosMessagesNn extends VideosMessages {
@@ -3802,6 +3812,8 @@ Fullfør innlogginga i nettlesaren din.""",
   """radio.unfavorite""": """Fjern frå favorittar""",
   """radio.favoriteFailed""": """Kunne ikkje endre favorittane dine""",
   """radio.untitled""": """Kanal utan namn""",
+  """radio.showAsGrid""": """Vis som rutenett""",
+  """radio.showAsList""": """Vis som liste""",
   """videos.continueWatching""": """Hald fram med å sjå""",
   """videos.shows""": """Seriar""",
   """videos.otherVideos""": """Andre videoar""",

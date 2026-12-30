@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/radio.dart';
+import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
 import 'package:jukebox/player/radio_kind.dart';
@@ -206,6 +207,119 @@ class StationRow extends StatelessWidget {
               ],
             ),
       trailing: trailing,
+    );
+    final actions = this.actions;
+    if (actions == null) return tile;
+    return ContextMenuArea(actions: actions, child: tile);
+  }
+}
+
+/// One station in a grid: its picture, a star on it when it's a favourite,
+/// and its name beneath.
+class StationTile extends StatelessWidget {
+  final RadioStation station;
+  final VoidCallback? onTap;
+
+  /// The tile's menu, from a long-press or a right-click; none when null.
+  final List<ContextMenuAction> Function()? actions;
+
+  const StationTile({
+    super.key,
+    required this.station,
+    this.onTap,
+    this.actions,
+  });
+
+  static const _nameGap = 8.0;
+
+  /// A tile's height: its square picture, as wide as the grid makes the
+  /// column, plus two lines of name at the current text size.
+  static double extentFor(
+    BuildContext context, {
+    required double crossAxisExtent,
+    required double maxTileWidth,
+    required double spacing,
+  }) {
+    // The columns SliverGridDelegateWithMaxCrossAxisExtent lays out
+    final columns = (crossAxisExtent / (maxTileWidth + spacing)).ceil().clamp(
+      1,
+      1 << 20,
+    );
+    final tileWidth = (crossAxisExtent - spacing * (columns - 1)) / columns;
+    final name = TextPainter(
+      text: TextSpan(
+        text: 'A\nA',
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      maxLines: 2,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final height = tileWidth + _nameGap + name.height;
+    name.dispose();
+    return height.ceilToDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final key = RadioPlayable.keyOf(station.remoteUuid);
+    final playing = station.saved && playState(context, key) != null;
+    final name = stationName(station);
+    final tile = InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              PlayStateOverlay.item(
+                itemKey: key,
+                iconSize: 32,
+                child: StationPicture(
+                  station: station,
+                  radius: 12,
+                  iconSize: 48,
+                ),
+              ),
+              if (station.favorited)
+                PositionedDirectional(
+                  top: 6,
+                  end: 6,
+                  child: Tooltip(
+                    message: m.radio.favorite,
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.all(4),
+                      decoration: BoxDecoration(
+                        color: cs.surface.withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.star_rounded,
+                        size: 18,
+                        color: cs.primary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: _nameGap),
+          Directionality(
+            textDirection: detectTextDirection(name),
+            child: Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: playing ? cs.primary : null,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
     final actions = this.actions;
     if (actions == null) return tile;

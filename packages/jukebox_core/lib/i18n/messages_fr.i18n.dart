@@ -1084,6 +1084,16 @@ class RadioMessagesFr extends RadioMessages {
   /// "Station sans nom"
   /// ```
   String get untitled => """Station sans nom""";
+
+  /// ```dart
+  /// "Afficher en grille"
+  /// ```
+  String get showAsGrid => """Afficher en grille""";
+
+  /// ```dart
+  /// "Afficher en liste"
+  /// ```
+  String get showAsList => """Afficher en liste""";
 }
 
 class VideosMessagesFr extends VideosMessages {
@@ -3823,6 +3833,8 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """radio.unfavorite""": """Retirer des favoris""",
   """radio.favoriteFailed""": """Impossible de modifier vos favoris""",
   """radio.untitled""": """Station sans nom""",
+  """radio.showAsGrid""": """Afficher en grille""",
+  """radio.showAsList""": """Afficher en liste""",
   """videos.continueWatching""": """Reprendre""",
   """videos.shows""": """Séries""",
   """videos.otherVideos""": """Autres vidéos""",

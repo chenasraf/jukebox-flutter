@@ -1079,6 +1079,16 @@ class RadioMessages {
   /// "Untitled station"
   /// ```
   String get untitled => """Untitled station""";
+
+  /// ```dart
+  /// "Show as grid"
+  /// ```
+  String get showAsGrid => """Show as grid""";
+
+  /// ```dart
+  /// "Show as list"
+  /// ```
+  String get showAsList => """Show as list""";
 }
 
 class VideosMessages {
@@ -3790,6 +3800,8 @@ Please complete login in your browser.""",
   """radio.unfavorite""": """Remove from favorites""",
   """radio.favoriteFailed""": """Couldn't update your favorites""",
   """radio.untitled""": """Untitled station""",
+  """radio.showAsGrid""": """Show as grid""",
+  """radio.showAsList""": """Show as list""",
   """videos.continueWatching""": """Continue watching""",
   """videos.shows""": """Shows""",
   """videos.otherVideos""": """Other videos""",

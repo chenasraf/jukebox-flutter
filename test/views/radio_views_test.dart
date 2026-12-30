@@ -15,8 +15,10 @@ import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/radio/radio_controller.dart';
 import 'package:jukebox/views/radio/radio_search_view.dart';
 import 'package:jukebox/views/radio/radio_section_view.dart';
+import 'package:jukebox/views/radio/radio_widgets.dart';
 import 'package:jukebox_core/models/nav_section.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
 
 import '../helpers/fake_audio_engine.dart';
 import '../helpers/radio_fixtures.dart';
@@ -119,7 +121,27 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Your stations')).dy),
       );
       expect(find.text('Netherlands · dutch'), findsWidgets);
-      expect(appBar.value?.actions, hasLength(1));
+      expect(appBar.value?.actions, hasLength(2));
+    });
+
+    testWidgets('shows the stations as a grid, which plays the one tapped', (
+      tester,
+    ) async {
+      addTearDown(() => PrefsService.instance.setRadioAsGrid(false));
+      await pumpSection(tester);
+      expect(find.byType(StationTile), findsNothing);
+
+      await PrefsService.instance.setRadioAsGrid(true);
+      await tester.pumpAndSettle();
+      expect(find.byType(StationRow), findsNothing);
+      expect(namesIn(tester, 'favorite'), [jazzUuid, rockUuid]);
+      expect(namesIn(tester, 'station'), [jazzUuid, newsUuid, rockUuid]);
+      final layout = appBar.value!.actions.last as IconButton;
+      expect(layout.tooltip, 'Show as list');
+
+      await tester.tap(find.byKey(const ValueKey('station-$newsUuid')));
+      await tester.pump();
+      expect(player.current?.key, RadioPlayable.keyOf(newsUuid));
     });
 
     testWidgets('a station a search result names plays', (tester) async {

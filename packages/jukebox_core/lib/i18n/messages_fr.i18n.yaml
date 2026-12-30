@@ -198,6 +198,8 @@ radio:
   unfavorite: "Retirer des favoris"
   favoriteFailed: "Impossible de modifier vos favoris"
   untitled: "Station sans nom"
+  showAsGrid: "Afficher en grille"
+  showAsList: "Afficher en liste"
 
 videos:
   continueWatching: "Reprendre"

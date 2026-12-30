@@ -43,6 +43,7 @@ class PrefsService extends ChangeNotifier {
   static const _windowBoundsKey = 'window_bounds';
   static const _windowMaximizedKey = 'window_maximized';
   static const _podcastsAsGridKey = 'podcasts_as_grid';
+  static const _radioAsGridKey = 'radio_as_grid';
   static const _audiobooksSortKey = 'audiobooks_sort';
   static const _audiobooksBySeriesKey = 'audiobooks_by_series';
   static const _musicKeyPrefix = 'music_';
@@ -195,6 +196,11 @@ class PrefsService extends ChangeNotifier {
   bool _podcastsAsGrid = true;
   bool get podcastsAsGrid => _podcastsAsGrid;
 
+  /// Whether the Radio section shows stations as a grid of pictures. Per
+  /// device, like [podcastsAsGrid].
+  bool _radioAsGrid = false;
+  bool get radioAsGrid => _radioAsGrid;
+
   /// The order the Audiobooks section lists books in, by its id, and whether
   /// it groups them by series. Per device, like [podcastsAsGrid].
   String? _audiobooksSort;
@@ -304,6 +310,7 @@ class PrefsService extends ChangeNotifier {
     _windowBounds = decodeWindowBounds(all[_windowBoundsKey]);
     _windowMaximized = all[_windowMaximizedKey] == 'true';
     _podcastsAsGrid = all[_podcastsAsGridKey] != 'false';
+    _radioAsGrid = all[_radioAsGridKey] == 'true';
     _audiobooksSort = all[_audiobooksSortKey];
     _audiobooksBySeries = all[_audiobooksBySeriesKey] == 'true';
     for (final e in all.entries) {
@@ -357,6 +364,13 @@ class PrefsService extends ChangeNotifier {
     await _storage.write(key: _podcastsAsGridKey, value: value.toString());
   }
 
+  Future<void> setRadioAsGrid(bool value) async {
+    if (_radioAsGrid == value) return;
+    _radioAsGrid = value;
+    notifyListeners();
+    await _storage.write(key: _radioAsGridKey, value: value.toString());
+  }
+
   Future<void> setAudiobooksSort(String value) async {
     if (_audiobooksSort == value) return;
     _audiobooksSort = value;
@@ -404,6 +418,7 @@ class PrefsService extends ChangeNotifier {
     _wearPollSeconds = 60;
     _wearCrownTurnsPages = false;
     _podcastsAsGrid = true;
+    _radioAsGrid = false;
     _audiobooksSort = null;
     _audiobooksBySeries = false;
     final musicKeys = [for (final name in _music.keys) '$_musicKeyPrefix$name'];

@@ -198,6 +198,8 @@ radio:
   unfavorite: "Aus Favoriten entfernen"
   favoriteFailed: "Deine Favoriten konnten nicht geändert werden"
   untitled: "Sender ohne Namen"
+  showAsGrid: "Als Raster anzeigen"
+  showAsList: "Als Liste anzeigen"
 
 videos:
   continueWatching: "Weiterschauen"

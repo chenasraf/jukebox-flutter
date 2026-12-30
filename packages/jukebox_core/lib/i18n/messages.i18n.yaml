@@ -198,6 +198,8 @@ radio:
   unfavorite: "Remove from favorites"
   favoriteFailed: "Couldn't update your favorites"
   untitled: "Untitled station"
+  showAsGrid: "Show as grid"
+  showAsList: "Show as list"
 
 videos:
   continueWatching: "Continue watching"

@@ -198,6 +198,8 @@ radio:
   unfavorite: "הסרה מהמועדפים"
   favoriteFailed: "לא ניתן לעדכן את המועדפים שלך"
   untitled: "תחנה ללא שם"
+  showAsGrid: "הצגה כרשת"
+  showAsList: "הצגה כרשימה"
 
 videos:
   continueWatching: "להמשיך לצפות"

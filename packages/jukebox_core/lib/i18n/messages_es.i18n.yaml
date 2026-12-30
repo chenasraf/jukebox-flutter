@@ -198,6 +198,8 @@ radio:
   unfavorite: "Quitar de favoritas"
   favoriteFailed: "No se pudieron actualizar tus favoritas"
   untitled: "Emisora sin nombre"
+  showAsGrid: "Ver como cuadrícula"
+  showAsList: "Ver como lista"
 
 videos:
   continueWatching: "Seguir viendo"

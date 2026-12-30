@@ -1083,6 +1083,16 @@ class RadioMessagesEs extends RadioMessages {
   /// "Emisora sin nombre"
   /// ```
   String get untitled => """Emisora sin nombre""";
+
+  /// ```dart
+  /// "Ver como cuadrícula"
+  /// ```
+  String get showAsGrid => """Ver como cuadrícula""";
+
+  /// ```dart
+  /// "Ver como lista"
+  /// ```
+  String get showAsList => """Ver como lista""";
 }
 
 class VideosMessagesEs extends VideosMessages {
@@ -3812,6 +3822,8 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """radio.unfavorite""": """Quitar de favoritas""",
   """radio.favoriteFailed""": """No se pudieron actualizar tus favoritas""",
   """radio.untitled""": """Emisora sin nombre""",
+  """radio.showAsGrid""": """Ver como cuadrícula""",
+  """radio.showAsList""": """Ver como lista""",
   """videos.continueWatching""": """Seguir viendo""",
   """videos.shows""": """Series""",
   """videos.otherVideos""": """Otros vídeos""",

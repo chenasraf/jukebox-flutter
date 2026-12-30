@@ -1077,6 +1077,16 @@ class RadioMessagesHe extends RadioMessages {
   /// "תחנה ללא שם"
   /// ```
   String get untitled => """תחנה ללא שם""";
+
+  /// ```dart
+  /// "הצגה כרשת"
+  /// ```
+  String get showAsGrid => """הצגה כרשת""";
+
+  /// ```dart
+  /// "הצגה כרשימה"
+  /// ```
+  String get showAsList => """הצגה כרשימה""";
 }
 
 class VideosMessagesHe extends VideosMessages {
@@ -3776,6 +3786,8 @@ Map<String, String> get messagesHeMap => {
   """radio.unfavorite""": """הסרה מהמועדפים""",
   """radio.favoriteFailed""": """לא ניתן לעדכן את המועדפים שלך""",
   """radio.untitled""": """תחנה ללא שם""",
+  """radio.showAsGrid""": """הצגה כרשת""",
+  """radio.showAsList""": """הצגה כרשימה""",
   """videos.continueWatching""": """להמשיך לצפות""",
   """videos.shows""": """סדרות""",
   """videos.otherVideos""": """סרטונים נוספים""",

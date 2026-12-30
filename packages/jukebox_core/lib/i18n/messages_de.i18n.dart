@@ -1089,6 +1089,16 @@ class RadioMessagesDe extends RadioMessages {
   /// "Sender ohne Namen"
   /// ```
   String get untitled => """Sender ohne Namen""";
+
+  /// ```dart
+  /// "Als Raster anzeigen"
+  /// ```
+  String get showAsGrid => """Als Raster anzeigen""";
+
+  /// ```dart
+  /// "Als Liste anzeigen"
+  /// ```
+  String get showAsList => """Als Liste anzeigen""";
 }
 
 class VideosMessagesDe extends VideosMessages {
@@ -3829,6 +3839,8 @@ Bitte melde dich in deinem Browser an.""",
   """radio.favoriteFailed""":
       """Deine Favoriten konnten nicht geändert werden""",
   """radio.untitled""": """Sender ohne Namen""",
+  """radio.showAsGrid""": """Als Raster anzeigen""",
+  """radio.showAsList""": """Als Liste anzeigen""",
   """videos.continueWatching""": """Weiterschauen""",
   """videos.shows""": """Serien""",
   """videos.otherVideos""": """Weitere Videos""",

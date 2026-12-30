@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/radio.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
@@ -51,26 +52,48 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     _controller.addListener(_onChanged);
     _controller.load();
     widget.deepLink?.addListener(_followLink);
+    PrefsService.instance.addListener(_onPrefs);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _followLink();
       widget.refreshHolder?.value = _controller.refresh;
-      widget.appBarSpec?.value = HomeAppBarSpec(
-        actions: [
-          IconButton(
-            key: const ValueKey('radio-search'),
-            tooltip: m.radio.addStation,
-            icon: const Icon(Icons.add_rounded),
-            onPressed: _openSearch,
-          ),
-        ],
-      );
+      _offerAppBar();
     });
+  }
+
+  void _onPrefs() {
+    _offerAppBar();
+    if (mounted) setState(() {});
+  }
+
+  void _offerAppBar() {
+    final holder = widget.appBarSpec;
+    if (holder == null || !mounted) return;
+    final grid = PrefsService.instance.radioAsGrid;
+    holder.value = HomeAppBarSpec(
+      actions: [
+        IconButton(
+          key: const ValueKey('radio-search'),
+          tooltip: m.radio.addStation,
+          icon: const Icon(Icons.add_rounded),
+          onPressed: _openSearch,
+        ),
+        IconButton(
+          key: const ValueKey('radio-layout'),
+          tooltip: grid ? m.radio.showAsList : m.radio.showAsGrid,
+          icon: Icon(
+            grid ? Icons.view_list_outlined : Icons.grid_view_outlined,
+          ),
+          onPressed: () => PrefsService.instance.setRadioAsGrid(!grid),
+        ),
+      ],
+    );
   }
 
   @override
   void dispose() {
     _controller.removeListener(_onChanged);
+    PrefsService.instance.removeListener(_onPrefs);
     widget.deepLink?.removeListener(_followLink);
     if (widget.refreshHolder?.value == _controller.refresh) {
       widget.refreshHolder?.value = null;
@@ -135,37 +158,78 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     }
     final favorites = _controller.favorites;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final asGrid = PrefsService.instance.radioAsGrid;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final gutter = math.max(
-          0.0,
-          (constraints.maxWidth - kReadableWidth) / 2,
-        );
+        final width = constraints.maxWidth;
+        final wide = width >= 600;
+        // A list's rows stay readable on a wide window; a grid keeps the
+        // whole width and grows columns instead.
+        final gutter = asGrid
+            ? 0.0
+            : math.max(0.0, (width - kReadableWidth) / 2);
         final padding = EdgeInsetsDirectional.symmetric(horizontal: gutter);
-        Widget list(String group, List<RadioStation> items) => SliverPadding(
-          padding: padding,
-          sliver: SliverList.builder(
-            itemCount: items.length,
-            itemBuilder: (context, i) {
-              final station = items[i];
-              return StationRow(
-                key: ValueKey('$group-${station.remoteUuid}'),
-                station: station,
-                onTap: () => playStation(context, station),
-                actions: () => stationMenuActions(
-                  context,
-                  station,
-                  controller: _controller,
-                ),
-                trailing: FavoriteStationButton(
-                  station: station,
-                  controller: _controller,
-                ),
-              );
-            },
+        final tileWidth = wide ? 180.0 : 140.0;
+        Widget grid(String group, List<RadioStation> items) => SliverPadding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+          sliver: SliverLayoutBuilder(
+            // The first frame can come before the window has a width
+            builder: (context, constraints) => constraints.crossAxisExtent <= 0
+                ? const SliverToBoxAdapter()
+                : SliverGrid(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: tileWidth,
+                      mainAxisSpacing: 16,
+                      crossAxisSpacing: 16,
+                      mainAxisExtent: StationTile.extentFor(
+                        context,
+                        crossAxisExtent: constraints.crossAxisExtent,
+                        maxTileWidth: tileWidth,
+                        spacing: 16,
+                      ),
+                    ),
+                    delegate: SliverChildBuilderDelegate((context, i) {
+                      final station = items[i];
+                      return StationTile(
+                        key: ValueKey('$group-${station.remoteUuid}'),
+                        station: station,
+                        onTap: () => playStation(context, station),
+                        actions: () => stationMenuActions(
+                          context,
+                          station,
+                          controller: _controller,
+                        ),
+                      );
+                    }, childCount: items.length),
+                  ),
           ),
         );
+        Widget list(String group, List<RadioStation> items) => asGrid
+            ? grid(group, items)
+            : SliverPadding(
+                padding: padding,
+                sliver: SliverList.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, i) {
+                    final station = items[i];
+                    return StationRow(
+                      key: ValueKey('$group-${station.remoteUuid}'),
+                      station: station,
+                      onTap: () => playStation(context, station),
+                      actions: () => stationMenuActions(
+                        context,
+                        station,
+                        controller: _controller,
+                      ),
+                      trailing: FavoriteStationButton(
+                        station: station,
+                        controller: _controller,
+                      ),
+                    );
+                  },
+                ),
+              );
 
         return RefreshIndicator(
           onRefresh: _pullToRefresh,

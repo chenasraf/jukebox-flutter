@@ -1305,9 +1305,18 @@ class _CoverPagesState extends State<_CoverPages> {
       child: Semantics(
         button: true,
         label: playing ? m.player.pause : m.player.play,
-        child: GestureDetector(
-          onTap: player.togglePlay,
-          child: _cover(item, coverSize),
+        child: _framed(
+          width: coverSize,
+          child: _TapToPlay(
+            playing: playing,
+            onTap: player.togglePlay,
+            child: PodcastCover.ofKind(
+              item.kind,
+              url: item.cover,
+              radius: 20,
+              iconSize: 96,
+            ),
+          ),
         ),
       ),
     );
@@ -1341,6 +1350,102 @@ class _CoverPagesState extends State<_CoverPages> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The cover as a button: a ripple on tap, and the icon of what the tap did
+/// (pause or play) popping up over it and fading.
+class _TapToPlay extends StatefulWidget {
+  final bool playing;
+  final VoidCallback onTap;
+  final Widget child;
+
+  const _TapToPlay({
+    required this.playing,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  State<_TapToPlay> createState() => _TapToPlayState();
+}
+
+class _TapToPlayState extends State<_TapToPlay>
+    with SingleTickerProviderStateMixin {
+  late final _flash = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  );
+
+  /// What the last tap did: paused when true.
+  bool _paused = false;
+
+  @override
+  void dispose() {
+    _flash.dispose();
+    super.dispose();
+  }
+
+  void _onTap() {
+    setState(() => _paused = widget.playing);
+    widget.onTap();
+    if (!MediaQuery.disableAnimationsOf(context)) _flash.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(20);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: radius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _onTap,
+              splashColor: Colors.white24,
+              highlightColor: Colors.white10,
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _flash,
+            builder: (context, _) {
+              final t = _flash.value;
+              if (t == 0 || t == 1) return const SizedBox.shrink();
+              final grow = Curves.easeOutBack.transform(
+                (t / 0.35).clamp(0.0, 1.0),
+              );
+              final fade =
+                  1 -
+                  Curves.easeIn.transform(((t - 0.45) / 0.55).clamp(0.0, 1.0));
+              return Opacity(
+                opacity: fade,
+                child: Transform.scale(
+                  scale: 0.6 + 0.4 * grow,
+                  child: Container(
+                    padding: const EdgeInsetsDirectional.all(18),
+                    decoration: const BoxDecoration(
+                      color: Colors.black45,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _paused ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      size: 56,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

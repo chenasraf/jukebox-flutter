@@ -293,6 +293,41 @@ void main() {
       expect(find.text('Episode 2'), findsNothing);
     });
 
+    testWidgets('swiping a row either way removes it', (tester) async {
+      await player.playEpisodes([ep(1), ep(2), ep(3)]);
+      await show(tester);
+      await tester.fling(find.text('Episode 2'), const Offset(-600, 0), 2000);
+      await settle(tester);
+      expect(episodeIds(player.queue), [1, 3]);
+      expect(find.text('Episode 2'), findsNothing);
+
+      await tester.fling(find.text('Episode 3'), const Offset(600, 0), 2000);
+      await settle(tester);
+      expect(episodeIds(player.queue), [1]);
+    });
+
+    testWidgets('a long press opens the menu', (tester) async {
+      await player.playEpisodes([ep(1), ep(2), ep(3)]);
+      await show(tester);
+      await tester.longPress(find.text('Episode 3'));
+      await settle(tester);
+      expect(find.text('Play'), findsOneWidget);
+      await tester.tap(find.text('Play next'));
+      await settle(tester);
+      expect(episodeIds(player.queue), [1, 3, 2]);
+      // The toast sits over the rows until it goes
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+
+      await tester.longPress(find.text('Episode 3'));
+      await settle(tester);
+      // Episode 3 is next already
+      expect(find.text('Play next'), findsNothing);
+      await tester.tap(find.text('Remove from queue').last);
+      await settle(tester);
+      expect(episodeIds(player.queue), [1, 2]);
+    });
+
     testWidgets('reorders by dragging the handle', (tester) async {
       await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await show(tester);

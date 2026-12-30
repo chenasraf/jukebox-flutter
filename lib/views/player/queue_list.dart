@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/i18n.dart';
 
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 
 /// The queue, the episode playing marked: tap one to play it, drag the handle
-/// to reorder, and remove with the button at the end of the row.
+/// to reorder, long-press or right-click for its menu, and swipe a row away or
+/// use the button at its end to remove it.
 class QueueList extends StatelessWidget {
   final PlayerController player;
   final EdgeInsets padding;
@@ -61,8 +64,7 @@ class QueueList extends StatelessWidget {
     final theme = Theme.of(context);
     final item = player.queue[i];
     final isCurrent = i == player.currentIndex;
-    return Material(
-      key: ValueKey(item.key),
+    final row = Material(
       color: isCurrent
           ? theme.colorScheme.secondaryContainer.withValues(alpha: 0.6)
           : Colors.transparent,
@@ -116,6 +118,71 @@ class QueueList extends StatelessWidget {
           tooltip: m.player.removeFromQueue,
           onPressed: () => player.removeAt(i),
           icon: const Icon(Icons.close_rounded),
+        ),
+      ),
+    );
+    return Dismissible(
+      key: ValueKey(item.key),
+      onDismissed: (_) => player.removeAt(i),
+      background: const _RemoveBackground(AlignmentDirectional.centerStart),
+      secondaryBackground: const _RemoveBackground(
+        AlignmentDirectional.centerEnd,
+      ),
+      child: ContextMenuArea(actions: () => _actions(i), child: row),
+    );
+  }
+
+  List<ContextMenuAction> _actions(int i) {
+    final item = player.queue[i];
+    final current = player.currentIndex;
+    return [
+      if (i != current)
+        ContextMenuAction(
+          icon: Icons.play_arrow_rounded,
+          label: m.player.play,
+          onSelected: () => player.jumpTo(i),
+        ),
+      if (i != current && i != current + 1)
+        ContextMenuAction(
+          icon: Icons.playlist_play_rounded,
+          label: m.player.playNext,
+          onSelected: () {
+            player.playNext(item);
+            showAppToast(message: m.player.playingNext);
+          },
+        ),
+      ContextMenuAction(
+        icon: Icons.delete_outline_rounded,
+        label: m.player.removeFromQueue,
+        destructive: true,
+        onSelected: () {
+          final at = player.queue.indexWhere((q) => q.key == item.key);
+          if (at >= 0) player.removeAt(at);
+        },
+      ),
+    ];
+  }
+}
+
+class _RemoveBackground extends StatelessWidget {
+  final AlignmentDirectional alignment;
+
+  const _RemoveBackground(this.alignment);
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: cs.errorContainer,
+      child: Align(
+        alignment: alignment,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
+          child: Icon(
+            Icons.delete_outline_rounded,
+            color: cs.onErrorContainer,
+            semanticLabel: m.player.removeFromQueue,
+          ),
         ),
       ),
     );

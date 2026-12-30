@@ -69,6 +69,7 @@ class Messages {
   PodcastsMessages get podcasts => PodcastsMessages(this);
   AudiobooksMessages get audiobooks => AudiobooksMessages(this);
   MusicMessages get music => MusicMessages(this);
+  RadioMessages get radio => RadioMessages(this);
   PlaylistsMessages get playlists => PlaylistsMessages(this);
   PlayerMessages get player => PlayerMessages(this);
   CastMessages get cast => CastMessages(this);
@@ -442,6 +443,11 @@ class NavMessages {
   /// "Music"
   /// ```
   String get music => """Music""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get radio => """Radio""";
 
   /// ```dart
   /// "Playlists"
@@ -941,6 +947,118 @@ class MusicMessages {
       """${_plural(count, one: '1 track', many: '${count} tracks')}""";
 }
 
+class RadioMessages {
+  final Messages _parent;
+  const RadioMessages(this._parent);
+
+  /// ```dart
+  /// "Favorites"
+  /// ```
+  String get favorites => """Favorites""";
+
+  /// ```dart
+  /// "Your stations"
+  /// ```
+  String get stations => """Your stations""";
+
+  /// ```dart
+  /// "No stations yet"
+  /// ```
+  String get emptyTitle => """No stations yet""";
+
+  /// ```dart
+  /// "Find radio stations from around the world and keep the ones you like here."
+  /// ```
+  String get emptyBody =>
+      """Find radio stations from around the world and keep the ones you like here.""";
+
+  /// ```dart
+  /// "Couldn't load your radio stations"
+  /// ```
+  String get loadFailed => """Couldn't load your radio stations""";
+
+  /// ```dart
+  /// "Add station"
+  /// ```
+  String get addStation => """Add station""";
+
+  /// ```dart
+  /// "Search stations"
+  /// ```
+  String get search => """Search stations""";
+
+  /// ```dart
+  /// "Station name"
+  /// ```
+  String get searchHint => """Station name""";
+
+  /// ```dart
+  /// "Search for stations from around the world by name."
+  /// ```
+  String get searchPrompt =>
+      """Search for stations from around the world by name.""";
+
+  /// ```dart
+  /// "Couldn't search for stations"
+  /// ```
+  String get searchFailed => """Couldn't search for stations""";
+
+  /// ```dart
+  /// "No stations match"
+  /// ```
+  String get noResults => """No stations match""";
+
+  /// ```dart
+  /// "Saved"
+  /// ```
+  String get saved => """Saved""";
+
+  /// ```dart
+  /// "Added ${name}"
+  /// ```
+  String added(String name) => """Added ${name}""";
+
+  /// ```dart
+  /// "Couldn't add ${name}"
+  /// ```
+  String addFailed(String name) => """Couldn't add ${name}""";
+
+  /// ```dart
+  /// "Remove station"
+  /// ```
+  String get remove => """Remove station""";
+
+  /// ```dart
+  /// "Removed ${name}"
+  /// ```
+  String removed(String name) => """Removed ${name}""";
+
+  /// ```dart
+  /// "Couldn't remove ${name}"
+  /// ```
+  String removeFailed(String name) => """Couldn't remove ${name}""";
+
+  /// ```dart
+  /// "Add to favorites"
+  /// ```
+  String get favorite => """Add to favorites""";
+
+  /// ```dart
+  /// "Remove from favorites"
+  /// ```
+  String get unfavorite => """Remove from favorites""";
+
+  /// ```dart
+  /// "Couldn't update your favorites"
+  /// ```
+  String get favoriteFailed => """Couldn't update your favorites""";
+
+  /// ```dart
+  /// "Untitled station"
+  /// ```
+  String get untitled => """Untitled station""";
+}
+
 class PlaylistsMessages {
   final Messages _parent;
   const PlaylistsMessages(this._parent);
@@ -1415,6 +1533,16 @@ class PlayerMessages {
   /// "Follow along"
   /// ```
   String get lyricsFollow => """Follow along""";
+
+  /// ```dart
+  /// "Live"
+  /// ```
+  String get live => """Live""";
+
+  /// ```dart
+  /// "Lost the connection to the station"
+  /// ```
+  String get liveFailed => """Lost the connection to the station""";
 }
 
 class CastMessages {
@@ -3145,6 +3273,7 @@ Please complete login in your browser.""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Audiobooks""",
   """nav.music""": """Music""",
+  """nav.radio""": """Radio""",
   """nav.playlists""": """Playlists""",
   """podcasts.continueListening""": """Continue listening""",
   """podcasts.subscriptions""": """Subscriptions""",
@@ -3230,6 +3359,25 @@ Please complete login in your browser.""",
   """music.unknownAlbum""": """Unknown album""",
   """music.unknownArtist""": """Unknown artist""",
   """music.untitledTrack""": """Untitled""",
+  """radio.favorites""": """Favorites""",
+  """radio.stations""": """Your stations""",
+  """radio.emptyTitle""": """No stations yet""",
+  """radio.emptyBody""":
+      """Find radio stations from around the world and keep the ones you like here.""",
+  """radio.loadFailed""": """Couldn't load your radio stations""",
+  """radio.addStation""": """Add station""",
+  """radio.search""": """Search stations""",
+  """radio.searchHint""": """Station name""",
+  """radio.searchPrompt""":
+      """Search for stations from around the world by name.""",
+  """radio.searchFailed""": """Couldn't search for stations""",
+  """radio.noResults""": """No stations match""",
+  """radio.saved""": """Saved""",
+  """radio.remove""": """Remove station""",
+  """radio.favorite""": """Add to favorites""",
+  """radio.unfavorite""": """Remove from favorites""",
+  """radio.favoriteFailed""": """Couldn't update your favorites""",
+  """radio.untitled""": """Untitled station""",
   """playlists.yours""": """Your playlists""",
   """playlists.sharedWithYou""": """Shared with you""",
   """playlists.emptyTitle""": """No playlists yet""",
@@ -3317,6 +3465,8 @@ Please complete login in your browser.""",
   """player.lyricsNone""": """No lyrics for this song""",
   """player.lyricsOffline""": """Lyrics need your server""",
   """player.lyricsFollow""": """Follow along""",
+  """player.live""": """Live""",
+  """player.liveFailed""": """Lost the connection to the station""",
   """cast.cast""": """Cast""",
   """cast.pickerTitle""": """Cast to a device""",
   """cast.searching""": """Looking for devices on your network…""",

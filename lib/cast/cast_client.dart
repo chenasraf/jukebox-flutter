@@ -47,6 +47,9 @@ class CastMedia {
   final Uri? image;
   final Duration? duration;
 
+  /// A broadcast, which the receiver plays live, with no length or seeking.
+  final bool live;
+
   const CastMedia({
     required this.url,
     required this.contentType,
@@ -54,6 +57,7 @@ class CastMedia {
     this.subtitle,
     this.image,
     this.duration,
+    this.live = false,
   });
 
   /// The receiver reports media by the id it was loaded with; the link is

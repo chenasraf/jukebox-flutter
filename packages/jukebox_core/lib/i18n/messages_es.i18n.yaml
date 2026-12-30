@@ -69,6 +69,7 @@ nav:
   podcasts: "Pódcasts"
   audiobooks: "Audiolibros"
   music: "Música"
+  radio: "Radio"
   playlists: "Listas"
 
 podcasts:
@@ -171,6 +172,29 @@ music:
   disc(int number): "Disco ${number}"
   trackCount(int count): "${_plural(count, one: '1 canción', many: '${count} canciones')}"
 
+radio:
+  favorites: "Favoritas"
+  stations: "Tus emisoras"
+  emptyTitle: "Aún no hay emisoras"
+  emptyBody: "Encuentra emisoras de radio de todo el mundo y guarda aquí las que te gusten."
+  loadFailed: "No se pudieron cargar tus emisoras de radio"
+  addStation: "Añadir emisora"
+  search: "Buscar emisoras"
+  searchHint: "Nombre de la emisora"
+  searchPrompt: "Busca emisoras de todo el mundo por su nombre."
+  searchFailed: "No se pudieron buscar emisoras"
+  noResults: "Ninguna emisora coincide"
+  saved: "Guardada"
+  added(String name): "${name} añadida"
+  addFailed(String name): "No se pudo añadir ${name}"
+  remove: "Quitar emisora"
+  removed(String name): "${name} quitada"
+  removeFailed(String name): "No se pudo quitar ${name}"
+  favorite: "Añadir a favoritas"
+  unfavorite: "Quitar de favoritas"
+  favoriteFailed: "No se pudieron actualizar tus favoritas"
+  untitled: "Emisora sin nombre"
+
 playlists:
   yours: "Tus listas"
   sharedWithYou: "Compartidas contigo"
@@ -266,6 +290,8 @@ player:
   lyricsNone: "Esta canción no tiene letra"
   lyricsOffline: "La letra necesita tu servidor"
   lyricsFollow: "Seguir la letra"
+  live: "En directo"
+  liveFailed: "Se perdió la conexión con la emisora"
 
 cast:
   cast: "Enviar"

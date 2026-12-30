@@ -70,6 +70,7 @@ class MessagesFr extends Messages {
   PodcastsMessagesFr get podcasts => PodcastsMessagesFr(this);
   AudiobooksMessagesFr get audiobooks => AudiobooksMessagesFr(this);
   MusicMessagesFr get music => MusicMessagesFr(this);
+  RadioMessagesFr get radio => RadioMessagesFr(this);
   PlaylistsMessagesFr get playlists => PlaylistsMessagesFr(this);
   PlayerMessagesFr get player => PlayerMessagesFr(this);
   CastMessagesFr get cast => CastMessagesFr(this);
@@ -446,6 +447,11 @@ class NavMessagesFr extends NavMessages {
   /// "Musique"
   /// ```
   String get music => """Musique""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get radio => """Radio""";
 
   /// ```dart
   /// "Playlists"
@@ -946,6 +952,118 @@ class MusicMessagesFr extends MusicMessages {
       """${_plural(count, one: '1 titre', many: '${count} titres')}""";
 }
 
+class RadioMessagesFr extends RadioMessages {
+  final MessagesFr _parent;
+  const RadioMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Favoris"
+  /// ```
+  String get favorites => """Favoris""";
+
+  /// ```dart
+  /// "Vos stations"
+  /// ```
+  String get stations => """Vos stations""";
+
+  /// ```dart
+  /// "Aucune station pour le moment"
+  /// ```
+  String get emptyTitle => """Aucune station pour le moment""";
+
+  /// ```dart
+  /// "Trouvez des stations de radio du monde entier et gardez ici celles qui vous plaisent."
+  /// ```
+  String get emptyBody =>
+      """Trouvez des stations de radio du monde entier et gardez ici celles qui vous plaisent.""";
+
+  /// ```dart
+  /// "Impossible de charger vos stations de radio"
+  /// ```
+  String get loadFailed => """Impossible de charger vos stations de radio""";
+
+  /// ```dart
+  /// "Ajouter une station"
+  /// ```
+  String get addStation => """Ajouter une station""";
+
+  /// ```dart
+  /// "Rechercher des stations"
+  /// ```
+  String get search => """Rechercher des stations""";
+
+  /// ```dart
+  /// "Nom de la station"
+  /// ```
+  String get searchHint => """Nom de la station""";
+
+  /// ```dart
+  /// "Recherchez des stations du monde entier par leur nom."
+  /// ```
+  String get searchPrompt =>
+      """Recherchez des stations du monde entier par leur nom.""";
+
+  /// ```dart
+  /// "Impossible de rechercher des stations"
+  /// ```
+  String get searchFailed => """Impossible de rechercher des stations""";
+
+  /// ```dart
+  /// "Aucune station ne correspond"
+  /// ```
+  String get noResults => """Aucune station ne correspond""";
+
+  /// ```dart
+  /// "Enregistrée"
+  /// ```
+  String get saved => """Enregistrée""";
+
+  /// ```dart
+  /// "${name} ajoutée"
+  /// ```
+  String added(String name) => """${name} ajoutée""";
+
+  /// ```dart
+  /// "Impossible d'ajouter ${name}"
+  /// ```
+  String addFailed(String name) => """Impossible d'ajouter ${name}""";
+
+  /// ```dart
+  /// "Retirer la station"
+  /// ```
+  String get remove => """Retirer la station""";
+
+  /// ```dart
+  /// "${name} retirée"
+  /// ```
+  String removed(String name) => """${name} retirée""";
+
+  /// ```dart
+  /// "Impossible de retirer ${name}"
+  /// ```
+  String removeFailed(String name) => """Impossible de retirer ${name}""";
+
+  /// ```dart
+  /// "Ajouter aux favoris"
+  /// ```
+  String get favorite => """Ajouter aux favoris""";
+
+  /// ```dart
+  /// "Retirer des favoris"
+  /// ```
+  String get unfavorite => """Retirer des favoris""";
+
+  /// ```dart
+  /// "Impossible de modifier vos favoris"
+  /// ```
+  String get favoriteFailed => """Impossible de modifier vos favoris""";
+
+  /// ```dart
+  /// "Station sans nom"
+  /// ```
+  String get untitled => """Station sans nom""";
+}
+
 class PlaylistsMessagesFr extends PlaylistsMessages {
   final MessagesFr _parent;
   const PlaylistsMessagesFr(this._parent) : super(_parent);
@@ -1423,6 +1541,16 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "Suivre les paroles"
   /// ```
   String get lyricsFollow => """Suivre les paroles""";
+
+  /// ```dart
+  /// "En direct"
+  /// ```
+  String get live => """En direct""";
+
+  /// ```dart
+  /// "La connexion à la station a été perdue"
+  /// ```
+  String get liveFailed => """La connexion à la station a été perdue""";
 }
 
 class CastMessagesFr extends CastMessages {
@@ -3173,6 +3301,7 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Livres audio""",
   """nav.music""": """Musique""",
+  """nav.radio""": """Radio""",
   """nav.playlists""": """Playlists""",
   """podcasts.continueListening""": """Reprendre l'écoute""",
   """podcasts.subscriptions""": """Abonnements""",
@@ -3258,6 +3387,25 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """music.unknownAlbum""": """Album inconnu""",
   """music.unknownArtist""": """Artiste inconnu""",
   """music.untitledTrack""": """Sans titre""",
+  """radio.favorites""": """Favoris""",
+  """radio.stations""": """Vos stations""",
+  """radio.emptyTitle""": """Aucune station pour le moment""",
+  """radio.emptyBody""":
+      """Trouvez des stations de radio du monde entier et gardez ici celles qui vous plaisent.""",
+  """radio.loadFailed""": """Impossible de charger vos stations de radio""",
+  """radio.addStation""": """Ajouter une station""",
+  """radio.search""": """Rechercher des stations""",
+  """radio.searchHint""": """Nom de la station""",
+  """radio.searchPrompt""":
+      """Recherchez des stations du monde entier par leur nom.""",
+  """radio.searchFailed""": """Impossible de rechercher des stations""",
+  """radio.noResults""": """Aucune station ne correspond""",
+  """radio.saved""": """Enregistrée""",
+  """radio.remove""": """Retirer la station""",
+  """radio.favorite""": """Ajouter aux favoris""",
+  """radio.unfavorite""": """Retirer des favoris""",
+  """radio.favoriteFailed""": """Impossible de modifier vos favoris""",
+  """radio.untitled""": """Station sans nom""",
   """playlists.yours""": """Vos playlists""",
   """playlists.sharedWithYou""": """Partagées avec vous""",
   """playlists.emptyTitle""": """Aucune playlist""",
@@ -3348,6 +3496,8 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.lyricsNone""": """Pas de paroles pour cette chanson""",
   """player.lyricsOffline""": """Les paroles ont besoin de votre serveur""",
   """player.lyricsFollow""": """Suivre les paroles""",
+  """player.live""": """En direct""",
+  """player.liveFailed""": """La connexion à la station a été perdue""",
   """cast.cast""": """Caster""",
   """cast.pickerTitle""": """Caster vers un appareil""",
   """cast.searching""": """Recherche d'appareils sur votre réseau…""",

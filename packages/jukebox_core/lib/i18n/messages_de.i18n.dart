@@ -70,6 +70,7 @@ class MessagesDe extends Messages {
   PodcastsMessagesDe get podcasts => PodcastsMessagesDe(this);
   AudiobooksMessagesDe get audiobooks => AudiobooksMessagesDe(this);
   MusicMessagesDe get music => MusicMessagesDe(this);
+  RadioMessagesDe get radio => RadioMessagesDe(this);
   PlaylistsMessagesDe get playlists => PlaylistsMessagesDe(this);
   PlayerMessagesDe get player => PlayerMessagesDe(this);
   CastMessagesDe get cast => CastMessagesDe(this);
@@ -444,6 +445,11 @@ class NavMessagesDe extends NavMessages {
   /// "Musik"
   /// ```
   String get music => """Musik""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get radio => """Radio""";
 
   /// ```dart
   /// "Playlists"
@@ -948,6 +954,121 @@ class MusicMessagesDe extends MusicMessages {
       """${_plural(count, one: '1 Titel', many: '${count} Titel')}""";
 }
 
+class RadioMessagesDe extends RadioMessages {
+  final MessagesDe _parent;
+  const RadioMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Favoriten"
+  /// ```
+  String get favorites => """Favoriten""";
+
+  /// ```dart
+  /// "Deine Sender"
+  /// ```
+  String get stations => """Deine Sender""";
+
+  /// ```dart
+  /// "Noch keine Sender"
+  /// ```
+  String get emptyTitle => """Noch keine Sender""";
+
+  /// ```dart
+  /// "Finde Radiosender aus aller Welt und behalte die, die dir gefallen, hier."
+  /// ```
+  String get emptyBody =>
+      """Finde Radiosender aus aller Welt und behalte die, die dir gefallen, hier.""";
+
+  /// ```dart
+  /// "Deine Radiosender konnten nicht geladen werden"
+  /// ```
+  String get loadFailed => """Deine Radiosender konnten nicht geladen werden""";
+
+  /// ```dart
+  /// "Sender hinzufügen"
+  /// ```
+  String get addStation => """Sender hinzufügen""";
+
+  /// ```dart
+  /// "Sender suchen"
+  /// ```
+  String get search => """Sender suchen""";
+
+  /// ```dart
+  /// "Sendername"
+  /// ```
+  String get searchHint => """Sendername""";
+
+  /// ```dart
+  /// "Suche Sender aus aller Welt nach ihrem Namen."
+  /// ```
+  String get searchPrompt =>
+      """Suche Sender aus aller Welt nach ihrem Namen.""";
+
+  /// ```dart
+  /// "Die Suche nach Sendern ist fehlgeschlagen"
+  /// ```
+  String get searchFailed => """Die Suche nach Sendern ist fehlgeschlagen""";
+
+  /// ```dart
+  /// "Keine passenden Sender"
+  /// ```
+  String get noResults => """Keine passenden Sender""";
+
+  /// ```dart
+  /// "Gespeichert"
+  /// ```
+  String get saved => """Gespeichert""";
+
+  /// ```dart
+  /// "${name} hinzugefügt"
+  /// ```
+  String added(String name) => """${name} hinzugefügt""";
+
+  /// ```dart
+  /// "${name} konnte nicht hinzugefügt werden"
+  /// ```
+  String addFailed(String name) =>
+      """${name} konnte nicht hinzugefügt werden""";
+
+  /// ```dart
+  /// "Sender entfernen"
+  /// ```
+  String get remove => """Sender entfernen""";
+
+  /// ```dart
+  /// "${name} entfernt"
+  /// ```
+  String removed(String name) => """${name} entfernt""";
+
+  /// ```dart
+  /// "${name} konnte nicht entfernt werden"
+  /// ```
+  String removeFailed(String name) =>
+      """${name} konnte nicht entfernt werden""";
+
+  /// ```dart
+  /// "Zu Favoriten hinzufügen"
+  /// ```
+  String get favorite => """Zu Favoriten hinzufügen""";
+
+  /// ```dart
+  /// "Aus Favoriten entfernen"
+  /// ```
+  String get unfavorite => """Aus Favoriten entfernen""";
+
+  /// ```dart
+  /// "Deine Favoriten konnten nicht geändert werden"
+  /// ```
+  String get favoriteFailed =>
+      """Deine Favoriten konnten nicht geändert werden""";
+
+  /// ```dart
+  /// "Sender ohne Namen"
+  /// ```
+  String get untitled => """Sender ohne Namen""";
+}
+
 class PlaylistsMessagesDe extends PlaylistsMessages {
   final MessagesDe _parent;
   const PlaylistsMessagesDe(this._parent) : super(_parent);
@@ -1425,6 +1546,16 @@ class PlayerMessagesDe extends PlayerMessages {
   /// "Mitlesen"
   /// ```
   String get lyricsFollow => """Mitlesen""";
+
+  /// ```dart
+  /// "Live"
+  /// ```
+  String get live => """Live""";
+
+  /// ```dart
+  /// "Die Verbindung zum Sender ist abgebrochen"
+  /// ```
+  String get liveFailed => """Die Verbindung zum Sender ist abgebrochen""";
 }
 
 class CastMessagesDe extends CastMessages {
@@ -3170,6 +3301,7 @@ Bitte melde dich in deinem Browser an.""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Hörbücher""",
   """nav.music""": """Musik""",
+  """nav.radio""": """Radio""",
   """nav.playlists""": """Playlists""",
   """podcasts.continueListening""": """Weiterhören""",
   """podcasts.subscriptions""": """Abonnements""",
@@ -3261,6 +3393,25 @@ Bitte melde dich in deinem Browser an.""",
   """music.unknownAlbum""": """Unbekanntes Album""",
   """music.unknownArtist""": """Unbekannter Künstler""",
   """music.untitledTrack""": """Ohne Titel""",
+  """radio.favorites""": """Favoriten""",
+  """radio.stations""": """Deine Sender""",
+  """radio.emptyTitle""": """Noch keine Sender""",
+  """radio.emptyBody""":
+      """Finde Radiosender aus aller Welt und behalte die, die dir gefallen, hier.""",
+  """radio.loadFailed""": """Deine Radiosender konnten nicht geladen werden""",
+  """radio.addStation""": """Sender hinzufügen""",
+  """radio.search""": """Sender suchen""",
+  """radio.searchHint""": """Sendername""",
+  """radio.searchPrompt""": """Suche Sender aus aller Welt nach ihrem Namen.""",
+  """radio.searchFailed""": """Die Suche nach Sendern ist fehlgeschlagen""",
+  """radio.noResults""": """Keine passenden Sender""",
+  """radio.saved""": """Gespeichert""",
+  """radio.remove""": """Sender entfernen""",
+  """radio.favorite""": """Zu Favoriten hinzufügen""",
+  """radio.unfavorite""": """Aus Favoriten entfernen""",
+  """radio.favoriteFailed""":
+      """Deine Favoriten konnten nicht geändert werden""",
+  """radio.untitled""": """Sender ohne Namen""",
   """playlists.yours""": """Deine Playlists""",
   """playlists.sharedWithYou""": """Mit dir geteilt""",
   """playlists.emptyTitle""": """Noch keine Playlists""",
@@ -3353,6 +3504,8 @@ Bitte melde dich in deinem Browser an.""",
   """player.lyricsNone""": """Kein Songtext für diesen Song""",
   """player.lyricsOffline""": """Songtexte brauchen deinen Server""",
   """player.lyricsFollow""": """Mitlesen""",
+  """player.live""": """Live""",
+  """player.liveFailed""": """Die Verbindung zum Sender ist abgebrochen""",
   """cast.cast""": """Streamen""",
   """cast.pickerTitle""": """Auf ein Gerät streamen""",
   """cast.searching""": """Suche nach Geräten in deinem Netzwerk…""",

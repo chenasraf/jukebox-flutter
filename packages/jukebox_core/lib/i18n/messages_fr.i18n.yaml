@@ -69,6 +69,7 @@ nav:
   podcasts: "Podcasts"
   audiobooks: "Livres audio"
   music: "Musique"
+  radio: "Radio"
   playlists: "Playlists"
 
 podcasts:
@@ -171,6 +172,29 @@ music:
   disc(int number): "Disque ${number}"
   trackCount(int count): "${_plural(count, one: '1 titre', many: '${count} titres')}"
 
+radio:
+  favorites: "Favoris"
+  stations: "Vos stations"
+  emptyTitle: "Aucune station pour le moment"
+  emptyBody: "Trouvez des stations de radio du monde entier et gardez ici celles qui vous plaisent."
+  loadFailed: "Impossible de charger vos stations de radio"
+  addStation: "Ajouter une station"
+  search: "Rechercher des stations"
+  searchHint: "Nom de la station"
+  searchPrompt: "Recherchez des stations du monde entier par leur nom."
+  searchFailed: "Impossible de rechercher des stations"
+  noResults: "Aucune station ne correspond"
+  saved: "Enregistrée"
+  added(String name): "${name} ajoutée"
+  addFailed(String name): "Impossible d'ajouter ${name}"
+  remove: "Retirer la station"
+  removed(String name): "${name} retirée"
+  removeFailed(String name): "Impossible de retirer ${name}"
+  favorite: "Ajouter aux favoris"
+  unfavorite: "Retirer des favoris"
+  favoriteFailed: "Impossible de modifier vos favoris"
+  untitled: "Station sans nom"
+
 playlists:
   yours: "Vos playlists"
   sharedWithYou: "Partagées avec vous"
@@ -266,6 +290,8 @@ player:
   lyricsNone: "Pas de paroles pour cette chanson"
   lyricsOffline: "Les paroles ont besoin de votre serveur"
   lyricsFollow: "Suivre les paroles"
+  live: "En direct"
+  liveFailed: "La connexion à la station a été perdue"
 
 cast:
   cast: "Caster"

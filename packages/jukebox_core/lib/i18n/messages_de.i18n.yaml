@@ -69,6 +69,7 @@ nav:
   podcasts: "Podcasts"
   audiobooks: "Hörbücher"
   music: "Musik"
+  radio: "Radio"
   playlists: "Playlists"
 
 podcasts:
@@ -171,6 +172,29 @@ music:
   disc(int number): "CD ${number}"
   trackCount(int count): "${_plural(count, one: '1 Titel', many: '${count} Titel')}"
 
+radio:
+  favorites: "Favoriten"
+  stations: "Deine Sender"
+  emptyTitle: "Noch keine Sender"
+  emptyBody: "Finde Radiosender aus aller Welt und behalte die, die dir gefallen, hier."
+  loadFailed: "Deine Radiosender konnten nicht geladen werden"
+  addStation: "Sender hinzufügen"
+  search: "Sender suchen"
+  searchHint: "Sendername"
+  searchPrompt: "Suche Sender aus aller Welt nach ihrem Namen."
+  searchFailed: "Die Suche nach Sendern ist fehlgeschlagen"
+  noResults: "Keine passenden Sender"
+  saved: "Gespeichert"
+  added(String name): "${name} hinzugefügt"
+  addFailed(String name): "${name} konnte nicht hinzugefügt werden"
+  remove: "Sender entfernen"
+  removed(String name): "${name} entfernt"
+  removeFailed(String name): "${name} konnte nicht entfernt werden"
+  favorite: "Zu Favoriten hinzufügen"
+  unfavorite: "Aus Favoriten entfernen"
+  favoriteFailed: "Deine Favoriten konnten nicht geändert werden"
+  untitled: "Sender ohne Namen"
+
 playlists:
   yours: "Deine Playlists"
   sharedWithYou: "Mit dir geteilt"
@@ -266,6 +290,8 @@ player:
   lyricsNone: "Kein Songtext für diesen Song"
   lyricsOffline: "Songtexte brauchen deinen Server"
   lyricsFollow: "Mitlesen"
+  live: "Live"
+  liveFailed: "Die Verbindung zum Sender ist abgebrochen"
 
 cast:
   cast: "Streamen"

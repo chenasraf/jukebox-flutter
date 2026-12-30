@@ -16,6 +16,7 @@ import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/music/music_section_view.dart';
 import 'package:jukebox/views/music/track_actions.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
+import 'package:jukebox/views/radio/radio_section_view.dart';
 
 /// The ways the search screen leaves for what a result leads to.
 abstract interface class SearchOpener {
@@ -39,6 +40,7 @@ NavSection? sectionOfTarget(SearchTarget target) => switch (target) {
   SearchArtistTarget() => NavSection.music,
   SearchPodcastTarget() => NavSection.podcasts,
   SearchAudiobookTarget() => NavSection.audiobooks,
+  SearchStationTarget() => NavSection.radio,
   SearchWebTarget() => null,
 };
 
@@ -84,6 +86,11 @@ Future<void> openSearchResult(
       close();
       opener.openInSection(
         link(NavSection.audiobooks, kAudiobookLinkType, '$bookId'),
+      );
+    case SearchStationTarget(:final remoteUuid):
+      close();
+      opener.openInSection(
+        link(NavSection.radio, kStationLinkType, remoteUuid),
       );
     case SearchWebTarget(:final path):
       await opener.openOnWeb(path);

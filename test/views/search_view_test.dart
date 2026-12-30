@@ -8,6 +8,7 @@ import 'package:jukebox/services/search_service.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/music/music_section_view.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
+import 'package:jukebox/views/radio/radio_section_view.dart';
 import 'package:jukebox/views/search/search_actions.dart';
 import 'package:jukebox/views/search/search_controller.dart';
 import 'package:jukebox/views/search/search_shortcuts.dart';
@@ -350,16 +351,38 @@ void main() {
       expect(link.objectId, '5');
     });
 
-    testWidgets('videos and stations open on the web, search staying', (
-      tester,
-    ) async {
-      for (final type in ['video', 'radio']) {
-        var closed = 0;
-        final opener = await open(tester, _ofType(type), close: () => closed++);
-        expect(opener.web, [_ofType(type).path]);
-        expect(opener.links, isEmpty);
-        expect(closed, 0);
-      }
+    testWidgets('a station plays in Radio, and search closes', (tester) async {
+      var closed = 0;
+      final result = _ofType('radio');
+      final opener = await open(tester, result, close: () => closed++);
+      final link = opener.links.single;
+      expect(link.section, NavSection.radio);
+      expect(link.objectType, kStationLinkType);
+      expect(link.objectId, result.id);
+      expect(opener.web, isEmpty);
+      expect(closed, 1);
+    });
+
+    testWidgets('a station with Radio hidden opens on the web', (tester) async {
+      final opener = await open(
+        tester,
+        _ofType('radio'),
+        hidden: {NavSection.radio},
+      );
+      expect(opener.links, isEmpty);
+      expect(opener.web, [_ofType('radio').path]);
+    });
+
+    testWidgets('videos open on the web, search staying', (tester) async {
+      var closed = 0;
+      final opener = await open(
+        tester,
+        _ofType('video'),
+        close: () => closed++,
+      );
+      expect(opener.web, [_ofType('video').path]);
+      expect(opener.links, isEmpty);
+      expect(closed, 0);
     });
 
     testWidgets('a page in a hidden section opens on the web', (tester) async {
@@ -474,8 +497,8 @@ void main() {
       expect(tops, orderedEquals([...tops]..sort()));
       expect(find.text('Blue in Green'), findsOneWidget);
       expect(find.text('Miles Davis · Kind of Blue'), findsOneWidget);
-      // Videos and stations say they open on the web.
-      expect(find.byIcon(Icons.open_in_new), findsNWidgets(2));
+      // Videos say they open on the web; stations play in the app.
+      expect(find.byIcon(Icons.open_in_new), findsOneWidget);
     });
 
     testWidgets('says when nothing matches', (tester) async {

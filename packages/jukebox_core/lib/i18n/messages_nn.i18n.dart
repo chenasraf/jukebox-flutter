@@ -70,6 +70,7 @@ class MessagesNn extends Messages {
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
   AudiobooksMessagesNn get audiobooks => AudiobooksMessagesNn(this);
   MusicMessagesNn get music => MusicMessagesNn(this);
+  RadioMessagesNn get radio => RadioMessagesNn(this);
   PlaylistsMessagesNn get playlists => PlaylistsMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
   CastMessagesNn get cast => CastMessagesNn(this);
@@ -442,6 +443,11 @@ class NavMessagesNn extends NavMessages {
   /// "Musikk"
   /// ```
   String get music => """Musikk""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get radio => """Radio""";
 
   /// ```dart
   /// "Spelelister"
@@ -942,6 +948,118 @@ class MusicMessagesNn extends MusicMessages {
       """${_plural(count, one: '1 spor', many: '${count} spor')}""";
 }
 
+class RadioMessagesNn extends RadioMessages {
+  final MessagesNn _parent;
+  const RadioMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Favorittar"
+  /// ```
+  String get favorites => """Favorittar""";
+
+  /// ```dart
+  /// "Kanalane dine"
+  /// ```
+  String get stations => """Kanalane dine""";
+
+  /// ```dart
+  /// "Ingen kanalar enno"
+  /// ```
+  String get emptyTitle => """Ingen kanalar enno""";
+
+  /// ```dart
+  /// "Finn radiokanalar frå heile verda og ta vare på dei du likar her."
+  /// ```
+  String get emptyBody =>
+      """Finn radiokanalar frå heile verda og ta vare på dei du likar her.""";
+
+  /// ```dart
+  /// "Kunne ikkje laste radiokanalane dine"
+  /// ```
+  String get loadFailed => """Kunne ikkje laste radiokanalane dine""";
+
+  /// ```dart
+  /// "Legg til kanal"
+  /// ```
+  String get addStation => """Legg til kanal""";
+
+  /// ```dart
+  /// "Søk etter kanalar"
+  /// ```
+  String get search => """Søk etter kanalar""";
+
+  /// ```dart
+  /// "Namnet på kanalen"
+  /// ```
+  String get searchHint => """Namnet på kanalen""";
+
+  /// ```dart
+  /// "Søk etter kanalar frå heile verda etter namn."
+  /// ```
+  String get searchPrompt =>
+      """Søk etter kanalar frå heile verda etter namn.""";
+
+  /// ```dart
+  /// "Kunne ikkje søkje etter kanalar"
+  /// ```
+  String get searchFailed => """Kunne ikkje søkje etter kanalar""";
+
+  /// ```dart
+  /// "Ingen kanalar passar"
+  /// ```
+  String get noResults => """Ingen kanalar passar""";
+
+  /// ```dart
+  /// "Lagra"
+  /// ```
+  String get saved => """Lagra""";
+
+  /// ```dart
+  /// "La til ${name}"
+  /// ```
+  String added(String name) => """La til ${name}""";
+
+  /// ```dart
+  /// "Kunne ikkje leggje til ${name}"
+  /// ```
+  String addFailed(String name) => """Kunne ikkje leggje til ${name}""";
+
+  /// ```dart
+  /// "Fjern kanalen"
+  /// ```
+  String get remove => """Fjern kanalen""";
+
+  /// ```dart
+  /// "Fjerna ${name}"
+  /// ```
+  String removed(String name) => """Fjerna ${name}""";
+
+  /// ```dart
+  /// "Kunne ikkje fjerne ${name}"
+  /// ```
+  String removeFailed(String name) => """Kunne ikkje fjerne ${name}""";
+
+  /// ```dart
+  /// "Legg til i favorittar"
+  /// ```
+  String get favorite => """Legg til i favorittar""";
+
+  /// ```dart
+  /// "Fjern frå favorittar"
+  /// ```
+  String get unfavorite => """Fjern frå favorittar""";
+
+  /// ```dart
+  /// "Kunne ikkje endre favorittane dine"
+  /// ```
+  String get favoriteFailed => """Kunne ikkje endre favorittane dine""";
+
+  /// ```dart
+  /// "Kanal utan namn"
+  /// ```
+  String get untitled => """Kanal utan namn""";
+}
+
 class PlaylistsMessagesNn extends PlaylistsMessages {
   final MessagesNn _parent;
   const PlaylistsMessagesNn(this._parent) : super(_parent);
@@ -1417,6 +1535,16 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Følg med"
   /// ```
   String get lyricsFollow => """Følg med""";
+
+  /// ```dart
+  /// "Direkte"
+  /// ```
+  String get live => """Direkte""";
+
+  /// ```dart
+  /// "Mista sambandet med kanalen"
+  /// ```
+  String get liveFailed => """Mista sambandet med kanalen""";
 }
 
 class CastMessagesNn extends CastMessages {
@@ -3155,6 +3283,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """nav.podcasts""": """Podkastar""",
   """nav.audiobooks""": """Lydbøker""",
   """nav.music""": """Musikk""",
+  """nav.radio""": """Radio""",
   """nav.playlists""": """Spelelister""",
   """podcasts.continueListening""": """Lytt vidare""",
   """podcasts.subscriptions""": """Abonnement""",
@@ -3240,6 +3369,24 @@ Fullfør innlogginga i nettlesaren din.""",
   """music.unknownAlbum""": """Ukjend album""",
   """music.unknownArtist""": """Ukjend artist""",
   """music.untitledTrack""": """Utan tittel""",
+  """radio.favorites""": """Favorittar""",
+  """radio.stations""": """Kanalane dine""",
+  """radio.emptyTitle""": """Ingen kanalar enno""",
+  """radio.emptyBody""":
+      """Finn radiokanalar frå heile verda og ta vare på dei du likar her.""",
+  """radio.loadFailed""": """Kunne ikkje laste radiokanalane dine""",
+  """radio.addStation""": """Legg til kanal""",
+  """radio.search""": """Søk etter kanalar""",
+  """radio.searchHint""": """Namnet på kanalen""",
+  """radio.searchPrompt""": """Søk etter kanalar frå heile verda etter namn.""",
+  """radio.searchFailed""": """Kunne ikkje søkje etter kanalar""",
+  """radio.noResults""": """Ingen kanalar passar""",
+  """radio.saved""": """Lagra""",
+  """radio.remove""": """Fjern kanalen""",
+  """radio.favorite""": """Legg til i favorittar""",
+  """radio.unfavorite""": """Fjern frå favorittar""",
+  """radio.favoriteFailed""": """Kunne ikkje endre favorittane dine""",
+  """radio.untitled""": """Kanal utan namn""",
   """playlists.yours""": """Speleliste dine""",
   """playlists.sharedWithYou""": """Delte med deg""",
   """playlists.emptyTitle""": """Ingen spelelister enno""",
@@ -3328,6 +3475,8 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.lyricsNone""": """Ingen songtekst til denne songen""",
   """player.lyricsOffline""": """Songtekstar treng tenaren din""",
   """player.lyricsFollow""": """Følg med""",
+  """player.live""": """Direkte""",
+  """player.liveFailed""": """Mista sambandet med kanalen""",
   """cast.cast""": """Cast""",
   """cast.pickerTitle""": """Cast til ei eining""",
   """cast.searching""": """Ser etter einingar på nettverket ditt…""",

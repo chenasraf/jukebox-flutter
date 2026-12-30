@@ -24,10 +24,13 @@ import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/start_position.dart';
 import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
+import 'package:jukebox/services/radio_service.dart';
+import 'package:jukebox/utils/cover_source.dart';
 
 /// Carries the player to the system: the lock screen and media notification,
 /// headset and Bluetooth buttons, Control Center and the Now Playing widget on
@@ -41,18 +44,25 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   final PlayerController player;
   String? _publishedKey;
   String? _publishedChapter;
+  String? _publishedLive;
   List<String> _publishedQueue = const [];
 
   /// What the system shows for [item]; with [chapter] its title leads, the
-  /// item's own going beneath.
+  /// item's own going beneath. A broadcast's [liveTitle], the song on now,
+  /// goes beneath its name.
   static MediaItem mediaItemFor(
     Playable item,
     Duration? duration, {
     PlayableChapter? chapter,
+    String? liveTitle,
   }) {
-    final kept = DownloadManager.maybeInstance?.coverFile(item.cover);
+    final kept =
+        dataCoverFile(item.cover) ??
+        DownloadManager.maybeInstance?.coverFile(item.cover);
     final art = kept == null ? coverUrlOnServer(item.cover) : null;
+    final web = art == null || art.startsWith('data:') ? null : art;
     final track = trackOf(item);
+    final byline = liveTitle ?? item.subtitle;
     return MediaItem(
       id: item.key,
       title: chapter?.title ?? item.displayTitle,
@@ -61,12 +71,10 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
           : chapter == null
           ? item.subtitle
           : item.displayTitle,
-      artist: track != null ? track.artist ?? track.albumArtist : item.subtitle,
+      artist: track != null ? track.artist ?? track.albumArtist : byline,
       duration: duration,
-      artUri: kept?.uri ?? (art == null ? null : Uri.tryParse(art)),
-      artHeaders: art == null
-          ? null
-          : AuthService.instance.credentials?.basicAuthHeaders,
+      artUri: kept?.uri ?? (web == null ? null : Uri.tryParse(web)),
+      artHeaders: web == null ? null : coverHeaders(web),
     );
   }
 
@@ -81,16 +89,26 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
       if (_publishedKey != null) mediaItem.add(null);
       _publishedKey = null;
       _publishedChapter = null;
+      _publishedLive = null;
     } else {
       final chapter = player.chapter;
-      final item = mediaItemFor(current, player.duration, chapter: chapter);
+      final live = player.isLive;
+      final liveTitle = live ? player.liveTitle : null;
+      final item = mediaItemFor(
+        current,
+        live ? null : player.duration,
+        chapter: chapter,
+        liveTitle: liveTitle,
+      );
       if (_publishedKey != current.key ||
           _publishedChapter != chapter?.title ||
+          _publishedLive != liveTitle ||
           mediaItem.value?.duration != item.duration) {
         mediaItem.add(item);
       }
       _publishedKey = current.key;
       _publishedChapter = chapter?.title;
+      _publishedLive = liveTitle;
     }
     playbackState.add(stateFor(player));
   }
@@ -117,7 +135,8 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
       ],
       androidCompactActionIndices: skips ? const [1, 2, 3] : const [0, 1, 2],
       systemActions: {
-        MediaAction.seek,
+        // A broadcast has nowhere to move to.
+        if (!player.isLive) MediaAction.seek,
         if (skips) ...const [MediaAction.seekForward, MediaAction.seekBackward],
         if (player.speedAdjustable) MediaAction.setSpeed,
         MediaAction.setShuffleMode,
@@ -216,11 +235,12 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
       PlayerController(
           engine: JustAudioEngine(),
           cache: playerCache,
-          kinds: PlayableKinds([podcasts, books, TrackKind()]),
+          kinds: PlayableKinds([podcasts, books, TrackKind(), RadioKind()]),
         )
         ..beforeFirstPlay = beforeFirstPlay
         ..restore();
   PlayerController.install(player);
+  RadioNowPlaying(player: player, fetch: RadioService.instance.nowPlaying);
   _reportListening(player, podcasts);
   final bookProgress = _saveBookProgress(player, books);
   _ExitWatch(

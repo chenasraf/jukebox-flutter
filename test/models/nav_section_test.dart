@@ -9,19 +9,30 @@ void main() {
         NavSection.podcasts,
         NavSection.audiobooks,
         NavSection.music,
+        NavSection.radio,
         NavSection.playlists,
       ]);
       // After the audiobooks, wherever the user put them.
       expect(decodeNavOrder('audiobooks,podcasts'), [
         NavSection.audiobooks,
         NavSection.music,
+        NavSection.radio,
         NavSection.playlists,
         NavSection.podcasts,
       ]);
       // After the music, wherever the user put it.
       expect(decodeNavOrder('music,podcasts,audiobooks'), [
         NavSection.music,
+        NavSection.radio,
         NavSection.playlists,
+        NavSection.podcasts,
+        NavSection.audiobooks,
+      ]);
+      // Saved before there was a Radio section: after the music.
+      expect(decodeNavOrder('playlists,music,podcasts,audiobooks'), [
+        NavSection.playlists,
+        NavSection.music,
+        NavSection.radio,
         NavSection.podcasts,
         NavSection.audiobooks,
       ]);
@@ -31,6 +42,7 @@ void main() {
   test('a reordered navigation reads back as saved', () {
     final order = [
       NavSection.playlists,
+      NavSection.radio,
       NavSection.music,
       NavSection.audiobooks,
       NavSection.podcasts,

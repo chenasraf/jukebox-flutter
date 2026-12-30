@@ -69,6 +69,7 @@ nav:
   podcasts: "פודקאסטים"
   audiobooks: "ספרי שמע"
   music: "מוזיקה"
+  radio: "רדיו"
   playlists: "פלייליסטים"
 
 podcasts:
@@ -171,6 +172,29 @@ music:
   disc(int number): "דיסק ${number}"
   trackCount(int count): "${_plural(count, one: 'שיר אחד', two: '2 שירים', many: '${count} שירים')}"
 
+radio:
+  favorites: "מועדפים"
+  stations: "התחנות שלך"
+  emptyTitle: "אין עדיין תחנות"
+  emptyBody: "מצאו תחנות רדיו מכל העולם ושמרו כאן את אלה שאהבתם."
+  loadFailed: "לא ניתן לטעון את תחנות הרדיו שלך"
+  addStation: "הוספת תחנה"
+  search: "חיפוש תחנות"
+  searchHint: "שם התחנה"
+  searchPrompt: "חפשו תחנות מכל העולם לפי השם שלהן."
+  searchFailed: "לא ניתן לחפש תחנות"
+  noResults: "אין תחנות מתאימות"
+  saved: "נשמרה"
+  added(String name): "${name} נוספה"
+  addFailed(String name): "לא ניתן להוסיף את ${name}"
+  remove: "הסרת התחנה"
+  removed(String name): "${name} הוסרה"
+  removeFailed(String name): "לא ניתן להסיר את ${name}"
+  favorite: "הוספה למועדפים"
+  unfavorite: "הסרה מהמועדפים"
+  favoriteFailed: "לא ניתן לעדכן את המועדפים שלך"
+  untitled: "תחנה ללא שם"
+
 playlists:
   yours: "הפלייליסטים שלך"
   sharedWithYou: "שותפו איתך"
@@ -266,6 +290,8 @@ player:
   lyricsNone: "אין מילים לשיר הזה"
   lyricsOffline: "המילים זמינות רק מהשרת שלך"
   lyricsFollow: "לעקוב אחרי השיר"
+  live: "שידור חי"
+  liveFailed: "החיבור לתחנה אבד"
 
 cast:
   cast: "העברה למסך"

@@ -113,6 +113,9 @@ class FakeAudioEngine implements AudioEngine {
   /// Plays the stream through to its end.
   void finish() => emit(playing: true, status: EngineStatus.completed);
 
+  /// Fails reading the stream, as a dropped connection does.
+  void fail(Object error) => _errors.add(error);
+
   /// Plays on from the loaded sources into what was lined up, as a gapless
   /// playlist does, reporting the new file's length.
   void advance({Duration? length}) {

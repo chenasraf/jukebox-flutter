@@ -49,6 +49,10 @@ class PlayerViewModel {
   /// Whether the speed is the listener's to pick, for the item playing.
   final bool speedAdjustable;
 
+  /// Whether the item is a live broadcast, which shows that it is live in
+  /// place of a seek bar and times.
+  final bool live;
+
   /// How far the skip buttons jump, or null when the item has none.
   final SkipIntervals? skips;
   final bool shuffle;
@@ -77,6 +81,7 @@ class PlayerViewModel {
     required this.canNext,
     required this.speed,
     required this.speedAdjustable,
+    required this.live,
     required this.skips,
     required this.shuffle,
     required this.repeat,
@@ -97,6 +102,8 @@ class PlayerViewModel {
     required double speed,
     required SkipIntervals? skips,
     bool speedAdjustable = true,
+    bool live = false,
+    String? liveTitle,
     bool shuffle = false,
     bool repeat = false,
     PlayableChapter? chapter,
@@ -113,7 +120,11 @@ class PlayerViewModel {
     if (known != null && at > known) at = known;
     final chapterTitle = chapter?.title.trim() ?? '';
     final itemTitle = item?.displayTitle ?? '';
-    final byline = item?.subtitle?.trim() ?? '';
+    final onAir = liveTitle?.trim() ?? '';
+    // A broadcast's song, when it says, beneath the station.
+    final byline = live && onAir.isNotEmpty
+        ? onAir
+        : item?.subtitle?.trim() ?? '';
     return PlayerViewModel._(
       item: item,
       // In an item with chapters the chapter leads, the item and whoever made
@@ -131,11 +142,14 @@ class PlayerViewModel {
       chapter: chapter,
       chapterPosition: chapter == null ? null : chapterPosition,
       chapterDuration: chapter == null ? null : chapterDuration,
-      // A restart of the item is always on offer once it has begun.
-      canPrevious: item != null && (hasPrevious || at > Duration.zero),
+      // A restart of the item is always on offer once it has begun, except
+      // for a broadcast, which has no start to go back to.
+      canPrevious:
+          item != null && (hasPrevious || (!live && at > Duration.zero)),
       canNext: hasNext,
       speed: speed,
       speedAdjustable: speedAdjustable,
+      live: live,
       skips: skips,
       shuffle: shuffle,
       repeat: repeat,
@@ -167,6 +181,8 @@ class PlayerViewModel {
       speed: player.speed,
       skips: player.skipIntervals,
       speedAdjustable: player.speedAdjustable,
+      live: player.isLive,
+      liveTitle: player.liveTitle,
       shuffle: player.shuffle,
       repeat: player.repeat,
       chapter: chapterIndex == null ? null : player.chapters[chapterIndex],
@@ -181,6 +197,9 @@ class PlayerViewModel {
   }
 
   bool get hasItem => item != null;
+
+  /// What to say once playing has failed.
+  String get failedMessage => live ? m.player.liveFailed : m.player.playFailed;
 
   /// Whether the seek bar covers the chapter playing rather than the whole
   /// item: for an item with chapters, unless set to the whole item.

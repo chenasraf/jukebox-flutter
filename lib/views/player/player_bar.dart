@@ -135,7 +135,7 @@ class _NowPlayingSummary extends StatelessWidget {
                   style: theme.textTheme.titleSmall,
                 ),
                 Text(
-                  view.failed ? m.player.playFailed : view.subtitle,
+                  view.failed ? view.failedMessage : view.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(

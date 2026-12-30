@@ -25,6 +25,7 @@ import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/live_indicator.dart';
 import 'package:jukebox/views/player/lyrics_view.dart';
 import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/player_controls.dart';
@@ -874,14 +875,17 @@ class NowPlayingCompactBar extends StatelessWidget {
                                   style: titleStyle(theme),
                                 ),
                               ),
-                              if (view.subtitle.isNotEmpty)
-                                PlayerSheetGlideTarget(
-                                  anchor: (a) => a.compact.subtitle,
-                                  child: Text(
-                                    view.subtitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: subtitleStyle(theme),
+                              if (view.subtitle.isNotEmpty || view.live)
+                                LiveLine(
+                                  live: view.live,
+                                  child: PlayerSheetGlideTarget(
+                                    anchor: (a) => a.compact.subtitle,
+                                    child: Text(
+                                      view.subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: subtitleStyle(theme),
+                                    ),
                                   ),
                                 ),
                             ],
@@ -1125,9 +1129,17 @@ class NowPlayingTitle extends StatelessWidget {
         if (view.failed) ...[
           const SizedBox(height: 8),
           Text(
-            m.player.playFailed,
+            view.failedMessage,
             style: theme.textTheme.bodySmall?.copyWith(color: cs.error),
           ),
+          // A broadcast that kept dropping is offered again outright.
+          if (view.live)
+            TextButton.icon(
+              key: const ValueKey('live-retry'),
+              onPressed: PlayerScope.read(context)?.play,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(m.common.retry),
+            ),
         ],
       ],
     );

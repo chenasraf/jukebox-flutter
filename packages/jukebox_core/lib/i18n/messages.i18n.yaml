@@ -69,6 +69,7 @@ nav:
   podcasts: "Podcasts"
   audiobooks: "Audiobooks"
   music: "Music"
+  radio: "Radio"
   playlists: "Playlists"
 
 podcasts:
@@ -171,6 +172,29 @@ music:
   disc(int number): "Disc ${number}"
   trackCount(int count): "${_plural(count, one: '1 track', many: '${count} tracks')}"
 
+radio:
+  favorites: "Favorites"
+  stations: "Your stations"
+  emptyTitle: "No stations yet"
+  emptyBody: "Find radio stations from around the world and keep the ones you like here."
+  loadFailed: "Couldn't load your radio stations"
+  addStation: "Add station"
+  search: "Search stations"
+  searchHint: "Station name"
+  searchPrompt: "Search for stations from around the world by name."
+  searchFailed: "Couldn't search for stations"
+  noResults: "No stations match"
+  saved: "Saved"
+  added(String name): "Added ${name}"
+  addFailed(String name): "Couldn't add ${name}"
+  remove: "Remove station"
+  removed(String name): "Removed ${name}"
+  removeFailed(String name): "Couldn't remove ${name}"
+  favorite: "Add to favorites"
+  unfavorite: "Remove from favorites"
+  favoriteFailed: "Couldn't update your favorites"
+  untitled: "Untitled station"
+
 playlists:
   yours: "Your playlists"
   sharedWithYou: "Shared with you"
@@ -266,6 +290,8 @@ player:
   lyricsNone: "No lyrics for this song"
   lyricsOffline: "Lyrics need your server"
   lyricsFollow: "Follow along"
+  live: "Live"
+  liveFailed: "Lost the connection to the station"
 
 cast:
   cast: "Cast"

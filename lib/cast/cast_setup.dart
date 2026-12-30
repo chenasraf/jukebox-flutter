@@ -21,6 +21,7 @@ CastSession? initCasting(PlayerController player) {
       client: client,
       sign: player.kinds.sign,
       imageFor: castableCover,
+      live: player.kinds.live,
     ),
     onFailure: (failure) =>
         showAppToast(message: failure.message, kind: ToastKind.error),

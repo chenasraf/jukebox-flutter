@@ -90,6 +90,7 @@ nav:
   podcasts: "Podkastar"
   audiobooks: "Lydbøker"
   music: "Musikk"
+  radio: "Radio"
   playlists: "Spelelister"
 
 podcasts:
@@ -192,6 +193,29 @@ music:
   disc(int number): "Plate ${number}"
   trackCount(int count): "${_plural(count, one: '1 spor', many: '${count} spor')}"
 
+radio:
+  favorites: "Favorittar"
+  stations: "Kanalane dine"
+  emptyTitle: "Ingen kanalar enno"
+  emptyBody: "Finn radiokanalar frå heile verda og ta vare på dei du likar her."
+  loadFailed: "Kunne ikkje laste radiokanalane dine"
+  addStation: "Legg til kanal"
+  search: "Søk etter kanalar"
+  searchHint: "Namnet på kanalen"
+  searchPrompt: "Søk etter kanalar frå heile verda etter namn."
+  searchFailed: "Kunne ikkje søkje etter kanalar"
+  noResults: "Ingen kanalar passar"
+  saved: "Lagra"
+  added(String name): "La til ${name}"
+  addFailed(String name): "Kunne ikkje leggje til ${name}"
+  remove: "Fjern kanalen"
+  removed(String name): "Fjerna ${name}"
+  removeFailed(String name): "Kunne ikkje fjerne ${name}"
+  favorite: "Legg til i favorittar"
+  unfavorite: "Fjern frå favorittar"
+  favoriteFailed: "Kunne ikkje endre favorittane dine"
+  untitled: "Kanal utan namn"
+
 playlists:
   yours: "Speleliste dine"
   sharedWithYou: "Delte med deg"
@@ -287,6 +311,8 @@ player:
   lyricsNone: "Ingen songtekst til denne songen"
   lyricsOffline: "Songtekstar treng tenaren din"
   lyricsFollow: "Følg med"
+  live: "Direkte"
+  liveFailed: "Mista sambandet med kanalen"
 
 cast:
   cast: "Cast"

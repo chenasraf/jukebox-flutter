@@ -5,6 +5,7 @@ enum NavSection {
   podcasts,
   audiobooks,
   music,
+  radio,
   playlists;
 
   /// Serialized form persisted in prefs and emitted by [encodeNavOrder].
@@ -12,6 +13,7 @@ enum NavSection {
     NavSection.podcasts => 'podcasts',
     NavSection.audiobooks => 'audiobooks',
     NavSection.music => 'music',
+    NavSection.radio => 'radio',
     NavSection.playlists => 'playlists',
   };
 
@@ -19,6 +21,7 @@ enum NavSection {
     'podcasts' => NavSection.podcasts,
     'audiobooks' => NavSection.audiobooks,
     'music' => NavSection.music,
+    'radio' => NavSection.radio,
     'playlists' => NavSection.playlists,
     _ => null,
   };
@@ -34,6 +37,7 @@ const List<NavSection> kDefaultNavOrder = [
   NavSection.podcasts,
   NavSection.audiobooks,
   NavSection.music,
+  NavSection.radio,
   NavSection.playlists,
 ];
 

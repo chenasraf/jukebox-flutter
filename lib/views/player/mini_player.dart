@@ -7,6 +7,7 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/live_indicator.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
@@ -206,7 +207,7 @@ class MiniPlayerTitle extends StatelessWidget {
 
   /// The second line: the podcast, where it is casting, or that it failed.
   static String subtitleOf(PlayerViewModel view, String? casting) =>
-      view.failed ? m.player.playFailed : casting ?? view.subtitle;
+      view.failed ? view.failedMessage : casting ?? view.subtitle;
 
   static TextStyle? titleStyle(ThemeData theme) => theme.textTheme.titleSmall;
 
@@ -231,12 +232,15 @@ class MiniPlayerTitle extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: titleStyle(theme),
         ),
-        Text(
-          key: spots?.subtitle,
-          subtitleOf(view, casting),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: subtitleStyle(theme, view),
+        LiveLine(
+          live: view.live && !view.failed,
+          child: Text(
+            key: spots?.subtitle,
+            subtitleOf(view, casting),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: subtitleStyle(theme, view),
+          ),
         ),
       ],
     );

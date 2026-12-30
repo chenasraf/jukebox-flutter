@@ -186,10 +186,15 @@ void main() {
       expect((b as SearchAudiobookTarget).bookId, 5);
     });
 
-    test('videos, stations and unknown kinds open on the web', () {
+    test('a station is read by its id, the path naming none', () {
+      final s = SearchTarget.of(result('radio', 'uuid-1', path: '/radio'));
+      expect((s as SearchStationTarget).remoteUuid, 'uuid-1');
+    });
+
+    test('videos, id-less stations and unknown kinds open on the web', () {
       for (final r in [
         result('video', '1', path: '/videos/1'),
-        result('radio', 'uuid', path: '/radio'),
+        result('radio', '', path: '/radio'),
         result('playlist', '1', path: '/playlists/1'),
       ]) {
         final t = SearchTarget.of(r);

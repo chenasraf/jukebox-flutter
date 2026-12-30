@@ -35,6 +35,19 @@ const List<double> kPlaybackSpeeds = [
 /// How far into a chapter previous restarts it rather than going back one.
 const _restartAfter = Duration(seconds: 3);
 
+/// How many times a live stream that drops is opened again before playing
+/// it counts as failed.
+const kLiveRetries = 5;
+
+/// How long a live stream may sit buffering while it should be playing
+/// before it counts as dropped.
+const kLiveStall = Duration(seconds: 10);
+
+/// How long to wait before opening a dropped live stream again, the
+/// [attempt]th time: doubling from a second, up to half a minute.
+Duration liveRetryDelay(int attempt) =>
+    Duration(seconds: math.min(30, 1 << math.min(attempt, 5)));
+
 /// The one player in the app: what's queued, what's playing and how, over an
 /// [AudioEngine]. System controls, the mini player and Now Playing all drive
 /// and read this.
@@ -62,6 +75,7 @@ class PlayerController extends ChangeNotifier {
        kinds = kinds ?? PlayableKinds([PodcastKind()]),
        _settings = settings ?? PlaybackSettingsService(cache: cache),
        _now = now ?? DateTime.now,
+       _createTimer = createTimer ?? Timer.new,
        _random = random ?? math.Random() {
     _order = PlayOrder(random: _random);
     sleepTimer =
@@ -99,6 +113,7 @@ class PlayerController extends ChangeNotifier {
   final PlayableKinds kinds;
   final PlaybackSettingsService _settings;
   final DateTime Function() _now;
+  final TimerFactory _createTimer;
 
   /// How long a timed sleep fades out before pausing, so it doesn't stop with
   /// a jolt.
@@ -154,6 +169,15 @@ class PlayerController extends ChangeNotifier {
   Duration _lastSaved = Duration.zero;
   int? _lastChapter;
 
+  /// The listener wants the live item playing, so its stream stopping is a
+  /// drop to recover from rather than the end of it.
+  bool _liveWanted = false;
+  int _liveTries = 0;
+  Timer? _liveRetry;
+  Timer? _liveStall;
+  String? _liveTitle;
+  String? _liveTitleKey;
+
   Stream<PlayerEvent> get events => _events.stream;
 
   /// The engine playing now: [localEngine], or the one [routeTo] moved
@@ -207,12 +231,31 @@ class PlayerController extends ChangeNotifier {
   bool get isPlaying => _engineState.playing && !_failed;
   bool get isLoading =>
       !_failed &&
-      _loadedKey != null &&
-      (_resolving ||
-          _engineState.status == EngineStatus.loading ||
-          _engineState.status == EngineStatus.buffering);
+      (_liveRetry != null ||
+          _loadedKey != null &&
+              (_resolving ||
+                  _engineState.status == EngineStatus.loading ||
+                  _engineState.status == EngineStatus.buffering));
   bool get failed => _failed;
   EngineStatus get status => _engineState.status;
+
+  /// Whether the current item is a live broadcast: no length, no position to
+  /// move to, joined where it is whenever it plays.
+  bool get isLive => kinds.live(current);
+
+  /// What the live item playing says is on now, such as a station's song;
+  /// null when it doesn't say.
+  String? get liveTitle {
+    final item = current;
+    return item != null && item.key == _liveTitleKey ? _liveTitle : null;
+  }
+
+  void setLiveTitle(Playable item, String? title) {
+    if (_liveTitleKey == item.key && _liveTitle == title) return;
+    _liveTitleKey = item.key;
+    _liveTitle = title;
+    notifyListeners();
+  }
 
   /// The current item's own speed when its kind keeps one, the player's
   /// otherwise.
@@ -316,7 +359,7 @@ class PlayerController extends ChangeNotifier {
       _order.setShuffle(_order.shuffle, _queue);
     }
     final ms = saved['position_ms'];
-    position.value = Duration(milliseconds: ms is int ? ms : 0);
+    position.value = Duration(milliseconds: ms is int && !isLive ? ms : 0);
     _lastSaved = position.value;
     final speed = saved['speed'];
     if (speed is num && kPlaybackSpeeds.contains(speed.toDouble())) {
@@ -445,6 +488,7 @@ class PlayerController extends ChangeNotifier {
   /// Stops playing and empties the queue.
   Future<void> clear() async {
     _leave();
+    _stopReconnecting();
     _loadGeneration++;
     _queue.clear();
     _order.reset();
@@ -539,6 +583,12 @@ class PlayerController extends ChangeNotifier {
   Future<void> play() async {
     final item = current;
     if (item == null) return;
+    if (kinds.live(item)) {
+      if ((isPlaying || isLoading) && _loadedKey == item.key) return;
+      // From where the broadcast is now, not from where it was paused.
+      await _open(autoplay: true, start: Duration.zero);
+      return;
+    }
     if (_loadedKey != item.key || _failed) {
       await _open(autoplay: true, start: position.value);
       return;
@@ -556,6 +606,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> pause() async {
+    _stopReconnecting();
     await _engine.pause();
     final item = current;
     if (item != null) _emit(PlayerEventKind.paused, item, position.value);
@@ -567,7 +618,7 @@ class PlayerController extends ChangeNotifier {
   /// Moves to [to] in the whole item.
   Future<void> seek(Duration to) async {
     final item = current;
-    if (item == null) return;
+    if (item == null || kinds.live(item)) return;
     final total = duration;
     var target = to < Duration.zero ? Duration.zero : to;
     if (total != null && target > total) target = total;
@@ -628,6 +679,15 @@ class PlayerController extends ChangeNotifier {
   /// Back to the start of the chapter (or of an item without chapters), or
   /// to the one before when already near its start.
   Future<void> previous() async {
+    if (isLive) {
+      // A broadcast has no start to go back to.
+      final to = _order.previousIndex(_queue);
+      if (to == null) return;
+      final wasPlaying = isPlaying || isLoading;
+      _goingBack = true;
+      _queue.jumpTo(to);
+      return _switchTo(playing: wasPlaying);
+    }
     final line = timeline;
     final i = chapterIndex;
     if (line != null && i != null) {
@@ -653,6 +713,7 @@ class PlayerController extends ChangeNotifier {
   Future<void> _switchTo({required bool playing}) async {
     if (playing) return _open(autoplay: true, start: Duration.zero);
     _leave();
+    _stopReconnecting();
     _loadGeneration++;
     _unload();
     _failed = false;
@@ -701,6 +762,7 @@ class PlayerController extends ChangeNotifier {
     final at = position.value;
     final previous = _engine;
     _leave();
+    _stopReconnecting();
     _loadGeneration++;
     _unload();
     _failed = false;
@@ -721,6 +783,7 @@ class PlayerController extends ChangeNotifier {
     if (left != null && !_completionHandled) {
       _emit(PlayerEventKind.paused, left, at);
     }
+    _stopReconnecting();
     _loadGeneration++;
     _unload();
     _failed = false;
@@ -755,15 +818,23 @@ class PlayerController extends ChangeNotifier {
 
   /// Opens the current item on the engine at [start], after asking its kind
   /// where it starts when [resolveStart] — not for a hand-over, which keeps
-  /// the position the listener is at.
+  /// the position the listener is at. A [reconnect] opens a live stream
+  /// that dropped again, counting toward giving up.
   Future<void> _open({
     required bool autoplay,
     required Duration start,
     bool resolveStart = true,
+    bool reconnect = false,
   }) async {
     final item = current;
     if (item == null) return;
     _leave();
+    if (!reconnect) _stopReconnecting();
+    final live = kinds.live(item);
+    if (live) {
+      start = Duration.zero;
+      _liveWanted = autoplay;
+    }
     final generation = ++_loadGeneration;
     _engineReady = false;
     _linedUpKey = null;
@@ -806,14 +877,73 @@ class PlayerController extends ChangeNotifier {
       _engineReady = true;
       _lineUpNext();
       await _engine.setSpeed(speed);
-      if (autoplay) await _startEngine(item);
+      // A live stream paused while it opened stays paused.
+      if (autoplay && (!live || _liveWanted)) await _startEngine(item);
     } catch (e) {
       if (generation != _loadGeneration) return;
       DiagnosticLog.instance.warning('player', '${item.key} not opened: $e');
-      _failed = true;
       _unload();
+      if (!_liveDropped(item)) _failed = true;
       notifyListeners();
     }
+  }
+
+  /// The live [item] stopped without the listener stopping it: it is opened
+  /// again after a wait, a few times over, before it counts as failed.
+  /// Answers whether it will be.
+  bool _liveDropped(Playable item) {
+    if (!kinds.live(item) || !_liveWanted) return false;
+    _liveStall?.cancel();
+    _liveStall = null;
+    if (_liveRetry != null) return true;
+    if (_liveTries >= kLiveRetries) {
+      DiagnosticLog.instance.warning('player', '${item.key} gave up');
+      _stopReconnecting();
+      return false;
+    }
+    final delay = liveRetryDelay(_liveTries++);
+    DiagnosticLog.instance.info(
+      'player',
+      '${item.key} dropped; again in ${delay.inSeconds}s',
+    );
+    _liveRetry = _createTimer(delay, () {
+      _liveRetry = null;
+      if (current?.key != item.key || !_liveWanted) return notifyListeners();
+      unawaited(_open(autoplay: true, start: Duration.zero, reconnect: true));
+    });
+    return true;
+  }
+
+  void _stopReconnecting() {
+    _liveWanted = false;
+    _liveTries = 0;
+    _liveRetry?.cancel();
+    _liveRetry = null;
+    _liveStall?.cancel();
+    _liveStall = null;
+  }
+
+  /// Keeps an eye on a live stream's state: one that plays has recovered,
+  /// and one that buffers for long has dropped without saying so.
+  void _watchLive(EngineState state) {
+    final item = _loaded;
+    if (item == null || !kinds.live(item)) return;
+    if (state.playing && state.status == EngineStatus.ready) {
+      _liveTries = 0;
+    }
+    if (state.status != EngineStatus.buffering || !_liveWanted) {
+      _liveStall?.cancel();
+      _liveStall = null;
+      return;
+    }
+    _liveStall ??= _createTimer(kLiveStall, () {
+      _liveStall = null;
+      if (_loaded?.key != item.key) return;
+      _unload();
+      if (!_liveDropped(item)) _failed = true;
+      unawaited(_engine.pause());
+      notifyListeners();
+    });
   }
 
   static EngineSource _sourceOf(Playable item, int i, StreamSource source) {
@@ -827,6 +957,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> _startEngine(Playable item) async {
+    if (kinds.live(item)) _liveWanted = true;
     if (!_playedOnce) {
       _playedOnce = true;
       await beforeFirstPlay?.call();
@@ -839,6 +970,18 @@ class PlayerController extends ChangeNotifier {
     final before = _engineState;
     _engineState = state;
     if (!state.playing) _heard.pause();
+    _watchLive(state);
+    final loaded = _loaded;
+    if (loaded != null &&
+        kinds.live(loaded) &&
+        state.status == EngineStatus.completed &&
+        before.status != EngineStatus.completed) {
+      // A broadcast doesn't end: its stream dropped.
+      _unload();
+      if (!_liveDropped(loaded)) _failed = true;
+      notifyListeners();
+      return;
+    }
     if (state.status == EngineStatus.completed &&
         before.status != EngineStatus.completed) {
       // After this state has reached every listener, since moving on talks
@@ -853,6 +996,8 @@ class PlayerController extends ChangeNotifier {
   void _onPosition(Duration at) {
     final item = _loaded;
     if (item == null || _loadedKey != current?.key || _resolving) return;
+    // A broadcast has no position of its own to follow.
+    if (kinds.live(item)) return;
     final line = timeline;
     if (line == null) return;
     // Already into what was lined up, before the engine has said so.
@@ -953,8 +1098,8 @@ class PlayerController extends ChangeNotifier {
     if (item != null && isPlaying && !_completionHandled) {
       _emit(PlayerEventKind.paused, item, position.value);
     }
-    _failed = true;
     _unload();
+    if (item == null || !_liveDropped(item)) _failed = true;
     notifyListeners();
   }
 
@@ -1004,6 +1149,7 @@ class PlayerController extends ChangeNotifier {
     for (final s in _engineSubscriptions) {
       s.cancel();
     }
+    _stopReconnecting();
     sleepTimer.dispose();
     position.dispose();
     buffered.dispose();

@@ -6,6 +6,7 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/player/live_indicator.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/widgets/adaptive_panel.dart';
@@ -26,7 +27,7 @@ Rect seekTrackIn(Rect slider) => Rect.fromLTWH(
 );
 
 /// A thin line of how far playback is, along the foot of the mini player and
-/// the compact bar.
+/// the compact bar. A broadcast has nothing to show there.
 class PlayerProgressLine extends StatelessWidget {
   final Color color;
 
@@ -36,15 +37,17 @@ class PlayerProgressLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return PlayerViewBuilder(
       followPosition: true,
-      builder: (context, _, view) => ClipRRect(
-        borderRadius: BorderRadius.circular(1),
-        child: LinearProgressIndicator(
-          value: view.progress ?? 0,
-          minHeight: 2,
-          color: color,
-          backgroundColor: color.withValues(alpha: 0.2),
-        ),
-      ),
+      builder: (context, _, view) => view.live
+          ? const SizedBox(height: 2)
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(1),
+              child: LinearProgressIndicator(
+                value: view.progress ?? 0,
+                minHeight: 2,
+                color: color,
+                backgroundColor: color.withValues(alpha: 0.2),
+              ),
+            ),
     );
   }
 }
@@ -247,6 +250,7 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.player.isLive) return LiveSeekBar(inline: widget.inline);
     final theme = Theme.of(context);
     final glide = PlayerGlideScope.maybeOf(context);
     final spots = glide == null ? null : widget.spots?.call(glide.anchors);

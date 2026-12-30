@@ -1,23 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
 import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/theme/app_theme.dart';
+import 'package:jukebox/utils/cover_source.dart';
 
-/// The cover at [url] as an image provider, read with the session's sign-in
-/// or from the copy kept with a download, or null when there is no cover.
+/// The cover at [url] as an image provider: held in the address itself, read
+/// from the copy kept with a download, or fetched (with the session's
+/// sign-in for the server's own); null when there is no cover.
 ImageProvider? coverImageProvider(String? url) {
+  final inline = dataCoverBytes(url);
+  if (inline != null) return MemoryImage(inline);
   final kept = DownloadManager.maybeInstance?.coverFile(url);
   if (kept != null) return AvifAwareFileImage(kept);
   final resolved = coverUrlOnServer(url);
-  if (resolved == null) return null;
-  return AvifAwareNetworkImage(
-    resolved,
-    headers: AuthService.instance.credentials?.basicAuthHeaders ?? const {},
-  );
+  if (resolved == null || resolved.startsWith('data:')) return null;
+  return AvifAwareNetworkImage(resolved, headers: coverHeaders(resolved));
 }
 
 /// Material colours drawn from a cover, so the player takes on the look of

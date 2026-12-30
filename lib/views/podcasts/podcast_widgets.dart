@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
 import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/podcast_service.dart';
+import 'package:jukebox/utils/cover_source.dart';
 
 /// A podcast's square cover, read through the image cache with the session's
 /// sign-in, or from the copy kept with a download. A podcast without one, or
@@ -32,21 +32,27 @@ class PodcastCover extends StatelessWidget {
         child: Icon(Icons.podcasts, size: iconSize, color: cs.onSurfaceVariant),
       ),
     );
+    final inline = dataCoverBytes(url);
     final kept = DownloadManager.maybeInstance?.coverFile(url);
     final resolved = coverUrlOnServer(url);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: AspectRatio(
         aspectRatio: 1,
-        child: kept != null
+        child: inline != null
+            ? Image.memory(
+                inline,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => placeholder,
+              )
+            : kept != null
             ? AvifFileImage(kept, fit: BoxFit.cover, errorWidget: placeholder)
-            : resolved == null
+            : resolved == null || url!.startsWith('data:')
             ? placeholder
             : AvifNetworkImage(
                 imageUrl: resolved,
-                headers:
-                    AuthService.instance.credentials?.basicAuthHeaders ??
-                    const {},
+                headers: coverHeaders(resolved),
                 fit: BoxFit.cover,
                 errorWidget: placeholder,
               ),

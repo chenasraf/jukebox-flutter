@@ -28,11 +28,13 @@ class CastEngine implements AudioEngine {
     required CastClient client,
     required PlayableLinkSigner sign,
     CastImage? imageFor,
+    bool Function(Playable item)? live,
     this.loadTimeout = const Duration(seconds: 30),
     DateTime Function()? now,
   }) : _client = client,
        _sign = sign,
        _imageFor = imageFor ?? ((_) => null),
+       _live = live ?? ((_) => false),
        _now = now ?? DateTime.now {
     _subscriptions.addAll([
       _client.mediaStatusStream.listen(_onStatus),
@@ -43,6 +45,9 @@ class CastEngine implements AudioEngine {
   final CastClient _client;
   final PlayableLinkSigner _sign;
   final CastImage _imageFor;
+
+  /// Whether an item is a live broadcast, which the receiver plays as one.
+  final bool Function(Playable item) _live;
   final DateTime Function() _now;
 
   /// How long the receiver has to start the media before the load counts as
@@ -167,6 +172,7 @@ class CastEngine implements AudioEngine {
       subtitle: item.subtitle,
       image: _imageFor(item),
       duration: _listedLength(item, index),
+      live: _live(item),
     );
   }
 

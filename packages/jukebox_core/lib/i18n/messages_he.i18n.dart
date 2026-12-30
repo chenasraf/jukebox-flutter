@@ -70,6 +70,7 @@ class MessagesHe extends Messages {
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
   AudiobooksMessagesHe get audiobooks => AudiobooksMessagesHe(this);
   MusicMessagesHe get music => MusicMessagesHe(this);
+  RadioMessagesHe get radio => RadioMessagesHe(this);
   PlaylistsMessagesHe get playlists => PlaylistsMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
   CastMessagesHe get cast => CastMessagesHe(this);
@@ -441,6 +442,11 @@ class NavMessagesHe extends NavMessages {
   /// "מוזיקה"
   /// ```
   String get music => """מוזיקה""";
+
+  /// ```dart
+  /// "רדיו"
+  /// ```
+  String get radio => """רדיו""";
 
   /// ```dart
   /// "פלייליסטים"
@@ -940,6 +946,117 @@ class MusicMessagesHe extends MusicMessages {
       """${_plural(count, one: 'שיר אחד', two: '2 שירים', many: '${count} שירים')}""";
 }
 
+class RadioMessagesHe extends RadioMessages {
+  final MessagesHe _parent;
+  const RadioMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "מועדפים"
+  /// ```
+  String get favorites => """מועדפים""";
+
+  /// ```dart
+  /// "התחנות שלך"
+  /// ```
+  String get stations => """התחנות שלך""";
+
+  /// ```dart
+  /// "אין עדיין תחנות"
+  /// ```
+  String get emptyTitle => """אין עדיין תחנות""";
+
+  /// ```dart
+  /// "מצאו תחנות רדיו מכל העולם ושמרו כאן את אלה שאהבתם."
+  /// ```
+  String get emptyBody =>
+      """מצאו תחנות רדיו מכל העולם ושמרו כאן את אלה שאהבתם.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את תחנות הרדיו שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את תחנות הרדיו שלך""";
+
+  /// ```dart
+  /// "הוספת תחנה"
+  /// ```
+  String get addStation => """הוספת תחנה""";
+
+  /// ```dart
+  /// "חיפוש תחנות"
+  /// ```
+  String get search => """חיפוש תחנות""";
+
+  /// ```dart
+  /// "שם התחנה"
+  /// ```
+  String get searchHint => """שם התחנה""";
+
+  /// ```dart
+  /// "חפשו תחנות מכל העולם לפי השם שלהן."
+  /// ```
+  String get searchPrompt => """חפשו תחנות מכל העולם לפי השם שלהן.""";
+
+  /// ```dart
+  /// "לא ניתן לחפש תחנות"
+  /// ```
+  String get searchFailed => """לא ניתן לחפש תחנות""";
+
+  /// ```dart
+  /// "אין תחנות מתאימות"
+  /// ```
+  String get noResults => """אין תחנות מתאימות""";
+
+  /// ```dart
+  /// "נשמרה"
+  /// ```
+  String get saved => """נשמרה""";
+
+  /// ```dart
+  /// "${name} נוספה"
+  /// ```
+  String added(String name) => """${name} נוספה""";
+
+  /// ```dart
+  /// "לא ניתן להוסיף את ${name}"
+  /// ```
+  String addFailed(String name) => """לא ניתן להוסיף את ${name}""";
+
+  /// ```dart
+  /// "הסרת התחנה"
+  /// ```
+  String get remove => """הסרת התחנה""";
+
+  /// ```dart
+  /// "${name} הוסרה"
+  /// ```
+  String removed(String name) => """${name} הוסרה""";
+
+  /// ```dart
+  /// "לא ניתן להסיר את ${name}"
+  /// ```
+  String removeFailed(String name) => """לא ניתן להסיר את ${name}""";
+
+  /// ```dart
+  /// "הוספה למועדפים"
+  /// ```
+  String get favorite => """הוספה למועדפים""";
+
+  /// ```dart
+  /// "הסרה מהמועדפים"
+  /// ```
+  String get unfavorite => """הסרה מהמועדפים""";
+
+  /// ```dart
+  /// "לא ניתן לעדכן את המועדפים שלך"
+  /// ```
+  String get favoriteFailed => """לא ניתן לעדכן את המועדפים שלך""";
+
+  /// ```dart
+  /// "תחנה ללא שם"
+  /// ```
+  String get untitled => """תחנה ללא שם""";
+}
+
 class PlaylistsMessagesHe extends PlaylistsMessages {
   final MessagesHe _parent;
   const PlaylistsMessagesHe(this._parent) : super(_parent);
@@ -1414,6 +1531,16 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "לעקוב אחרי השיר"
   /// ```
   String get lyricsFollow => """לעקוב אחרי השיר""";
+
+  /// ```dart
+  /// "שידור חי"
+  /// ```
+  String get live => """שידור חי""";
+
+  /// ```dart
+  /// "החיבור לתחנה אבד"
+  /// ```
+  String get liveFailed => """החיבור לתחנה אבד""";
 }
 
 class CastMessagesHe extends CastMessages {
@@ -3136,6 +3263,7 @@ Map<String, String> get messagesHeMap => {
   """nav.podcasts""": """פודקאסטים""",
   """nav.audiobooks""": """ספרי שמע""",
   """nav.music""": """מוזיקה""",
+  """nav.radio""": """רדיו""",
   """nav.playlists""": """פלייליסטים""",
   """podcasts.continueListening""": """המשך האזנה""",
   """podcasts.subscriptions""": """מינויים""",
@@ -3221,6 +3349,24 @@ Map<String, String> get messagesHeMap => {
   """music.unknownAlbum""": """אלבום לא ידוע""",
   """music.unknownArtist""": """אמן לא ידוע""",
   """music.untitledTrack""": """ללא כותרת""",
+  """radio.favorites""": """מועדפים""",
+  """radio.stations""": """התחנות שלך""",
+  """radio.emptyTitle""": """אין עדיין תחנות""",
+  """radio.emptyBody""":
+      """מצאו תחנות רדיו מכל העולם ושמרו כאן את אלה שאהבתם.""",
+  """radio.loadFailed""": """לא ניתן לטעון את תחנות הרדיו שלך""",
+  """radio.addStation""": """הוספת תחנה""",
+  """radio.search""": """חיפוש תחנות""",
+  """radio.searchHint""": """שם התחנה""",
+  """radio.searchPrompt""": """חפשו תחנות מכל העולם לפי השם שלהן.""",
+  """radio.searchFailed""": """לא ניתן לחפש תחנות""",
+  """radio.noResults""": """אין תחנות מתאימות""",
+  """radio.saved""": """נשמרה""",
+  """radio.remove""": """הסרת התחנה""",
+  """radio.favorite""": """הוספה למועדפים""",
+  """radio.unfavorite""": """הסרה מהמועדפים""",
+  """radio.favoriteFailed""": """לא ניתן לעדכן את המועדפים שלך""",
+  """radio.untitled""": """תחנה ללא שם""",
   """playlists.yours""": """הפלייליסטים שלך""",
   """playlists.sharedWithYou""": """שותפו איתך""",
   """playlists.emptyTitle""": """אין עדיין פלייליסטים""",
@@ -3308,6 +3454,8 @@ Map<String, String> get messagesHeMap => {
   """player.lyricsNone""": """אין מילים לשיר הזה""",
   """player.lyricsOffline""": """המילים זמינות רק מהשרת שלך""",
   """player.lyricsFollow""": """לעקוב אחרי השיר""",
+  """player.live""": """שידור חי""",
+  """player.liveFailed""": """החיבור לתחנה אבד""",
   """cast.cast""": """העברה למסך""",
   """cast.pickerTitle""": """העברה למכשיר""",
   """cast.searching""": """מחפש מכשירים ברשת שלך…""",

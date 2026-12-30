@@ -68,6 +68,10 @@ abstract class PlayableKindSupport {
   /// no gap, the next opened ahead while the first still plays.
   bool get gapless => false;
 
+  /// Whether its items are live broadcasts: no length, no position to move
+  /// to, and joined wherever the broadcast is each time they play.
+  bool get live => false;
+
   /// Asked where an item opened afresh starts. Without it, it starts where
   /// the player kept it.
   StartAt? get startAt => null;
@@ -130,6 +134,9 @@ class PlayableKinds {
 
   bool adjustableSpeed(Playable? item) =>
       item == null || (_kinds[item.kind]?.adjustableSpeed ?? true);
+
+  bool live(Playable? item) =>
+      item != null && (_kinds[item.kind]?.live ?? false);
 
   /// Whether [item] can play straight on from the item before it with no
   /// gap: one whole file of a gapless kind.

@@ -146,8 +146,10 @@ class ChromeCastClient implements CastClient {
       contentId: media.contentId,
       contentUrl: media.url,
       contentType: media.contentType,
-      streamType: CastMediaStreamType.buffered,
-      duration: media.duration,
+      streamType: media.live
+          ? CastMediaStreamType.live
+          : CastMediaStreamType.buffered,
+      duration: media.live ? null : media.duration,
       metadata: GoogleCastMusicMediaMetadata(
         title: media.title,
         artist: media.subtitle,

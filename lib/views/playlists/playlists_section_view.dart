@@ -228,6 +228,7 @@ class PlaylistRow extends StatelessWidget {
     final hasMenu = actions().isNotEmpty;
     final tile = ListTile(
       onTap: onTap,
+      contentPadding: hasMenu ? ContextMenuButton.tilePadding : null,
       leading: SizedBox(
         width: 56,
         child: PlaylistMosaic(

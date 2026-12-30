@@ -218,6 +218,7 @@ class BookmarkTile extends StatelessWidget {
       actions: actions,
       child: ListTile(
         onTap: onTap,
+        contentPadding: ContextMenuButton.tilePadding,
         leading: const Icon(Icons.bookmark_outline),
         title: Text(
           info == null || index == null ? time : bookChapterTitle(info, index),

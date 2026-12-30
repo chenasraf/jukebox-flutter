@@ -157,6 +157,7 @@ class _ChapterRow extends StatelessWidget {
           : Colors.transparent,
       child: ListTile(
         onTap: _jump,
+        contentPadding: menu == null ? null : ContextMenuButton.tilePadding,
         selected: current,
         selectedColor: cs.onSecondaryContainer,
         leading: SizedBox(width: 28, child: Center(child: leading)),

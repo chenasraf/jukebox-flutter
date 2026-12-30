@@ -461,6 +461,7 @@ class _ChapterRow extends StatelessWidget {
     List<ContextMenuAction> actions() =>
         chapterMenuActions(context, details, index, service: service);
     final tile = ListTile(
+      contentPadding: ContextMenuButton.tilePadding,
       onTap: canPlay
           ? () => playBook(
               context,

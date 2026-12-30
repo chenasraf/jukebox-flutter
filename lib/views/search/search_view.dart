@@ -411,6 +411,9 @@ class _ResultTile extends StatelessWidget {
     final actions = onWeb ? const <ContextMenuAction>[] : _actions(context);
     final subtitle = result.subtitle;
     final tile = ListTile(
+      contentPadding: !onWeb && actions.isNotEmpty
+          ? ContextMenuButton.tilePadding
+          : null,
       leading: Icon(searchGroupIcon(result.type)),
       title: Text(
         result.title,

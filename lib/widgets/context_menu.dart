@@ -183,13 +183,18 @@ class ContextMenuButton extends StatelessWidget {
     this.padding = EdgeInsets.zero,
   });
 
+  /// A list tile's padding when the button ends its row: the button's own
+  /// slack on either side of the icon stands in for the tile's end padding, so
+  /// the ⋮ sits as far from the end as the row's content does from the start.
+  static const tilePadding = EdgeInsetsDirectional.only(start: 16);
+
   @override
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: m.common.more,
       icon: Icon(Icons.more_vert, size: size, color: color, shadows: shadows),
       padding: padding,
-      constraints: const BoxConstraints(),
+      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
       onPressed: () => showContextMenuBelow(context, actions()),
     );
   }

@@ -263,6 +263,7 @@ class AlbumRow extends StatelessWidget {
     final hasMenu = actions().isNotEmpty;
     final tile = ListTile(
       onTap: onTap,
+      contentPadding: hasMenu ? ContextMenuButton.tilePadding : null,
       leading: SizedBox(
         width: 56,
         child: PlayStateOverlay.matching(
@@ -417,6 +418,7 @@ class TrackRow extends StatelessWidget {
     );
     final tile = ListTile(
       onTap: onTap,
+      contentPadding: hasMenu ? ContextMenuButton.tilePadding : null,
       leading: showCover
           ? SizedBox(
               width: 48,

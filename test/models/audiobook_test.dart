@@ -65,6 +65,43 @@ void main() {
       expect(Audiobook.fromJson(book.toJson()).seriesIndex, '1');
     });
 
+    test('reads when a book was last listened to and added', () {
+      final book = Audiobook.fromJson({
+        'id': 1,
+        'title': 'A',
+        'progressUpdated': 1767000000,
+        'added': 1700000000,
+      });
+      expect(book.progressUpdated, 1767000000);
+      expect(book.added, 1700000000);
+      final again = Audiobook.fromJson(book.toJson());
+      expect(again.progressUpdated, 1767000000);
+      expect(again.added, 1700000000);
+      expect(book.copyWith(progressMs: 5).added, 1700000000);
+
+      final unknown = Audiobook.fromJson({
+        'id': 2,
+        'title': 'B',
+        'progressUpdated': null,
+        'added': null,
+      });
+      expect(unknown.progressUpdated, isNull);
+      expect(unknown.added, isNull);
+
+      final older = Audiobook.fromJson({'id': 3, 'title': 'C'});
+      expect(older.progressUpdated, isNull);
+      expect(older.added, isNull);
+    });
+
+    test('a book read afresh keeps when the list says it arrived', () {
+      const listed = Audiobook(id: 1, title: 'A', added: 100);
+      const fresh = Audiobook(id: 1, title: 'A', progressMs: 5);
+      expect(withListedArrival(fresh, listed).added, 100);
+      expect(withListedArrival(fresh, listed).progressMs, 5);
+      const told = Audiobook(id: 1, title: 'A', added: 200);
+      expect(withListedArrival(told, listed).added, 200);
+    });
+
     test('reads a book with its chapters, progress and listened marks', () {
       final details = _details();
       expect(details.book.narrator, 'Ned Narrator');
@@ -236,8 +273,27 @@ void main() {
       );
     });
 
+    test('by recently added, books not known to have arrived last', () {
+      const added = [
+        Audiobook(id: 1, title: 'Zulu'),
+        Audiobook(id: 2, title: 'Older', added: 100),
+        Audiobook(id: 3, title: 'Alpha'),
+        Audiobook(id: 4, title: 'Newest', added: 300),
+        Audiobook(id: 5, title: 'Beta', added: 200),
+        Audiobook(id: 6, title: 'Also newest', added: 300),
+      ];
+      expect(
+        sortAudiobooks(added, AudiobookSort.recentlyAdded).map((b) => b.id),
+        [6, 4, 5, 2, 3, 1],
+      );
+    });
+
     test('reads a stored sort back, defaulting to recently listened', () {
       expect(AudiobookSort.fromId('author'), AudiobookSort.author);
+      expect(
+        AudiobookSort.fromId(AudiobookSort.recentlyAdded.id),
+        AudiobookSort.recentlyAdded,
+      );
       expect(AudiobookSort.fromId(null), AudiobookSort.recentlyListened);
       expect(AudiobookSort.fromId('nope'), AudiobookSort.recentlyListened);
     });

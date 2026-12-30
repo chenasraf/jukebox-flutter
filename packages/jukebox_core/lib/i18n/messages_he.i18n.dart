@@ -645,6 +645,11 @@ class AudiobooksMessagesHe extends AudiobooksMessages {
   String get sortAuthor => """סופר""";
 
   /// ```dart
+  /// "נוספו לאחרונה"
+  /// ```
+  String get sortRecentlyAdded => """נוספו לאחרונה""";
+
+  /// ```dart
   /// "סדרות"
   /// ```
   String get bySeries => """סדרות""";
@@ -2634,6 +2639,7 @@ Map<String, String> get messagesHeMap => {
   """audiobooks.sortRecentlyListened""": """הואזנו לאחרונה""",
   """audiobooks.sortTitle""": """כותרת""",
   """audiobooks.sortAuthor""": """סופר""",
+  """audiobooks.sortRecentlyAdded""": """נוספו לאחרונה""",
   """audiobooks.bySeries""": """סדרות""",
   """audiobooks.author""": """סופר""",
   """audiobooks.allAuthors""": """כל הסופרים""",

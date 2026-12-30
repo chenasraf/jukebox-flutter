@@ -100,6 +100,10 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
     ),
     (key: AudiobookSort.title.id, label: m.audiobooks.sortTitle),
     (key: AudiobookSort.author.id, label: m.audiobooks.sortAuthor),
+    (
+      key: AudiobookSort.recentlyAdded.id,
+      label: m.audiobooks.sortRecentlyAdded,
+    ),
   ];
 
   Future<void> _pickSort(BuildContext anchor, AudiobookSort current) async {
@@ -275,6 +279,7 @@ class _Toolbar extends StatelessWidget {
       AudiobookSort.recentlyListened => m.audiobooks.sortRecentlyListened,
       AudiobookSort.title => m.audiobooks.sortTitle,
       AudiobookSort.author => m.audiobooks.sortAuthor,
+      AudiobookSort.recentlyAdded => m.audiobooks.sortRecentlyAdded,
     };
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),

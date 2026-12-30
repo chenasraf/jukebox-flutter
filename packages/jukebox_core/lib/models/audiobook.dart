@@ -28,6 +28,14 @@ class Audiobook {
   final int? progressMs;
   final String? folderPath;
 
+  /// When the place in the book was last saved, from any device, in unix
+  /// seconds, or null when it was never started or the server doesn't say.
+  final int? progressUpdated;
+
+  /// When the book first appeared in the library, in unix seconds, or null
+  /// when that isn't known.
+  final int? added;
+
   const Audiobook({
     required this.id,
     required this.title,
@@ -39,6 +47,8 @@ class Audiobook {
     this.hasCover = false,
     this.progressMs,
     this.folderPath,
+    this.progressUpdated,
+    this.added,
   });
 
   factory Audiobook.fromJson(Map<String, dynamic> json) => Audiobook(
@@ -52,6 +62,8 @@ class Audiobook {
     hasCover: json['hasCover'] == true,
     progressMs: _int(json['progressMs']),
     folderPath: json['folderPath'] as String?,
+    progressUpdated: _int(json['progressUpdated']),
+    added: _int(json['added']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -65,11 +77,13 @@ class Audiobook {
     'hasCover': hasCover,
     'progressMs': progressMs,
     'folderPath': folderPath,
+    'progressUpdated': progressUpdated,
+    'added': added,
   };
 
   int get durationMs => duration * 1000;
 
-  Audiobook copyWith({int? progressMs}) => Audiobook(
+  Audiobook copyWith({int? progressMs, int? added}) => Audiobook(
     id: id,
     title: title,
     author: author,
@@ -80,6 +94,8 @@ class Audiobook {
     hasCover: hasCover,
     progressMs: progressMs ?? this.progressMs,
     folderPath: folderPath,
+    progressUpdated: progressUpdated,
+    added: added ?? this.added,
   );
 
   /// Listened to its end, or near enough.
@@ -513,7 +529,8 @@ String? _text(Object? v) {
 enum AudiobookSort {
   recentlyListened,
   title,
-  author;
+  author,
+  recentlyAdded;
 
   String get id => name;
 
@@ -542,6 +559,8 @@ List<Audiobook> selectContinueBooks(
 ///
 /// Recently listened goes by [lastListened] where it knows the book, then
 /// books with any progress before those never started, each by title.
+/// Recently added puts the newest first, and books whose arrival isn't known
+/// last, by title.
 List<Audiobook> sortAudiobooks(
   Iterable<Audiobook> books,
   AudiobookSort sort, {
@@ -568,8 +587,25 @@ List<Audiobook> sortAudiobooks(
       if (aStarted != bStarted) return aStarted - bStarted;
       return _byTitle(a, b);
     }),
+    AudiobookSort.recentlyAdded => _stableSorted(list, (a, b) {
+      final aAdded = a.added;
+      final bAdded = b.added;
+      if (aAdded != bAdded) {
+        if (aAdded == null) return 1;
+        if (bAdded == null) return -1;
+        return bAdded.compareTo(aAdded);
+      }
+      return _byTitle(a, b);
+    }),
   };
 }
+
+/// [book] as read afresh, keeping when [listed] says it arrived: details kept
+/// from before the server told it, or along with a download, don't know.
+Audiobook withListedArrival(Audiobook book, Audiobook listed) =>
+    book.added == null && listed.added != null
+    ? book.copyWith(added: listed.added)
+    : book;
 
 /// A series and its books in series order, or the books in no series when
 /// [name] is null.

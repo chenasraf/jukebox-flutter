@@ -646,6 +646,11 @@ class AudiobooksMessagesNn extends AudiobooksMessages {
   String get sortAuthor => """Forfattar""";
 
   /// ```dart
+  /// "Nyleg lagt til"
+  /// ```
+  String get sortRecentlyAdded => """Nyleg lagt til""";
+
+  /// ```dart
   /// "Seriar"
   /// ```
   String get bySeries => """Seriar""";
@@ -2652,6 +2657,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """audiobooks.sortRecentlyListened""": """Nyleg lytta til""",
   """audiobooks.sortTitle""": """Tittel""",
   """audiobooks.sortAuthor""": """Forfattar""",
+  """audiobooks.sortRecentlyAdded""": """Nyleg lagt til""",
   """audiobooks.bySeries""": """Seriar""",
   """audiobooks.author""": """Forfattar""",
   """audiobooks.allAuthors""": """Alle forfattarar""",

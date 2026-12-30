@@ -646,6 +646,11 @@ class AudiobooksMessages {
   String get sortAuthor => """Author""";
 
   /// ```dart
+  /// "Recently added"
+  /// ```
+  String get sortRecentlyAdded => """Recently added""";
+
+  /// ```dart
   /// "Series"
   /// ```
   String get bySeries => """Series""";
@@ -2643,6 +2648,7 @@ Please complete login in your browser.""",
   """audiobooks.sortRecentlyListened""": """Recently listened""",
   """audiobooks.sortTitle""": """Title""",
   """audiobooks.sortAuthor""": """Author""",
+  """audiobooks.sortRecentlyAdded""": """Recently added""",
   """audiobooks.bySeries""": """Series""",
   """audiobooks.author""": """Author""",
   """audiobooks.allAuthors""": """All authors""",

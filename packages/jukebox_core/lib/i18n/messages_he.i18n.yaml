@@ -111,6 +111,7 @@ audiobooks:
   sortRecentlyListened: "הואזנו לאחרונה"
   sortTitle: "כותרת"
   sortAuthor: "סופר"
+  sortRecentlyAdded: "נוספו לאחרונה"
   bySeries: "סדרות"
   author: "סופר"
   allAuthors: "כל הסופרים"

@@ -651,6 +651,11 @@ class AudiobooksMessagesDe extends AudiobooksMessages {
   String get sortAuthor => """Autor""";
 
   /// ```dart
+  /// "Zuletzt hinzugefügt"
+  /// ```
+  String get sortRecentlyAdded => """Zuletzt hinzugefügt""";
+
+  /// ```dart
   /// "Reihen"
   /// ```
   String get bySeries => """Reihen""";
@@ -2669,6 +2674,7 @@ Bitte melde dich in deinem Browser an.""",
   """audiobooks.sortRecentlyListened""": """Zuletzt gehört""",
   """audiobooks.sortTitle""": """Titel""",
   """audiobooks.sortAuthor""": """Autor""",
+  """audiobooks.sortRecentlyAdded""": """Zuletzt hinzugefügt""",
   """audiobooks.bySeries""": """Reihen""",
   """audiobooks.author""": """Autor""",
   """audiobooks.allAuthors""": """Alle Autoren""",

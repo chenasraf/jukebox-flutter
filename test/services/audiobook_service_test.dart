@@ -52,6 +52,7 @@ void main() {
   Future<T> withServer<T>(
     Future<T> Function() body, [
     List<http.Request>? requests,
+    List<Map<String, dynamic>>? listed,
   ]) => http.runWithClient(
     body,
     () => MockClient((req) async {
@@ -60,11 +61,13 @@ void main() {
       if (path.endsWith('/audiobooks')) {
         return http.Response(
           jsonEncode({
-            'books': [
-              book(1, progressMs: 60000),
-              book(2),
-              book(3, progressMs: 120000),
-            ],
+            'books':
+                listed ??
+                [
+                  book(1, progressMs: 60000),
+                  book(2),
+                  book(3, progressMs: 120000),
+                ],
           }),
           200,
         );
@@ -201,5 +204,103 @@ void main() {
       expect(controller.lastListened, {1: 1001, 3: 1003});
       expect(controller.continueBooks.map((b) => b.id), [3, 1]);
     });
+  });
+
+  Map<String, dynamic> listedBook(
+    int id, {
+    int? progressMs,
+    int? progressUpdated,
+    int? added,
+  }) => {
+    ...book(id, progressMs: progressMs),
+    'progressUpdated': progressUpdated,
+    'added': added,
+  };
+
+  group('a list that says when each book was listened to', () {
+    final listed = [
+      listedBook(1, progressMs: 60000, progressUpdated: 500, added: 10),
+      listedBook(2, added: 30),
+      listedBook(3, progressMs: 120000, progressUpdated: 900, added: 20),
+      listedBook(4, progressMs: 3600000, progressUpdated: 700),
+    ];
+
+    test('orders the books without reading each one', () async {
+      final service = AudiobookService(
+        cache: CacheStore('audiobook_service_e.json'),
+      );
+      final controller = AudiobooksController(service: service);
+      addTearDown(controller.dispose);
+      final requests = <http.Request>[];
+
+      await withServer(controller.load, requests, listed);
+
+      expect(requests, hasLength(1));
+      expect(requests.single.url.path, endsWith('/audiobooks'));
+      expect(service.listsListeningTimes, isTrue);
+      expect(controller.lastListened, {1: 500, 3: 900, 4: 700});
+      expect(controller.continueBooks.map((b) => b.id), [3, 1]);
+      expect(
+        sortAudiobooks(
+          controller.books!,
+          AudiobookSort.recentlyListened,
+          lastListened: controller.lastListened,
+        ).map((b) => b.id),
+        [3, 4, 1, 2],
+      );
+      expect(
+        sortAudiobooks(
+          controller.books!,
+          AudiobookSort.recentlyAdded,
+        ).map((b) => b.id),
+        [2, 3, 1, 4],
+      );
+      expect(service.cachedBooks()?.first.added, 10);
+    });
+
+    test(
+      'keeps a later time saved here, and drops a book never started',
+      () async {
+        final service = AudiobookService(
+          cache: CacheStore('audiobook_service_f.json'),
+        );
+        // Book 1's place was saved here at 1001, after the list's 500; book 2
+        // had a time, but the list says it was never started.
+        await withServer(() => service.fetchDetails(1));
+        await withServer(() => service.fetchDetails(2));
+        expect(service.lastListened(), {1: 1001, 2: 1002});
+
+        await withServer(service.fetchBooks, null, listed);
+
+        expect(service.lastListened(), {1: 1001, 3: 900, 4: 700});
+      },
+    );
+
+    test(
+      'falls back to each book in progress when one lacks the time',
+      () async {
+        final service = AudiobookService(
+          cache: CacheStore('audiobook_service_g.json'),
+        );
+        final controller = AudiobooksController(service: service);
+        addTearDown(controller.dispose);
+        final requests = <http.Request>[];
+
+        await withServer(controller.load, requests, [
+          listedBook(1, progressMs: 60000, progressUpdated: 500),
+          // Not in progress, so its missing time doesn't matter.
+          book(2),
+          {...book(3, progressMs: 120000), 'added': 20},
+        ]);
+
+        expect(service.listsListeningTimes, isFalse);
+        expect(
+          requests.map((r) => r.url.path.split('/api').last),
+          unorderedEquals(['/audiobooks', '/audiobooks/1', '/audiobooks/3']),
+        );
+        expect(controller.lastListened, {1: 1001, 3: 1003});
+        expect(controller.continueBooks.map((b) => b.id), [3, 1]);
+      },
+    );
   });
 }

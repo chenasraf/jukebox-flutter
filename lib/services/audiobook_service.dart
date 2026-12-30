@@ -85,8 +85,9 @@ class AudiobookService {
   List<AudiobookBookmark>? cachedBookmarks(int bookId) =>
       cache.getList(_bookKey('bookmarks', bookId), AudiobookBookmark.fromJson);
 
-  /// When each book's progress was last saved, in unix seconds, for the books
-  /// whose details have been read. The list of books doesn't carry it.
+  /// When each book's progress was last saved, in unix seconds, as the list
+  /// of books gave it or, from a server whose list doesn't carry it, for the
+  /// books whose details have been read.
   Map<int, int> lastListened() {
     final json = cache.getObject(_key('listened'));
     if (json == null) return {};
@@ -97,16 +98,46 @@ class AudiobookService {
     };
   }
 
+  bool _listsListeningTimes = false;
+
+  /// Whether the last list of books said when each book in progress was last
+  /// listened to. A server that doesn't leaves it to each book's details.
+  bool get listsListeningTimes => _listsListeningTimes;
+
   Future<List<Audiobook>> fetchBooks() async {
-    final books = await _api.get<Map<String, dynamic>, List<Audiobook>>(
-      '/audiobooks',
-      fromJson: (data) => [
-        for (final b in (data['books'] as List?) ?? const [])
-          Audiobook.fromJson(b as Map<String, dynamic>),
-      ],
-    );
+    final listed = await _api
+        .get<Map<String, dynamic>, List<(Audiobook, bool)>>(
+          '/audiobooks',
+          fromJson: (data) => [
+            for (final b in (data['books'] as List?) ?? const [])
+              (
+                Audiobook.fromJson(b as Map<String, dynamic>),
+                b.containsKey('progressUpdated'),
+              ),
+          ],
+        );
+    final books = [for (final (book, _) in listed) book];
+    _listsListeningTimes = listed.every((e) => e.$2 || !e.$1.inProgress);
     cache.setList(_key('books'), books, (b) => b.toJson());
+    if (_listsListeningTimes) _storeListeningTimes(books);
     return books;
+  }
+
+  /// Keeps the later of the list's time and one saved here that may not have
+  /// reached the server yet; a book the list says was never started has none.
+  void _storeListeningTimes(List<Audiobook> books) {
+    final listened = {
+      for (final e in lastListened().entries) '${e.key}': e.value,
+    };
+    for (final b in books) {
+      final at = b.progressUpdated;
+      if (at == null) {
+        listened.remove('${b.id}');
+      } else {
+        listened['${b.id}'] = math.max(at, listened['${b.id}'] ?? 0);
+      }
+    }
+    cache.set(_key('listened'), listened);
   }
 
   Future<AudiobookDetails> fetchDetails(int bookId) async {
@@ -496,7 +527,7 @@ class AudiobookService {
     if (books != null && i >= 0) {
       cache.setList(
         _key('books'),
-        [...books]..[i] = details.book,
+        [...books]..[i] = withListedArrival(details.book, books[i]),
         (b) => b.toJson(),
       );
     }

@@ -132,6 +132,7 @@ audiobooks:
   sortRecentlyListened: "Nyleg lytta til"
   sortTitle: "Tittel"
   sortAuthor: "Forfattar"
+  sortRecentlyAdded: "Nyleg lagt til"
   bySeries: "Seriar"
   author: "Forfattar"
   allAuthors: "Alle forfattarar"

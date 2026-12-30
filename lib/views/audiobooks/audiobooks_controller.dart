@@ -40,7 +40,7 @@ class AudiobooksController extends ChangeNotifier {
     if (books == null) return;
     final i = books.indexWhere((b) => b.id == details.book.id);
     if (i < 0) return;
-    _books = [...books]..[i] = details.book;
+    _books = [...books]..[i] = withListedArrival(details.book, books[i]);
     _lastListened = _service.lastListened();
     _notify();
   }
@@ -85,19 +85,10 @@ class AudiobooksController extends ChangeNotifier {
       _books = books;
       _failed = false;
       _notify();
-      // The list carries no listening times, and the continue row is ordered
-      // by them: each book in progress says when it was last saved.
-      await Future.wait([
-        for (final b in books.where((b) => b.inProgress))
-          _service
-              .fetchDetails(b.id)
-              .then<void>(
-                (_) {},
-                onError: (Object e) {
-                  debugPrint('[AudiobooksController] ${b.id}: $e');
-                },
-              ),
-      ]);
+      // The continue row is ordered by listening times. A server whose list
+      // doesn't carry them leaves each book in progress to say when it was
+      // last saved.
+      if (!_service.listsListeningTimes) await _fetchListeningTimes(books);
       _lastListened = _service.lastListened();
     } catch (e) {
       // Offline, a server error, or an answer of an unexpected shape all
@@ -108,6 +99,18 @@ class AudiobooksController extends ChangeNotifier {
     _refreshing = false;
     _notify();
   }
+
+  Future<void> _fetchListeningTimes(List<Audiobook> books) => Future.wait([
+    for (final b in books.where((b) => b.inProgress))
+      _service
+          .fetchDetails(b.id)
+          .then<void>(
+            (_) {},
+            onError: (Object e) {
+              debugPrint('[AudiobooksController] ${b.id}: $e');
+            },
+          ),
+  ]);
 
   void _notify() {
     if (!_disposed) notifyListeners();

@@ -111,6 +111,7 @@ audiobooks:
   sortRecentlyListened: "Recently listened"
   sortTitle: "Title"
   sortAuthor: "Author"
+  sortRecentlyAdded: "Recently added"
   bySeries: "Series"
   author: "Author"
   allAuthors: "All authors"

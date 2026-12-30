@@ -437,7 +437,10 @@ class _VideoFullscreenPageState extends State<VideoFullscreenPage> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              VideoPicture(player: player, output: widget.output),
+              YouTubePlacePriority(
+                priority: YouTubePlacePriority.fullscreen,
+                child: VideoPicture(player: player, output: widget.output),
+              ),
               SafeArea(
                 child: Align(
                   alignment: AlignmentDirectional.topStart,
@@ -621,12 +624,15 @@ class PipVideo extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => VideoPicture(
-    key: const ValueKey('pip-video'),
-    player: player,
-    output: output,
-    subtitles: subtitles,
-    subtitleSize: 11,
+  Widget build(BuildContext context) => YouTubePlacePriority(
+    priority: YouTubePlacePriority.pictureInPicture,
+    child: VideoPicture(
+      key: const ValueKey('pip-video'),
+      player: player,
+      output: output,
+      subtitles: subtitles,
+      subtitleSize: 11,
+    ),
   );
 }
 

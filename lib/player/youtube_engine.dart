@@ -125,8 +125,12 @@ class YouTubeError implements Exception {
 
 /// The places on screen that can show YouTube's player: Now Playing, the
 /// side panel, fullscreen, a picture-in-picture window, the corner player.
-/// A page can show in one place at a time, so it shows in the one that
-/// appeared last and is in the tree, the others standing by until it goes.
+/// A page can show in one place at a time, so it shows in the one of highest
+/// [YouTubePlacePriority] that is in the tree, the latest to appear among
+/// equals, the others standing by until it goes. Fullscreen and a
+/// picture-in-picture window rank above the rest because the app's own
+/// layout can bring a place in beneath them: a phone turned on its side for
+/// fullscreen lays the app out wide, which brings in the side panel.
 ///
 /// Listeners hear of a change in the front place at once, in the same frame
 /// the places came or went: the page's one platform view can only move from
@@ -136,19 +140,29 @@ class YouTubeError implements Exception {
 class YouTubeSlots extends ChangeNotifier {
   final List<Object> _slots = [];
   final Set<Object> _away = {};
+  final Map<Object, int> _priority = {};
   bool _telling = false;
   bool _disposed = false;
 
   Object? get _front {
+    Object? front;
+    var best = 0;
     for (var i = _slots.length - 1; i >= 0; i--) {
-      if (!_away.contains(_slots[i])) return _slots[i];
+      final slot = _slots[i];
+      if (_away.contains(slot)) continue;
+      final priority = _priority[slot] ?? 0;
+      if (front == null || priority > best) {
+        front = slot;
+        best = priority;
+      }
     }
-    return null;
+    return front;
   }
 
-  void add(Object slot) {
+  void add(Object slot, {int priority = 0}) {
     final was = _front;
     _away.remove(slot);
+    _priority[slot] = priority;
     _slots
       ..remove(slot)
       ..add(slot);
@@ -158,6 +172,7 @@ class YouTubeSlots extends ChangeNotifier {
   void remove(Object slot) {
     final was = _front;
     _away.remove(slot);
+    _priority.remove(slot);
     if (_slots.remove(slot)) _changed(was);
   }
 
@@ -484,8 +499,33 @@ class YouTubeVideoView implements VideoView {
   );
 }
 
-/// One place that can show YouTube's player. While another place that
-/// appeared later shows it, and before the first play, it shows the
+/// How strongly the places below claim YouTube's player over the others; see
+/// [YouTubeSlots].
+class YouTubePlacePriority extends InheritedWidget {
+  static const fullscreen = 1;
+  static const pictureInPicture = 2;
+
+  final int priority;
+
+  const YouTubePlacePriority({
+    super.key,
+    required this.priority,
+    required super.child,
+  });
+
+  static int of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<YouTubePlacePriority>()
+          ?.priority ??
+      0;
+
+  @override
+  bool updateShouldNotify(YouTubePlacePriority oldWidget) =>
+      priority != oldWidget.priority;
+}
+
+/// One place that can show YouTube's player. While another place shows it
+/// (see [YouTubeSlots]), and before the first play, it shows the
 /// video's thumbnail, with a play button for one never started.
 class YouTubeSurface extends StatefulWidget {
   final YouTubeEngine engine;
@@ -508,12 +548,21 @@ class _YouTubeSurfaceState extends State<YouTubeSurface> {
   final _slot = Object();
   Element? _place;
   bool _inTree = true;
+  int? _priority;
 
   @override
   void initState() {
     super.initState();
     _listen(widget.engine);
-    widget.engine.slots.add(_slot);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final priority = YouTubePlacePriority.of(context);
+    if (priority == _priority) return;
+    _priority = priority;
+    widget.engine.slots.add(_slot, priority: priority);
   }
 
   @override
@@ -523,7 +572,7 @@ class _YouTubeSurfaceState extends State<YouTubeSurface> {
       _unlisten(oldWidget.engine);
       oldWidget.engine.slots.remove(_slot);
       _listen(widget.engine);
-      widget.engine.slots.add(_slot);
+      widget.engine.slots.add(_slot, priority: _priority ?? 0);
     }
   }
 

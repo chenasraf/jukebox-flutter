@@ -552,6 +552,67 @@ void main() {
       expect(pages.single.mounts, 1, reason: 'the same page moved both ways');
     });
 
+    testWidgets('fullscreen keeps the player when the layout beneath brings '
+        'in another place', (tester) async {
+      phone(tester, size: const Size(400, 800));
+      await load();
+      await youTube.play();
+      final fullscreen = VideoFullscreen(system: FakeFullscreenSystem());
+      final wide = ValueNotifier(false);
+      addTearDown(wide.dispose);
+      await tester.pumpWidget(
+        host(
+          ValueListenableBuilder<bool>(
+            valueListenable: wide,
+            builder: (context, isWide, _) => isWide
+                // The side panel a phone turned for fullscreen lays out.
+                ? Row(
+                    children: [
+                      VideoArea(
+                        key: const ValueKey('side-panel'),
+                        player: player,
+                        width: 200,
+                        fullscreen: fullscreen,
+                      ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      VideoArea(
+                        player: player,
+                        width: 320,
+                        fullscreen: fullscreen,
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('video-fullscreen')));
+      await tester.pumpAndSettle();
+
+      wide.value = true;
+      await tester.pumpAndSettle();
+      final inFullscreen = find.descendant(
+        of: find.byKey(const ValueKey('video-fullscreen-page')),
+        matching: find.byKey(const ValueKey('fake-youtube-page')),
+      );
+      expect(inFullscreen, findsOneWidget);
+      expect(pages.single.mounts, 1);
+
+      await tester.tap(find.byKey(const ValueKey('video-fullscreen-exit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('side-panel')),
+          matching: find.byKey(const ValueKey('fake-youtube-page')),
+        ),
+        findsOneWidget,
+      );
+      expect(pages.single.mounts, 1);
+    });
+
     testWidgets('keeps one page playing as it moves between Now Playing, the '
         'corner, picture-in-picture and a turned screen\'s layout', (
       tester,

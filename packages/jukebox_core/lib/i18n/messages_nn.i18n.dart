@@ -72,6 +72,7 @@ class MessagesNn extends Messages {
   MusicMessagesNn get music => MusicMessagesNn(this);
   RadioMessagesNn get radio => RadioMessagesNn(this);
   VideosMessagesNn get videos => VideosMessagesNn(this);
+  YoutubeMessagesNn get youtube => YoutubeMessagesNn(this);
   PlaylistsMessagesNn get playlists => PlaylistsMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
   CastMessagesNn get cast => CastMessagesNn(this);
@@ -1193,6 +1194,261 @@ class VideosMessagesNn extends VideosMessages {
   /// "Av"
   /// ```
   String get subtitlesOff => """Av""";
+
+  /// ```dart
+  /// "Videoar"
+  /// ```
+  String get tabVideos => """Videoar""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get tabYouTube => """YouTube""";
+}
+
+class YoutubeMessagesNn extends YoutubeMessages {
+  final MessagesNn _parent;
+  const YoutubeMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Alle videoar"
+  /// ```
+  String get allVideos => """Alle videoar""";
+
+  /// ```dart
+  /// "Ingen YouTube-videoar enno"
+  /// ```
+  String get emptyTitle => """Ingen YouTube-videoar enno""";
+
+  /// ```dart
+  /// "Lim inn ei lenkje til ein YouTube-video for å leggja han til, eller til ein kanal for å følgja han og få dei nye videoane hans. Dei spelar her, i YouTube sin eigen spelar."
+  /// ```
+  String get emptyBody =>
+      """Lim inn ei lenkje til ein YouTube-video for å leggja han til, eller til ein kanal for å følgja han og få dei nye videoane hans. Dei spelar her, i YouTube sin eigen spelar.""";
+
+  /// ```dart
+  /// "Klarte ikkje å lasta YouTube-videoane dine"
+  /// ```
+  String get loadFailed => """Klarte ikkje å lasta YouTube-videoane dine""";
+
+  /// ```dart
+  /// "Ny"
+  /// ```
+  String get newBadge => """Ny""";
+
+  /// ```dart
+  /// "Kanalar"
+  /// ```
+  String get channels => """Kanalar""";
+
+  /// ```dart
+  /// "Ingen kanalar enno"
+  /// ```
+  String get noChannelsTitle => """Ingen kanalar enno""";
+
+  /// ```dart
+  /// "Legg til lenkja til ein kanal for å følgja han og få dei nye videoane hans."
+  /// ```
+  String get noChannelsBody =>
+      """Legg til lenkja til ein kanal for å følgja han og få dei nye videoane hans.""";
+
+  /// ```dart
+  /// "Legg til ein video eller kanal"
+  /// ```
+  String get add => """Legg til ein video eller kanal""";
+
+  /// ```dart
+  /// "Lenkje til YouTube-video eller -kanal"
+  /// ```
+  String get linkLabel => """Lenkje til YouTube-video eller -kanal""";
+
+  /// ```dart
+  /// "https://www.youtube.com/…"
+  /// ```
+  String get linkHint => """https://www.youtube.com/…""";
+
+  /// ```dart
+  /// "Legg til video"
+  /// ```
+  String get addVideo => """Legg til video""";
+
+  /// ```dart
+  /// "Følg kanal"
+  /// ```
+  String get followChannel => """Følg kanal""";
+
+  /// ```dart
+  /// "La til «${title}»"
+  /// ```
+  String added(String title) => """La til «${title}»""";
+
+  /// ```dart
+  /// "Følgjer ${channel}"
+  /// ```
+  String followingChannel(String channel) => """Følgjer ${channel}""";
+
+  /// ```dart
+  /// "Klarte ikkje å leggja til videoen"
+  /// ```
+  String get addFailed => """Klarte ikkje å leggja til videoen""";
+
+  /// ```dart
+  /// "Klarte ikkje å følgja kanalen"
+  /// ```
+  String get followFailed => """Klarte ikkje å følgja kanalen""";
+
+  /// ```dart
+  /// "Det er ikkje ei lenkje til ein YouTube-video eller -kanal"
+  /// ```
+  String get notYouTube =>
+      """Det er ikkje ei lenkje til ein YouTube-video eller -kanal""";
+
+  /// ```dart
+  /// "Sjå etter nye videoar på kanalane"
+  /// ```
+  String get checkChannels => """Sjå etter nye videoar på kanalane""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 ny video', many: '${count} nye videoar')}"
+  /// ```
+  String newVideos(int count) =>
+      """${_plural(count, one: '1 ny video', many: '${count} nye videoar')}""";
+
+  /// ```dart
+  /// "Ingen nye videoar"
+  /// ```
+  String get noNewVideos => """Ingen nye videoar""";
+
+  /// ```dart
+  /// "Klarte ikkje å sjekka kanalane"
+  /// ```
+  String get checkFailed => """Klarte ikkje å sjekka kanalane""";
+
+  /// ```dart
+  /// "Varsle om nye videoar"
+  /// ```
+  String get notify => """Varsle om nye videoar""";
+
+  /// ```dart
+  /// "Klarte ikkje å endra varsla for denne kanalen"
+  /// ```
+  String get notifyFailed =>
+      """Klarte ikkje å endra varsla for denne kanalen""";
+
+  /// ```dart
+  /// "Slutt å følgja"
+  /// ```
+  String get unfollow => """Slutt å følgja""";
+
+  /// ```dart
+  /// "Slutta å følgja ${channel}?"
+  /// ```
+  String unfollowTitle(String channel) => """Slutta å følgja ${channel}?""";
+
+  /// ```dart
+  /// "Videoane hans forsvinn òg, bortsett frå dei som er i ei speleliste."
+  /// ```
+  String get unfollowBody =>
+      """Videoane hans forsvinn òg, bortsett frå dei som er i ei speleliste.""";
+
+  /// ```dart
+  /// "Klarte ikkje å slutta å følgja kanalen"
+  /// ```
+  String get unfollowFailed => """Klarte ikkje å slutta å følgja kanalen""";
+
+  /// ```dart
+  /// "Opne på YouTube"
+  /// ```
+  String get openOnYouTube => """Opne på YouTube""";
+
+  /// ```dart
+  /// "Fjern"
+  /// ```
+  String get remove => """Fjern""";
+
+  /// ```dart
+  /// "Klarte ikkje å fjerna videoen"
+  /// ```
+  String get removeFailed => """Klarte ikkje å fjerna videoen""";
+
+  /// ```dart
+  /// "Klarte ikkje å lesa denne kanalen: ${error}"
+  /// ```
+  String channelProblem(String error) =>
+      """Klarte ikkje å lesa denne kanalen: ${error}""";
+
+  /// ```dart
+  /// "YouTube-videoar kan ikkje lastast ned"
+  /// ```
+  String get notDownloadable => """YouTube-videoar kan ikkje lastast ned""";
+
+  /// ```dart
+  /// "På denne datamaskina opnar YouTube-videoar seg i nettlesaren"
+  /// ```
+  String get opensInBrowser =>
+      """På denne datamaskina opnar YouTube-videoar seg i nettlesaren""";
+
+  /// ```dart
+  /// "Om YouTube i Jukebox"
+  /// ```
+  String get about => """Om YouTube i Jukebox""";
+
+  /// ```dart
+  /// "Videoar spelar i YouTube sin eigen spelar, med YouTube sine kontrollar. Dei stoppar når du går ut av appen, og kan ikkje lastast ned eller strøymast til ei anna eining."
+  /// ```
+  String get aboutPlayer =>
+      """Videoar spelar i YouTube sin eigen spelar, med YouTube sine kontrollar. Dei stoppar når du går ut av appen, og kan ikkje lastast ned eller strøymast til ei anna eining.""";
+
+  /// ```dart
+  /// "Når du går ut av appen, held videoen fram i bilete-i-bilete."
+  /// ```
+  String get aboutPip =>
+      """Når du går ut av appen, held videoen fram i bilete-i-bilete.""";
+
+  /// ```dart
+  /// "På iPhone og iPad har YouTube-videoar ikkje bilete-i-bilete."
+  /// ```
+  String get aboutNoPip =>
+      """På iPhone og iPad har YouTube-videoar ikkje bilete-i-bilete.""";
+
+  /// ```dart
+  /// "På denne datamaskina opnar YouTube-videoar seg i nettlesaren."
+  /// ```
+  String get aboutBrowser =>
+      """På denne datamaskina opnar YouTube-videoar seg i nettlesaren.""";
+
+  /// ```dart
+  /// "Dette er ikkje ein gyldig YouTube-video"
+  /// ```
+  String get errorInvalid => """Dette er ikkje ein gyldig YouTube-video""";
+
+  /// ```dart
+  /// "YouTube sin spelar kan ikkje spela denne videoen her"
+  /// ```
+  String get errorPlayer =>
+      """YouTube sin spelar kan ikkje spela denne videoen her""";
+
+  /// ```dart
+  /// "Denne videoen er privat eller ikkje lenger på YouTube"
+  /// ```
+  String get errorGone =>
+      """Denne videoen er privat eller ikkje lenger på YouTube""";
+
+  /// ```dart
+  /// "Denne videoen kan ikkje spelast utanfor YouTube"
+  /// ```
+  String get errorEmbedding =>
+      """Denne videoen kan ikkje spelast utanfor YouTube""";
+
+  /// ```dart
+  /// "YouTube klarte ikkje å spela denne videoen"
+  /// ```
+  String get errorOther => """YouTube klarte ikkje å spela denne videoen""";
+
+  /// ```dart
+  /// "Lukk videoen"
+  /// ```
+  String get closePlayer => """Lukk videoen""";
 }
 
 class PlaylistsMessagesNn extends PlaylistsMessages {
@@ -2697,6 +2953,11 @@ class ShareMessagesNn extends ShareMessages {
   /// "Noko gjekk gale. Prøv igjen."
   /// ```
   String get failed => """Noko gjekk gale. Prøv igjen.""";
+
+  /// ```dart
+  /// "Sjå"
+  /// ```
+  String get watch => """Sjå""";
 }
 
 class SearchMessagesNn extends SearchMessages {
@@ -3540,6 +3801,61 @@ Fullfør innlogginga i nettlesaren din.""",
   """videos.exitFullscreen""": """Gå ut av fullskjerm""",
   """videos.subtitles""": """Undertekstar""",
   """videos.subtitlesOff""": """Av""",
+  """videos.tabVideos""": """Videoar""",
+  """videos.tabYouTube""": """YouTube""",
+  """youtube.allVideos""": """Alle videoar""",
+  """youtube.emptyTitle""": """Ingen YouTube-videoar enno""",
+  """youtube.emptyBody""":
+      """Lim inn ei lenkje til ein YouTube-video for å leggja han til, eller til ein kanal for å følgja han og få dei nye videoane hans. Dei spelar her, i YouTube sin eigen spelar.""",
+  """youtube.loadFailed""": """Klarte ikkje å lasta YouTube-videoane dine""",
+  """youtube.newBadge""": """Ny""",
+  """youtube.channels""": """Kanalar""",
+  """youtube.noChannelsTitle""": """Ingen kanalar enno""",
+  """youtube.noChannelsBody""":
+      """Legg til lenkja til ein kanal for å følgja han og få dei nye videoane hans.""",
+  """youtube.add""": """Legg til ein video eller kanal""",
+  """youtube.linkLabel""": """Lenkje til YouTube-video eller -kanal""",
+  """youtube.linkHint""": """https://www.youtube.com/…""",
+  """youtube.addVideo""": """Legg til video""",
+  """youtube.followChannel""": """Følg kanal""",
+  """youtube.addFailed""": """Klarte ikkje å leggja til videoen""",
+  """youtube.followFailed""": """Klarte ikkje å følgja kanalen""",
+  """youtube.notYouTube""":
+      """Det er ikkje ei lenkje til ein YouTube-video eller -kanal""",
+  """youtube.checkChannels""": """Sjå etter nye videoar på kanalane""",
+  """youtube.noNewVideos""": """Ingen nye videoar""",
+  """youtube.checkFailed""": """Klarte ikkje å sjekka kanalane""",
+  """youtube.notify""": """Varsle om nye videoar""",
+  """youtube.notifyFailed""":
+      """Klarte ikkje å endra varsla for denne kanalen""",
+  """youtube.unfollow""": """Slutt å følgja""",
+  """youtube.unfollowBody""":
+      """Videoane hans forsvinn òg, bortsett frå dei som er i ei speleliste.""",
+  """youtube.unfollowFailed""": """Klarte ikkje å slutta å følgja kanalen""",
+  """youtube.openOnYouTube""": """Opne på YouTube""",
+  """youtube.remove""": """Fjern""",
+  """youtube.removeFailed""": """Klarte ikkje å fjerna videoen""",
+  """youtube.notDownloadable""": """YouTube-videoar kan ikkje lastast ned""",
+  """youtube.opensInBrowser""":
+      """På denne datamaskina opnar YouTube-videoar seg i nettlesaren""",
+  """youtube.about""": """Om YouTube i Jukebox""",
+  """youtube.aboutPlayer""":
+      """Videoar spelar i YouTube sin eigen spelar, med YouTube sine kontrollar. Dei stoppar når du går ut av appen, og kan ikkje lastast ned eller strøymast til ei anna eining.""",
+  """youtube.aboutPip""":
+      """Når du går ut av appen, held videoen fram i bilete-i-bilete.""",
+  """youtube.aboutNoPip""":
+      """På iPhone og iPad har YouTube-videoar ikkje bilete-i-bilete.""",
+  """youtube.aboutBrowser""":
+      """På denne datamaskina opnar YouTube-videoar seg i nettlesaren.""",
+  """youtube.errorInvalid""": """Dette er ikkje ein gyldig YouTube-video""",
+  """youtube.errorPlayer""":
+      """YouTube sin spelar kan ikkje spela denne videoen her""",
+  """youtube.errorGone""":
+      """Denne videoen er privat eller ikkje lenger på YouTube""",
+  """youtube.errorEmbedding""":
+      """Denne videoen kan ikkje spelast utanfor YouTube""",
+  """youtube.errorOther""": """YouTube klarte ikkje å spela denne videoen""",
+  """youtube.closePlayer""": """Lukk videoen""",
   """playlists.yours""": """Speleliste dine""",
   """playlists.sharedWithYou""": """Delte med deg""",
   """playlists.emptyTitle""": """Ingen spelelister enno""",
@@ -3828,6 +4144,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """share.needsServer""":
       """Dette treng tenaren din. Sjekk tilkoplinga og prøv igjen.""",
   """share.failed""": """Noko gjekk gale. Prøv igjen.""",
+  """share.watch""": """Sjå""",
   """search.title""": """Søk""",
   """search.hint""": """Søk i biblioteket ditt""",
   """search.kindMusic""": """Musikk""",

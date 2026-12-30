@@ -72,6 +72,7 @@ class MessagesHe extends Messages {
   MusicMessagesHe get music => MusicMessagesHe(this);
   RadioMessagesHe get radio => RadioMessagesHe(this);
   VideosMessagesHe get videos => VideosMessagesHe(this);
+  YoutubeMessagesHe get youtube => YoutubeMessagesHe(this);
   PlaylistsMessagesHe get playlists => PlaylistsMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
   CastMessagesHe get cast => CastMessagesHe(this);
@@ -1190,6 +1191,255 @@ class VideosMessagesHe extends VideosMessages {
   /// "כבויות"
   /// ```
   String get subtitlesOff => """כבויות""";
+
+  /// ```dart
+  /// "סרטונים"
+  /// ```
+  String get tabVideos => """סרטונים""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get tabYouTube => """YouTube""";
+}
+
+class YoutubeMessagesHe extends YoutubeMessages {
+  final MessagesHe _parent;
+  const YoutubeMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "כל הסרטונים"
+  /// ```
+  String get allVideos => """כל הסרטונים""";
+
+  /// ```dart
+  /// "עדיין אין סרטוני YouTube"
+  /// ```
+  String get emptyTitle => """עדיין אין סרטוני YouTube""";
+
+  /// ```dart
+  /// "אפשר להדביק קישור לסרטון ב־YouTube כדי להוסיף אותו, או לערוץ כדי לעקוב אחריו ולקבל את הסרטונים החדשים שלו. הם מתנגנים כאן, בנגן של YouTube עצמו."
+  /// ```
+  String get emptyBody =>
+      """אפשר להדביק קישור לסרטון ב־YouTube כדי להוסיף אותו, או לערוץ כדי לעקוב אחריו ולקבל את הסרטונים החדשים שלו. הם מתנגנים כאן, בנגן של YouTube עצמו.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את סרטוני ה־YouTube שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את סרטוני ה־YouTube שלך""";
+
+  /// ```dart
+  /// "חדש"
+  /// ```
+  String get newBadge => """חדש""";
+
+  /// ```dart
+  /// "ערוצים"
+  /// ```
+  String get channels => """ערוצים""";
+
+  /// ```dart
+  /// "עדיין אין ערוצים"
+  /// ```
+  String get noChannelsTitle => """עדיין אין ערוצים""";
+
+  /// ```dart
+  /// "אפשר להוסיף קישור לערוץ כדי לעקוב אחריו ולקבל את הסרטונים החדשים שלו."
+  /// ```
+  String get noChannelsBody =>
+      """אפשר להוסיף קישור לערוץ כדי לעקוב אחריו ולקבל את הסרטונים החדשים שלו.""";
+
+  /// ```dart
+  /// "הוספת סרטון או ערוץ"
+  /// ```
+  String get add => """הוספת סרטון או ערוץ""";
+
+  /// ```dart
+  /// "קישור לסרטון או לערוץ ב־YouTube"
+  /// ```
+  String get linkLabel => """קישור לסרטון או לערוץ ב־YouTube""";
+
+  /// ```dart
+  /// "https://www.youtube.com/…"
+  /// ```
+  String get linkHint => """https://www.youtube.com/…""";
+
+  /// ```dart
+  /// "הוספת סרטון"
+  /// ```
+  String get addVideo => """הוספת סרטון""";
+
+  /// ```dart
+  /// "מעקב אחרי הערוץ"
+  /// ```
+  String get followChannel => """מעקב אחרי הערוץ""";
+
+  /// ```dart
+  /// "נוסף „${title}”"
+  /// ```
+  String added(String title) => """נוסף „${title}”""";
+
+  /// ```dart
+  /// "במעקב אחרי ${channel}"
+  /// ```
+  String followingChannel(String channel) => """במעקב אחרי ${channel}""";
+
+  /// ```dart
+  /// "לא ניתן להוסיף את הסרטון"
+  /// ```
+  String get addFailed => """לא ניתן להוסיף את הסרטון""";
+
+  /// ```dart
+  /// "לא ניתן לעקוב אחרי הערוץ"
+  /// ```
+  String get followFailed => """לא ניתן לעקוב אחרי הערוץ""";
+
+  /// ```dart
+  /// "זה לא קישור לסרטון או לערוץ ב־YouTube"
+  /// ```
+  String get notYouTube => """זה לא קישור לסרטון או לערוץ ב־YouTube""";
+
+  /// ```dart
+  /// "חיפוש סרטונים חדשים בערוצים"
+  /// ```
+  String get checkChannels => """חיפוש סרטונים חדשים בערוצים""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'סרטון חדש אחד', two: '2 סרטונים חדשים', many: '${count} סרטונים חדשים')}"
+  /// ```
+  String newVideos(int count) =>
+      """${_plural(count, one: 'סרטון חדש אחד', two: '2 סרטונים חדשים', many: '${count} סרטונים חדשים')}""";
+
+  /// ```dart
+  /// "אין סרטונים חדשים"
+  /// ```
+  String get noNewVideos => """אין סרטונים חדשים""";
+
+  /// ```dart
+  /// "לא ניתן לבדוק את הערוצים"
+  /// ```
+  String get checkFailed => """לא ניתן לבדוק את הערוצים""";
+
+  /// ```dart
+  /// "התראה על סרטונים חדשים"
+  /// ```
+  String get notify => """התראה על סרטונים חדשים""";
+
+  /// ```dart
+  /// "לא ניתן לשנות את ההתראות של הערוץ הזה"
+  /// ```
+  String get notifyFailed => """לא ניתן לשנות את ההתראות של הערוץ הזה""";
+
+  /// ```dart
+  /// "הפסקת מעקב"
+  /// ```
+  String get unfollow => """הפסקת מעקב""";
+
+  /// ```dart
+  /// "להפסיק לעקוב אחרי ${channel}?"
+  /// ```
+  String unfollowTitle(String channel) => """להפסיק לעקוב אחרי ${channel}?""";
+
+  /// ```dart
+  /// "גם הסרטונים שלו יוסרו, מלבד אלה שברשימת השמעה."
+  /// ```
+  String get unfollowBody =>
+      """גם הסרטונים שלו יוסרו, מלבד אלה שברשימת השמעה.""";
+
+  /// ```dart
+  /// "לא ניתן להפסיק לעקוב אחרי הערוץ"
+  /// ```
+  String get unfollowFailed => """לא ניתן להפסיק לעקוב אחרי הערוץ""";
+
+  /// ```dart
+  /// "פתיחה ב־YouTube"
+  /// ```
+  String get openOnYouTube => """פתיחה ב־YouTube""";
+
+  /// ```dart
+  /// "הסרה"
+  /// ```
+  String get remove => """הסרה""";
+
+  /// ```dart
+  /// "לא ניתן להסיר את הסרטון"
+  /// ```
+  String get removeFailed => """לא ניתן להסיר את הסרטון""";
+
+  /// ```dart
+  /// "לא ניתן לקרוא את הערוץ הזה: ${error}"
+  /// ```
+  String channelProblem(String error) =>
+      """לא ניתן לקרוא את הערוץ הזה: ${error}""";
+
+  /// ```dart
+  /// "אי אפשר להוריד סרטוני YouTube"
+  /// ```
+  String get notDownloadable => """אי אפשר להוריד סרטוני YouTube""";
+
+  /// ```dart
+  /// "במחשב הזה סרטוני YouTube נפתחים בדפדפן"
+  /// ```
+  String get opensInBrowser => """במחשב הזה סרטוני YouTube נפתחים בדפדפן""";
+
+  /// ```dart
+  /// "על YouTube ב־Jukebox"
+  /// ```
+  String get about => """על YouTube ב־Jukebox""";
+
+  /// ```dart
+  /// "הסרטונים מתנגנים בנגן של YouTube עצמו, עם הפקדים של YouTube. הם נעצרים כשיוצאים מהאפליקציה, ואי אפשר להוריד אותם או להעביר אותם למכשיר אחר."
+  /// ```
+  String get aboutPlayer =>
+      """הסרטונים מתנגנים בנגן של YouTube עצמו, עם הפקדים של YouTube. הם נעצרים כשיוצאים מהאפליקציה, ואי אפשר להוריד אותם או להעביר אותם למכשיר אחר.""";
+
+  /// ```dart
+  /// "כשיוצאים מהאפליקציה, הסרטון ממשיך בתמונה בתוך תמונה."
+  /// ```
+  String get aboutPip =>
+      """כשיוצאים מהאפליקציה, הסרטון ממשיך בתמונה בתוך תמונה.""";
+
+  /// ```dart
+  /// "ב־iPhone וב־iPad אין תמונה בתוך תמונה לסרטוני YouTube."
+  /// ```
+  String get aboutNoPip =>
+      """ב־iPhone וב־iPad אין תמונה בתוך תמונה לסרטוני YouTube.""";
+
+  /// ```dart
+  /// "במחשב הזה סרטוני YouTube נפתחים בדפדפן."
+  /// ```
+  String get aboutBrowser => """במחשב הזה סרטוני YouTube נפתחים בדפדפן.""";
+
+  /// ```dart
+  /// "זה לא סרטון YouTube תקין"
+  /// ```
+  String get errorInvalid => """זה לא סרטון YouTube תקין""";
+
+  /// ```dart
+  /// "הנגן של YouTube לא יכול לנגן את הסרטון הזה כאן"
+  /// ```
+  String get errorPlayer =>
+      """הנגן של YouTube לא יכול לנגן את הסרטון הזה כאן""";
+
+  /// ```dart
+  /// "הסרטון הזה פרטי או שכבר אינו ב־YouTube"
+  /// ```
+  String get errorGone => """הסרטון הזה פרטי או שכבר אינו ב־YouTube""";
+
+  /// ```dart
+  /// "אי אפשר לנגן את הסרטון הזה מחוץ ל־YouTube"
+  /// ```
+  String get errorEmbedding => """אי אפשר לנגן את הסרטון הזה מחוץ ל־YouTube""";
+
+  /// ```dart
+  /// "‏YouTube לא הצליח לנגן את הסרטון הזה"
+  /// ```
+  String get errorOther => """‏YouTube לא הצליח לנגן את הסרטון הזה""";
+
+  /// ```dart
+  /// "סגירת הסרטון"
+  /// ```
+  String get closePlayer => """סגירת הסרטון""";
 }
 
 class PlaylistsMessagesHe extends PlaylistsMessages {
@@ -2687,6 +2937,11 @@ class ShareMessagesHe extends ShareMessages {
   /// "משהו השתבש. כדאי לנסות שוב."
   /// ```
   String get failed => """משהו השתבש. כדאי לנסות שוב.""";
+
+  /// ```dart
+  /// "לצפות"
+  /// ```
+  String get watch => """לצפות""";
 }
 
 class SearchMessagesHe extends SearchMessages {
@@ -3520,6 +3775,55 @@ Map<String, String> get messagesHeMap => {
   """videos.exitFullscreen""": """יציאה ממסך מלא""",
   """videos.subtitles""": """כתוביות""",
   """videos.subtitlesOff""": """כבויות""",
+  """videos.tabVideos""": """סרטונים""",
+  """videos.tabYouTube""": """YouTube""",
+  """youtube.allVideos""": """כל הסרטונים""",
+  """youtube.emptyTitle""": """עדיין אין סרטוני YouTube""",
+  """youtube.emptyBody""":
+      """אפשר להדביק קישור לסרטון ב־YouTube כדי להוסיף אותו, או לערוץ כדי לעקוב אחריו ולקבל את הסרטונים החדשים שלו. הם מתנגנים כאן, בנגן של YouTube עצמו.""",
+  """youtube.loadFailed""": """לא ניתן לטעון את סרטוני ה־YouTube שלך""",
+  """youtube.newBadge""": """חדש""",
+  """youtube.channels""": """ערוצים""",
+  """youtube.noChannelsTitle""": """עדיין אין ערוצים""",
+  """youtube.noChannelsBody""":
+      """אפשר להוסיף קישור לערוץ כדי לעקוב אחריו ולקבל את הסרטונים החדשים שלו.""",
+  """youtube.add""": """הוספת סרטון או ערוץ""",
+  """youtube.linkLabel""": """קישור לסרטון או לערוץ ב־YouTube""",
+  """youtube.linkHint""": """https://www.youtube.com/…""",
+  """youtube.addVideo""": """הוספת סרטון""",
+  """youtube.followChannel""": """מעקב אחרי הערוץ""",
+  """youtube.addFailed""": """לא ניתן להוסיף את הסרטון""",
+  """youtube.followFailed""": """לא ניתן לעקוב אחרי הערוץ""",
+  """youtube.notYouTube""": """זה לא קישור לסרטון או לערוץ ב־YouTube""",
+  """youtube.checkChannels""": """חיפוש סרטונים חדשים בערוצים""",
+  """youtube.noNewVideos""": """אין סרטונים חדשים""",
+  """youtube.checkFailed""": """לא ניתן לבדוק את הערוצים""",
+  """youtube.notify""": """התראה על סרטונים חדשים""",
+  """youtube.notifyFailed""": """לא ניתן לשנות את ההתראות של הערוץ הזה""",
+  """youtube.unfollow""": """הפסקת מעקב""",
+  """youtube.unfollowBody""":
+      """גם הסרטונים שלו יוסרו, מלבד אלה שברשימת השמעה.""",
+  """youtube.unfollowFailed""": """לא ניתן להפסיק לעקוב אחרי הערוץ""",
+  """youtube.openOnYouTube""": """פתיחה ב־YouTube""",
+  """youtube.remove""": """הסרה""",
+  """youtube.removeFailed""": """לא ניתן להסיר את הסרטון""",
+  """youtube.notDownloadable""": """אי אפשר להוריד סרטוני YouTube""",
+  """youtube.opensInBrowser""": """במחשב הזה סרטוני YouTube נפתחים בדפדפן""",
+  """youtube.about""": """על YouTube ב־Jukebox""",
+  """youtube.aboutPlayer""":
+      """הסרטונים מתנגנים בנגן של YouTube עצמו, עם הפקדים של YouTube. הם נעצרים כשיוצאים מהאפליקציה, ואי אפשר להוריד אותם או להעביר אותם למכשיר אחר.""",
+  """youtube.aboutPip""":
+      """כשיוצאים מהאפליקציה, הסרטון ממשיך בתמונה בתוך תמונה.""",
+  """youtube.aboutNoPip""":
+      """ב־iPhone וב־iPad אין תמונה בתוך תמונה לסרטוני YouTube.""",
+  """youtube.aboutBrowser""": """במחשב הזה סרטוני YouTube נפתחים בדפדפן.""",
+  """youtube.errorInvalid""": """זה לא סרטון YouTube תקין""",
+  """youtube.errorPlayer""":
+      """הנגן של YouTube לא יכול לנגן את הסרטון הזה כאן""",
+  """youtube.errorGone""": """הסרטון הזה פרטי או שכבר אינו ב־YouTube""",
+  """youtube.errorEmbedding""": """אי אפשר לנגן את הסרטון הזה מחוץ ל־YouTube""",
+  """youtube.errorOther""": """‏YouTube לא הצליח לנגן את הסרטון הזה""",
+  """youtube.closePlayer""": """סגירת הסרטון""",
   """playlists.yours""": """הפלייליסטים שלך""",
   """playlists.sharedWithYou""": """שותפו איתך""",
   """playlists.emptyTitle""": """אין עדיין פלייליסטים""",
@@ -3802,6 +4106,7 @@ Map<String, String> get messagesHeMap => {
   """share.needsServer""":
       """לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב.""",
   """share.failed""": """משהו השתבש. כדאי לנסות שוב.""",
+  """share.watch""": """לצפות""",
   """search.title""": """חיפוש""",
   """search.hint""": """חיפוש בספרייה שלך""",
   """search.kindMusic""": """מוזיקה""",

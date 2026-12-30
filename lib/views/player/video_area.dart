@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,8 @@ import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/subtitles.dart';
 import 'package:jukebox/player/video_engine.dart';
 import 'package:jukebox/player/video_kind.dart';
+import 'package:jukebox/player/youtube_engine.dart';
+import 'package:jukebox/player/youtube_kind.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/widgets/sort_picker.dart';
@@ -257,6 +260,11 @@ class VideoArea extends StatelessWidget {
       output: output,
       subtitles: subtitles,
     );
+    final picture = VideoPicture(
+      player: player,
+      output: output,
+      subtitles: subtitles,
+    );
     return SizedBox(
       key: const ValueKey('video-area'),
       width: width,
@@ -267,16 +275,17 @@ class VideoArea extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: player.togglePlay,
-                onDoubleTap: openFull,
-                child: VideoPicture(
-                  player: player,
-                  output: output,
-                  subtitles: subtitles,
+              // YouTube's player has controls of its own, which need the
+              // taps.
+              if (isYouTubeItem(player.current))
+                picture
+              else
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: player.togglePlay,
+                  onDoubleTap: openFull,
+                  child: picture,
                 ),
-              ),
               PositionedDirectional(
                 end: 4,
                 bottom: 4,
@@ -391,8 +400,13 @@ class _VideoFullscreenPageState extends State<VideoFullscreenPage> {
     setState(() {});
   }
 
+  /// YouTube's player draws its own controls and takes the taps, so the
+  /// page's own stay up, kept to the way out.
+  bool get _youTube => isYouTubeItem(widget.player.current);
+
   void _scheduleHide() {
     _hide?.cancel();
+    if (_youTube) return;
     _hide = Timer(const Duration(seconds: 3), () {
       if (mounted && widget.player.isPlaying) setState(() => _controls = false);
     });
@@ -407,14 +421,45 @@ class _VideoFullscreenPageState extends State<VideoFullscreenPage> {
   Widget build(BuildContext context) {
     final player = widget.player;
     final theme = Theme.of(context);
-    return Theme(
-      data: ThemeData(
+    final dark = ThemeData(
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: theme.colorScheme.primary,
         brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: theme.colorScheme.primary,
-          brightness: Brightness.dark,
-        ),
       ),
+    );
+    if (_youTube) {
+      return Theme(
+        data: dark,
+        child: Scaffold(
+          key: const ValueKey('video-fullscreen-page'),
+          backgroundColor: Colors.black,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              VideoPicture(player: player, output: widget.output),
+              SafeArea(
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: IconButton(
+                    key: const ValueKey('video-fullscreen-exit'),
+                    tooltip: m.videos.exitFullscreen,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black45,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.fullscreen_exit_rounded),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Theme(
+      data: dark,
       child: Scaffold(
         key: const ValueKey('video-fullscreen-page'),
         backgroundColor: Colors.black,
@@ -583,6 +628,88 @@ class PipVideo extends StatelessWidget {
     subtitles: subtitles,
     subtitleSize: 11,
   );
+}
+
+/// The YouTube video closed from the corner player, by its queue key: it
+/// stays out of the corner until another YouTube video plays.
+final ValueNotifier<String?> youTubeCornerDismissed = ValueNotifier(null);
+
+/// A YouTube video playing while neither Now Playing nor the side panel
+/// shows it, in a small player in the corner, as on the web: YouTube's
+/// player is never played unseen. Closing it pauses the video.
+class YouTubeCornerPlayer extends StatelessWidget {
+  final PlayerController player;
+  final VideoOutput? output;
+
+  const YouTubeCornerPlayer({super.key, required this.player, this.output});
+
+  /// Whether there is a YouTube video for the corner: one whose player has
+  /// been made, not closed from here.
+  static bool wanted(PlayerController player, VideoOutput output) {
+    final view = output.value;
+    final current = player.current;
+    return isYouTubeItem(current) &&
+        view is YouTubeVideoView &&
+        view.engine.bridge != null &&
+        youTubeCornerDismissed.value != current!.key;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final out = output ?? VideoOutput.instance;
+    return ValueListenableBuilder<VideoView?>(
+      valueListenable: out,
+      builder: (context, view, _) => ListenableBuilder(
+        listenable: Listenable.merge([
+          player,
+          youTubeCornerDismissed,
+          // Its player is made by a play the queue may not hear of.
+          if (view is YouTubeVideoView) view.engine,
+        ]),
+        builder: (context, _) => _build(context, out),
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context, VideoOutput out) {
+    if (!wanted(player, out)) return const SizedBox.shrink();
+    final width = math.min(320.0, MediaQuery.sizeOf(context).width * 0.6);
+    return Material(
+      key: const ValueKey('youtube-corner'),
+      elevation: 6,
+      color: Colors.black,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: width,
+        height: width / kVideoAspect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            VideoPicture(player: player, output: out),
+            PositionedDirectional(
+              top: 2,
+              end: 2,
+              child: IconButton(
+                key: const ValueKey('youtube-corner-close'),
+                tooltip: m.youtube.closePlayer,
+                visualDensity: VisualDensity.compact,
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black54,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  youTubeCornerDismissed.value = player.current?.key;
+                  player.pause();
+                },
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The app, or the video alone while the app is shrunk into a

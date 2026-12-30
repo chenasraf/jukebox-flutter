@@ -12,6 +12,7 @@ IconData kindGlyph(PlayableKind? kind) => switch (kind) {
   PlayableKind.radio => Icons.radio_outlined,
   PlayableKind.track => Icons.music_note_rounded,
   PlayableKind.video => Icons.movie_outlined,
+  PlayableKind.youtube => Icons.smart_display_outlined,
   PlayableKind.audiobook => Icons.auto_stories_outlined,
   PlayableKind.podcast || null => Icons.podcasts,
 };

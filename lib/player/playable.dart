@@ -1,13 +1,15 @@
 import 'package:jukebox_core/i18n.dart';
 
 /// What sort of thing plays. The names are the server's: they are the kinds
-/// `/stream-links` signs.
+/// `/stream-links` signs, and `youtube` for a YouTube video, which plays in
+/// YouTube's own player and is never signed.
 enum PlayableKind {
   podcast,
   audiobook,
   track,
   video,
-  radio;
+  radio,
+  youtube;
 
   static PlayableKind? fromName(Object? name) {
     for (final kind in values) {

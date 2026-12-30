@@ -6,6 +6,7 @@ import 'package:jukebox/cast/chrome_cast_client.dart';
 import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/video_kind.dart';
+import 'package:jukebox/player/youtube_kind.dart';
 import 'package:jukebox/utils/app_toast.dart';
 
 /// Builds the app's casting over [player], on Android phones and iOS where
@@ -18,6 +19,7 @@ CastSession? initCasting(PlayerController player) {
   final session = CastSession(
     client: client,
     player: player,
+    isYouTube: isYouTubeItem,
     createEngine: () => CastEngine(
       client: client,
       sign: player.kinds.sign,

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/models/youtube.dart';
 import 'package:jukebox_core/services/api_client.dart';
 
 import 'package:jukebox/services/shared_link_service.dart';
@@ -48,6 +49,9 @@ class ShareLinkController extends ChangeNotifier {
   String? get message => _message;
 
   SharedYouTubeItem? _video;
+
+  /// The shared video once it is saved, to watch.
+  YouTubeVideo? get savedVideo => _video?.video;
 
   /// Subscribes to the shared podcast. Null when it failed, with [error]
   /// saying why.

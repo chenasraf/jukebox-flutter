@@ -32,10 +32,14 @@ import 'package:jukebox/player/subtitles.dart';
 import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/player/video_engine.dart';
 import 'package:jukebox/player/video_kind.dart';
+import 'package:jukebox/player/youtube_engine.dart';
+import 'package:jukebox/player/youtube_kind.dart';
+import 'package:jukebox/player/youtube_web_bridge.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/services/radio_service.dart';
 import 'package:jukebox/services/video_service.dart';
+import 'package:jukebox/services/youtube_service.dart';
 import 'package:jukebox/utils/cover_source.dart';
 
 /// Carries the player to the system: the lock screen and media notification,
@@ -238,11 +242,17 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
     speeds: BookSpeeds(cache: playerCache),
   );
   final videos = VideoKind();
+  final youTube = YouTubeKind();
+  final youTubeEngine = YouTubeEngine(bridge: WebYouTubeBridge.new);
   final player =
       PlayerController(
           engine: RoutingEngine(
-            audio: JustAudioEngine(),
-            video: platformVideoEngine(),
+            audio: RoutingEngine(
+              audio: JustAudioEngine(),
+              video: platformVideoEngine(),
+            ),
+            video: youTubeEngine,
+            playsAsVideo: isYouTubeItem,
           ),
           cache: playerCache,
           kinds: PlayableKinds([
@@ -251,15 +261,24 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
             TrackKind(),
             RadioKind(),
             videos,
+            youTube,
           ]),
         )
         ..beforeFirstPlay = beforeFirstPlay
         ..restore();
   PlayerController.install(player);
+  youTubeEngine.onPlayRequest = player.play;
   RadioNowPlaying(player: player, fetch: RadioService.instance.nowPlaying);
   _reportListening(player, podcasts);
   final bookProgress = _saveBookProgress(player, books);
   final videoProgress = _saveVideoProgress(player, videos);
+  final youTubeProgress = _saveYouTubeProgress(player, youTube);
+  if (PlatformInfo.isMobile) {
+    YouTubeBackgroundPause(
+      player: player,
+      inPip: () => PictureInPicture.maybeInstance?.active ?? false,
+    );
+  }
   SubtitleController.install(
     SubtitleController(source: VideoSubtitleSource())
       ..follow(player, () => player.currentVideo?.id),
@@ -272,6 +291,7 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
     onBackground: () {
       bookProgress.onAppBackground();
       videoProgress.onAppBackground();
+      youTubeProgress.onAppBackground();
     },
   );
   if (AuthService.instance.isLoggedIn) unawaited(player.refreshSettings());
@@ -410,6 +430,29 @@ VideoProgressReporter _saveVideoProgress(
     save: service.saveProgress,
     log: log,
     onSaved: service.recordProgress,
+  );
+  kind.reporter = reporter;
+  return reporter;
+}
+
+/// Starts YouTube videos where the viewer left them on any device, and keeps
+/// the server told where they are, which is also how it marks them watched.
+YouTubeProgressReporter _saveYouTubeProgress(
+  PlayerController player,
+  YouTubeKind kind,
+) {
+  final service = YouTubeService.instance;
+  final log = VideoPositionLog(cache: playerCache, name: 'youtube_positions');
+  kind.startFrom = YouTubeStartResolver(
+    fetch: service.fetchVideo,
+    log: log,
+    cached: service.cachedVideo,
+  );
+  final reporter = YouTubeProgressReporter(
+    player: player,
+    save: (id, seconds, duration) =>
+        service.saveProgress(id, seconds, duration: duration),
+    log: log,
   );
   kind.reporter = reporter;
   return reporter;

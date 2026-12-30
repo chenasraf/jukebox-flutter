@@ -87,9 +87,10 @@ class VideoPlayable extends Playable {
 /// The video [item] is, if it is one.
 Video? videoOf(Playable? item) => item is VideoPlayable ? item.video : null;
 
-/// Whether [item] plays as a video: one of the user's, or one heard through
-/// someone's shared playlist.
-bool isVideoItem(Playable? item) => item?.kind == PlayableKind.video;
+/// Whether [item] plays as a video: one of the user's, one heard through
+/// someone's shared playlist, or a YouTube video.
+bool isVideoItem(Playable? item) =>
+    item?.kind == PlayableKind.video || item?.kind == PlayableKind.youtube;
 
 /// How far the skip buttons jump in a video, as the web's arrow keys do.
 const kVideoSkips = SkipIntervals(back: 10, forward: 10);
@@ -177,13 +178,17 @@ class VideoPlace {
 /// disk so a video opened while the server can't be asked picks up where
 /// it was left here.
 class VideoPositionLog {
-  VideoPositionLog({required this.cache});
+  VideoPositionLog({required this.cache, this.name = 'video_positions'});
 
   final CacheStore cache;
 
+  /// What the log is kept under, one per kind of video, since their ids
+  /// overlap.
+  final String name;
+
   static const _limit = 200;
 
-  String get _key => 'video_positions:${playerAccountKey() ?? ''}';
+  String get _key => '$name:${playerAccountKey() ?? ''}';
 
   Map<String, dynamic> get _entries => cache.getObject(_key) ?? const {};
 

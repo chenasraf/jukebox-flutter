@@ -71,6 +71,7 @@ class Messages {
   MusicMessages get music => MusicMessages(this);
   RadioMessages get radio => RadioMessages(this);
   VideosMessages get videos => VideosMessages(this);
+  YoutubeMessages get youtube => YoutubeMessages(this);
   PlaylistsMessages get playlists => PlaylistsMessages(this);
   PlayerMessages get player => PlayerMessages(this);
   CastMessages get cast => CastMessages(this);
@@ -1192,6 +1193,258 @@ class VideosMessages {
   /// "Off"
   /// ```
   String get subtitlesOff => """Off""";
+
+  /// ```dart
+  /// "Videos"
+  /// ```
+  String get tabVideos => """Videos""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get tabYouTube => """YouTube""";
+}
+
+class YoutubeMessages {
+  final Messages _parent;
+  const YoutubeMessages(this._parent);
+
+  /// ```dart
+  /// "All videos"
+  /// ```
+  String get allVideos => """All videos""";
+
+  /// ```dart
+  /// "No YouTube videos yet"
+  /// ```
+  String get emptyTitle => """No YouTube videos yet""";
+
+  /// ```dart
+  /// "Paste a link to a YouTube video to add it, or to a channel to follow it and get its new videos. They play here, in YouTube's own player."
+  /// ```
+  String get emptyBody =>
+      """Paste a link to a YouTube video to add it, or to a channel to follow it and get its new videos. They play here, in YouTube's own player.""";
+
+  /// ```dart
+  /// "Couldn't load your YouTube videos"
+  /// ```
+  String get loadFailed => """Couldn't load your YouTube videos""";
+
+  /// ```dart
+  /// "New"
+  /// ```
+  String get newBadge => """New""";
+
+  /// ```dart
+  /// "Channels"
+  /// ```
+  String get channels => """Channels""";
+
+  /// ```dart
+  /// "No channels yet"
+  /// ```
+  String get noChannelsTitle => """No channels yet""";
+
+  /// ```dart
+  /// "Add a channel's link to follow it and get its new videos."
+  /// ```
+  String get noChannelsBody =>
+      """Add a channel's link to follow it and get its new videos.""";
+
+  /// ```dart
+  /// "Add a video or channel"
+  /// ```
+  String get add => """Add a video or channel""";
+
+  /// ```dart
+  /// "YouTube video or channel link"
+  /// ```
+  String get linkLabel => """YouTube video or channel link""";
+
+  /// ```dart
+  /// "https://www.youtube.com/…"
+  /// ```
+  String get linkHint => """https://www.youtube.com/…""";
+
+  /// ```dart
+  /// "Add video"
+  /// ```
+  String get addVideo => """Add video""";
+
+  /// ```dart
+  /// "Follow channel"
+  /// ```
+  String get followChannel => """Follow channel""";
+
+  /// ```dart
+  /// "Added “${title}”"
+  /// ```
+  String added(String title) => """Added “${title}”""";
+
+  /// ```dart
+  /// "Following ${channel}"
+  /// ```
+  String followingChannel(String channel) => """Following ${channel}""";
+
+  /// ```dart
+  /// "Couldn't add the video"
+  /// ```
+  String get addFailed => """Couldn't add the video""";
+
+  /// ```dart
+  /// "Couldn't follow the channel"
+  /// ```
+  String get followFailed => """Couldn't follow the channel""";
+
+  /// ```dart
+  /// "That isn't a link to a YouTube video or channel"
+  /// ```
+  String get notYouTube =>
+      """That isn't a link to a YouTube video or channel""";
+
+  /// ```dart
+  /// "Check channels for new videos"
+  /// ```
+  String get checkChannels => """Check channels for new videos""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 new video', many: '${count} new videos')}"
+  /// ```
+  String newVideos(int count) =>
+      """${_plural(count, one: '1 new video', many: '${count} new videos')}""";
+
+  /// ```dart
+  /// "No new videos"
+  /// ```
+  String get noNewVideos => """No new videos""";
+
+  /// ```dart
+  /// "Couldn't check the channels"
+  /// ```
+  String get checkFailed => """Couldn't check the channels""";
+
+  /// ```dart
+  /// "Notify about new videos"
+  /// ```
+  String get notify => """Notify about new videos""";
+
+  /// ```dart
+  /// "Couldn't change the notifications for this channel"
+  /// ```
+  String get notifyFailed =>
+      """Couldn't change the notifications for this channel""";
+
+  /// ```dart
+  /// "Unfollow"
+  /// ```
+  String get unfollow => """Unfollow""";
+
+  /// ```dart
+  /// "Unfollow ${channel}?"
+  /// ```
+  String unfollowTitle(String channel) => """Unfollow ${channel}?""";
+
+  /// ```dart
+  /// "Its videos go too, except those in a playlist."
+  /// ```
+  String get unfollowBody =>
+      """Its videos go too, except those in a playlist.""";
+
+  /// ```dart
+  /// "Couldn't unfollow the channel"
+  /// ```
+  String get unfollowFailed => """Couldn't unfollow the channel""";
+
+  /// ```dart
+  /// "Open on YouTube"
+  /// ```
+  String get openOnYouTube => """Open on YouTube""";
+
+  /// ```dart
+  /// "Remove"
+  /// ```
+  String get remove => """Remove""";
+
+  /// ```dart
+  /// "Couldn't remove the video"
+  /// ```
+  String get removeFailed => """Couldn't remove the video""";
+
+  /// ```dart
+  /// "Couldn't read this channel: ${error}"
+  /// ```
+  String channelProblem(String error) =>
+      """Couldn't read this channel: ${error}""";
+
+  /// ```dart
+  /// "YouTube videos can't be downloaded"
+  /// ```
+  String get notDownloadable => """YouTube videos can't be downloaded""";
+
+  /// ```dart
+  /// "YouTube videos open in your browser on this computer"
+  /// ```
+  String get opensInBrowser =>
+      """YouTube videos open in your browser on this computer""";
+
+  /// ```dart
+  /// "About YouTube in Jukebox"
+  /// ```
+  String get about => """About YouTube in Jukebox""";
+
+  /// ```dart
+  /// "Videos play in YouTube's own player, with YouTube's controls. They pause when you leave the app, and can't be downloaded or cast."
+  /// ```
+  String get aboutPlayer =>
+      """Videos play in YouTube's own player, with YouTube's controls. They pause when you leave the app, and can't be downloaded or cast.""";
+
+  /// ```dart
+  /// "When you leave the app, a playing video carries on in picture-in-picture."
+  /// ```
+  String get aboutPip =>
+      """When you leave the app, a playing video carries on in picture-in-picture.""";
+
+  /// ```dart
+  /// "YouTube videos have no picture-in-picture on iPhone and iPad."
+  /// ```
+  String get aboutNoPip =>
+      """YouTube videos have no picture-in-picture on iPhone and iPad.""";
+
+  /// ```dart
+  /// "On this computer, YouTube videos open in your browser."
+  /// ```
+  String get aboutBrowser =>
+      """On this computer, YouTube videos open in your browser.""";
+
+  /// ```dart
+  /// "This isn't a valid YouTube video"
+  /// ```
+  String get errorInvalid => """This isn't a valid YouTube video""";
+
+  /// ```dart
+  /// "YouTube's player can't play this video here"
+  /// ```
+  String get errorPlayer => """YouTube's player can't play this video here""";
+
+  /// ```dart
+  /// "This video is private or no longer on YouTube"
+  /// ```
+  String get errorGone => """This video is private or no longer on YouTube""";
+
+  /// ```dart
+  /// "This video can't be played outside YouTube"
+  /// ```
+  String get errorEmbedding => """This video can't be played outside YouTube""";
+
+  /// ```dart
+  /// "YouTube couldn't play this video"
+  /// ```
+  String get errorOther => """YouTube couldn't play this video""";
+
+  /// ```dart
+  /// "Close the video"
+  /// ```
+  String get closePlayer => """Close the video""";
 }
 
 class PlaylistsMessages {
@@ -2690,6 +2943,11 @@ class ShareMessages {
   /// "Something went wrong. Try again."
   /// ```
   String get failed => """Something went wrong. Try again.""";
+
+  /// ```dart
+  /// "Watch"
+  /// ```
+  String get watch => """Watch""";
 }
 
 class SearchMessages {
@@ -3531,6 +3789,59 @@ Please complete login in your browser.""",
   """videos.exitFullscreen""": """Exit fullscreen""",
   """videos.subtitles""": """Subtitles""",
   """videos.subtitlesOff""": """Off""",
+  """videos.tabVideos""": """Videos""",
+  """videos.tabYouTube""": """YouTube""",
+  """youtube.allVideos""": """All videos""",
+  """youtube.emptyTitle""": """No YouTube videos yet""",
+  """youtube.emptyBody""":
+      """Paste a link to a YouTube video to add it, or to a channel to follow it and get its new videos. They play here, in YouTube's own player.""",
+  """youtube.loadFailed""": """Couldn't load your YouTube videos""",
+  """youtube.newBadge""": """New""",
+  """youtube.channels""": """Channels""",
+  """youtube.noChannelsTitle""": """No channels yet""",
+  """youtube.noChannelsBody""":
+      """Add a channel's link to follow it and get its new videos.""",
+  """youtube.add""": """Add a video or channel""",
+  """youtube.linkLabel""": """YouTube video or channel link""",
+  """youtube.linkHint""": """https://www.youtube.com/…""",
+  """youtube.addVideo""": """Add video""",
+  """youtube.followChannel""": """Follow channel""",
+  """youtube.addFailed""": """Couldn't add the video""",
+  """youtube.followFailed""": """Couldn't follow the channel""",
+  """youtube.notYouTube""":
+      """That isn't a link to a YouTube video or channel""",
+  """youtube.checkChannels""": """Check channels for new videos""",
+  """youtube.noNewVideos""": """No new videos""",
+  """youtube.checkFailed""": """Couldn't check the channels""",
+  """youtube.notify""": """Notify about new videos""",
+  """youtube.notifyFailed""":
+      """Couldn't change the notifications for this channel""",
+  """youtube.unfollow""": """Unfollow""",
+  """youtube.unfollowBody""":
+      """Its videos go too, except those in a playlist.""",
+  """youtube.unfollowFailed""": """Couldn't unfollow the channel""",
+  """youtube.openOnYouTube""": """Open on YouTube""",
+  """youtube.remove""": """Remove""",
+  """youtube.removeFailed""": """Couldn't remove the video""",
+  """youtube.notDownloadable""": """YouTube videos can't be downloaded""",
+  """youtube.opensInBrowser""":
+      """YouTube videos open in your browser on this computer""",
+  """youtube.about""": """About YouTube in Jukebox""",
+  """youtube.aboutPlayer""":
+      """Videos play in YouTube's own player, with YouTube's controls. They pause when you leave the app, and can't be downloaded or cast.""",
+  """youtube.aboutPip""":
+      """When you leave the app, a playing video carries on in picture-in-picture.""",
+  """youtube.aboutNoPip""":
+      """YouTube videos have no picture-in-picture on iPhone and iPad.""",
+  """youtube.aboutBrowser""":
+      """On this computer, YouTube videos open in your browser.""",
+  """youtube.errorInvalid""": """This isn't a valid YouTube video""",
+  """youtube.errorPlayer""": """YouTube's player can't play this video here""",
+  """youtube.errorGone""": """This video is private or no longer on YouTube""",
+  """youtube.errorEmbedding""":
+      """This video can't be played outside YouTube""",
+  """youtube.errorOther""": """YouTube couldn't play this video""",
+  """youtube.closePlayer""": """Close the video""",
   """playlists.yours""": """Your playlists""",
   """playlists.sharedWithYou""": """Shared with you""",
   """playlists.emptyTitle""": """No playlists yet""",
@@ -3812,6 +4123,7 @@ Please complete login in your browser.""",
   """share.needsServer""":
       """This needs your server. Check your connection and try again.""",
   """share.failed""": """Something went wrong. Try again.""",
+  """share.watch""": """Watch""",
   """search.title""": """Search""",
   """search.hint""": """Search your library""",
   """search.kindMusic""": """Music""",

@@ -11,6 +11,7 @@ import 'package:jukebox/player/shared_playlist_item.dart';
 import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/player/video_kind.dart';
+import 'package:jukebox/player/youtube_kind.dart';
 import 'package:jukebox/views/playlists/playlist_playback.dart';
 import 'package:jukebox_core/models/playlist.dart';
 
@@ -21,6 +22,9 @@ List<String> keys(List<Playable> items) => [for (final e in items) e.key];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The queues below are built as the tests are declared.
+  debugYouTubePlaysInApp = true;
+  tearDownAll(() => debugYouTubePlaysInApp = null);
 
   final road = PlaylistDetails.fromJson(roadTripJson());
   final shared = PlaylistDetails.fromJson(sharedJson());
@@ -29,17 +33,52 @@ void main() {
   group('a playlist as the player queues it', () {
     final queue = PlaylistQueue.of(road.entries, art: art);
 
-    test('plays songs, episodes, videos, chapters and stations, skipping '
-        'the rest', () {
+    test('plays songs, episodes, videos, chapters, YouTube videos and '
+        'stations', () {
       expect(keys(queue.items), [
         'track:5',
         'podcast:40',
         'video:7',
         'audiobook:9/3',
+        'youtube:3',
         'radio:uuid-2',
         'track:6',
       ]);
-      expect(queue.indexes, [0, 1, 2, 3, 5, 6]);
+      expect(queue.indexes, [0, 1, 2, 3, 4, 5, 6]);
+    });
+
+    test('a YouTube video plays through the YouTube kind', () {
+      final video = queue.items[4] as YouTubePlayable;
+      expect(video.video.id, 3);
+      expect(video.files.single.ref, 'abc');
+      expect(video.title, 'A talk');
+      expect(video.subtitle, 'Talks');
+      expect(video.duration, const Duration(seconds: 60));
+      expect(video.shared, isFalse);
+    });
+
+    test('where YouTube can\'t play in the app, its videos are skipped', () {
+      debugYouTubePlaysInApp = false;
+      addTearDown(() => debugYouTubePlaysInApp = true);
+      final skipping = PlaylistQueue.of(road.entries, art: art);
+      expect(keys(skipping.items), isNot(contains('youtube:3')));
+      expect(skipping.indexes, [0, 1, 2, 3, 5, 6]);
+      expect(
+        skipping.startFor(4),
+        4,
+        reason: 'the YouTube video gives way to the station',
+      );
+    });
+
+    test('a YouTube video in someone\'s shared playlist keeps no place', () {
+      final entry = PlaylistEntry.fromJson({
+        'itemId': 1,
+        'type': 'youtube',
+        'media': {'id': 8, 'videoId': 'xyz', 'title': 'Theirs', 'shared': true},
+      })!;
+      final item = entryPlayable(entry)! as YouTubePlayable;
+      expect(item.shared, isTrue);
+      expect(item.files.single.ref, 'xyz');
     });
 
     test('a video plays through the video kind', () {
@@ -51,7 +90,7 @@ void main() {
     });
 
     test('a station plays through the radio kind, by its Radio Browser id', () {
-      final station = queue.items[4] as RadioPlayable;
+      final station = queue.items[5] as RadioPlayable;
       expect(station.id, 'uuid-2');
       expect(station.title, 'Jazz FM');
       expect(stationOf(station)?.remoteUuid, 'uuid-2');
@@ -97,11 +136,7 @@ void main() {
       () {
         expect(queue.startFor(0), 0);
         expect(queue.startFor(2), 2);
-        expect(
-          queue.startFor(4),
-          4,
-          reason: 'the YouTube video gives way to the station',
-        );
+        expect(queue.startFor(4), 4);
         expect(queue.startFor(99), 0);
       },
     );
@@ -164,6 +199,7 @@ void main() {
           RadioKind(
             stream: (id) => (uri: Uri.parse('https://x/r/$id'), headers: {}),
           ),
+          YouTubeKind(),
         ], (path) => (uri: Uri.parse('https://x$path'), headers: {})),
         random: math.Random(3),
         sleepFade: Duration.zero,
@@ -227,10 +263,12 @@ void main() {
     test('shuffle queues everything it plays and turns shuffle on', () async {
       await playback.play(road, shuffle: true);
       expect(player.shuffle, isTrue);
-      expect(player.queue.length, 6);
+      expect(player.queue.length, 7);
     });
 
     test('a playlist of nothing the app plays plays nothing', () async {
+      debugYouTubePlaysInApp = false;
+      addTearDown(() => debugYouTubePlaysInApp = true);
       final youtube = road.copyWith(entries: [road.entries[4]]);
       expect(await playback.play(youtube), isFalse);
       expect(player.current, isNull);

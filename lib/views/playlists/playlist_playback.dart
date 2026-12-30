@@ -7,6 +7,7 @@ import 'package:jukebox_core/models/playlist.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/models/radio.dart';
 import 'package:jukebox_core/models/video.dart';
+import 'package:jukebox_core/models/youtube.dart';
 
 import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/playable.dart';
@@ -16,18 +17,19 @@ import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/shared_playlist_item.dart';
 import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/player/video_kind.dart';
+import 'package:jukebox/player/youtube_kind.dart';
 import 'package:jukebox/services/music_service.dart';
 import 'package:jukebox/services/playlist_service.dart';
 
-/// Whether the app plays entries of [type]. YouTube videos show in a
-/// playlist but are left out of its queue.
+/// Whether the app plays entries of [type]. YouTube videos play where
+/// YouTube's player does, and are left out of the queue elsewhere.
 bool playsInApp(PlaylistEntryType type) => switch (type) {
   PlaylistEntryType.track ||
   PlaylistEntryType.podcast ||
   PlaylistEntryType.chapter ||
   PlaylistEntryType.video ||
   PlaylistEntryType.radio => true,
-  PlaylistEntryType.youtube => false,
+  PlaylistEntryType.youtube => youTubePlaysInApp,
 };
 
 Duration? _seconds(Object? value) => value is num && value > 0
@@ -70,7 +72,12 @@ Playable? entryPlayable(
       final station = RadioStation.fromJson(media);
       return station.remoteUuid.isEmpty ? null : RadioPlayable(station);
     case PlaylistEntryType.youtube:
-      return null;
+      // Someone else's video, through their shared playlist, plays as theirs
+      // and keeps no place of the viewer's.
+      final video = YouTubeVideo.fromJson(media);
+      return video.id > 0 && video.videoId.isNotEmpty
+          ? YouTubePlayable(video, shared: entry.viaShare)
+          : null;
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:jukebox_core/models/playlist.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/models/youtube.dart';
 import 'package:jukebox_core/services/api_client.dart';
 
 import 'package:jukebox/services/playlist_service.dart';
@@ -14,13 +15,21 @@ class SharedYouTubeItem {
   final int id;
   final String? title;
 
-  const SharedYouTubeItem({required this.id, this.title});
+  /// The video, as the server answered a save with it; null for a channel.
+  final YouTubeVideo? video;
 
-  factory SharedYouTubeItem.fromJson(Map<String, dynamic> json) =>
-      SharedYouTubeItem(
-        id: (json['id'] as num).toInt(),
-        title: json['title'] as String?,
-      );
+  const SharedYouTubeItem({required this.id, this.title, this.video});
+
+  factory SharedYouTubeItem.fromJson(Map<String, dynamic> json) {
+    final video = json['videoId'] is String
+        ? YouTubeVideo.fromJson(json)
+        : null;
+    return SharedYouTubeItem(
+      id: (json['id'] as num).toInt(),
+      title: json['title'] as String?,
+      video: video != null && video.videoId.isNotEmpty ? video : null,
+    );
+  }
 }
 
 /// A playlist things can be added to: the user's own, and not a smart one,

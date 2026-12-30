@@ -72,6 +72,7 @@ class MessagesDe extends Messages {
   MusicMessagesDe get music => MusicMessagesDe(this);
   RadioMessagesDe get radio => RadioMessagesDe(this);
   VideosMessagesDe get videos => VideosMessagesDe(this);
+  YoutubeMessagesDe get youtube => YoutubeMessagesDe(this);
   PlaylistsMessagesDe get playlists => PlaylistsMessagesDe(this);
   PlayerMessagesDe get player => PlayerMessagesDe(this);
   CastMessagesDe get cast => CastMessagesDe(this);
@@ -1202,6 +1203,263 @@ class VideosMessagesDe extends VideosMessages {
   /// "Aus"
   /// ```
   String get subtitlesOff => """Aus""";
+
+  /// ```dart
+  /// "Videos"
+  /// ```
+  String get tabVideos => """Videos""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get tabYouTube => """YouTube""";
+}
+
+class YoutubeMessagesDe extends YoutubeMessages {
+  final MessagesDe _parent;
+  const YoutubeMessagesDe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Alle Videos"
+  /// ```
+  String get allVideos => """Alle Videos""";
+
+  /// ```dart
+  /// "Noch keine YouTube-Videos"
+  /// ```
+  String get emptyTitle => """Noch keine YouTube-Videos""";
+
+  /// ```dart
+  /// "Füge einen Link zu einem YouTube-Video ein, um es hinzuzufügen, oder zu einem Kanal, um ihm zu folgen und seine neuen Videos zu bekommen. Sie laufen hier, im eigenen Player von YouTube."
+  /// ```
+  String get emptyBody =>
+      """Füge einen Link zu einem YouTube-Video ein, um es hinzuzufügen, oder zu einem Kanal, um ihm zu folgen und seine neuen Videos zu bekommen. Sie laufen hier, im eigenen Player von YouTube.""";
+
+  /// ```dart
+  /// "Deine YouTube-Videos konnten nicht geladen werden"
+  /// ```
+  String get loadFailed =>
+      """Deine YouTube-Videos konnten nicht geladen werden""";
+
+  /// ```dart
+  /// "Neu"
+  /// ```
+  String get newBadge => """Neu""";
+
+  /// ```dart
+  /// "Kanäle"
+  /// ```
+  String get channels => """Kanäle""";
+
+  /// ```dart
+  /// "Noch keine Kanäle"
+  /// ```
+  String get noChannelsTitle => """Noch keine Kanäle""";
+
+  /// ```dart
+  /// "Füge den Link eines Kanals hinzu, um ihm zu folgen und seine neuen Videos zu bekommen."
+  /// ```
+  String get noChannelsBody =>
+      """Füge den Link eines Kanals hinzu, um ihm zu folgen und seine neuen Videos zu bekommen.""";
+
+  /// ```dart
+  /// "Video oder Kanal hinzufügen"
+  /// ```
+  String get add => """Video oder Kanal hinzufügen""";
+
+  /// ```dart
+  /// "Link zu YouTube-Video oder -Kanal"
+  /// ```
+  String get linkLabel => """Link zu YouTube-Video oder -Kanal""";
+
+  /// ```dart
+  /// "https://www.youtube.com/…"
+  /// ```
+  String get linkHint => """https://www.youtube.com/…""";
+
+  /// ```dart
+  /// "Video hinzufügen"
+  /// ```
+  String get addVideo => """Video hinzufügen""";
+
+  /// ```dart
+  /// "Kanal folgen"
+  /// ```
+  String get followChannel => """Kanal folgen""";
+
+  /// ```dart
+  /// "„${title}“ hinzugefügt"
+  /// ```
+  String added(String title) => """„${title}“ hinzugefügt""";
+
+  /// ```dart
+  /// "Du folgst ${channel}"
+  /// ```
+  String followingChannel(String channel) => """Du folgst ${channel}""";
+
+  /// ```dart
+  /// "Das Video konnte nicht hinzugefügt werden"
+  /// ```
+  String get addFailed => """Das Video konnte nicht hinzugefügt werden""";
+
+  /// ```dart
+  /// "Dem Kanal konnte nicht gefolgt werden"
+  /// ```
+  String get followFailed => """Dem Kanal konnte nicht gefolgt werden""";
+
+  /// ```dart
+  /// "Das ist kein Link zu einem YouTube-Video oder -Kanal"
+  /// ```
+  String get notYouTube =>
+      """Das ist kein Link zu einem YouTube-Video oder -Kanal""";
+
+  /// ```dart
+  /// "Kanäle auf neue Videos prüfen"
+  /// ```
+  String get checkChannels => """Kanäle auf neue Videos prüfen""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 neues Video', many: '${count} neue Videos')}"
+  /// ```
+  String newVideos(int count) =>
+      """${_plural(count, one: '1 neues Video', many: '${count} neue Videos')}""";
+
+  /// ```dart
+  /// "Keine neuen Videos"
+  /// ```
+  String get noNewVideos => """Keine neuen Videos""";
+
+  /// ```dart
+  /// "Die Kanäle konnten nicht geprüft werden"
+  /// ```
+  String get checkFailed => """Die Kanäle konnten nicht geprüft werden""";
+
+  /// ```dart
+  /// "Über neue Videos benachrichtigen"
+  /// ```
+  String get notify => """Über neue Videos benachrichtigen""";
+
+  /// ```dart
+  /// "Die Benachrichtigungen für diesen Kanal konnten nicht geändert werden"
+  /// ```
+  String get notifyFailed =>
+      """Die Benachrichtigungen für diesen Kanal konnten nicht geändert werden""";
+
+  /// ```dart
+  /// "Nicht mehr folgen"
+  /// ```
+  String get unfollow => """Nicht mehr folgen""";
+
+  /// ```dart
+  /// "${channel} nicht mehr folgen?"
+  /// ```
+  String unfollowTitle(String channel) => """${channel} nicht mehr folgen?""";
+
+  /// ```dart
+  /// "Seine Videos verschwinden auch, außer denen in einer Playlist."
+  /// ```
+  String get unfollowBody =>
+      """Seine Videos verschwinden auch, außer denen in einer Playlist.""";
+
+  /// ```dart
+  /// "Dem Kanal konnte nicht entfolgt werden"
+  /// ```
+  String get unfollowFailed => """Dem Kanal konnte nicht entfolgt werden""";
+
+  /// ```dart
+  /// "Auf YouTube öffnen"
+  /// ```
+  String get openOnYouTube => """Auf YouTube öffnen""";
+
+  /// ```dart
+  /// "Entfernen"
+  /// ```
+  String get remove => """Entfernen""";
+
+  /// ```dart
+  /// "Das Video konnte nicht entfernt werden"
+  /// ```
+  String get removeFailed => """Das Video konnte nicht entfernt werden""";
+
+  /// ```dart
+  /// "Dieser Kanal konnte nicht gelesen werden: ${error}"
+  /// ```
+  String channelProblem(String error) =>
+      """Dieser Kanal konnte nicht gelesen werden: ${error}""";
+
+  /// ```dart
+  /// "YouTube-Videos können nicht heruntergeladen werden"
+  /// ```
+  String get notDownloadable =>
+      """YouTube-Videos können nicht heruntergeladen werden""";
+
+  /// ```dart
+  /// "YouTube-Videos öffnen sich auf diesem Computer in deinem Browser"
+  /// ```
+  String get opensInBrowser =>
+      """YouTube-Videos öffnen sich auf diesem Computer in deinem Browser""";
+
+  /// ```dart
+  /// "YouTube in Jukebox"
+  /// ```
+  String get about => """YouTube in Jukebox""";
+
+  /// ```dart
+  /// "Videos laufen im eigenen Player von YouTube, mit den Bedienelementen von YouTube. Sie pausieren, wenn du die App verlässt, und lassen sich weder herunterladen noch streamen."
+  /// ```
+  String get aboutPlayer =>
+      """Videos laufen im eigenen Player von YouTube, mit den Bedienelementen von YouTube. Sie pausieren, wenn du die App verlässt, und lassen sich weder herunterladen noch streamen.""";
+
+  /// ```dart
+  /// "Wenn du die App verlässt, läuft ein Video im Bild-im-Bild-Modus weiter."
+  /// ```
+  String get aboutPip =>
+      """Wenn du die App verlässt, läuft ein Video im Bild-im-Bild-Modus weiter.""";
+
+  /// ```dart
+  /// "Auf iPhone und iPad gibt es für YouTube-Videos kein Bild-im-Bild."
+  /// ```
+  String get aboutNoPip =>
+      """Auf iPhone und iPad gibt es für YouTube-Videos kein Bild-im-Bild.""";
+
+  /// ```dart
+  /// "Auf diesem Computer öffnen sich YouTube-Videos in deinem Browser."
+  /// ```
+  String get aboutBrowser =>
+      """Auf diesem Computer öffnen sich YouTube-Videos in deinem Browser.""";
+
+  /// ```dart
+  /// "Das ist kein gültiges YouTube-Video"
+  /// ```
+  String get errorInvalid => """Das ist kein gültiges YouTube-Video""";
+
+  /// ```dart
+  /// "Der Player von YouTube kann dieses Video hier nicht abspielen"
+  /// ```
+  String get errorPlayer =>
+      """Der Player von YouTube kann dieses Video hier nicht abspielen""";
+
+  /// ```dart
+  /// "Dieses Video ist privat oder nicht mehr auf YouTube"
+  /// ```
+  String get errorGone =>
+      """Dieses Video ist privat oder nicht mehr auf YouTube""";
+
+  /// ```dart
+  /// "Dieses Video kann nur auf YouTube abgespielt werden"
+  /// ```
+  String get errorEmbedding =>
+      """Dieses Video kann nur auf YouTube abgespielt werden""";
+
+  /// ```dart
+  /// "YouTube konnte dieses Video nicht abspielen"
+  /// ```
+  String get errorOther => """YouTube konnte dieses Video nicht abspielen""";
+
+  /// ```dart
+  /// "Video schließen"
+  /// ```
+  String get closePlayer => """Video schließen""";
 }
 
 class PlaylistsMessagesDe extends PlaylistsMessages {
@@ -2713,6 +2971,11 @@ class ShareMessagesDe extends ShareMessages {
   /// "Etwas ist schiefgelaufen. Versuche es erneut."
   /// ```
   String get failed => """Etwas ist schiefgelaufen. Versuche es erneut.""";
+
+  /// ```dart
+  /// "Ansehen"
+  /// ```
+  String get watch => """Ansehen""";
 }
 
 class SearchMessagesDe extends SearchMessages {
@@ -3565,6 +3828,63 @@ Bitte melde dich in deinem Browser an.""",
   """videos.exitFullscreen""": """Vollbild beenden""",
   """videos.subtitles""": """Untertitel""",
   """videos.subtitlesOff""": """Aus""",
+  """videos.tabVideos""": """Videos""",
+  """videos.tabYouTube""": """YouTube""",
+  """youtube.allVideos""": """Alle Videos""",
+  """youtube.emptyTitle""": """Noch keine YouTube-Videos""",
+  """youtube.emptyBody""":
+      """Füge einen Link zu einem YouTube-Video ein, um es hinzuzufügen, oder zu einem Kanal, um ihm zu folgen und seine neuen Videos zu bekommen. Sie laufen hier, im eigenen Player von YouTube.""",
+  """youtube.loadFailed""":
+      """Deine YouTube-Videos konnten nicht geladen werden""",
+  """youtube.newBadge""": """Neu""",
+  """youtube.channels""": """Kanäle""",
+  """youtube.noChannelsTitle""": """Noch keine Kanäle""",
+  """youtube.noChannelsBody""":
+      """Füge den Link eines Kanals hinzu, um ihm zu folgen und seine neuen Videos zu bekommen.""",
+  """youtube.add""": """Video oder Kanal hinzufügen""",
+  """youtube.linkLabel""": """Link zu YouTube-Video oder -Kanal""",
+  """youtube.linkHint""": """https://www.youtube.com/…""",
+  """youtube.addVideo""": """Video hinzufügen""",
+  """youtube.followChannel""": """Kanal folgen""",
+  """youtube.addFailed""": """Das Video konnte nicht hinzugefügt werden""",
+  """youtube.followFailed""": """Dem Kanal konnte nicht gefolgt werden""",
+  """youtube.notYouTube""":
+      """Das ist kein Link zu einem YouTube-Video oder -Kanal""",
+  """youtube.checkChannels""": """Kanäle auf neue Videos prüfen""",
+  """youtube.noNewVideos""": """Keine neuen Videos""",
+  """youtube.checkFailed""": """Die Kanäle konnten nicht geprüft werden""",
+  """youtube.notify""": """Über neue Videos benachrichtigen""",
+  """youtube.notifyFailed""":
+      """Die Benachrichtigungen für diesen Kanal konnten nicht geändert werden""",
+  """youtube.unfollow""": """Nicht mehr folgen""",
+  """youtube.unfollowBody""":
+      """Seine Videos verschwinden auch, außer denen in einer Playlist.""",
+  """youtube.unfollowFailed""": """Dem Kanal konnte nicht entfolgt werden""",
+  """youtube.openOnYouTube""": """Auf YouTube öffnen""",
+  """youtube.remove""": """Entfernen""",
+  """youtube.removeFailed""": """Das Video konnte nicht entfernt werden""",
+  """youtube.notDownloadable""":
+      """YouTube-Videos können nicht heruntergeladen werden""",
+  """youtube.opensInBrowser""":
+      """YouTube-Videos öffnen sich auf diesem Computer in deinem Browser""",
+  """youtube.about""": """YouTube in Jukebox""",
+  """youtube.aboutPlayer""":
+      """Videos laufen im eigenen Player von YouTube, mit den Bedienelementen von YouTube. Sie pausieren, wenn du die App verlässt, und lassen sich weder herunterladen noch streamen.""",
+  """youtube.aboutPip""":
+      """Wenn du die App verlässt, läuft ein Video im Bild-im-Bild-Modus weiter.""",
+  """youtube.aboutNoPip""":
+      """Auf iPhone und iPad gibt es für YouTube-Videos kein Bild-im-Bild.""",
+  """youtube.aboutBrowser""":
+      """Auf diesem Computer öffnen sich YouTube-Videos in deinem Browser.""",
+  """youtube.errorInvalid""": """Das ist kein gültiges YouTube-Video""",
+  """youtube.errorPlayer""":
+      """Der Player von YouTube kann dieses Video hier nicht abspielen""",
+  """youtube.errorGone""":
+      """Dieses Video ist privat oder nicht mehr auf YouTube""",
+  """youtube.errorEmbedding""":
+      """Dieses Video kann nur auf YouTube abgespielt werden""",
+  """youtube.errorOther""": """YouTube konnte dieses Video nicht abspielen""",
+  """youtube.closePlayer""": """Video schließen""",
   """playlists.yours""": """Deine Playlists""",
   """playlists.sharedWithYou""": """Mit dir geteilt""",
   """playlists.emptyTitle""": """Noch keine Playlists""",
@@ -3863,6 +4183,7 @@ Bitte melde dich in deinem Browser an.""",
   """share.needsServer""":
       """Dafür wird dein Server gebraucht. Prüfe deine Verbindung und versuche es erneut.""",
   """share.failed""": """Etwas ist schiefgelaufen. Versuche es erneut.""",
+  """share.watch""": """Ansehen""",
   """search.title""": """Suche""",
   """search.hint""": """Deine Mediathek durchsuchen""",
   """search.kindMusic""": """Musik""",

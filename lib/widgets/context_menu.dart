@@ -12,11 +12,16 @@ class ContextMenuAction {
   /// Drawn in the error colour, for actions that remove something.
   final bool destructive;
 
+  /// Shown greyed out and not picked, for an action that can't be taken,
+  /// its [label] saying why.
+  final bool enabled;
+
   const ContextMenuAction({
     required this.icon,
     required this.label,
     required this.onSelected,
     this.destructive = false,
+    this.enabled = true,
   });
 }
 
@@ -75,6 +80,7 @@ Future<void> _show(
       for (var i = 0; i < actions.length; i++)
         PopupMenuItem<int>(
           value: i,
+          enabled: actions[i].enabled,
           child: Row(
             children: [
               Icon(

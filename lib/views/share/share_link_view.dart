@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/nav_section.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/models/youtube.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox/services/shared_link_service.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart'
     show kPodcastLinkType;
+import 'package:jukebox/views/videos/youtube_widgets.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 import 'share_link_controller.dart';
 import 'shared_link_kind.dart';
@@ -51,11 +55,16 @@ class ShareLinkView extends StatefulWidget {
   final void Function(BuildContext context, PodcastSubscription podcast)?
   onOpenPodcast;
 
+  /// Plays a video once it is saved. Defaults to playing it and closing
+  /// this screen onto the player.
+  final void Function(BuildContext context, YouTubeVideo video)? onWatch;
+
   const ShareLinkView({
     super.key,
     required this.link,
     this.controller,
     this.onOpenPodcast,
+    this.onWatch,
   });
 
   @override
@@ -107,6 +116,11 @@ class _ShareLinkViewState extends State<ShareLinkView> {
         objectId: '${podcast.id}',
       ),
     );
+  }
+
+  static void _watchNow(BuildContext context, YouTubeVideo video) {
+    unawaited(playYouTubeVideos(context, [video]));
+    Navigator.of(context).pop();
   }
 
   Future<void> _addToPlaylist() async {
@@ -169,6 +183,16 @@ class _ShareLinkViewState extends State<ShareLinkView> {
                 busy: _controller.busy == action,
                 done: _controller.isDone(action),
                 onPressed: _onPressed(action),
+              ),
+            ],
+            if (_controller.savedVideo case final video?
+                when _controller.isDone(ShareAction.save)) ...[
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                key: const ValueKey('share-watch'),
+                onPressed: () => (widget.onWatch ?? _watchNow)(context, video),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text(m.share.watch),
               ),
             ],
             if (_controller.error case final error?) ...[

@@ -6,6 +6,7 @@ import 'package:jukebox/views/player/player_bar.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/player/player_sheet_overlay.dart';
+import 'package:jukebox/views/player/video_area.dart';
 
 /// Gap between the mini player and what it floats above.
 const double _miniPlayerGap = 8;
@@ -147,7 +148,20 @@ class _PlayerDockState extends State<PlayerDock>
                 valueListenable: PlayerPanelState.open,
                 builder: (context, tab, _) => Row(
                   children: [
-                    Expanded(child: child),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(child: child),
+                          // The side panel shows a YouTube video itself.
+                          if (tab == null)
+                            PositionedDirectional(
+                              end: 20,
+                              bottom: 12,
+                              child: YouTubeCornerPlayer(player: player),
+                            ),
+                        ],
+                      ),
+                    ),
                     if (tab != null) PlayerSidePanel(player: player, tab: tab),
                   ],
                 ),
@@ -211,6 +225,15 @@ class _PlayerDockState extends State<PlayerDock>
               ),
             ),
           ),
+          // Last, so coming and going moves nothing above it. Now Playing
+          // shows a YouTube video itself once it opens.
+          if (_closed)
+            PositionedDirectional(
+              end: 12,
+              bottom:
+                  mq.padding.bottom + lift + kMiniPlayerHeight + _miniPlayerGap,
+              child: YouTubeCornerPlayer(player: player),
+            ),
         ],
       ),
     );

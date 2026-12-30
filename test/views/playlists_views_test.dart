@@ -11,6 +11,7 @@ import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/player/video_kind.dart';
+import 'package:jukebox/player/youtube_kind.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/playlists/playlist_playback.dart';
@@ -36,6 +37,8 @@ class _EmptyPlaylists extends FakePlaylistService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  debugYouTubePlaysInApp = true;
+  tearDownAll(() => debugYouTubePlaysInApp = null);
 
   const secureStorage = MethodChannel(
     'plugins.it_nomads.com/flutter_secure_storage',
@@ -77,6 +80,7 @@ void main() {
         RadioKind(
           stream: (id) => (uri: Uri.parse('https://x/r/$id'), headers: {}),
         ),
+        YouTubeKind(),
       ], (path) => (uri: Uri.parse('https://x$path'), headers: {})),
       random: math.Random(3),
       sleepFade: Duration.zero,
@@ -278,7 +282,7 @@ void main() {
       expect(find.byType(PlaylistEntryCover), findsNWidgets(7));
       expect(find.byTooltip('Audiobook chapter'), findsOneWidget);
       expect(find.byTooltip('Radio station'), findsOneWidget);
-      expect(find.textContaining('Plays on the web'), findsOneWidget);
+      expect(find.textContaining('Plays on the web'), findsNothing);
       expect(find.textContaining('Played · Sea book'), findsOneWidget);
       expect(find.textContaining('15 min left'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -296,7 +300,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(player.current?.title, 'Holiday');
-      expect(player.queue.length, 6);
+      expect(player.queue.length, 7);
       expect(service.calls.last, 'last 1 2');
     });
 
@@ -307,14 +311,27 @@ void main() {
       expect(player.current?.title, 'Closing');
     });
 
-    testWidgets('an item the app doesn’t play says so and plays nothing', (
-      tester,
-    ) async {
+    testWidgets('a YouTube video plays the playlist from it', (tester) async {
       await pumpPage(tester, 1);
+      await tester.tap(find.text('A talk'));
+      await tester.pumpAndSettle();
+      expect(player.current?.key, 'youtube:3');
+      expect(player.queue.length, 7);
+    });
+
+    testWidgets('where YouTube can’t play in the app, its video says it '
+        'opens in the browser and plays nothing', (tester) async {
+      debugYouTubePlaysInApp = false;
+      addTearDown(() => debugYouTubePlaysInApp = true);
+      await pumpPage(tester, 1);
+      expect(find.textContaining('Plays on the web'), findsOneWidget);
       await tester.tap(find.text('A talk'));
       await tester.pump();
       expect(player.current, isNull);
-      expect(find.text('Plays on the web'), findsOneWidget);
+      expect(
+        find.text('YouTube videos open in your browser on this computer'),
+        findsOneWidget,
+      );
       await tester.pump(const Duration(seconds: 5));
     });
 

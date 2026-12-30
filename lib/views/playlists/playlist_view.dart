@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/playlist.dart';
+import 'package:jukebox_core/models/youtube.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 
 import 'package:jukebox/player/player_controller.dart';
@@ -12,11 +13,13 @@ import 'package:jukebox/services/playlist_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/music/music_page.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/playlists/playlist_actions.dart';
 import 'package:jukebox/views/playlists/playlist_playback.dart';
 import 'package:jukebox/views/playlists/playlist_widgets.dart';
+import 'package:jukebox/views/videos/youtube_widgets.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 
@@ -137,11 +140,20 @@ class _PlaylistViewState extends State<PlaylistView> {
 
   void _tap(PlayerController? player, int index) {
     final entry = _entries![index];
+    final youTube = entry.type == PlaylistEntryType.youtube;
     if (!playsInApp(entry.type)) {
+      if (youTube) {
+        showAppToast(message: m.youtube.opensInBrowser);
+        unawaited(openOnYouTube(YouTubeVideo.fromJson(entry.media)));
+        return;
+      }
       showAppToast(message: m.playlists.playsOnWeb);
       return;
     }
-    if (player != null) unawaited(_play(player, from: index));
+    if (player == null) return;
+    unawaited(_play(player, from: index));
+    // YouTube's player is made where it shows.
+    if (youTube) showNowPlaying();
   }
 
   // -- Changing --

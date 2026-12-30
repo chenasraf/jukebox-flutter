@@ -8,6 +8,7 @@ import 'package:jukebox/views/share/share_link_view.dart';
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/nav_section.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/models/youtube.dart';
 import 'package:jukebox_core/services/api_client.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,10 +37,13 @@ class _FakeSharedLinks extends SharedLinkService {
     );
   }
 
+  /// What a save answers with; the server's whole video when set.
+  YouTubeVideo? savedVideo;
+
   @override
   Future<SharedYouTubeItem> saveYouTubeVideo(String url) async {
     await _call('save $url');
-    return const SharedYouTubeItem(id: 11, title: 'A video');
+    return SharedYouTubeItem(id: 11, title: 'A video', video: savedVideo);
   }
 
   @override
@@ -80,6 +84,7 @@ void main() {
     WidgetTester tester,
     String link, {
     void Function(BuildContext, PodcastSubscription)? onOpenPodcast,
+    void Function(BuildContext, YouTubeVideo)? onWatch,
   }) async {
     final uri = Uri.parse(link);
     final controller = ShareLinkController(uri, service: service);
@@ -90,6 +95,7 @@ void main() {
           link: uri,
           controller: controller,
           onOpenPodcast: onOpenPodcast,
+          onWatch: onWatch,
         ),
       ),
     );
@@ -146,6 +152,41 @@ void main() {
     final link = DeepLinkService.instance.pending.value;
     expect(link?.section, NavSection.podcasts);
     expect(link?.objectId, '9');
+  });
+
+  testWidgets('a saved video can be watched at once', (tester) async {
+    service.savedVideo = const YouTubeVideo(
+      id: 11,
+      videoId: 'abcdefghijk',
+      title: 'A video',
+    );
+    YouTubeVideo? watched;
+    await pumpShare(
+      tester,
+      'https://youtu.be/abcdefghijk',
+      onWatch: (_, video) => watched = video,
+    );
+    expect(find.byKey(const ValueKey('share-watch')), findsNothing);
+
+    await tester.tap(find.text(m.share.save));
+    await tester.pumpAndSettle();
+    expect(find.text(m.share.watch), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('share-watch')));
+    await tester.pumpAndSettle();
+    expect(watched?.videoId, 'abcdefghijk');
+  });
+
+  test('a saved video reads back whole from the server\'s answer', () {
+    final item = SharedYouTubeItem.fromJson({
+      'id': 4,
+      'videoId': 'abcdefghijk',
+      'title': 'T',
+      'duration': 60,
+    });
+    expect(item.video?.videoId, 'abcdefghijk');
+    expect(item.video?.duration, 60);
+    expect(SharedYouTubeItem.fromJson({'id': 5, 'title': 'C'}).video, isNull);
   });
 
   testWidgets('a YouTube video offers Save and Add to playlist', (

@@ -46,6 +46,7 @@ class PrefsService extends ChangeNotifier {
   static const _audiobooksSortKey = 'audiobooks_sort';
   static const _audiobooksBySeriesKey = 'audiobooks_by_series';
   static const _musicKeyPrefix = 'music_';
+  static const _videosTabKey = 'videos_tab';
   static const _downloadOverMobileDataKey = 'download_over_mobile_data';
 
   /// Allowed auto-refresh intervals in seconds. 0 means "off" (no background
@@ -215,6 +216,18 @@ class PrefsService extends ChangeNotifier {
     await _storage.write(key: '$_musicKeyPrefix$name', value: value);
   }
 
+  /// The Videos section's tab showing, by its id. Per device, like
+  /// [podcastsAsGrid].
+  String? _videosTab;
+  String? get videosTab => _videosTab;
+
+  Future<void> setVideosTab(String value) async {
+    if (_videosTab == value) return;
+    _videosTab = value;
+    notifyListeners();
+    await _storage.write(key: _videosTabKey, value: value);
+  }
+
   /// Whether downloads may use mobile data; off, they wait for Wi-Fi. Per
   /// device, and only read on a phone.
   bool _downloadOverMobileData = false;
@@ -298,6 +311,7 @@ class PrefsService extends ChangeNotifier {
         _music[e.key.substring(_musicKeyPrefix.length)] = e.value;
       }
     }
+    _videosTab = all[_videosTabKey];
     _downloadOverMobileData = all[_downloadOverMobileDataKey] == 'true';
   }
 
@@ -394,9 +408,11 @@ class PrefsService extends ChangeNotifier {
     _audiobooksBySeries = false;
     final musicKeys = [for (final name in _music.keys) '$_musicKeyPrefix$name'];
     _music.clear();
+    _videosTab = null;
     _downloadOverMobileData = false;
     final keys = [
       ...musicKeys,
+      _videosTabKey,
       _notificationsEnabledKey,
       _pollIntervalMinutesKey,
       _notificationsIntroSeenKey,

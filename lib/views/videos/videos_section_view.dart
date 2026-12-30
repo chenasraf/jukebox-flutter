@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/video.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
@@ -10,6 +11,10 @@ import 'package:jukebox/views/music/music_widgets.dart';
 import 'package:jukebox/views/videos/series_view.dart';
 import 'package:jukebox/views/videos/video_widgets.dart';
 import 'package:jukebox/views/videos/videos_controller.dart';
+import 'package:jukebox/views/videos/youtube_channels_view.dart';
+import 'package:jukebox/views/videos/youtube_controller.dart';
+import 'package:jukebox/views/videos/youtube_tab.dart';
+import 'package:jukebox/views/videos/youtube_widgets.dart';
 
 /// A [DeepLink] to a video, by its id, which plays it.
 const kVideoLinkType = 'video';
@@ -17,8 +22,26 @@ const kVideoLinkType = 'video';
 /// A [DeepLink] to a show's page, by its name.
 const kSeriesLinkType = 'series';
 
-/// The Videos section: what to continue watching, then the shows, then
-/// every other video, as on the web.
+/// A [DeepLink] to a YouTube video, by its id in Jukebox, which plays it.
+const kYouTubeLinkType = 'youtube';
+
+/// The Videos section's tabs, by the id the last one shown is kept under.
+enum VideosTab {
+  videos('videos'),
+  youTube('youtube');
+
+  const VideosTab(this.id);
+
+  final String id;
+
+  static VideosTab fromId(String? id) =>
+      values.where((t) => t.id == id).firstOrNull ?? videos;
+}
+
+/// The Videos section: swipeable Videos and YouTube tabs, the last one used
+/// showing again on the next visit. Videos holds what to continue watching,
+/// then the shows, then every other video, as on the web; YouTube the
+/// user's YouTube videos and channels.
 class VideosSectionView extends StatefulWidget {
   final ScrollController scrollController;
   final ValueNotifier<Future<void> Function()?>? refreshHolder;
@@ -28,6 +51,7 @@ class VideosSectionView extends StatefulWidget {
   /// search result. Cleared once handled.
   final ValueNotifier<DeepLink?>? deepLink;
   final VideosController? controller;
+  final YouTubeController? youTube;
 
   const VideosSectionView({
     super.key,
@@ -36,25 +60,49 @@ class VideosSectionView extends StatefulWidget {
     this.appBarSpec,
     this.deepLink,
     this.controller,
+    this.youTube,
   });
 
   @override
   State<VideosSectionView> createState() => _VideosSectionViewState();
 }
 
-class _VideosSectionViewState extends State<VideosSectionView> {
+class _VideosSectionViewState extends State<VideosSectionView>
+    with SingleTickerProviderStateMixin {
   late final VideosController _controller =
       widget.controller ?? VideosController();
+
+  YouTubeController? _ownYouTube;
+
+  /// Made and read the first time the YouTube tab, or a link to one of its
+  /// videos, needs it.
+  YouTubeController get _youTube =>
+      widget.youTube ?? (_ownYouTube ??= YouTubeController()..load());
+
+  bool _youTubeLoaded = false;
+
+  late final TabController _tabs = TabController(
+    length: VideosTab.values.length,
+    vsync: this,
+    initialIndex: VideosTab.fromId(PrefsService.instance.videosTab).index,
+  );
+
+  // Each tab scrolls on its own; the shell's controller, which it scrolls
+  // back to the top, goes to the tab showing.
+  final _tabScrollers = [for (final _ in VideosTab.values) ScrollController()];
+
+  VideosTab get _tab => VideosTab.values[_tabs.index];
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
     _controller.load();
+    _tabs.addListener(_onTabChanged);
     widget.deepLink?.addListener(_followLink);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      widget.refreshHolder?.value = _controller.refresh;
+      widget.refreshHolder?.value = _refresh;
       _offerAppBar();
       _followLink();
     });
@@ -63,11 +111,18 @@ class _VideosSectionViewState extends State<VideosSectionView> {
   @override
   void dispose() {
     _controller.removeListener(_onChanged);
+    _tabs.removeListener(_onTabChanged);
+    if (_youTubeLoaded) _youTube.removeListener(_onYouTubeChanged);
     widget.deepLink?.removeListener(_followLink);
-    if (widget.refreshHolder?.value == _controller.refresh) {
+    if (widget.refreshHolder?.value == _refresh) {
       widget.refreshHolder?.value = null;
     }
+    _tabs.dispose();
+    for (final s in _tabScrollers) {
+      s.dispose();
+    }
     if (widget.controller == null) _controller.dispose();
+    _ownYouTube?.dispose();
     super.dispose();
   }
 
@@ -75,8 +130,57 @@ class _VideosSectionViewState extends State<VideosSectionView> {
     if (mounted) setState(() {});
   }
 
+  void _onTabChanged() {
+    if (_tabs.indexIsChanging) return;
+    PrefsService.instance.setVideosTab(_tab.id);
+    _offerAppBar();
+    if (mounted) setState(() {});
+  }
+
+  /// Follows the YouTube controller, whose channels decide the app bar.
+  YouTubeController _watchYouTube() {
+    final youTube = _youTube;
+    if (!_youTubeLoaded) {
+      _youTubeLoaded = true;
+      if (widget.youTube != null) youTube.load();
+      youTube.addListener(_onYouTubeChanged);
+    }
+    return youTube;
+  }
+
+  void _onYouTubeChanged() => _offerAppBar();
+
+  Future<void> _refresh() => _tab == VideosTab.youTube
+      ? _watchYouTube().refresh()
+      : _controller.refresh();
+
   void _offerAppBar() {
-    widget.appBarSpec?.value = HomeAppBarSpec(
+    final holder = widget.appBarSpec;
+    if (holder == null || !mounted) return;
+    if (_tab == VideosTab.youTube) {
+      final youTube = _watchYouTube();
+      holder.value = HomeAppBarSpec(
+        actions: [
+          if (youTube.channels.isNotEmpty)
+            IconButton(
+              key: const ValueKey('youtube-check'),
+              tooltip: m.youtube.checkChannels,
+              onPressed: youTube.checking
+                  ? null
+                  : () => checkYouTubeChannels(youTube),
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          IconButton(
+            key: const ValueKey('youtube-about'),
+            tooltip: m.youtube.about,
+            onPressed: () => showYouTubeAbout(context),
+            icon: const Icon(Icons.info_outline_rounded),
+          ),
+        ],
+      );
+      return;
+    }
+    holder.value = HomeAppBarSpec(
       actions: [
         IconButton(
           key: const ValueKey('videos-play-all'),
@@ -112,29 +216,100 @@ class _VideosSectionViewState extends State<VideosSectionView> {
       case kSeriesLinkType:
         final name = link.objectId;
         if (name != null && name.isNotEmpty) _openShow(name);
+      case kYouTubeLinkType:
+        final id = int.tryParse(link.objectId ?? '');
+        if (id == null) return;
+        final video = await _watchYouTube().find(id);
+        if (!mounted) return;
+        if (video == null) {
+          showAppToast(message: m.youtube.errorOther, kind: ToastKind.error);
+          return;
+        }
+        await playYouTubeVideos(context, [video]);
     }
   }
 
   void _openShow(String name) =>
       SeriesView.open(context, name: name, service: _controller.service);
 
+  String _label(VideosTab tab) => switch (tab) {
+    VideosTab.videos => m.videos.tabVideos,
+    VideosTab.youTube => m.videos.tabYouTube,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabs,
+          isScrollable: wide,
+          tabAlignment: wide ? TabAlignment.start : TabAlignment.fill,
+          tabs: [for (final tab in VideosTab.values) Tab(text: _label(tab))],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              for (final tab in VideosTab.values)
+                _KeepAlive(
+                  child: switch (tab) {
+                    VideosTab.videos => _VideosTabView(
+                      controller: _controller,
+                      scrollController: _scrollerFor(tab),
+                      onOpenShow: _openShow,
+                    ),
+                    // Built, and its videos read, once it first shows.
+                    VideosTab.youTube => Builder(
+                      builder: (context) => YouTubeTab(
+                        controller: _watchYouTube(),
+                        scrollController: _scrollerFor(tab),
+                      ),
+                    ),
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  ScrollController _scrollerFor(VideosTab tab) =>
+      tab == _tab ? widget.scrollController : _tabScrollers[tab.index];
+}
+
+/// The Videos tab: what to continue watching, then the shows, then every
+/// other video, as on the web.
+class _VideosTabView extends StatelessWidget {
+  final VideosController controller;
+  final ScrollController scrollController;
+  final void Function(String name) onOpenShow;
+
+  const _VideosTabView({
+    required this.controller,
+    required this.scrollController,
+    required this.onOpenShow,
+  });
+
   Future<void> _pullToRefresh() async {
-    await _controller.refresh();
-    if (_controller.failed) {
+    await controller.refresh();
+    if (controller.failed) {
       showAppToast(message: m.videos.loadFailed, kind: ToastKind.error);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final library = _controller.library;
+    final library = controller.library;
     if (library == null) {
-      if (_controller.failed) {
+      if (controller.failed) {
         return MusicMessage(
           icon: Icons.cloud_off_outlined,
           title: m.videos.loadFailed,
           action: TextButton(
-            onPressed: _controller.refresh,
+            onPressed: controller.refresh,
             child: Text(m.common.retry),
           ),
         );
@@ -150,7 +325,7 @@ class _VideosSectionViewState extends State<VideosSectionView> {
           onRefresh: _pullToRefresh,
           child: CustomScrollView(
             key: const PageStorageKey('videos'),
-            controller: widget.scrollController,
+            controller: scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (library.isEmpty)
@@ -181,7 +356,7 @@ class _VideosSectionViewState extends State<VideosSectionView> {
                       final show = library.shows[i];
                       return ShowTile(
                         show: show,
-                        onTap: () => _openShow(show.name),
+                        onTap: () => onOpenShow(show.name),
                       );
                     },
                   ),
@@ -238,5 +413,27 @@ class _ContinueRow extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Keeps a tab's list, and where it was scrolled to, while another tab shows.
+class _KeepAlive extends StatefulWidget {
+  final Widget child;
+
+  const _KeepAlive({required this.child});
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

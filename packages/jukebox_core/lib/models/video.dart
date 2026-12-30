@@ -66,7 +66,11 @@ class Video {
     duration: _int(json['duration']),
     thumbnail: _text(json['thumbnail']),
     genre: _text(json['genre']),
-    year: _int(json['year']),
+    // The server sends 0 for a file whose year it couldn't read.
+    year: switch (_int(json['year'])) {
+      final int y when y > 0 => y,
+      _ => null,
+    },
     width: _int(json['width']),
     height: _int(json['height']),
     mtime: _int(json['mtime']) ?? 0,

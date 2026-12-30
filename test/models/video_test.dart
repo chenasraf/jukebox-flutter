@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jukebox_core/models/video.dart';
+import 'package:jukebox/player/video_kind.dart';
 
 import '../helpers/video_fixtures.dart';
 
@@ -35,6 +36,12 @@ void main() {
       expect(v.year, 2020);
       expect(v.width, 1920);
       expect(Video.fromJson(v.toJson()), v);
+    });
+
+    test('a year of 0 is no year', () {
+      final v = Video.fromJson({'id': 1, 'path': '/a/b.mp4', 'year': 0});
+      expect(v.year, isNull);
+      expect(videoByline(v), isNull);
     });
 
     test('falls back on its file name for a title', () {

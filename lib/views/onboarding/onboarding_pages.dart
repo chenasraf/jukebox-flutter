@@ -4,7 +4,7 @@ import 'package:jukebox_core/utils/platform_info.dart';
 import 'package:jukebox_core/utils/version.dart';
 
 /// The first app version that ships an onboarding flow.
-const String kAppOnboardingFirstVersion = '0.1.0';
+const String kAppOnboardingFirstVersion = '1.0.0';
 
 /// The platform a page is shown on, passed to an [OnboardingPageEntry.showWhen]
 /// predicate.

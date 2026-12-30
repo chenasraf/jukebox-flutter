@@ -5,6 +5,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/widgets/context_menu.dart';
+import 'package:jukebox/views/player/played_actions.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 
@@ -151,6 +152,7 @@ class QueueList extends StatelessWidget {
             showAppToast(message: m.player.playingNext);
           },
         ),
+      ...playedActionsFor(item),
       ContextMenuAction(
         icon: Icons.delete_outline_rounded,
         label: m.player.removeFromQueue,

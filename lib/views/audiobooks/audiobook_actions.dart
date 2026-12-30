@@ -243,34 +243,42 @@ List<ContextMenuAction> chapterListenedActions(
   int index, {
   AudiobookService? service,
 }) {
-  final books = service ?? AudiobookService.instance;
-  final bookId = details.book.id;
   final chapter = details.chapters[index];
-  final listened = details.isListened(chapter);
+  return chapterMarkActions(
+    details.book.id,
+    chapter.position,
+    listened: details.isListened(chapter),
+    service: service,
+  );
+}
+
+/// The listened marks for chapter [position] of book [bookId]: those that
+/// change it from [listened], or all of them when that isn't known.
+List<ContextMenuAction> chapterMarkActions(
+  int bookId,
+  int position, {
+  bool? listened,
+  AudiobookService? service,
+}) {
+  final books = service ?? AudiobookService.instance;
   return [
-    if (!listened)
+    if (listened != true)
       ContextMenuAction(
         icon: Icons.check_rounded,
         label: m.audiobooks.markListened,
-        onSelected: () =>
-            books.markListened(bookId, chapter.position, listened: true),
+        onSelected: () => books.markListened(bookId, position, listened: true),
       ),
     ContextMenuAction(
       icon: Icons.done_all_rounded,
       label: m.audiobooks.markListenedUpToHere,
-      onSelected: () => books.markListened(
-        bookId,
-        chapter.position,
-        listened: true,
-        upToHere: true,
-      ),
+      onSelected: () =>
+          books.markListened(bookId, position, listened: true, upToHere: true),
     ),
-    if (listened)
+    if (listened != false)
       ContextMenuAction(
         icon: Icons.undo_rounded,
         label: m.audiobooks.markNotListened,
-        onSelected: () =>
-            books.markListened(bookId, chapter.position, listened: false),
+        onSelected: () => books.markListened(bookId, position, listened: false),
       ),
   ];
 }

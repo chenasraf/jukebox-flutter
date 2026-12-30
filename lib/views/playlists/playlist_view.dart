@@ -13,6 +13,7 @@ import 'package:jukebox/services/playlist_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/music/music_page.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/views/player/played_actions.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/playlists/add_to_playlist.dart';
@@ -273,6 +274,15 @@ class _PlaylistViewState extends State<PlaylistView> {
       // Only the owner's own media go into their playlists.
       if (ref != null && !_playlist.shared)
         addToPlaylistAction(context, () => [ref], service: _service),
+      // Someone else's playlist plays their media, which keeps no marks of
+      // the listener's.
+      if (item != null && !entry.viaShare)
+        ...playedActionsFor(
+          item,
+          listened: entry.type == PlaylistEntryType.chapter
+              ? entry.media['played'] == true
+              : null,
+        ),
       if (_playlist.editable)
         ContextMenuAction(
           icon: Icons.remove_circle_outline,

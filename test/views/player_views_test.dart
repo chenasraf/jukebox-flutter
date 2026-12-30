@@ -328,6 +328,15 @@ void main() {
       expect(episodeIds(player.queue), [1, 2]);
     });
 
+    testWidgets('a row menu offers the played marks', (tester) async {
+      await player.playEpisodes([ep(1), ep(2)]);
+      await show(tester);
+      await tester.longPress(find.text('Episode 2'));
+      await settle(tester);
+      expect(find.text('Mark as played'), findsOneWidget);
+      expect(find.text('Mark as played up to here'), findsOneWidget);
+    });
+
     testWidgets('reorders by dragging the handle', (tester) async {
       await player.playEpisodes([ep(1), ep(2), ep(3)]);
       await show(tester);

@@ -1829,6 +1829,21 @@ class PlayerMessagesEs extends PlayerMessages {
   String get next => """Siguiente""";
 
   /// ```dart
+  /// "Volumen"
+  /// ```
+  String get volume => """Volumen""";
+
+  /// ```dart
+  /// "Silenciar"
+  /// ```
+  String get mute => """Silenciar""";
+
+  /// ```dart
+  /// "Activar sonido"
+  /// ```
+  String get unmute => """Activar sonido""";
+
+  /// ```dart
   /// "Retroceder ${seconds} segundos"
   /// ```
   String skipBack(int seconds) => """Retroceder ${seconds} segundos""";
@@ -3961,6 +3976,9 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.moreActions""": """Más acciones""",
   """player.previous""": """Anterior""",
   """player.next""": """Siguiente""",
+  """player.volume""": """Volumen""",
+  """player.mute""": """Silenciar""",
+  """player.unmute""": """Activar sonido""",
   """player.speed""": """Velocidad de reproducción""",
   """player.sleepTimer""": """Temporizador de apagado""",
   """player.sleepEndOfEpisode""": """Al final del episodio""",

@@ -235,6 +235,45 @@ class PlayerController extends ChangeNotifier {
     _changed();
   }
 
+  static const _volumeKey = 'volume';
+  static const _mutedKey = 'muted';
+
+  late double _volume = (cache.get<num>(_volumeKey) ?? 1).toDouble().clamp(
+    0.0,
+    1.0,
+  );
+  late bool _muted = cache.get<bool>(_mutedKey) ?? false;
+
+  /// How far the sleep timer has faded the sound out, from 1 down to 0.
+  double _fade = 1;
+
+  /// The listener's own volume, from 0 to 1, whatever [muted] says. Kept for
+  /// this device, whoever signs in.
+  double get volume => _volume;
+
+  /// Whether the sound is off, the [volume] kept for turning it back on.
+  bool get muted => _muted;
+
+  /// Sets the volume. Raising it from nothing turns the sound back on.
+  Future<void> setVolume(double value) {
+    _volume = value.clamp(0.0, 1.0);
+    if (_volume > 0) _muted = false;
+    cache.set(_volumeKey, _volume);
+    cache.set(_mutedKey, _muted);
+    notifyListeners();
+    return _applyVolume();
+  }
+
+  Future<void> toggleMute() {
+    _muted = !_muted;
+    cache.set(_mutedKey, _muted);
+    notifyListeners();
+    return _applyVolume();
+  }
+
+  Future<void> _applyVolume() =>
+      _engine.setVolume(_muted ? 0 : _volume * _fade);
+
   bool get isPlaying => _engineState.playing && !_failed;
   bool get isLoading =>
       !_failed &&
@@ -772,10 +811,12 @@ class PlayerController extends ChangeNotifier {
     const steps = 10;
     for (var i = 1; i <= steps && sleepFade > Duration.zero; i++) {
       await Future<void>.delayed(sleepFade ~/ steps);
-      await _engine.setVolume(1 - i / steps);
+      _fade = 1 - i / steps;
+      await _applyVolume();
     }
     await pause();
-    await _engine.setVolume(1);
+    _fade = 1;
+    await _applyVolume();
   }
 
   // -- Routing --
@@ -904,6 +945,9 @@ class PlayerController extends ChangeNotifier {
       _engineReady = true;
       _lineUpNext();
       await _engine.setSpeed(speed);
+      // Each kind may play on an engine of its own, which starts at full
+      // volume.
+      await _applyVolume();
       // A live stream paused while it opened stays paused.
       if (autoplay && (!live || _liveWanted)) await _startEngine(item);
     } catch (e) {

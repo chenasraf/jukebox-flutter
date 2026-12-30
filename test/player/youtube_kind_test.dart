@@ -372,10 +372,11 @@ void main() {
       await pumpEventQueue();
       expect(player.current?.key, 'youtube:2');
       // Cued in the page already up, then played.
-      expect(page.calls.sublist(page.calls.length - 2), [
-        'open vid2xxxxxxx 0',
-        'play',
-      ]);
+      final calls = [
+        for (final c in page.calls)
+          if (!c.startsWith('volume')) c,
+      ];
+      expect(calls.sublist(calls.length - 2), ['open vid2xxxxxxx 0', 'play']);
       expect(service.saves.first, (
         1,
         600,

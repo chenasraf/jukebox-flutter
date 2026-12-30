@@ -1822,6 +1822,21 @@ class PlayerMessages {
   String get next => """Next""";
 
   /// ```dart
+  /// "Volume"
+  /// ```
+  String get volume => """Volume""";
+
+  /// ```dart
+  /// "Mute"
+  /// ```
+  String get mute => """Mute""";
+
+  /// ```dart
+  /// "Unmute"
+  /// ```
+  String get unmute => """Unmute""";
+
+  /// ```dart
   /// "Back ${seconds} seconds"
   /// ```
   String skipBack(int seconds) => """Back ${seconds} seconds""";
@@ -3937,6 +3952,9 @@ Please complete login in your browser.""",
   """player.moreActions""": """More actions""",
   """player.previous""": """Previous""",
   """player.next""": """Next""",
+  """player.volume""": """Volume""",
+  """player.mute""": """Mute""",
+  """player.unmute""": """Unmute""",
   """player.speed""": """Playback speed""",
   """player.sleepTimer""": """Sleep timer""",
   """player.sleepEndOfEpisode""": """End of episode""",

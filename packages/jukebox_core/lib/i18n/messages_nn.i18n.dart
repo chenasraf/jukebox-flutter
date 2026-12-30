@@ -1827,6 +1827,21 @@ class PlayerMessagesNn extends PlayerMessages {
   String get next => """Neste""";
 
   /// ```dart
+  /// "Volum"
+  /// ```
+  String get volume => """Volum""";
+
+  /// ```dart
+  /// "Slå av lyden"
+  /// ```
+  String get mute => """Slå av lyden""";
+
+  /// ```dart
+  /// "Slå på lyden"
+  /// ```
+  String get unmute => """Slå på lyden""";
+
+  /// ```dart
   /// "${seconds} sekund tilbake"
   /// ```
   String skipBack(int seconds) => """${seconds} sekund tilbake""";
@@ -3952,6 +3967,9 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.moreActions""": """Fleire handlingar""",
   """player.previous""": """Førre""",
   """player.next""": """Neste""",
+  """player.volume""": """Volum""",
+  """player.mute""": """Slå av lyden""",
+  """player.unmute""": """Slå på lyden""",
   """player.speed""": """Avspelingsfart""",
   """player.sleepTimer""": """Sovetidtakar""",
   """player.sleepEndOfEpisode""": """Slutten av episoden""",

@@ -1840,6 +1840,21 @@ class PlayerMessagesDe extends PlayerMessages {
   String get next => """Weiter""";
 
   /// ```dart
+  /// "Lautstärke"
+  /// ```
+  String get volume => """Lautstärke""";
+
+  /// ```dart
+  /// "Stummschalten"
+  /// ```
+  String get mute => """Stummschalten""";
+
+  /// ```dart
+  /// "Ton an"
+  /// ```
+  String get unmute => """Ton an""";
+
+  /// ```dart
   /// "${seconds} Sekunden zurück"
   /// ```
   String skipBack(int seconds) => """${seconds} Sekunden zurück""";
@@ -3985,6 +4000,9 @@ Bitte melde dich in deinem Browser an.""",
   """player.moreActions""": """Weitere Aktionen""",
   """player.previous""": """Zurück""",
   """player.next""": """Weiter""",
+  """player.volume""": """Lautstärke""",
+  """player.mute""": """Stummschalten""",
+  """player.unmute""": """Ton an""",
   """player.speed""": """Wiedergabegeschwindigkeit""",
   """player.sleepTimer""": """Schlaftimer""",
   """player.sleepEndOfEpisode""": """Ende der Folge""",

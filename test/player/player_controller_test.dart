@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,6 +229,77 @@ void main() {
     await pumpEventQueue();
     expect(player.isPlaying, isFalse);
     expect(engine.volumes.last, 1);
+  });
+
+  group('volume', () {
+    test('sets the engine, and is kept for the next run', () async {
+      await player.playEpisode(ep(1));
+      await player.setVolume(0.4);
+      expect(engine.volumes.last, 0.4);
+
+      final again = PlayerController(
+        engine: FakeAudioEngine(),
+        cache: cache,
+        kinds: player.kinds,
+      );
+      addTearDown(again.dispose);
+      expect(again.volume, 0.4);
+    });
+
+    test('carries over to the next item opened', () async {
+      await player.setVolume(0.3);
+      await player.playEpisode(ep(1));
+      expect(engine.volumes.last, 0.3);
+    });
+
+    test('mute silences it, the volume kept for turning it back on', () async {
+      await player.playEpisode(ep(1));
+      await player.setVolume(0.6);
+      await player.toggleMute();
+      expect(player.muted, isTrue);
+      expect(player.volume, 0.6);
+      expect(engine.volumes.last, 0);
+
+      await player.toggleMute();
+      expect(engine.volumes.last, 0.6);
+    });
+
+    test('raising it from nothing turns the sound back on', () async {
+      await player.playEpisode(ep(1));
+      await player.toggleMute();
+      await player.setVolume(0.5);
+      expect(player.muted, isFalse);
+      expect(engine.volumes.last, 0.5);
+    });
+
+    test('the sleep timer fades from it and puts it back', () async {
+      void Function() fire = () {};
+      player.dispose();
+      engine = FakeAudioEngine();
+      player = PlayerController(
+        engine: engine,
+        cache: cache,
+        kinds: podcastKinds(
+          (e) => (uri: Uri.parse('https://x/${e.id}'), headers: const {}),
+        ),
+        sleepFade: const Duration(milliseconds: 10),
+        createTimer: (d, f) {
+          fire = f;
+          return _NeverTimer();
+        },
+      );
+      await player.playEpisode(ep(1));
+      await player.setVolume(0.5);
+      final from = engine.volumes.length;
+      player.setSleepTimer(const Duration(minutes: 10));
+      fire();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      final fading = engine.volumes.sublist(from);
+      expect(fading.reduce(math.max), 0.5);
+      expect(fading, contains(0));
+      expect(fading.last, 0.5);
+    });
   });
 
   test(

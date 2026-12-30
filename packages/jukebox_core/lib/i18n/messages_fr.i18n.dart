@@ -1835,6 +1835,21 @@ class PlayerMessagesFr extends PlayerMessages {
   String get next => """Suivant""";
 
   /// ```dart
+  /// "Volume"
+  /// ```
+  String get volume => """Volume""";
+
+  /// ```dart
+  /// "Couper le son"
+  /// ```
+  String get mute => """Couper le son""";
+
+  /// ```dart
+  /// "Rétablir le son"
+  /// ```
+  String get unmute => """Rétablir le son""";
+
+  /// ```dart
   /// "Reculer de ${seconds} secondes"
   /// ```
   String skipBack(int seconds) => """Reculer de ${seconds} secondes""";
@@ -3977,6 +3992,9 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.moreActions""": """Plus d'actions""",
   """player.previous""": """Précédent""",
   """player.next""": """Suivant""",
+  """player.volume""": """Volume""",
+  """player.mute""": """Couper le son""",
+  """player.unmute""": """Rétablir le son""",
   """player.speed""": """Vitesse de lecture""",
   """player.sleepTimer""": """Minuteur de veille""",
   """player.sleepEndOfEpisode""": """Fin de l'épisode""",

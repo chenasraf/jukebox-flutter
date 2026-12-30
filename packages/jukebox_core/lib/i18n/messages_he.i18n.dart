@@ -1817,6 +1817,21 @@ class PlayerMessagesHe extends PlayerMessages {
   String get next => """הבא""";
 
   /// ```dart
+  /// "עוצמת שמע"
+  /// ```
+  String get volume => """עוצמת שמע""";
+
+  /// ```dart
+  /// "השתקה"
+  /// ```
+  String get mute => """השתקה""";
+
+  /// ```dart
+  /// "ביטול השתקה"
+  /// ```
+  String get unmute => """ביטול השתקה""";
+
+  /// ```dart
   /// "${seconds} שניות אחורה"
   /// ```
   String skipBack(int seconds) => """${seconds} שניות אחורה""";
@@ -3919,6 +3934,9 @@ Map<String, String> get messagesHeMap => {
   """player.moreActions""": """פעולות נוספות""",
   """player.previous""": """הקודם""",
   """player.next""": """הבא""",
+  """player.volume""": """עוצמת שמע""",
+  """player.mute""": """השתקה""",
+  """player.unmute""": """ביטול השתקה""",
   """player.speed""": """מהירות השמעה""",
   """player.sleepTimer""": """טיימר שינה""",
   """player.sleepEndOfEpisode""": """בסוף הפרק""",

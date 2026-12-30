@@ -12,6 +12,7 @@ import 'package:jukebox/services/lyrics_service.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/lyrics_view.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/utils/platform_info.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
@@ -19,6 +20,7 @@ import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/player/video_area.dart';
+import 'package:jukebox/views/player/volume_control.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/views/videos/video_page.dart';
@@ -290,6 +292,8 @@ class _Extras extends StatelessWidget {
                 onPressed: () => PlayerPanelState.toggle(PlayerPanelTab.info),
                 icon: const Icon(Icons.info_outline_rounded),
               ),
+              // Phones and tablets have volume keys of their own.
+              if (PlatformInfo.isDesktop) VolumeControl(player: player),
             ],
           ),
         ),

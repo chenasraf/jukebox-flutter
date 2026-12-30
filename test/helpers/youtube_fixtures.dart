@@ -263,13 +263,37 @@ class FakeYouTubeBridge implements YouTubeBridge {
   @override
   Future<void> setVolume(double volume) async => calls.add('volume $volume');
 
+  /// How many times the page was put on screen afresh: a real page gets a
+  /// new platform view each time, which hides it for a moment.
+  int mounts = 0;
+
   @override
-  Widget build(BuildContext context) =>
-      const ColoredBox(key: ValueKey('fake-youtube-page'), color: Colors.red);
+  Widget build(BuildContext context) => _FakePage(this);
 
   @override
   Future<void> dispose() async {
     disposed = true;
     await _signals.close();
   }
+}
+
+class _FakePage extends StatefulWidget {
+  final FakeYouTubeBridge bridge;
+
+  const _FakePage(this.bridge);
+
+  @override
+  State<_FakePage> createState() => _FakePageState();
+}
+
+class _FakePageState extends State<_FakePage> {
+  @override
+  void initState() {
+    super.initState();
+    widget.bridge.mounts++;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const ColoredBox(key: ValueKey('fake-youtube-page'), color: Colors.red);
 }

@@ -126,27 +126,61 @@ class YouTubeError implements Exception {
 /// The places on screen that can show YouTube's player: Now Playing, the
 /// side panel, fullscreen, a picture-in-picture window, the corner player.
 /// A page can show in one place at a time, so it shows in the one that
-/// appeared last, the others standing by until it goes.
+/// appeared last and is in the tree, the others standing by until it goes.
 ///
-/// Places come and go while the tree is being built or torn down, when the
-/// others can't rebuild, so they hear of a change once that is over.
+/// Listeners hear of a change in the front place at once, in the same frame
+/// the places came or went: the page's one platform view can only move from
+/// the old place to the new within a single frame. One that would hear of it
+/// in the middle of laying out another part of the tree hears of it once the
+/// frame is over, since nothing else may be marked for layout then.
 class YouTubeSlots extends ChangeNotifier {
   final List<Object> _slots = [];
+  final Set<Object> _away = {};
   bool _telling = false;
   bool _disposed = false;
 
+  Object? get _front {
+    for (var i = _slots.length - 1; i >= 0; i--) {
+      if (!_away.contains(_slots[i])) return _slots[i];
+    }
+    return null;
+  }
+
   void add(Object slot) {
+    final was = _front;
+    _away.remove(slot);
     _slots
       ..remove(slot)
       ..add(slot);
-    _tell();
+    _changed(was);
   }
 
   void remove(Object slot) {
-    if (_slots.remove(slot)) _tell();
+    final was = _front;
+    _away.remove(slot);
+    if (_slots.remove(slot)) _changed(was);
   }
 
-  void _tell() {
+  /// Sets [slot] aside while it is out of the tree, or brings it back, in
+  /// the place it had: a place moved to another spot in the tree is out of
+  /// it for a moment.
+  void setAway(Object slot, bool away) {
+    if (!_slots.contains(slot)) return;
+    final was = _front;
+    if (away) {
+      _away.add(slot);
+    } else {
+      _away.remove(slot);
+    }
+    _changed(was);
+  }
+
+  void _changed(Object? was) {
+    if (identical(was, _front) || _disposed) return;
+    if (RenderObject.debugActiveLayout == null) {
+      notifyListeners();
+      return;
+    }
     if (_telling) return;
     _telling = true;
     scheduleMicrotask(() {
@@ -161,8 +195,7 @@ class YouTubeSlots extends ChangeNotifier {
     super.dispose();
   }
 
-  bool isFront(Object slot) =>
-      _slots.isNotEmpty && identical(_slots.last, slot);
+  bool isFront(Object slot) => identical(_front, slot);
 
   bool get isEmpty => _slots.isEmpty;
 }
@@ -198,6 +231,12 @@ class YouTubeEngine extends ChangeNotifier implements VideoEngine {
 
   /// The page, once one has been made.
   YouTubeBridge? get bridge => _bridge;
+
+  /// Keeps the page one widget as it moves between the places that show it.
+  /// A page built afresh in each place gets a new platform view, which takes
+  /// the web view off the screen for a moment; YouTube's player pauses as
+  /// soon as its page is hidden.
+  final GlobalKey pageKey = GlobalKey(debugLabel: 'youtube-player');
 
   Playable? _item;
   String? _videoId;
@@ -460,12 +499,20 @@ class YouTubeSurface extends StatefulWidget {
   State<YouTubeSurface> createState() => _YouTubeSurfaceState();
 }
 
+/// The page moves between places by its [YouTubeEngine.pageKey], which works
+/// only when the place it leaves and the place it goes to both rebuild in
+/// the same frame. A place leaving the tree can't have the others rebuild
+/// then, so each place decides what it shows in a [LayoutBuilder], which
+/// can be asked to rebuild at any time before the frame is laid out.
 class _YouTubeSurfaceState extends State<YouTubeSurface> {
   final _slot = Object();
+  Element? _place;
+  bool _inTree = true;
 
   @override
   void initState() {
     super.initState();
+    _listen(widget.engine);
     widget.engine.slots.add(_slot);
   }
 
@@ -473,38 +520,65 @@ class _YouTubeSurfaceState extends State<YouTubeSurface> {
   void didUpdateWidget(YouTubeSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.engine, widget.engine)) {
+      _unlisten(oldWidget.engine);
       oldWidget.engine.slots.remove(_slot);
+      _listen(widget.engine);
       widget.engine.slots.add(_slot);
     }
   }
 
   @override
+  void deactivate() {
+    _inTree = false;
+    widget.engine.slots.setAway(_slot, true);
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _inTree = true;
+    widget.engine.slots.setAway(_slot, false);
+  }
+
+  @override
   void dispose() {
+    _unlisten(widget.engine);
     widget.engine.slots.remove(_slot);
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final engine = widget.engine;
-    return ListenableBuilder(
-      listenable: Listenable.merge([engine, engine.slots]),
-      builder: (context, _) {
-        final bridge = engine.bridge;
-        if (bridge != null && engine.slots.isFront(_slot)) {
-          return KeyedSubtree(
-            key: const ValueKey('youtube-player'),
-            child: bridge.build(context),
-          );
-        }
-        return _Standby(
-          cover: engine.item?.cover,
-          started: bridge != null,
-          onPlay: widget.onPlay,
-        );
-      },
-    );
+  void _listen(YouTubeEngine engine) {
+    engine.addListener(_relayout);
+    engine.slots.addListener(_relayout);
   }
+
+  void _unlisten(YouTubeEngine engine) {
+    engine.removeListener(_relayout);
+    engine.slots.removeListener(_relayout);
+  }
+
+  void _relayout() {
+    final place = _place;
+    if (_inTree && place != null && place.mounted) place.markNeedsBuild();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, _) {
+      _place = context as Element;
+      final engine = widget.engine;
+      final bridge = engine.bridge;
+      if (bridge != null && engine.slots.isFront(_slot)) {
+        return KeyedSubtree(key: engine.pageKey, child: bridge.build(context));
+      }
+      return _Standby(
+        cover: engine.item?.cover,
+        started: bridge != null,
+        onPlay: widget.onPlay,
+      );
+    },
+  );
 }
 
 class _Standby extends StatelessWidget {

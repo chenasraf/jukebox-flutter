@@ -236,10 +236,29 @@ void main() {
       expect(slots.isFront(nowPlaying), isFalse);
       slots.remove(fullscreen);
       expect(slots.isFront(nowPlaying), isTrue);
-      await pumpEventQueue();
-      expect(told, 1, reason: 'told once, after the changes');
+      expect(told, 3, reason: 'told at once, for the page to move that frame');
       slots.remove(nowPlaying);
       expect(slots.isEmpty, isTrue);
+    });
+
+    test('one out of the tree for a moment stands aside, keeping its place '
+        'for when it comes back', () {
+      final slots = YouTubeSlots();
+      final nowPlaying = Object();
+      final corner = Object();
+      var told = 0;
+      slots
+        ..add(corner)
+        ..add(nowPlaying)
+        ..addListener(() => told++);
+      slots.setAway(nowPlaying, true);
+      expect(slots.isFront(corner), isTrue);
+      expect(told, 1);
+      slots.setAway(nowPlaying, false);
+      expect(slots.isFront(nowPlaying), isTrue);
+      expect(told, 2);
+      slots.setAway(corner, true);
+      expect(told, 2, reason: 'which one shows it did not change');
     });
   });
 

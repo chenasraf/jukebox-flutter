@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox/cast/cast_engine.dart';
 import 'package:jukebox/cast/cast_session.dart';
 import 'package:jukebox/downloads/stream_links.dart';
+import 'package:jukebox/player/picture_in_picture.dart';
 import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/video_engine.dart';
@@ -36,6 +39,19 @@ class FakeFullscreenSystem implements FullscreenSystem {
 
   @override
   Future<void> exit({required bool phone}) async {}
+}
+
+class _FakePip implements PipPlatform {
+  final window = StreamController<bool>.broadcast(sync: true);
+
+  @override
+  Stream<bool> get changes => window.stream;
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<void> setAutoEnter(bool on) async {}
 }
 
 void main() {
@@ -533,6 +549,83 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('fake-youtube-page')), findsOneWidget);
       expect(find.byKey(const ValueKey('youtube-surface')), findsOneWidget);
+      expect(pages.single.mounts, 1, reason: 'the same page moved both ways');
+    });
+
+    testWidgets('keeps one page playing as it moves between Now Playing, the '
+        'corner, picture-in-picture and a turned screen\'s layout', (
+      tester,
+    ) async {
+      phone(tester, size: const Size(400, 800));
+      await load();
+      await youTube.play();
+      engine.emit(playing: true);
+      final platform = _FakePip();
+      final pip = PictureInPicture(
+        player: player,
+        platform: platform,
+        lifecycle: () => AppLifecycleState.resumed,
+      );
+      addTearDown(pip.dispose);
+      final place = ValueNotifier('now playing');
+      addTearDown(place.dispose);
+      await tester.pumpWidget(
+        host(
+          PipLayout(
+            pip: pip,
+            child: ValueListenableBuilder<String>(
+              valueListenable: place,
+              builder: (context, at, _) => switch (at) {
+                'corner' => Stack(
+                  children: [YouTubeCornerPlayer(player: player)],
+                ),
+                // A wide layout puts the video in a panel at the side.
+                'wide' => Row(
+                  children: [
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) =>
+                            VideoArea(player: player, width: box.maxWidth),
+                      ),
+                    ),
+                  ],
+                ),
+                _ => Column(children: [VideoArea(player: player, width: 320)]),
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final pauses = engine.pauses;
+
+      Future<void> check(String reason) async {
+        await tester.pump();
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey('fake-youtube-page')),
+          findsOneWidget,
+          reason: reason,
+        );
+        expect(pages.single.mounts, 1, reason: reason);
+        expect(pages.single.calls, isNot(contains('pause')), reason: reason);
+        expect(engine.pauses, pauses, reason: reason);
+      }
+
+      await check('in Now Playing');
+      place.value = 'corner';
+      await check('to the corner');
+      place.value = 'now playing';
+      await check('from the corner');
+      platform.window.add(true);
+      await check('into picture-in-picture');
+      expect(find.byKey(const ValueKey('pip-video')), findsOneWidget);
+      platform.window.add(false);
+      await check('out of picture-in-picture');
+      place.value = 'wide';
+      await check('turned on its side');
+      place.value = 'now playing';
+      await check('turned back');
     });
 
     testWidgets('plays in the corner while nothing else shows it, and closing '

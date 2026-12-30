@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/music.dart';
+import 'package:jukebox_core/models/playlist.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/player/playable.dart';
@@ -9,7 +10,12 @@ import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/services/music_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/widgets/context_menu.dart';
+
+List<PlaylistItemRef> trackRefs(Iterable<MusicTrack> tracks) => [
+  for (final t in tracks) PlaylistItemRef(PlaylistEntryType.track, t.id),
+];
 
 /// [tracks] as the player has them, each with its art as this session
 /// reaches it.
@@ -68,24 +74,28 @@ void queueTracks(
   );
 }
 
-/// A track's menu: Play next and Add to queue. Empty without a player here.
+/// A track's menu: Play next and Add to queue (only with a player here),
+/// then Add to playlist.
 List<ContextMenuAction> trackMenuActions(
   BuildContext context,
   MusicTrack track, {
   required MusicService service,
 }) {
-  if (PlayerScope.read(context) == null) return const [];
+  final hasPlayer = PlayerScope.read(context) != null;
   return [
-    ContextMenuAction(
-      icon: Icons.playlist_play_rounded,
-      label: m.player.playNext,
-      onSelected: () => playTracksNext(context, [track], service: service),
-    ),
-    ContextMenuAction(
-      icon: Icons.playlist_add_rounded,
-      label: m.player.addToQueue,
-      onSelected: () => queueTracks(context, [track], service: service),
-    ),
+    if (hasPlayer) ...[
+      ContextMenuAction(
+        icon: Icons.playlist_play_rounded,
+        label: m.player.playNext,
+        onSelected: () => playTracksNext(context, [track], service: service),
+      ),
+      ContextMenuAction(
+        icon: Icons.playlist_add_rounded,
+        label: m.player.addToQueue,
+        onSelected: () => queueTracks(context, [track], service: service),
+      ),
+    ],
+    addToPlaylistAction(context, () => trackRefs([track])),
   ];
 }
 
@@ -111,14 +121,18 @@ Future<List<MusicTrack>?> albumTracks(
   }
 }
 
-/// An album card's menu: Play, Play next and Add to queue, each for the
-/// whole album. Empty without a player here.
+/// An album card's menu: Play, Play next and Add to queue (only with a
+/// player here), then Add to playlist, each for the whole album.
 List<ContextMenuAction> albumMenuActions(
   BuildContext context,
   MusicAlbum album, {
   required MusicService service,
 }) {
-  if (PlayerScope.read(context) == null) return const [];
+  final toPlaylist = addToPlaylistAction(context, () async {
+    final tracks = await albumTracks(album, service);
+    return tracks == null ? null : trackRefs(tracks);
+  });
+  if (PlayerScope.read(context) == null) return [toPlaylist];
   Future<void> withTracks(
     void Function(BuildContext context, List<MusicTrack> tracks) action,
   ) async {
@@ -149,6 +163,7 @@ List<ContextMenuAction> albumMenuActions(
         (context, tracks) => queueTracks(context, tracks, service: service),
       ),
     ),
+    toPlaylist,
   ];
 }
 

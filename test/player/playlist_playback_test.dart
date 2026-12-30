@@ -1,0 +1,216 @@
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:jukebox/player/audiobook_kind.dart';
+import 'package:jukebox/player/playable.dart';
+import 'package:jukebox/player/playable_kinds.dart';
+import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/player/shared_playlist_item.dart';
+import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/views/playlists/playlist_playback.dart';
+import 'package:jukebox_core/models/playlist.dart';
+
+import '../helpers/fake_audio_engine.dart';
+import '../helpers/playlist_fixtures.dart';
+
+List<String> keys(List<Playable> items) => [for (final e in items) e.key];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final road = PlaylistDetails.fromJson(roadTripJson());
+  final shared = PlaylistDetails.fromJson(sharedJson());
+  String? art(String? url) => url == null ? null : 'art:$url';
+
+  group('a playlist as the player queues it', () {
+    final queue = PlaylistQueue.of(road.entries, art: art);
+
+    test('plays songs, episodes and chapters, skipping the rest', () {
+      expect(keys(queue.items), [
+        'track:5',
+        'podcast:40',
+        'audiobook:9/3',
+        'track:6',
+      ]);
+      expect(queue.indexes, [0, 1, 3, 6]);
+    });
+
+    test('a song carries its art as this session reaches it', () {
+      final track = queue.items[0] as TrackPlayable;
+      expect(track.track.title, 'Opening');
+      expect(track.cover, startsWith('art:https://cloud.example/'));
+      expect(track.files.single.ref, '5');
+    });
+
+    test('an episode carries how far the listener got', () {
+      final episode = queue.items[1] as EpisodePlayable;
+      expect(episode.episode.id, 40);
+      expect(episode.episode.position, 300);
+      expect(episode.cover, contains('/podcasts/4/cover'));
+    });
+
+    test(
+      'a chapter is its stretch of the book file, as the book queues it',
+      () {
+        final chapter = queue.items[2];
+        expect(chapter.kind, PlayableKind.audiobook);
+        expect(isChapterClip(chapter), isTrue);
+        expect(chapter.id, chapterClipId(9, 3));
+        final file = chapter.files.single;
+        expect(file.ref, bookFileRef(9, 1));
+        expect(file.start, const Duration(milliseconds: 120500));
+        expect(file.end, const Duration(milliseconds: 720500));
+        expect(chapter.subtitle, 'Sea book · Ursula');
+      },
+    );
+
+    test('an entry repeated is queued once, in its first place', () {
+      final twice = PlaylistQueue.of([road.entries[0], road.entries[0]]);
+      expect(twice.items.length, 1);
+      expect(twice.indexes, [0]);
+    });
+
+    test(
+      'starting from an entry the app skips starts at the next it plays',
+      () {
+        expect(queue.startFor(0), 0);
+        expect(
+          queue.startFor(2),
+          2,
+          reason: 'the video gives way to the chapter',
+        );
+        expect(queue.startFor(4), 3);
+        expect(queue.startFor(99), 0);
+      },
+    );
+
+    test('a shared playlist plays through the share', () {
+      final items = PlaylistQueue.of(shared.entries).items;
+      expect(items, everyElement(isA<SharedPlaylistItem>()));
+      expect(items[0].kind, PlayableKind.track);
+      expect(
+        (items[0] as SharedPlaylistItem).streamPath,
+        '/playlists/3/media/track/70/stream',
+      );
+      expect(items[1].kind, PlayableKind.audiobook);
+      expect(items[1].files.single.end, const Duration(seconds: 60));
+      expect(bookIdOf(items[1]), isNull, reason: 'keeps no book progress');
+    });
+
+    test('a shared item streams from its path and reads back the same', () {
+      final kinds = PlayableKinds([
+        TrackKind(),
+      ], (path) => (uri: Uri.parse('https://cloud.example$path'), headers: {}));
+      final item = PlaylistQueue.of(shared.entries).items.first;
+      expect(
+        kinds.locate(item, 0).uri.toString(),
+        'https://cloud.example/playlists/3/media/track/70/stream',
+      );
+      expect(kinds.downloadable(item), isFalse);
+      final back = kinds.decode(item.toJson());
+      expect(back, isA<SharedPlaylistItem>());
+      expect(back?.key, item.key);
+      expect(kinds.locate(back!, 0).uri.path, item.files.single.ref);
+    });
+  });
+
+  group('playing and carrying on', () {
+    late FakeAudioEngine engine;
+    late PlayerController player;
+    late FakePlaylistService service;
+    late PlaylistPlayback playback;
+
+    setUp(() {
+      engine = FakeAudioEngine();
+      player = PlayerController(
+        engine: engine,
+        cache: MemoryCacheStore(),
+        kinds: PlayableKinds([
+          PodcastKind(
+            stream: (e) => (uri: Uri.parse('https://x/e/${e.id}'), headers: {}),
+          ),
+          AudiobookKind(
+            stream: (b, f) =>
+                (uri: Uri.parse('https://x/b/$b/$f'), headers: {}),
+          ),
+          TrackKind(
+            stream: (id) => (uri: Uri.parse('https://x/t/$id'), headers: {}),
+          ),
+        ], (path) => (uri: Uri.parse('https://x$path'), headers: {})),
+        random: math.Random(3),
+        sleepFade: Duration.zero,
+      );
+      service = FakePlaylistService();
+      playback = PlaylistPlayback.of(player, service: service, art: art);
+    });
+
+    tearDown(() async {
+      await playback.dispose();
+      player.dispose();
+    });
+
+    test('Continue starts at the last item played, and notes it', () async {
+      await playback.play(road, from: road.resumeIndex);
+      await pumpEventQueue();
+      // Entry 2 is the video: the chapter after it plays.
+      expect(player.current?.key, 'audiobook:9/3');
+      expect(service.calls, ['last 1 3']);
+      expect(playback.playing, (playlistId: 1, entry: 3));
+    });
+
+    test('moving on notes the next item’s place in the playlist', () async {
+      await playback.play(road);
+      await pumpEventQueue();
+      await player.next();
+      await pumpEventQueue();
+      expect(service.calls, ['last 1 0', 'last 1 1']);
+    });
+
+    test('the whole playlist heard to its end starts from the top', () async {
+      await playback.play(road, from: 6);
+      await pumpEventQueue();
+      engine.finish();
+      await pumpEventQueue();
+      expect(service.calls, ['last 1 6', 'last 1 0']);
+    });
+
+    test('nothing is noted on a playlist someone shared', () async {
+      await playback.play(shared);
+      await pumpEventQueue();
+      await player.next();
+      await pumpEventQueue();
+      expect(player.current?.title, 'Bob chapter');
+      expect(
+        engine.loads.first.uri.toString(),
+        'https://x/playlists/3/media/track/70/stream',
+      );
+      expect(service.calls, isEmpty);
+    });
+
+    test('the same song played from elsewhere is not the playlist’s', () async {
+      await playback.play(road);
+      await pumpEventQueue();
+      service.calls.clear();
+      await player.playItem(PlaylistQueue.of(road.entries).items.last);
+      await pumpEventQueue();
+      expect(service.calls, isEmpty);
+      expect(playback.playing, isNull);
+    });
+
+    test('shuffle queues everything it plays and turns shuffle on', () async {
+      await playback.play(road, shuffle: true);
+      expect(player.shuffle, isTrue);
+      expect(player.queue.length, 4);
+    });
+
+    test('a playlist of nothing the app plays plays nothing', () async {
+      final videos = road.copyWith(
+        entries: [road.entries[2], road.entries[4], road.entries[5]],
+      );
+      expect(await playback.play(videos), isFalse);
+      expect(player.current, isNull);
+    });
+  });
+}

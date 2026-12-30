@@ -17,6 +17,7 @@ import 'package:jukebox/services/unified_push_service.dart';
 import 'package:jukebox/utils/modal_route.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/music/music_section_view.dart';
+import 'package:jukebox/views/playlists/playlists_section_view.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
 import 'package:jukebox_core/services/server_version_service.dart';
 import 'package:jukebox/views/notifications/notifications_controller.dart';
@@ -213,6 +214,12 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     ),
     NavSection.music => MusicSectionView(
       key: const ValueKey('music'),
+      scrollController: slots.scrollController,
+      refreshHolder: slots.refresher,
+      appBarSpec: slots.appBarSpec,
+    ),
+    NavSection.playlists => PlaylistsSectionView(
+      key: const ValueKey('playlists'),
       scrollController: slots.scrollController,
       refreshHolder: slots.refresher,
       appBarSpec: slots.appBarSpec,

@@ -108,7 +108,12 @@ class PodcastKind extends PlayableKindSupport {
   StartAt? get startAt {
     final resolve = startFrom;
     if (resolve == null) return null;
-    return (item, saved) => resolve(_episode(item), saved);
+    return (item, saved) async {
+      // An episode heard through someone's shared playlist keeps no place
+      // of the listener's own.
+      final episode = episodeOf(item);
+      return episode == null ? saved : resolve(episode, saved);
+    };
   }
 
   @override

@@ -12,6 +12,7 @@ import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
+import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -393,6 +394,7 @@ class EpisodeRow extends StatelessWidget {
     context,
     episode,
     more: [
+      episodeToPlaylistAction(context, episode.id),
       if (onShowDetails != null)
         ContextMenuAction(
           icon: Icons.info_outline_rounded,

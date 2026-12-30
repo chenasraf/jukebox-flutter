@@ -21,6 +21,7 @@ void main() {
       NavSection.podcasts,
       NavSection.audiobooks,
       NavSection.music,
+      NavSection.playlists,
     ]);
   });
 

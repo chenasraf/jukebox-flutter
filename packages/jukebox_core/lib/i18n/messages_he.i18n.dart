@@ -70,6 +70,7 @@ class MessagesHe extends Messages {
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
   AudiobooksMessagesHe get audiobooks => AudiobooksMessagesHe(this);
   MusicMessagesHe get music => MusicMessagesHe(this);
+  PlaylistsMessagesHe get playlists => PlaylistsMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
   CastMessagesHe get cast => CastMessagesHe(this);
   DownloadsMessagesHe get downloads => DownloadsMessagesHe(this);
@@ -439,6 +440,11 @@ class NavMessagesHe extends NavMessages {
   /// "מוזיקה"
   /// ```
   String get music => """מוזיקה""";
+
+  /// ```dart
+  /// "פלייליסטים"
+  /// ```
+  String get playlists => """פלייליסטים""";
 }
 
 class PodcastsMessagesHe extends PodcastsMessages {
@@ -931,6 +937,266 @@ class MusicMessagesHe extends MusicMessages {
   /// ```
   String trackCount(int count) =>
       """${_plural(count, one: 'שיר אחד', two: '2 שירים', many: '${count} שירים')}""";
+}
+
+class PlaylistsMessagesHe extends PlaylistsMessages {
+  final MessagesHe _parent;
+  const PlaylistsMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "הפלייליסטים שלך"
+  /// ```
+  String get yours => """הפלייליסטים שלך""";
+
+  /// ```dart
+  /// "שותפו איתך"
+  /// ```
+  String get sharedWithYou => """שותפו איתך""";
+
+  /// ```dart
+  /// "אין עדיין פלייליסטים"
+  /// ```
+  String get emptyTitle => """אין עדיין פלייליסטים""";
+
+  /// ```dart
+  /// "אפשר ליצור אחד כאן, או להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע."
+  /// ```
+  String get emptyBody =>
+      """אפשר ליצור אחד כאן, או להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הפלייליסטים שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את הפלייליסטים שלך""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הפלייליסט הזה"
+  /// ```
+  String get playlistLoadFailed => """לא ניתן לטעון את הפלייליסט הזה""";
+
+  /// ```dart
+  /// "פלייליסט חדש"
+  /// ```
+  String get newPlaylist => """פלייליסט חדש""";
+
+  /// ```dart
+  /// "שם"
+  /// ```
+  String get name => """שם""";
+
+  /// ```dart
+  /// "יצירה"
+  /// ```
+  String get create => """יצירה""";
+
+  /// ```dart
+  /// "שינוי שם"
+  /// ```
+  String get rename => """שינוי שם""";
+
+  /// ```dart
+  /// "שינוי שם הפלייליסט"
+  /// ```
+  String get renameTitle => """שינוי שם הפלייליסט""";
+
+  /// ```dart
+  /// "עריכת התיאור"
+  /// ```
+  String get editDescription => """עריכת התיאור""";
+
+  /// ```dart
+  /// "תיאור"
+  /// ```
+  String get description => """תיאור""";
+
+  /// ```dart
+  /// "שמירה"
+  /// ```
+  String get save => """שמירה""";
+
+  /// ```dart
+  /// "מחיקת הפלייליסט"
+  /// ```
+  String get delete => """מחיקת הפלייליסט""";
+
+  /// ```dart
+  /// "למחוק את „${name}”?"
+  /// ```
+  String deleteTitle(String name) => """למחוק את „${name}”?""";
+
+  /// ```dart
+  /// "התוכן שלו נשאר בספרייה שלך."
+  /// ```
+  String get deleteBody => """התוכן שלו נשאר בספרייה שלך.""";
+
+  /// ```dart
+  /// "מחיקה"
+  /// ```
+  String get deleteConfirm => """מחיקה""";
+
+  /// ```dart
+  /// "„${name}” נמחק"
+  /// ```
+  String deleted(String name) => """„${name}” נמחק""";
+
+  /// ```dart
+  /// "„${name}” נוצר"
+  /// ```
+  String created(String name) => """„${name}” נוצר""";
+
+  /// ```dart
+  /// "פלייליסט חכם"
+  /// ```
+  String get smart => """פלייליסט חכם""";
+
+  /// ```dart
+  /// "הכללים שלו בוחרים את התוכן. את הכללים עורכים באתר."
+  /// ```
+  String get smartNote =>
+      """הכללים שלו בוחרים את התוכן. את הכללים עורכים באתר.""";
+
+  /// ```dart
+  /// "שותף על ידי ${owner}"
+  /// ```
+  String sharedBy(String owner) => """שותף על ידי ${owner}""";
+
+  /// ```dart
+  /// "רק הבעלים יכולים לשנות אותו."
+  /// ```
+  String get readOnly => """רק הבעלים יכולים לשנות אותו.""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'פריט אחד', two: '2 פריטים', many: '${count} פריטים')}"
+  /// ```
+  String itemCount(int count) =>
+      """${_plural(count, one: 'פריט אחד', two: '2 פריטים', many: '${count} פריטים')}""";
+
+  /// ```dart
+  /// "המשך"
+  /// ```
+  String get continuePlaying => """המשך""";
+
+  /// ```dart
+  /// "מההתחלה"
+  /// ```
+  String get fromStart => """מההתחלה""";
+
+  /// ```dart
+  /// "אין כאן עדיין כלום"
+  /// ```
+  String get nothingHere => """אין כאן עדיין כלום""";
+
+  /// ```dart
+  /// "אפשר להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע."
+  /// ```
+  String get nothingHereBody =>
+      """אפשר להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע.""";
+
+  /// ```dart
+  /// "שום דבר בפלייליסט הזה לא מתנגן באפליקציה"
+  /// ```
+  String get nothingPlayable => """שום דבר בפלייליסט הזה לא מתנגן באפליקציה""";
+
+  /// ```dart
+  /// "מתנגן באתר"
+  /// ```
+  String get playsOnWeb => """מתנגן באתר""";
+
+  /// ```dart
+  /// "שיר"
+  /// ```
+  String get kindTrack => """שיר""";
+
+  /// ```dart
+  /// "פרק פודקאסט"
+  /// ```
+  String get kindEpisode => """פרק פודקאסט""";
+
+  /// ```dart
+  /// "סרטון"
+  /// ```
+  String get kindVideo => """סרטון""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get kindYouTube => """YouTube""";
+
+  /// ```dart
+  /// "תחנת רדיו"
+  /// ```
+  String get kindRadio => """תחנת רדיו""";
+
+  /// ```dart
+  /// "פרק בספר שמע"
+  /// ```
+  String get kindChapter => """פרק בספר שמע""";
+
+  /// ```dart
+  /// "הוספה לפלייליסט…"
+  /// ```
+  String get addToPlaylist => """הוספה לפלייליסט…""";
+
+  /// ```dart
+  /// "אין לך פלייליסטים להוסיף אליהם."
+  /// ```
+  String get noPlaylists => """אין לך פלייליסטים להוסיף אליהם.""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'פריט אחד נוסף ל„${name}”', two: '2 פריטים נוספו ל„${name}”', many: '${count} פריטים נוספו ל„${name}”')}"
+  /// ```
+  String addedTo(int count, String name) =>
+      """${_plural(count, one: 'פריט אחד נוסף ל„${name}”', two: '2 פריטים נוספו ל„${name}”', many: '${count} פריטים נוספו ל„${name}”')}""";
+
+  /// ```dart
+  /// "לא ניתן היה להוסיף כלום"
+  /// ```
+  String get nothingAdded => """לא ניתן היה להוסיף כלום""";
+
+  /// ```dart
+  /// "לא ניתן להוסיף לפלייליסט"
+  /// ```
+  String get addFailed => """לא ניתן להוסיף לפלייליסט""";
+
+  /// ```dart
+  /// "לא ניתן ליצור את הפלייליסט"
+  /// ```
+  String get createFailed => """לא ניתן ליצור את הפלייליסט""";
+
+  /// ```dart
+  /// "לא ניתן לשמור את הפלייליסט"
+  /// ```
+  String get saveFailed => """לא ניתן לשמור את הפלייליסט""";
+
+  /// ```dart
+  /// "לא ניתן למחוק את הפלייליסט"
+  /// ```
+  String get deleteFailed => """לא ניתן למחוק את הפלייליסט""";
+
+  /// ```dart
+  /// "הסרה מהפלייליסט"
+  /// ```
+  String get remove => """הסרה מהפלייליסט""";
+
+  /// ```dart
+  /// "הוסר מהפלייליסט"
+  /// ```
+  String get removed => """הוסר מהפלייליסט""";
+
+  /// ```dart
+  /// "לא ניתן להסיר"
+  /// ```
+  String get removeFailed => """לא ניתן להסיר""";
+
+  /// ```dart
+  /// "לא ניתן להזיז"
+  /// ```
+  String get moveFailed => """לא ניתן להזיז""";
+
+  /// ```dart
+  /// "גרירה לשינוי הסדר"
+  /// ```
+  String get dragToReorder => """גרירה לשינוי הסדר""";
 }
 
 class PlayerMessagesHe extends PlayerMessages {
@@ -2743,6 +3009,7 @@ Map<String, String> get messagesHeMap => {
   """nav.podcasts""": """פודקאסטים""",
   """nav.audiobooks""": """ספרי שמע""",
   """nav.music""": """מוזיקה""",
+  """nav.playlists""": """פלייליסטים""",
   """podcasts.continueListening""": """המשך האזנה""",
   """podcasts.subscriptions""": """מינויים""",
   """podcasts.emptyTitle""": """עדיין אין פודקאסטים""",
@@ -2827,6 +3094,54 @@ Map<String, String> get messagesHeMap => {
   """music.unknownAlbum""": """אלבום לא ידוע""",
   """music.unknownArtist""": """אמן לא ידוע""",
   """music.untitledTrack""": """ללא כותרת""",
+  """playlists.yours""": """הפלייליסטים שלך""",
+  """playlists.sharedWithYou""": """שותפו איתך""",
+  """playlists.emptyTitle""": """אין עדיין פלייליסטים""",
+  """playlists.emptyBody""":
+      """אפשר ליצור אחד כאן, או להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע.""",
+  """playlists.loadFailed""": """לא ניתן לטעון את הפלייליסטים שלך""",
+  """playlists.playlistLoadFailed""": """לא ניתן לטעון את הפלייליסט הזה""",
+  """playlists.newPlaylist""": """פלייליסט חדש""",
+  """playlists.name""": """שם""",
+  """playlists.create""": """יצירה""",
+  """playlists.rename""": """שינוי שם""",
+  """playlists.renameTitle""": """שינוי שם הפלייליסט""",
+  """playlists.editDescription""": """עריכת התיאור""",
+  """playlists.description""": """תיאור""",
+  """playlists.save""": """שמירה""",
+  """playlists.delete""": """מחיקת הפלייליסט""",
+  """playlists.deleteBody""": """התוכן שלו נשאר בספרייה שלך.""",
+  """playlists.deleteConfirm""": """מחיקה""",
+  """playlists.smart""": """פלייליסט חכם""",
+  """playlists.smartNote""":
+      """הכללים שלו בוחרים את התוכן. את הכללים עורכים באתר.""",
+  """playlists.readOnly""": """רק הבעלים יכולים לשנות אותו.""",
+  """playlists.continuePlaying""": """המשך""",
+  """playlists.fromStart""": """מההתחלה""",
+  """playlists.nothingHere""": """אין כאן עדיין כלום""",
+  """playlists.nothingHereBody""":
+      """אפשר להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע.""",
+  """playlists.nothingPlayable""":
+      """שום דבר בפלייליסט הזה לא מתנגן באפליקציה""",
+  """playlists.playsOnWeb""": """מתנגן באתר""",
+  """playlists.kindTrack""": """שיר""",
+  """playlists.kindEpisode""": """פרק פודקאסט""",
+  """playlists.kindVideo""": """סרטון""",
+  """playlists.kindYouTube""": """YouTube""",
+  """playlists.kindRadio""": """תחנת רדיו""",
+  """playlists.kindChapter""": """פרק בספר שמע""",
+  """playlists.addToPlaylist""": """הוספה לפלייליסט…""",
+  """playlists.noPlaylists""": """אין לך פלייליסטים להוסיף אליהם.""",
+  """playlists.nothingAdded""": """לא ניתן היה להוסיף כלום""",
+  """playlists.addFailed""": """לא ניתן להוסיף לפלייליסט""",
+  """playlists.createFailed""": """לא ניתן ליצור את הפלייליסט""",
+  """playlists.saveFailed""": """לא ניתן לשמור את הפלייליסט""",
+  """playlists.deleteFailed""": """לא ניתן למחוק את הפלייליסט""",
+  """playlists.remove""": """הסרה מהפלייליסט""",
+  """playlists.removed""": """הוסר מהפלייליסט""",
+  """playlists.removeFailed""": """לא ניתן להסיר""",
+  """playlists.moveFailed""": """לא ניתן להזיז""",
+  """playlists.dragToReorder""": """גרירה לשינוי הסדר""",
   """player.notificationChannel""": """השמעה""",
   """player.nowPlaying""": """מושמע כעת""",
   """player.miniPlayer""": """נגן""",

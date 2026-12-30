@@ -17,6 +17,7 @@ import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/downloads/downloads_view.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
+import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -469,6 +470,7 @@ class _ContinueCard extends StatelessWidget {
           context,
           episode,
           more: [
+            episodeToPlaylistAction(context, episode.id),
             ContextMenuAction(
               icon: Icons.info_outline_rounded,
               label: m.player.details,

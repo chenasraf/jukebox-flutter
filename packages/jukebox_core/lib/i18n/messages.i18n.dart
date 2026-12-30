@@ -69,6 +69,7 @@ class Messages {
   PodcastsMessages get podcasts => PodcastsMessages(this);
   AudiobooksMessages get audiobooks => AudiobooksMessages(this);
   MusicMessages get music => MusicMessages(this);
+  PlaylistsMessages get playlists => PlaylistsMessages(this);
   PlayerMessages get player => PlayerMessages(this);
   CastMessages get cast => CastMessages(this);
   DownloadsMessages get downloads => DownloadsMessages(this);
@@ -440,6 +441,11 @@ class NavMessages {
   /// "Music"
   /// ```
   String get music => """Music""";
+
+  /// ```dart
+  /// "Playlists"
+  /// ```
+  String get playlists => """Playlists""";
 }
 
 class PodcastsMessages {
@@ -932,6 +938,266 @@ class MusicMessages {
   /// ```
   String trackCount(int count) =>
       """${_plural(count, one: '1 track', many: '${count} tracks')}""";
+}
+
+class PlaylistsMessages {
+  final Messages _parent;
+  const PlaylistsMessages(this._parent);
+
+  /// ```dart
+  /// "Your playlists"
+  /// ```
+  String get yours => """Your playlists""";
+
+  /// ```dart
+  /// "Shared with you"
+  /// ```
+  String get sharedWithYou => """Shared with you""";
+
+  /// ```dart
+  /// "No playlists yet"
+  /// ```
+  String get emptyTitle => """No playlists yet""";
+
+  /// ```dart
+  /// "Make one here, or use “Add to playlist…” on a song, an album, an episode or an audiobook chapter."
+  /// ```
+  String get emptyBody =>
+      """Make one here, or use “Add to playlist…” on a song, an album, an episode or an audiobook chapter.""";
+
+  /// ```dart
+  /// "Couldn't load your playlists"
+  /// ```
+  String get loadFailed => """Couldn't load your playlists""";
+
+  /// ```dart
+  /// "Couldn't load this playlist"
+  /// ```
+  String get playlistLoadFailed => """Couldn't load this playlist""";
+
+  /// ```dart
+  /// "New playlist"
+  /// ```
+  String get newPlaylist => """New playlist""";
+
+  /// ```dart
+  /// "Name"
+  /// ```
+  String get name => """Name""";
+
+  /// ```dart
+  /// "Create"
+  /// ```
+  String get create => """Create""";
+
+  /// ```dart
+  /// "Rename"
+  /// ```
+  String get rename => """Rename""";
+
+  /// ```dart
+  /// "Rename playlist"
+  /// ```
+  String get renameTitle => """Rename playlist""";
+
+  /// ```dart
+  /// "Edit description"
+  /// ```
+  String get editDescription => """Edit description""";
+
+  /// ```dart
+  /// "Description"
+  /// ```
+  String get description => """Description""";
+
+  /// ```dart
+  /// "Save"
+  /// ```
+  String get save => """Save""";
+
+  /// ```dart
+  /// "Delete playlist"
+  /// ```
+  String get delete => """Delete playlist""";
+
+  /// ```dart
+  /// "Delete “${name}”?"
+  /// ```
+  String deleteTitle(String name) => """Delete “${name}”?""";
+
+  /// ```dart
+  /// "What's in it stays in your library."
+  /// ```
+  String get deleteBody => """What's in it stays in your library.""";
+
+  /// ```dart
+  /// "Delete"
+  /// ```
+  String get deleteConfirm => """Delete""";
+
+  /// ```dart
+  /// "“${name}” deleted"
+  /// ```
+  String deleted(String name) => """“${name}” deleted""";
+
+  /// ```dart
+  /// "“${name}” created"
+  /// ```
+  String created(String name) => """“${name}” created""";
+
+  /// ```dart
+  /// "Smart playlist"
+  /// ```
+  String get smart => """Smart playlist""";
+
+  /// ```dart
+  /// "Its rules choose what it holds. Edit rules on the web."
+  /// ```
+  String get smartNote =>
+      """Its rules choose what it holds. Edit rules on the web.""";
+
+  /// ```dart
+  /// "Shared by ${owner}"
+  /// ```
+  String sharedBy(String owner) => """Shared by ${owner}""";
+
+  /// ```dart
+  /// "Only its owner can change it."
+  /// ```
+  String get readOnly => """Only its owner can change it.""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 item', many: '${count} items')}"
+  /// ```
+  String itemCount(int count) =>
+      """${_plural(count, one: '1 item', many: '${count} items')}""";
+
+  /// ```dart
+  /// "Continue"
+  /// ```
+  String get continuePlaying => """Continue""";
+
+  /// ```dart
+  /// "From the start"
+  /// ```
+  String get fromStart => """From the start""";
+
+  /// ```dart
+  /// "Nothing here yet"
+  /// ```
+  String get nothingHere => """Nothing here yet""";
+
+  /// ```dart
+  /// "Use “Add to playlist…” on a song, an album, an episode or an audiobook chapter."
+  /// ```
+  String get nothingHereBody =>
+      """Use “Add to playlist…” on a song, an album, an episode or an audiobook chapter.""";
+
+  /// ```dart
+  /// "Nothing in this playlist plays in the app"
+  /// ```
+  String get nothingPlayable => """Nothing in this playlist plays in the app""";
+
+  /// ```dart
+  /// "Plays on the web"
+  /// ```
+  String get playsOnWeb => """Plays on the web""";
+
+  /// ```dart
+  /// "Song"
+  /// ```
+  String get kindTrack => """Song""";
+
+  /// ```dart
+  /// "Podcast episode"
+  /// ```
+  String get kindEpisode => """Podcast episode""";
+
+  /// ```dart
+  /// "Video"
+  /// ```
+  String get kindVideo => """Video""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get kindYouTube => """YouTube""";
+
+  /// ```dart
+  /// "Radio station"
+  /// ```
+  String get kindRadio => """Radio station""";
+
+  /// ```dart
+  /// "Audiobook chapter"
+  /// ```
+  String get kindChapter => """Audiobook chapter""";
+
+  /// ```dart
+  /// "Add to playlist…"
+  /// ```
+  String get addToPlaylist => """Add to playlist…""";
+
+  /// ```dart
+  /// "You have no playlists to add to."
+  /// ```
+  String get noPlaylists => """You have no playlists to add to.""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'Added 1 item to “${name}”', many: 'Added ${count} items to “${name}”')}"
+  /// ```
+  String addedTo(int count, String name) =>
+      """${_plural(count, one: 'Added 1 item to “${name}”', many: 'Added ${count} items to “${name}”')}""";
+
+  /// ```dart
+  /// "Nothing could be added"
+  /// ```
+  String get nothingAdded => """Nothing could be added""";
+
+  /// ```dart
+  /// "Couldn't add to the playlist"
+  /// ```
+  String get addFailed => """Couldn't add to the playlist""";
+
+  /// ```dart
+  /// "Couldn't create the playlist"
+  /// ```
+  String get createFailed => """Couldn't create the playlist""";
+
+  /// ```dart
+  /// "Couldn't save the playlist"
+  /// ```
+  String get saveFailed => """Couldn't save the playlist""";
+
+  /// ```dart
+  /// "Couldn't delete the playlist"
+  /// ```
+  String get deleteFailed => """Couldn't delete the playlist""";
+
+  /// ```dart
+  /// "Remove from playlist"
+  /// ```
+  String get remove => """Remove from playlist""";
+
+  /// ```dart
+  /// "Removed from the playlist"
+  /// ```
+  String get removed => """Removed from the playlist""";
+
+  /// ```dart
+  /// "Couldn't remove it"
+  /// ```
+  String get removeFailed => """Couldn't remove it""";
+
+  /// ```dart
+  /// "Couldn't move it"
+  /// ```
+  String get moveFailed => """Couldn't move it""";
+
+  /// ```dart
+  /// "Drag to reorder"
+  /// ```
+  String get dragToReorder => """Drag to reorder""";
 }
 
 class PlayerMessages {
@@ -2752,6 +3018,7 @@ Please complete login in your browser.""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Audiobooks""",
   """nav.music""": """Music""",
+  """nav.playlists""": """Playlists""",
   """podcasts.continueListening""": """Continue listening""",
   """podcasts.subscriptions""": """Subscriptions""",
   """podcasts.emptyTitle""": """No podcasts yet""",
@@ -2836,6 +3103,54 @@ Please complete login in your browser.""",
   """music.unknownAlbum""": """Unknown album""",
   """music.unknownArtist""": """Unknown artist""",
   """music.untitledTrack""": """Untitled""",
+  """playlists.yours""": """Your playlists""",
+  """playlists.sharedWithYou""": """Shared with you""",
+  """playlists.emptyTitle""": """No playlists yet""",
+  """playlists.emptyBody""":
+      """Make one here, or use “Add to playlist…” on a song, an album, an episode or an audiobook chapter.""",
+  """playlists.loadFailed""": """Couldn't load your playlists""",
+  """playlists.playlistLoadFailed""": """Couldn't load this playlist""",
+  """playlists.newPlaylist""": """New playlist""",
+  """playlists.name""": """Name""",
+  """playlists.create""": """Create""",
+  """playlists.rename""": """Rename""",
+  """playlists.renameTitle""": """Rename playlist""",
+  """playlists.editDescription""": """Edit description""",
+  """playlists.description""": """Description""",
+  """playlists.save""": """Save""",
+  """playlists.delete""": """Delete playlist""",
+  """playlists.deleteBody""": """What's in it stays in your library.""",
+  """playlists.deleteConfirm""": """Delete""",
+  """playlists.smart""": """Smart playlist""",
+  """playlists.smartNote""":
+      """Its rules choose what it holds. Edit rules on the web.""",
+  """playlists.readOnly""": """Only its owner can change it.""",
+  """playlists.continuePlaying""": """Continue""",
+  """playlists.fromStart""": """From the start""",
+  """playlists.nothingHere""": """Nothing here yet""",
+  """playlists.nothingHereBody""":
+      """Use “Add to playlist…” on a song, an album, an episode or an audiobook chapter.""",
+  """playlists.nothingPlayable""":
+      """Nothing in this playlist plays in the app""",
+  """playlists.playsOnWeb""": """Plays on the web""",
+  """playlists.kindTrack""": """Song""",
+  """playlists.kindEpisode""": """Podcast episode""",
+  """playlists.kindVideo""": """Video""",
+  """playlists.kindYouTube""": """YouTube""",
+  """playlists.kindRadio""": """Radio station""",
+  """playlists.kindChapter""": """Audiobook chapter""",
+  """playlists.addToPlaylist""": """Add to playlist…""",
+  """playlists.noPlaylists""": """You have no playlists to add to.""",
+  """playlists.nothingAdded""": """Nothing could be added""",
+  """playlists.addFailed""": """Couldn't add to the playlist""",
+  """playlists.createFailed""": """Couldn't create the playlist""",
+  """playlists.saveFailed""": """Couldn't save the playlist""",
+  """playlists.deleteFailed""": """Couldn't delete the playlist""",
+  """playlists.remove""": """Remove from playlist""",
+  """playlists.removed""": """Removed from the playlist""",
+  """playlists.removeFailed""": """Couldn't remove it""",
+  """playlists.moveFailed""": """Couldn't move it""",
+  """playlists.dragToReorder""": """Drag to reorder""",
   """player.notificationChannel""": """Playback""",
   """player.nowPlaying""": """Now playing""",
   """player.miniPlayer""": """Player""",

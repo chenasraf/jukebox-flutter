@@ -1,6 +1,8 @@
+import 'package:jukebox_core/models/playlist.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/services/api_client.dart';
 
+import 'package:jukebox/services/playlist_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
 /// A podcast subscribed to from a shared link, and whether it was one the
@@ -34,14 +36,19 @@ class PlaylistChoice {
 /// podcast subscription, a saved YouTube video, a followed channel, or a
 /// playlist entry.
 class SharedLinkService {
-  SharedLinkService({ApiClient? api, PodcastService? podcasts})
-    : _api = api ?? ApiClient.instance,
-      _podcasts = podcasts ?? PodcastService.instance;
+  SharedLinkService({
+    ApiClient? api,
+    PodcastService? podcasts,
+    PlaylistService? playlists,
+  }) : _api = api ?? ApiClient.instance,
+       _podcasts = podcasts ?? PodcastService.instance,
+       _playlists = playlists ?? PlaylistService.instance;
 
   static final SharedLinkService instance = SharedLinkService();
 
   final ApiClient _api;
   final PodcastService _podcasts;
+  final PlaylistService _playlists;
 
   /// Subscribes to the feed at [url]. A podcast the cached lists already hold
   /// under that address is answered from them, without asking the server.
@@ -82,31 +89,16 @@ class SharedLinkService {
 
   /// The playlists a saved item can be added to. Playlists shared with the
   /// user are left out: only the owner can add to them.
-  Future<List<PlaylistChoice>> fetchPlaylistChoices() =>
-      _api.get<Map<String, dynamic>, List<PlaylistChoice>>(
-        '/playlists',
-        fromJson: (data) => [
-          for (final p in (data['playlists'] as List?) ?? const [])
-            if (p is Map<String, dynamic> &&
-                p['shared'] != true &&
-                p['rules'] == null)
-              PlaylistChoice(
-                id: (p['id'] as num).toInt(),
-                name: (p['name'] as String?) ?? '',
-              ),
-        ],
-      );
+  Future<List<PlaylistChoice>> fetchPlaylistChoices() async => [
+    for (final p in await _playlists.fetchPlaylists())
+      if (p.editable) PlaylistChoice(id: p.id, name: p.name),
+  ];
 
   /// Adds a saved YouTube video to the end of [playlistId]. Answers whether
   /// the server took it; it skips anything not in the library.
-  Future<bool> addYouTubeVideoToPlaylist(int playlistId, int videoId) =>
-      _api.post<Map<String, dynamic>, bool>(
-        '/playlists/$playlistId/items',
-        body: {
-          'items': [
-            {'type': 'youtube', 'id': videoId},
-          ],
-        },
-        fromJson: (data) => ((data['added'] as num?) ?? 0) > 0,
-      );
+  Future<bool> addYouTubeVideoToPlaylist(int playlistId, int videoId) async =>
+      await _playlists.addItems(playlistId, [
+        PlaylistItemRef(PlaylistEntryType.youtube, videoId),
+      ]) >
+      0;
 }

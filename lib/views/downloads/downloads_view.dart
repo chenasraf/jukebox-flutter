@@ -12,6 +12,7 @@ import 'package:jukebox/utils/podcast_format.dart';
 import 'package:jukebox/views/downloads/download_book_rows.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
+import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/home/section_navigator.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -265,6 +266,7 @@ class _DownloadedRow extends StatelessWidget {
         context,
         episode,
         more: [
+          episodeToPlaylistAction(context, episode.id),
           ContextMenuAction(
             icon: Icons.info_outline_rounded,
             label: m.player.details,

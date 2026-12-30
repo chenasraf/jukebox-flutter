@@ -70,6 +70,7 @@ class MessagesFr extends Messages {
   PodcastsMessagesFr get podcasts => PodcastsMessagesFr(this);
   AudiobooksMessagesFr get audiobooks => AudiobooksMessagesFr(this);
   MusicMessagesFr get music => MusicMessagesFr(this);
+  PlaylistsMessagesFr get playlists => PlaylistsMessagesFr(this);
   PlayerMessagesFr get player => PlayerMessagesFr(this);
   CastMessagesFr get cast => CastMessagesFr(this);
   DownloadsMessagesFr get downloads => DownloadsMessagesFr(this);
@@ -444,6 +445,11 @@ class NavMessagesFr extends NavMessages {
   /// "Musique"
   /// ```
   String get music => """Musique""";
+
+  /// ```dart
+  /// "Playlists"
+  /// ```
+  String get playlists => """Playlists""";
 }
 
 class PodcastsMessagesFr extends PodcastsMessages {
@@ -937,6 +943,269 @@ class MusicMessagesFr extends MusicMessages {
   /// ```
   String trackCount(int count) =>
       """${_plural(count, one: '1 titre', many: '${count} titres')}""";
+}
+
+class PlaylistsMessagesFr extends PlaylistsMessages {
+  final MessagesFr _parent;
+  const PlaylistsMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Vos playlists"
+  /// ```
+  String get yours => """Vos playlists""";
+
+  /// ```dart
+  /// "Partagées avec vous"
+  /// ```
+  String get sharedWithYou => """Partagées avec vous""";
+
+  /// ```dart
+  /// "Aucune playlist"
+  /// ```
+  String get emptyTitle => """Aucune playlist""";
+
+  /// ```dart
+  /// "Créez-en une ici, ou utilisez « Ajouter à une playlist… » sur un titre, un album, un épisode ou un chapitre de livre audio."
+  /// ```
+  String get emptyBody =>
+      """Créez-en une ici, ou utilisez « Ajouter à une playlist… » sur un titre, un album, un épisode ou un chapitre de livre audio.""";
+
+  /// ```dart
+  /// "Impossible de charger vos playlists"
+  /// ```
+  String get loadFailed => """Impossible de charger vos playlists""";
+
+  /// ```dart
+  /// "Impossible de charger cette playlist"
+  /// ```
+  String get playlistLoadFailed => """Impossible de charger cette playlist""";
+
+  /// ```dart
+  /// "Nouvelle playlist"
+  /// ```
+  String get newPlaylist => """Nouvelle playlist""";
+
+  /// ```dart
+  /// "Nom"
+  /// ```
+  String get name => """Nom""";
+
+  /// ```dart
+  /// "Créer"
+  /// ```
+  String get create => """Créer""";
+
+  /// ```dart
+  /// "Renommer"
+  /// ```
+  String get rename => """Renommer""";
+
+  /// ```dart
+  /// "Renommer la playlist"
+  /// ```
+  String get renameTitle => """Renommer la playlist""";
+
+  /// ```dart
+  /// "Modifier la description"
+  /// ```
+  String get editDescription => """Modifier la description""";
+
+  /// ```dart
+  /// "Description"
+  /// ```
+  String get description => """Description""";
+
+  /// ```dart
+  /// "Enregistrer"
+  /// ```
+  String get save => """Enregistrer""";
+
+  /// ```dart
+  /// "Supprimer la playlist"
+  /// ```
+  String get delete => """Supprimer la playlist""";
+
+  /// ```dart
+  /// "Supprimer « ${name} » ?"
+  /// ```
+  String deleteTitle(String name) => """Supprimer « ${name} » ?""";
+
+  /// ```dart
+  /// "Son contenu reste dans votre bibliothèque."
+  /// ```
+  String get deleteBody => """Son contenu reste dans votre bibliothèque.""";
+
+  /// ```dart
+  /// "Supprimer"
+  /// ```
+  String get deleteConfirm => """Supprimer""";
+
+  /// ```dart
+  /// "« ${name} » supprimée"
+  /// ```
+  String deleted(String name) => """« ${name} » supprimée""";
+
+  /// ```dart
+  /// "« ${name} » créée"
+  /// ```
+  String created(String name) => """« ${name} » créée""";
+
+  /// ```dart
+  /// "Playlist intelligente"
+  /// ```
+  String get smart => """Playlist intelligente""";
+
+  /// ```dart
+  /// "Ses règles choisissent son contenu. Modifiez les règles sur le web."
+  /// ```
+  String get smartNote =>
+      """Ses règles choisissent son contenu. Modifiez les règles sur le web.""";
+
+  /// ```dart
+  /// "Partagée par ${owner}"
+  /// ```
+  String sharedBy(String owner) => """Partagée par ${owner}""";
+
+  /// ```dart
+  /// "Seule la personne à qui elle appartient peut la modifier."
+  /// ```
+  String get readOnly =>
+      """Seule la personne à qui elle appartient peut la modifier.""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 élément', many: '${count} éléments')}"
+  /// ```
+  String itemCount(int count) =>
+      """${_plural(count, one: '1 élément', many: '${count} éléments')}""";
+
+  /// ```dart
+  /// "Reprendre"
+  /// ```
+  String get continuePlaying => """Reprendre""";
+
+  /// ```dart
+  /// "Depuis le début"
+  /// ```
+  String get fromStart => """Depuis le début""";
+
+  /// ```dart
+  /// "Rien ici"
+  /// ```
+  String get nothingHere => """Rien ici""";
+
+  /// ```dart
+  /// "Utilisez « Ajouter à une playlist… » sur un titre, un album, un épisode ou un chapitre de livre audio."
+  /// ```
+  String get nothingHereBody =>
+      """Utilisez « Ajouter à une playlist… » sur un titre, un album, un épisode ou un chapitre de livre audio.""";
+
+  /// ```dart
+  /// "Rien dans cette playlist ne se lit dans l'app"
+  /// ```
+  String get nothingPlayable =>
+      """Rien dans cette playlist ne se lit dans l'app""";
+
+  /// ```dart
+  /// "Se lit sur le web"
+  /// ```
+  String get playsOnWeb => """Se lit sur le web""";
+
+  /// ```dart
+  /// "Titre"
+  /// ```
+  String get kindTrack => """Titre""";
+
+  /// ```dart
+  /// "Épisode de podcast"
+  /// ```
+  String get kindEpisode => """Épisode de podcast""";
+
+  /// ```dart
+  /// "Vidéo"
+  /// ```
+  String get kindVideo => """Vidéo""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get kindYouTube => """YouTube""";
+
+  /// ```dart
+  /// "Station de radio"
+  /// ```
+  String get kindRadio => """Station de radio""";
+
+  /// ```dart
+  /// "Chapitre de livre audio"
+  /// ```
+  String get kindChapter => """Chapitre de livre audio""";
+
+  /// ```dart
+  /// "Ajouter à une playlist…"
+  /// ```
+  String get addToPlaylist => """Ajouter à une playlist…""";
+
+  /// ```dart
+  /// "Vous n'avez aucune playlist à laquelle ajouter."
+  /// ```
+  String get noPlaylists =>
+      """Vous n'avez aucune playlist à laquelle ajouter.""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 élément ajouté à « ${name} »', many: '${count} éléments ajoutés à « ${name} »')}"
+  /// ```
+  String addedTo(int count, String name) =>
+      """${_plural(count, one: '1 élément ajouté à « ${name} »', many: '${count} éléments ajoutés à « ${name} »')}""";
+
+  /// ```dart
+  /// "Rien n'a pu être ajouté"
+  /// ```
+  String get nothingAdded => """Rien n'a pu être ajouté""";
+
+  /// ```dart
+  /// "Impossible d'ajouter à la playlist"
+  /// ```
+  String get addFailed => """Impossible d'ajouter à la playlist""";
+
+  /// ```dart
+  /// "Impossible de créer la playlist"
+  /// ```
+  String get createFailed => """Impossible de créer la playlist""";
+
+  /// ```dart
+  /// "Impossible d'enregistrer la playlist"
+  /// ```
+  String get saveFailed => """Impossible d'enregistrer la playlist""";
+
+  /// ```dart
+  /// "Impossible de supprimer la playlist"
+  /// ```
+  String get deleteFailed => """Impossible de supprimer la playlist""";
+
+  /// ```dart
+  /// "Retirer de la playlist"
+  /// ```
+  String get remove => """Retirer de la playlist""";
+
+  /// ```dart
+  /// "Retiré de la playlist"
+  /// ```
+  String get removed => """Retiré de la playlist""";
+
+  /// ```dart
+  /// "Impossible de le retirer"
+  /// ```
+  String get removeFailed => """Impossible de le retirer""";
+
+  /// ```dart
+  /// "Impossible de le déplacer"
+  /// ```
+  String get moveFailed => """Impossible de le déplacer""";
+
+  /// ```dart
+  /// "Faites glisser pour réordonner"
+  /// ```
+  String get dragToReorder => """Faites glisser pour réordonner""";
 }
 
 class PlayerMessagesFr extends PlayerMessages {
@@ -2776,6 +3045,7 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Livres audio""",
   """nav.music""": """Musique""",
+  """nav.playlists""": """Playlists""",
   """podcasts.continueListening""": """Reprendre l'écoute""",
   """podcasts.subscriptions""": """Abonnements""",
   """podcasts.emptyTitle""": """Aucun podcast pour le moment""",
@@ -2860,6 +3130,57 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """music.unknownAlbum""": """Album inconnu""",
   """music.unknownArtist""": """Artiste inconnu""",
   """music.untitledTrack""": """Sans titre""",
+  """playlists.yours""": """Vos playlists""",
+  """playlists.sharedWithYou""": """Partagées avec vous""",
+  """playlists.emptyTitle""": """Aucune playlist""",
+  """playlists.emptyBody""":
+      """Créez-en une ici, ou utilisez « Ajouter à une playlist… » sur un titre, un album, un épisode ou un chapitre de livre audio.""",
+  """playlists.loadFailed""": """Impossible de charger vos playlists""",
+  """playlists.playlistLoadFailed""":
+      """Impossible de charger cette playlist""",
+  """playlists.newPlaylist""": """Nouvelle playlist""",
+  """playlists.name""": """Nom""",
+  """playlists.create""": """Créer""",
+  """playlists.rename""": """Renommer""",
+  """playlists.renameTitle""": """Renommer la playlist""",
+  """playlists.editDescription""": """Modifier la description""",
+  """playlists.description""": """Description""",
+  """playlists.save""": """Enregistrer""",
+  """playlists.delete""": """Supprimer la playlist""",
+  """playlists.deleteBody""": """Son contenu reste dans votre bibliothèque.""",
+  """playlists.deleteConfirm""": """Supprimer""",
+  """playlists.smart""": """Playlist intelligente""",
+  """playlists.smartNote""":
+      """Ses règles choisissent son contenu. Modifiez les règles sur le web.""",
+  """playlists.readOnly""":
+      """Seule la personne à qui elle appartient peut la modifier.""",
+  """playlists.continuePlaying""": """Reprendre""",
+  """playlists.fromStart""": """Depuis le début""",
+  """playlists.nothingHere""": """Rien ici""",
+  """playlists.nothingHereBody""":
+      """Utilisez « Ajouter à une playlist… » sur un titre, un album, un épisode ou un chapitre de livre audio.""",
+  """playlists.nothingPlayable""":
+      """Rien dans cette playlist ne se lit dans l'app""",
+  """playlists.playsOnWeb""": """Se lit sur le web""",
+  """playlists.kindTrack""": """Titre""",
+  """playlists.kindEpisode""": """Épisode de podcast""",
+  """playlists.kindVideo""": """Vidéo""",
+  """playlists.kindYouTube""": """YouTube""",
+  """playlists.kindRadio""": """Station de radio""",
+  """playlists.kindChapter""": """Chapitre de livre audio""",
+  """playlists.addToPlaylist""": """Ajouter à une playlist…""",
+  """playlists.noPlaylists""":
+      """Vous n'avez aucune playlist à laquelle ajouter.""",
+  """playlists.nothingAdded""": """Rien n'a pu être ajouté""",
+  """playlists.addFailed""": """Impossible d'ajouter à la playlist""",
+  """playlists.createFailed""": """Impossible de créer la playlist""",
+  """playlists.saveFailed""": """Impossible d'enregistrer la playlist""",
+  """playlists.deleteFailed""": """Impossible de supprimer la playlist""",
+  """playlists.remove""": """Retirer de la playlist""",
+  """playlists.removed""": """Retiré de la playlist""",
+  """playlists.removeFailed""": """Impossible de le retirer""",
+  """playlists.moveFailed""": """Impossible de le déplacer""",
+  """playlists.dragToReorder""": """Faites glisser pour réordonner""",
   """player.notificationChannel""": """Lecture""",
   """player.nowPlaying""": """En cours de lecture""",
   """player.miniPlayer""": """Lecteur""",

@@ -5,6 +5,7 @@ import 'package:jukebox/downloads/stream_links.dart';
 import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_event.dart';
+import 'package:jukebox/player/shared_playlist_item.dart';
 
 /// Where a file streams from, with the headers that sign it in.
 typedef StreamSource = ({Uri uri, Map<String, String> headers});
@@ -85,11 +86,17 @@ abstract class PlayableKindSupport {
 
 /// Every kind the player knows, by kind.
 class PlayableKinds {
-  PlayableKinds([Iterable<PlayableKindSupport> kinds = const []]) {
+  PlayableKinds([
+    Iterable<PlayableKindSupport> kinds = const [],
+    this.sharedStream = serverSharedStream,
+  ]) {
     kinds.forEach(register);
   }
 
   final Map<PlayableKind, PlayableKindSupport> _kinds = {};
+
+  /// Where a [SharedPlaylistItem] streams from, whatever its kind.
+  final SharedStream sharedStream;
 
   /// Adds [support], in place of any already given for its kind.
   void register(PlayableKindSupport support) => _kinds[support.kind] = support;
@@ -106,9 +113,13 @@ class PlayableKinds {
     return support;
   }
 
-  StreamSource locate(Playable item, int file) => of(item).locate(item, file);
+  StreamSource locate(Playable item, int file) => item is SharedPlaylistItem
+      ? sharedStream(item.streamPath)
+      : of(item).locate(item, file);
 
-  Future<SignedLink> sign(Playable item, int file) => of(item).sign(item, file);
+  Future<SignedLink> sign(Playable item, int file) => item is SharedPlaylistItem
+      ? Future.error(UnsupportedError('${item.key} has no link of its own'))
+      : of(item).sign(item, file);
 
   /// The skip intervals for [item], or the podcast ones with nothing playing;
   /// null for a kind without skips.
@@ -128,12 +139,16 @@ class PlayableKinds {
       !item.files.single.clipped;
 
   bool downloadable(Playable item) =>
-      _kinds[item.kind]?.downloadable(item) ?? false;
+      item is! SharedPlaylistItem &&
+      (_kinds[item.kind]?.downloadable(item) ?? false);
 
   /// Reads back a saved item. One with no kind was saved when the queue held
   /// episodes only, and is read as one.
   Playable? decode(Object? json) {
     if (json is! Map<String, dynamic>) return null;
+    if (SharedPlaylistItem.isSaved(json)) {
+      return SharedPlaylistItem.fromJson(json);
+    }
     final kind = json.containsKey('kind')
         ? PlayableKind.fromName(json['kind'])
         : PlayableKind.podcast;

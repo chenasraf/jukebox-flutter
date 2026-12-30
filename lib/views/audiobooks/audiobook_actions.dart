@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/audiobook.dart';
+import 'package:jukebox_core/models/playlist.dart';
 
 import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/playable.dart';
@@ -12,6 +13,7 @@ import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 
 /// [book]'s files and chapters, which playing it needs and the lists don't
@@ -153,7 +155,7 @@ void _enqueue(PlayerController player, Playable item, {required bool next}) {
 }
 
 /// Play, Play next and Add to queue for a book's card (only with a player
-/// here), then its download.
+/// here), then adding it to a playlist and its download.
 List<ContextMenuAction> bookMenuActions(
   BuildContext context,
   Audiobook book, {
@@ -161,7 +163,19 @@ List<ContextMenuAction> bookMenuActions(
 }) {
   final books = service ?? AudiobookService.instance;
   final download = bookDownloadMenuAction(context, book.id, service: books);
-  if (PlayerScope.read(context) == null) return [?download];
+  // A playlist holds chapters, so the whole book goes in as all of them.
+  final toPlaylist = addToPlaylistAction(context, () async {
+    final details = await _detailsOf(book, books);
+    if (details == null) {
+      showAppToast(message: m.audiobooks.bookLoadFailed, kind: ToastKind.error);
+      return null;
+    }
+    return [
+      for (final c in details.chapters)
+        PlaylistItemRef.chapter(book.id, c.position),
+    ];
+  });
+  if (PlayerScope.read(context) == null) return [toPlaylist, ?download];
   return [
     ContextMenuAction(
       icon: Icons.play_arrow_rounded,
@@ -178,12 +192,14 @@ List<ContextMenuAction> bookMenuActions(
       label: m.player.addToQueue,
       onSelected: () => unawaited(_queue(context, book, books, next: false)),
     ),
+    toPlaylist,
     ?download,
   ];
 }
 
 /// Play next and Add to queue for one chapter of a book, which queue that
-/// chapter alone (only with a player here), then its listened marks.
+/// chapter alone (only with a player here), then adding it to a playlist
+/// and its listened marks.
 List<ContextMenuAction> chapterMenuActions(
   BuildContext context,
   AudiobookDetails details,
@@ -207,6 +223,15 @@ List<ContextMenuAction> chapterMenuActions(
             _enqueue(player, chapterItem(details, index, books), next: false),
       ),
     ],
+    addToPlaylistAction(
+      context,
+      () => [
+        PlaylistItemRef.chapter(
+          details.book.id,
+          details.chapters[index].position,
+        ),
+      ],
+    ),
     ...chapterListenedActions(details, index, service: books),
   ];
 }

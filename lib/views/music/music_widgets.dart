@@ -260,7 +260,7 @@ class AlbumRow extends StatelessWidget {
   Widget build(BuildContext context) {
     List<ContextMenuAction> actions() =>
         albumMenuActions(context, album, service: service);
-    final hasMenu = PlayerScope.read(context) != null;
+    final hasMenu = actions().isNotEmpty;
     final tile = ListTile(
       onTap: onTap,
       leading: SizedBox(

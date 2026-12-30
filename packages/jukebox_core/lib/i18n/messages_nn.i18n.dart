@@ -70,6 +70,7 @@ class MessagesNn extends Messages {
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
   AudiobooksMessagesNn get audiobooks => AudiobooksMessagesNn(this);
   MusicMessagesNn get music => MusicMessagesNn(this);
+  PlaylistsMessagesNn get playlists => PlaylistsMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
   CastMessagesNn get cast => CastMessagesNn(this);
   DownloadsMessagesNn get downloads => DownloadsMessagesNn(this);
@@ -440,6 +441,11 @@ class NavMessagesNn extends NavMessages {
   /// "Musikk"
   /// ```
   String get music => """Musikk""";
+
+  /// ```dart
+  /// "Spelelister"
+  /// ```
+  String get playlists => """Spelelister""";
 }
 
 class PodcastsMessagesNn extends PodcastsMessages {
@@ -933,6 +939,267 @@ class MusicMessagesNn extends MusicMessages {
   /// ```
   String trackCount(int count) =>
       """${_plural(count, one: '1 spor', many: '${count} spor')}""";
+}
+
+class PlaylistsMessagesNn extends PlaylistsMessages {
+  final MessagesNn _parent;
+  const PlaylistsMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Speleliste dine"
+  /// ```
+  String get yours => """Speleliste dine""";
+
+  /// ```dart
+  /// "Delte med deg"
+  /// ```
+  String get sharedWithYou => """Delte med deg""";
+
+  /// ```dart
+  /// "Ingen spelelister enno"
+  /// ```
+  String get emptyTitle => """Ingen spelelister enno""";
+
+  /// ```dart
+  /// "Lag ei her, eller bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel."
+  /// ```
+  String get emptyBody =>
+      """Lag ei her, eller bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel.""";
+
+  /// ```dart
+  /// "Klarte ikkje å laste speleliste dine"
+  /// ```
+  String get loadFailed => """Klarte ikkje å laste speleliste dine""";
+
+  /// ```dart
+  /// "Klarte ikkje å laste denne spelelista"
+  /// ```
+  String get playlistLoadFailed => """Klarte ikkje å laste denne spelelista""";
+
+  /// ```dart
+  /// "Ny speleliste"
+  /// ```
+  String get newPlaylist => """Ny speleliste""";
+
+  /// ```dart
+  /// "Namn"
+  /// ```
+  String get name => """Namn""";
+
+  /// ```dart
+  /// "Lag"
+  /// ```
+  String get create => """Lag""";
+
+  /// ```dart
+  /// "Endre namn"
+  /// ```
+  String get rename => """Endre namn""";
+
+  /// ```dart
+  /// "Endre namn på spelelista"
+  /// ```
+  String get renameTitle => """Endre namn på spelelista""";
+
+  /// ```dart
+  /// "Rediger skildringa"
+  /// ```
+  String get editDescription => """Rediger skildringa""";
+
+  /// ```dart
+  /// "Skildring"
+  /// ```
+  String get description => """Skildring""";
+
+  /// ```dart
+  /// "Lagre"
+  /// ```
+  String get save => """Lagre""";
+
+  /// ```dart
+  /// "Slett spelelista"
+  /// ```
+  String get delete => """Slett spelelista""";
+
+  /// ```dart
+  /// "Slette «${name}»?"
+  /// ```
+  String deleteTitle(String name) => """Slette «${name}»?""";
+
+  /// ```dart
+  /// "Innhaldet blir verande i biblioteket ditt."
+  /// ```
+  String get deleteBody => """Innhaldet blir verande i biblioteket ditt.""";
+
+  /// ```dart
+  /// "Slett"
+  /// ```
+  String get deleteConfirm => """Slett""";
+
+  /// ```dart
+  /// "«${name}» sletta"
+  /// ```
+  String deleted(String name) => """«${name}» sletta""";
+
+  /// ```dart
+  /// "«${name}» laga"
+  /// ```
+  String created(String name) => """«${name}» laga""";
+
+  /// ```dart
+  /// "Smart speleliste"
+  /// ```
+  String get smart => """Smart speleliste""";
+
+  /// ```dart
+  /// "Reglane vel kva ho inneheld. Rediger reglane på nettet."
+  /// ```
+  String get smartNote =>
+      """Reglane vel kva ho inneheld. Rediger reglane på nettet.""";
+
+  /// ```dart
+  /// "Delt av ${owner}"
+  /// ```
+  String sharedBy(String owner) => """Delt av ${owner}""";
+
+  /// ```dart
+  /// "Berre eigaren kan endre ho."
+  /// ```
+  String get readOnly => """Berre eigaren kan endre ho.""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 element', many: '${count} element')}"
+  /// ```
+  String itemCount(int count) =>
+      """${_plural(count, one: '1 element', many: '${count} element')}""";
+
+  /// ```dart
+  /// "Hald fram"
+  /// ```
+  String get continuePlaying => """Hald fram""";
+
+  /// ```dart
+  /// "Frå starten"
+  /// ```
+  String get fromStart => """Frå starten""";
+
+  /// ```dart
+  /// "Ingenting her enno"
+  /// ```
+  String get nothingHere => """Ingenting her enno""";
+
+  /// ```dart
+  /// "Bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel."
+  /// ```
+  String get nothingHereBody =>
+      """Bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel.""";
+
+  /// ```dart
+  /// "Ingenting i denne spelelista kan spelast i appen"
+  /// ```
+  String get nothingPlayable =>
+      """Ingenting i denne spelelista kan spelast i appen""";
+
+  /// ```dart
+  /// "Kan spelast på nettet"
+  /// ```
+  String get playsOnWeb => """Kan spelast på nettet""";
+
+  /// ```dart
+  /// "Song"
+  /// ```
+  String get kindTrack => """Song""";
+
+  /// ```dart
+  /// "Podkastepisode"
+  /// ```
+  String get kindEpisode => """Podkastepisode""";
+
+  /// ```dart
+  /// "Video"
+  /// ```
+  String get kindVideo => """Video""";
+
+  /// ```dart
+  /// "YouTube"
+  /// ```
+  String get kindYouTube => """YouTube""";
+
+  /// ```dart
+  /// "Radiostasjon"
+  /// ```
+  String get kindRadio => """Radiostasjon""";
+
+  /// ```dart
+  /// "Lydbokkapittel"
+  /// ```
+  String get kindChapter => """Lydbokkapittel""";
+
+  /// ```dart
+  /// "Legg til i speleliste…"
+  /// ```
+  String get addToPlaylist => """Legg til i speleliste…""";
+
+  /// ```dart
+  /// "Du har ingen spelelister å legge til i."
+  /// ```
+  String get noPlaylists => """Du har ingen spelelister å legge til i.""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'La 1 element til i «${name}»', many: 'La ${count} element til i «${name}»')}"
+  /// ```
+  String addedTo(int count, String name) =>
+      """${_plural(count, one: 'La 1 element til i «${name}»', many: 'La ${count} element til i «${name}»')}""";
+
+  /// ```dart
+  /// "Ingenting kunne leggjast til"
+  /// ```
+  String get nothingAdded => """Ingenting kunne leggjast til""";
+
+  /// ```dart
+  /// "Klarte ikkje å legge til i spelelista"
+  /// ```
+  String get addFailed => """Klarte ikkje å legge til i spelelista""";
+
+  /// ```dart
+  /// "Klarte ikkje å lage spelelista"
+  /// ```
+  String get createFailed => """Klarte ikkje å lage spelelista""";
+
+  /// ```dart
+  /// "Klarte ikkje å lagre spelelista"
+  /// ```
+  String get saveFailed => """Klarte ikkje å lagre spelelista""";
+
+  /// ```dart
+  /// "Klarte ikkje å slette spelelista"
+  /// ```
+  String get deleteFailed => """Klarte ikkje å slette spelelista""";
+
+  /// ```dart
+  /// "Fjern frå spelelista"
+  /// ```
+  String get remove => """Fjern frå spelelista""";
+
+  /// ```dart
+  /// "Fjerna frå spelelista"
+  /// ```
+  String get removed => """Fjerna frå spelelista""";
+
+  /// ```dart
+  /// "Klarte ikkje å fjerne det"
+  /// ```
+  String get removeFailed => """Klarte ikkje å fjerne det""";
+
+  /// ```dart
+  /// "Klarte ikkje å flytte det"
+  /// ```
+  String get moveFailed => """Klarte ikkje å flytte det""";
+
+  /// ```dart
+  /// "Dra for å endre rekkjefølgja"
+  /// ```
+  String get dragToReorder => """Dra for å endre rekkjefølgja""";
 }
 
 class PlayerMessagesNn extends PlayerMessages {
@@ -2761,6 +3028,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """nav.podcasts""": """Podkastar""",
   """nav.audiobooks""": """Lydbøker""",
   """nav.music""": """Musikk""",
+  """nav.playlists""": """Spelelister""",
   """podcasts.continueListening""": """Lytt vidare""",
   """podcasts.subscriptions""": """Abonnement""",
   """podcasts.emptyTitle""": """Ingen podkastar enno""",
@@ -2845,6 +3113,55 @@ Fullfør innlogginga i nettlesaren din.""",
   """music.unknownAlbum""": """Ukjend album""",
   """music.unknownArtist""": """Ukjend artist""",
   """music.untitledTrack""": """Utan tittel""",
+  """playlists.yours""": """Speleliste dine""",
+  """playlists.sharedWithYou""": """Delte med deg""",
+  """playlists.emptyTitle""": """Ingen spelelister enno""",
+  """playlists.emptyBody""":
+      """Lag ei her, eller bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel.""",
+  """playlists.loadFailed""": """Klarte ikkje å laste speleliste dine""",
+  """playlists.playlistLoadFailed""":
+      """Klarte ikkje å laste denne spelelista""",
+  """playlists.newPlaylist""": """Ny speleliste""",
+  """playlists.name""": """Namn""",
+  """playlists.create""": """Lag""",
+  """playlists.rename""": """Endre namn""",
+  """playlists.renameTitle""": """Endre namn på spelelista""",
+  """playlists.editDescription""": """Rediger skildringa""",
+  """playlists.description""": """Skildring""",
+  """playlists.save""": """Lagre""",
+  """playlists.delete""": """Slett spelelista""",
+  """playlists.deleteBody""": """Innhaldet blir verande i biblioteket ditt.""",
+  """playlists.deleteConfirm""": """Slett""",
+  """playlists.smart""": """Smart speleliste""",
+  """playlists.smartNote""":
+      """Reglane vel kva ho inneheld. Rediger reglane på nettet.""",
+  """playlists.readOnly""": """Berre eigaren kan endre ho.""",
+  """playlists.continuePlaying""": """Hald fram""",
+  """playlists.fromStart""": """Frå starten""",
+  """playlists.nothingHere""": """Ingenting her enno""",
+  """playlists.nothingHereBody""":
+      """Bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel.""",
+  """playlists.nothingPlayable""":
+      """Ingenting i denne spelelista kan spelast i appen""",
+  """playlists.playsOnWeb""": """Kan spelast på nettet""",
+  """playlists.kindTrack""": """Song""",
+  """playlists.kindEpisode""": """Podkastepisode""",
+  """playlists.kindVideo""": """Video""",
+  """playlists.kindYouTube""": """YouTube""",
+  """playlists.kindRadio""": """Radiostasjon""",
+  """playlists.kindChapter""": """Lydbokkapittel""",
+  """playlists.addToPlaylist""": """Legg til i speleliste…""",
+  """playlists.noPlaylists""": """Du har ingen spelelister å legge til i.""",
+  """playlists.nothingAdded""": """Ingenting kunne leggjast til""",
+  """playlists.addFailed""": """Klarte ikkje å legge til i spelelista""",
+  """playlists.createFailed""": """Klarte ikkje å lage spelelista""",
+  """playlists.saveFailed""": """Klarte ikkje å lagre spelelista""",
+  """playlists.deleteFailed""": """Klarte ikkje å slette spelelista""",
+  """playlists.remove""": """Fjern frå spelelista""",
+  """playlists.removed""": """Fjerna frå spelelista""",
+  """playlists.removeFailed""": """Klarte ikkje å fjerne det""",
+  """playlists.moveFailed""": """Klarte ikkje å flytte det""",
+  """playlists.dragToReorder""": """Dra for å endre rekkjefølgja""",
   """player.notificationChannel""": """Avspeling""",
   """player.nowPlaying""": """Spelar no""",
   """player.miniPlayer""": """Spelar""",

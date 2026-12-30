@@ -636,28 +636,49 @@ class PipVideo extends StatelessWidget {
   );
 }
 
-/// The YouTube video closed from the corner player, by its queue key: it
-/// stays out of the corner until another YouTube video plays.
+/// The video closed from the corner player, by its queue key: it stays out
+/// of the corner until another video plays.
 final ValueNotifier<String?> youTubeCornerDismissed = ValueNotifier(null);
 
 /// A YouTube video playing while neither Now Playing nor the side panel
 /// shows it, in a small player in the corner, as on the web: YouTube's
 /// player is never played unseen. Closing it pauses the video.
+///
+/// With [libraryVideos], the user's own videos go in the corner too, for a
+/// window where they play on a page of their own and would otherwise play
+/// on unseen once the user leaves it.
 class YouTubeCornerPlayer extends StatelessWidget {
   final PlayerController player;
   final VideoOutput? output;
+  final bool libraryVideos;
 
-  const YouTubeCornerPlayer({super.key, required this.player, this.output});
+  const YouTubeCornerPlayer({
+    super.key,
+    required this.player,
+    this.output,
+    this.libraryVideos = false,
+  });
 
-  /// Whether there is a YouTube video for the corner: one whose player has
-  /// been made, not closed from here.
-  static bool wanted(PlayerController player, VideoOutput output) {
+  /// Whether there is a video for the corner, not closed from here: a
+  /// YouTube one whose player has been made, or with [libraryVideos], one of
+  /// the user's playing here.
+  static bool wanted(
+    PlayerController player,
+    VideoOutput output, {
+    bool libraryVideos = false,
+  }) {
     final view = output.value;
     final current = player.current;
-    return isYouTubeItem(current) &&
-        view is YouTubeVideoView &&
-        view.engine.bridge != null &&
-        youTubeCornerDismissed.value != current!.key;
+    if (current == null || youTubeCornerDismissed.value == current.key) {
+      return false;
+    }
+    if (isYouTubeItem(current)) {
+      return view is YouTubeVideoView && view.engine.bridge != null;
+    }
+    return libraryVideos &&
+        isVideoItem(current) &&
+        view != null &&
+        identical(player.engine, player.localEngine);
   }
 
   @override
@@ -678,7 +699,9 @@ class YouTubeCornerPlayer extends StatelessWidget {
   }
 
   Widget _build(BuildContext context, VideoOutput out) {
-    if (!wanted(player, out)) return const SizedBox.shrink();
+    if (!wanted(player, out, libraryVideos: libraryVideos)) {
+      return const SizedBox.shrink();
+    }
     final width = math.min(320.0, MediaQuery.sizeOf(context).width * 0.6);
     return Material(
       key: const ValueKey('youtube-corner'),

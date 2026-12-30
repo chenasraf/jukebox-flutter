@@ -135,6 +135,8 @@ class _HomeShellState extends State<HomeShell>
 
   final ValueNotifier<bool> _navMenuOpen = ValueNotifier(false);
 
+  final _showing = ValueNotifier<GlobalKey<NavigatorState>?>(null);
+
   bool _wide = false;
   bool _railHoldsUser = false;
 
@@ -161,6 +163,7 @@ class _HomeShellState extends State<HomeShell>
     _navFootprint.dispose();
     _navJump.dispose();
     _navMenuOpen.dispose();
+    _showing.dispose();
     _playerSheet.dispose();
     for (final slots in _slots.values) {
       slots.dispose();
@@ -479,6 +482,10 @@ class _HomeShellState extends State<HomeShell>
   @override
   Widget build(BuildContext context) {
     final current = _currentSlots;
+    // After the frame: pages listening rebuild, which they can't mid-build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showing.value = _currentSlots?.navigatorKey;
+    });
     final search = widget.onSearch;
     final section = _currentSection;
     final shell = SearchShortcuts(
@@ -487,6 +494,7 @@ class _HomeShellState extends State<HomeShell>
           : () => search(section),
       child: SectionNavigatorScope(
         current: () => _currentSlots?.navigatorKey.currentState,
+        showing: _showing,
         child: LayoutBuilder(builder: _layout),
       ),
     );

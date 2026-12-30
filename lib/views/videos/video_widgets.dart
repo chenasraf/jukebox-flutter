@@ -27,6 +27,7 @@ Future<void> playVideos(
   final player = PlayerScope.read(context);
   if (player == null || videos.isEmpty) return;
   final video = videos[index];
+  youTubeCornerDismissed.value = null;
   if (player.isCurrentVideo(video.id)) {
     await player.play();
   } else if (videos.length == 1) {

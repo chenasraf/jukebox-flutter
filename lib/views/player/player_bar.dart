@@ -21,6 +21,7 @@ import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
+import 'package:jukebox/views/videos/video_page.dart';
 
 /// Which side panel tab is showing, and how wide the panel is, shared by
 /// every screen with a player bar so the panel stays as the user left it.
@@ -117,7 +118,9 @@ class _NowPlayingSummary extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(8),
-      onTap: () => PlayerPanelState.toggle(PlayerPanelTab.info),
+      onTap: () => VideoPages.enabled && isVideoItem(view.item)
+          ? VideoPages.open(context)
+          : PlayerPanelState.toggle(PlayerPanelTab.info),
       child: Row(
         children: [
           SizedBox(
@@ -369,22 +372,27 @@ class PlayerSidePanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // A wide window has no Now Playing: the video plays at
-                    // the head of the panel.
+                    // the head of the panel, unless its own page shows it.
                     if (isVideoItem(player.current))
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          8,
-                          8,
-                          8,
-                          4,
-                        ),
-                        child: LayoutBuilder(
-                          builder: (context, box) => VideoArea(
-                            player: player,
-                            width: box.maxWidth,
-                            radius: 12,
-                          ),
-                        ),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: VideoPages.showing,
+                        builder: (context, onPage, _) => onPage
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                  8,
+                                  8,
+                                  8,
+                                  4,
+                                ),
+                                child: LayoutBuilder(
+                                  builder: (context, box) => VideoArea(
+                                    player: player,
+                                    width: box.maxWidth,
+                                    radius: 12,
+                                  ),
+                                ),
+                              ),
                       ),
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 4, 0),

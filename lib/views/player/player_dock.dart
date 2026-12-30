@@ -7,6 +7,8 @@ import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/player/player_sheet_overlay.dart';
 import 'package:jukebox/views/player/video_area.dart';
+import 'package:jukebox/views/videos/video_page.dart';
+import 'package:jukebox/player/video_kind.dart';
 
 /// Gap between the mini player and what it floats above.
 const double _miniPlayerGap = 8;
@@ -82,6 +84,11 @@ class _PlayerDockState extends State<PlayerDock>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || PlayerScope.read(context)?.current == null) return;
       if (_wide) {
+        final player = PlayerScope.read(context);
+        if (VideoPages.enabled && isVideoItem(player?.current)) {
+          VideoPages.open(context);
+          return;
+        }
         PlayerPanelState.open.value ??= PlayerPanelTab.queue;
       } else {
         _sheet.open();
@@ -152,12 +159,21 @@ class _PlayerDockState extends State<PlayerDock>
                       child: Stack(
                         children: [
                           Positioned.fill(child: child),
-                          // The side panel shows a YouTube video itself.
+                          // The side panel and the video's page show the
+                          // video themselves.
                           if (tab == null)
                             PositionedDirectional(
                               end: 20,
                               bottom: 12,
-                              child: YouTubeCornerPlayer(player: player),
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: VideoPages.showing,
+                                builder: (context, onPage, _) => onPage
+                                    ? const SizedBox.shrink()
+                                    : YouTubeCornerPlayer(
+                                        player: player,
+                                        libraryVideos: VideoPages.enabled,
+                                      ),
+                              ),
                             ),
                         ],
                       ),

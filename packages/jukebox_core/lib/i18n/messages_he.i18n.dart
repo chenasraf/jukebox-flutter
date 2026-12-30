@@ -2031,14 +2031,113 @@ class ShareMessagesHe extends ShareMessages {
   String get subscribe => """הרשמה""";
 
   /// ```dart
-  /// "הפעלה"
+  /// "שמירה ב-Jukebox"
   /// ```
-  String get play => """הפעלה""";
+  String get save => """שמירה ב-Jukebox""";
+
+  /// ```dart
+  /// "מעקב אחרי הערוץ"
+  /// ```
+  String get follow => """מעקב אחרי הערוץ""";
 
   /// ```dart
   /// "הוספה לרשימת השמעה"
   /// ```
   String get addToPlaylist => """הוספה לרשימת השמעה""";
+
+  /// ```dart
+  /// "פודקאסט"
+  /// ```
+  String get kindPodcast => """פודקאסט""";
+
+  /// ```dart
+  /// "סרטון YouTube"
+  /// ```
+  String get kindYouTubeVideo => """סרטון YouTube""";
+
+  /// ```dart
+  /// "ערוץ YouTube"
+  /// ```
+  String get kindYouTubeChannel => """ערוץ YouTube""";
+
+  /// ```dart
+  /// "פלייליסט YouTube"
+  /// ```
+  String get kindYouTubePlaylist => """פלייליסט YouTube""";
+
+  /// ```dart
+  /// "שידור רדיו"
+  /// ```
+  String get kindRadio => """שידור רדיו""";
+
+  /// ```dart
+  /// "Jukebox לא יכול להשתמש בקישור הזה"
+  /// ```
+  String get unsupported => """Jukebox לא יכול להשתמש בקישור הזה""";
+
+  /// ```dart
+  /// "אפשר לשתף ל-Jukebox פיד של פודקאסט, סרטון או ערוץ YouTube, או שידור רדיו."
+  /// ```
+  String get unsupportedHint =>
+      """אפשר לשתף ל-Jukebox פיד של פודקאסט, סרטון או ערוץ YouTube, או שידור רדיו.""";
+
+  /// ```dart
+  /// "Jukebox שומר סרטונים וערוצים של YouTube, לא פלייליסטים. אפשר לשתף סרטון מהפלייליסט הזה, או את הערוץ שלו."
+  /// ```
+  String get youtubePlaylistHint =>
+      """Jukebox שומר סרטונים וערוצים של YouTube, לא פלייליסטים. אפשר לשתף סרטון מהפלייליסט הזה, או את הערוץ שלו.""";
+
+  /// ```dart
+  /// "הוספת התחנה מחיפוש הרדיו"
+  /// ```
+  String get radioTitle => """הוספת התחנה מחיפוש הרדיו""";
+
+  /// ```dart
+  /// "Jukebox מוסיף תחנות רדיו שהוא מוצא במדריך התחנות שלו. אפשר לחפש את התחנה הזו ברדיו ב-Jukebox באתר."
+  /// ```
+  String get radioHint =>
+      """Jukebox מוסיף תחנות רדיו שהוא מוצא במדריך התחנות שלו. אפשר לחפש את התחנה הזו ברדיו ב-Jukebox באתר.""";
+
+  /// ```dart
+  /// "נרשמת"
+  /// ```
+  String get subscribed => """נרשמת""";
+
+  /// ```dart
+  /// "כבר נרשמת לפודקאסט הזה"
+  /// ```
+  String get alreadySubscribed => """כבר נרשמת לפודקאסט הזה""";
+
+  /// ```dart
+  /// "נשמר ב-Jukebox"
+  /// ```
+  String get saved => """נשמר ב-Jukebox""";
+
+  /// ```dart
+  /// "הערוץ הזה ברשימת המעקב שלך"
+  /// ```
+  String get following => """הערוץ הזה ברשימת המעקב שלך""";
+
+  /// ```dart
+  /// "נוסף ל-„${name}”"
+  /// ```
+  String addedTo(String name) => """נוסף ל-„${name}”""";
+
+  /// ```dart
+  /// "אין לך רשימות השמעה להוסיף אליהן."
+  /// ```
+  String get noPlaylists => """אין לך רשימות השמעה להוסיף אליהן.""";
+
+  /// ```dart
+  /// "לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב."
+  /// ```
+  String get needsServer =>
+      """לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב.""";
+
+  /// ```dart
+  /// "משהו השתבש. כדאי לנסות שוב."
+  /// ```
+  String get failed => """משהו השתבש. כדאי לנסות שוב.""";
 }
 
 class SyncMessagesHe extends SyncMessages {
@@ -2912,8 +3011,30 @@ Map<String, String> get messagesHeMap => {
   """notifications.dismissed""": """ההתראה נדחתה""",
   """share.title""": """שיתוף ל-Jukebox""",
   """share.subscribe""": """הרשמה""",
-  """share.play""": """הפעלה""",
+  """share.save""": """שמירה ב-Jukebox""",
+  """share.follow""": """מעקב אחרי הערוץ""",
   """share.addToPlaylist""": """הוספה לרשימת השמעה""",
+  """share.kindPodcast""": """פודקאסט""",
+  """share.kindYouTubeVideo""": """סרטון YouTube""",
+  """share.kindYouTubeChannel""": """ערוץ YouTube""",
+  """share.kindYouTubePlaylist""": """פלייליסט YouTube""",
+  """share.kindRadio""": """שידור רדיו""",
+  """share.unsupported""": """Jukebox לא יכול להשתמש בקישור הזה""",
+  """share.unsupportedHint""":
+      """אפשר לשתף ל-Jukebox פיד של פודקאסט, סרטון או ערוץ YouTube, או שידור רדיו.""",
+  """share.youtubePlaylistHint""":
+      """Jukebox שומר סרטונים וערוצים של YouTube, לא פלייליסטים. אפשר לשתף סרטון מהפלייליסט הזה, או את הערוץ שלו.""",
+  """share.radioTitle""": """הוספת התחנה מחיפוש הרדיו""",
+  """share.radioHint""":
+      """Jukebox מוסיף תחנות רדיו שהוא מוצא במדריך התחנות שלו. אפשר לחפש את התחנה הזו ברדיו ב-Jukebox באתר.""",
+  """share.subscribed""": """נרשמת""",
+  """share.alreadySubscribed""": """כבר נרשמת לפודקאסט הזה""",
+  """share.saved""": """נשמר ב-Jukebox""",
+  """share.following""": """הערוץ הזה ברשימת המעקב שלך""",
+  """share.noPlaylists""": """אין לך רשימות השמעה להוסיף אליהן.""",
+  """share.needsServer""":
+      """לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב.""",
+  """share.failed""": """משהו השתבש. כדאי לנסות שוב.""",
   """sync.offline""": """לא מקוון""",
   """sync.syncing""": """מסנכרן שינויים…""",
   """sync.synced""": """כל השינויים נשמרו""",

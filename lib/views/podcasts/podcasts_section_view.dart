@@ -59,6 +59,10 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
   late final PodcastsController _controller =
       widget.controller ?? PodcastsController();
 
+  /// The link the lists were last read again for, so a podcast missing from
+  /// them is looked for once before the link is dropped.
+  DeepLink? _refreshedFor;
+
   @override
   void initState() {
     super.initState();
@@ -108,6 +112,13 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
       holder.value = null;
       _openPodcast(match);
     } else if (subs != null && !_controller.refreshing) {
+      if (!identical(_refreshedFor, link)) {
+        // Subscribed to a moment ago, from a shared link, and not in the
+        // lists this section read before that.
+        _refreshedFor = link;
+        _controller.refresh();
+        return;
+      }
       // Unsubscribed since the notification was sent.
       holder.value = null;
     }

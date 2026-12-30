@@ -111,6 +111,21 @@ class _FakePodcastService extends PodcastService {
       '<p>Full notes for $episodeId.</p>';
 }
 
+/// Gains a podcast after its first read, as when one is subscribed to from a
+/// shared link while the section is open.
+class _GrowingPodcastService extends _FakePodcastService {
+  int fetches = 0;
+
+  @override
+  Future<List<PodcastSubscription>> fetchSubscriptions() async {
+    fetches++;
+    return [
+      ...await super.fetchSubscriptions(),
+      if (fetches > 1) const PodcastSubscription(id: 50, title: 'Shared One'),
+    ];
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -215,6 +230,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PodcastView), findsNothing);
+    expect(link.value, isNull);
+  });
+
+  testWidgets('a link to a podcast subscribed to since the lists were read '
+      'reads them again and opens it', (tester) async {
+    final service = _GrowingPodcastService();
+    final controller = PodcastsController(service: service);
+    addTearDown(controller.dispose);
+    final link = ValueNotifier<DeepLink?>(null);
+    addTearDown(link.dispose);
+    await tester.pumpWidget(
+      wrapForTest(
+        PodcastsSectionView(
+          scrollController: ScrollController(),
+          controller: controller,
+          deepLink: link,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(service.fetches, 1);
+
+    link.value = const DeepLink(
+      section: NavSection.podcasts,
+      objectType: kPodcastLinkType,
+      objectId: '50',
+    );
+    await tester.pumpAndSettle();
+
+    expect(service.fetches, 2);
+    expect(
+      tester.widget<PodcastView>(find.byType(PodcastView)).subscription.id,
+      50,
+    );
     expect(link.value, isNull);
   });
 

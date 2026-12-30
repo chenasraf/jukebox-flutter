@@ -389,8 +389,27 @@ notifications:
 share:
   title: שיתוף ל-Jukebox
   subscribe: "הרשמה"
-  play: "הפעלה"
+  save: "שמירה ב-Jukebox"
+  follow: "מעקב אחרי הערוץ"
   addToPlaylist: "הוספה לרשימת השמעה"
+  kindPodcast: "פודקאסט"
+  kindYouTubeVideo: "סרטון YouTube"
+  kindYouTubeChannel: "ערוץ YouTube"
+  kindYouTubePlaylist: "פלייליסט YouTube"
+  kindRadio: "שידור רדיו"
+  unsupported: "Jukebox לא יכול להשתמש בקישור הזה"
+  unsupportedHint: "אפשר לשתף ל-Jukebox פיד של פודקאסט, סרטון או ערוץ YouTube, או שידור רדיו."
+  youtubePlaylistHint: "Jukebox שומר סרטונים וערוצים של YouTube, לא פלייליסטים. אפשר לשתף סרטון מהפלייליסט הזה, או את הערוץ שלו."
+  radioTitle: "הוספת התחנה מחיפוש הרדיו"
+  radioHint: "Jukebox מוסיף תחנות רדיו שהוא מוצא במדריך התחנות שלו. אפשר לחפש את התחנה הזו ברדיו ב-Jukebox באתר."
+  subscribed: "נרשמת"
+  alreadySubscribed: "כבר נרשמת לפודקאסט הזה"
+  saved: "נשמר ב-Jukebox"
+  following: "הערוץ הזה ברשימת המעקב שלך"
+  addedTo(String name): "נוסף ל-„${name}”"
+  noPlaylists: "אין לך רשימות השמעה להוסיף אליהן."
+  needsServer: "לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב."
+  failed: "משהו השתבש. כדאי לנסות שוב."
 
 sync:
   offline: לא מקוון

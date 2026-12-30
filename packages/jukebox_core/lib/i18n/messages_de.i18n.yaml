@@ -389,8 +389,27 @@ notifications:
 share:
   title: An Jukebox senden
   subscribe: "Abonnieren"
-  play: "Abspielen"
+  save: "In Jukebox speichern"
+  follow: "Kanal folgen"
   addToPlaylist: "Zur Playlist hinzufügen"
+  kindPodcast: "Podcast"
+  kindYouTubeVideo: "YouTube-Video"
+  kindYouTubeChannel: "YouTube-Kanal"
+  kindYouTubePlaylist: "YouTube-Playlist"
+  kindRadio: "Radiostream"
+  unsupported: "Jukebox kann mit diesem Link nichts anfangen"
+  unsupportedHint: "Teile einen Podcast-Feed, ein YouTube-Video, einen YouTube-Kanal oder einen Radiostream mit Jukebox."
+  youtubePlaylistHint: "Jukebox speichert YouTube-Videos und -Kanäle, keine Playlists. Teile ein Video aus dieser Playlist oder ihren Kanal."
+  radioTitle: "Füge diesen Sender über die Radiosuche hinzu"
+  radioHint: "Jukebox fügt Radiosender aus seinem Senderverzeichnis hinzu. Suche diesen Sender unter Radio in Jukebox im Web."
+  subscribed: "Abonniert"
+  alreadySubscribed: "Du hast ihn bereits abonniert"
+  saved: "In Jukebox gespeichert"
+  following: "Du folgst diesem Kanal"
+  addedTo(String name): "Zu „${name}“ hinzugefügt"
+  noPlaylists: "Du hast keine Playlists, zu denen du etwas hinzufügen kannst."
+  needsServer: "Dafür wird dein Server gebraucht. Prüfe deine Verbindung und versuche es erneut."
+  failed: "Etwas ist schiefgelaufen. Versuche es erneut."
 
 sync:
   offline: Offline

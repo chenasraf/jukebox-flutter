@@ -409,8 +409,27 @@ notifications:
 share:
   title: Del til Jukebox
   subscribe: "Abonner"
-  play: "Spel av"
+  save: "Lagra i Jukebox"
+  follow: "Følg kanalen"
   addToPlaylist: "Legg til i speleliste"
+  kindPodcast: "Podkast"
+  kindYouTubeVideo: "YouTube-video"
+  kindYouTubeChannel: "YouTube-kanal"
+  kindYouTubePlaylist: "YouTube-speleliste"
+  kindRadio: "Radiostraum"
+  unsupported: "Jukebox kan ikkje bruka denne lenkja"
+  unsupportedHint: "Del ein podkast-feed, ein YouTube-video eller -kanal, eller ein radiostraum med Jukebox."
+  youtubePlaylistHint: "Jukebox lagrar YouTube-videoar og -kanalar, ikkje spelelister. Del ein video frå denne spelelista, eller kanalen hennar."
+  radioTitle: "Legg til denne stasjonen frå radiosøket"
+  radioHint: "Jukebox legg til radiostasjonar han finn i stasjonskatalogen sin. Søk etter stasjonen under Radio i Jukebox på nettet."
+  subscribed: "Abonnert"
+  alreadySubscribed: "Du abonnerer alt"
+  saved: "Lagra i Jukebox"
+  following: "Du følgjer denne kanalen"
+  addedTo(String name): "Lagt til i «${name}»"
+  noPlaylists: "Du har ingen spelelister å leggja til i."
+  needsServer: "Dette treng tenaren din. Sjekk tilkoplinga og prøv igjen."
+  failed: "Noko gjekk gale. Prøv igjen."
 sync:
   offline: Fråkobla
   syncing: Synkroniserer endringar…

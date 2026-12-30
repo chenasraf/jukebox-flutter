@@ -2033,14 +2033,113 @@ class ShareMessages {
   String get subscribe => """Subscribe""";
 
   /// ```dart
-  /// "Play"
+  /// "Save to Jukebox"
   /// ```
-  String get play => """Play""";
+  String get save => """Save to Jukebox""";
+
+  /// ```dart
+  /// "Follow channel"
+  /// ```
+  String get follow => """Follow channel""";
 
   /// ```dart
   /// "Add to playlist"
   /// ```
   String get addToPlaylist => """Add to playlist""";
+
+  /// ```dart
+  /// "Podcast"
+  /// ```
+  String get kindPodcast => """Podcast""";
+
+  /// ```dart
+  /// "YouTube video"
+  /// ```
+  String get kindYouTubeVideo => """YouTube video""";
+
+  /// ```dart
+  /// "YouTube channel"
+  /// ```
+  String get kindYouTubeChannel => """YouTube channel""";
+
+  /// ```dart
+  /// "YouTube playlist"
+  /// ```
+  String get kindYouTubePlaylist => """YouTube playlist""";
+
+  /// ```dart
+  /// "Radio stream"
+  /// ```
+  String get kindRadio => """Radio stream""";
+
+  /// ```dart
+  /// "Jukebox can't use this link"
+  /// ```
+  String get unsupported => """Jukebox can't use this link""";
+
+  /// ```dart
+  /// "Share a podcast feed, a YouTube video or channel, or a radio stream to Jukebox."
+  /// ```
+  String get unsupportedHint =>
+      """Share a podcast feed, a YouTube video or channel, or a radio stream to Jukebox.""";
+
+  /// ```dart
+  /// "Jukebox saves YouTube videos and channels, not playlists. Share a video from this playlist, or its channel."
+  /// ```
+  String get youtubePlaylistHint =>
+      """Jukebox saves YouTube videos and channels, not playlists. Share a video from this playlist, or its channel.""";
+
+  /// ```dart
+  /// "Add this station from Radio search"
+  /// ```
+  String get radioTitle => """Add this station from Radio search""";
+
+  /// ```dart
+  /// "Jukebox adds the radio stations it finds in its station directory. Search for this station in Radio in Jukebox on the web."
+  /// ```
+  String get radioHint =>
+      """Jukebox adds the radio stations it finds in its station directory. Search for this station in Radio in Jukebox on the web.""";
+
+  /// ```dart
+  /// "Subscribed"
+  /// ```
+  String get subscribed => """Subscribed""";
+
+  /// ```dart
+  /// "You're already subscribed"
+  /// ```
+  String get alreadySubscribed => """You're already subscribed""";
+
+  /// ```dart
+  /// "Saved to Jukebox"
+  /// ```
+  String get saved => """Saved to Jukebox""";
+
+  /// ```dart
+  /// "You're following this channel"
+  /// ```
+  String get following => """You're following this channel""";
+
+  /// ```dart
+  /// "Added to “${name}”"
+  /// ```
+  String addedTo(String name) => """Added to “${name}”""";
+
+  /// ```dart
+  /// "You have no playlists to add to."
+  /// ```
+  String get noPlaylists => """You have no playlists to add to.""";
+
+  /// ```dart
+  /// "This needs your server. Check your connection and try again."
+  /// ```
+  String get needsServer =>
+      """This needs your server. Check your connection and try again.""";
+
+  /// ```dart
+  /// "Something went wrong. Try again."
+  /// ```
+  String get failed => """Something went wrong. Try again.""";
 }
 
 class SyncMessages {
@@ -2920,8 +3019,30 @@ Please complete login in your browser.""",
   """notifications.dismissed""": """Notification dismissed""",
   """share.title""": """Share to Jukebox""",
   """share.subscribe""": """Subscribe""",
-  """share.play""": """Play""",
+  """share.save""": """Save to Jukebox""",
+  """share.follow""": """Follow channel""",
   """share.addToPlaylist""": """Add to playlist""",
+  """share.kindPodcast""": """Podcast""",
+  """share.kindYouTubeVideo""": """YouTube video""",
+  """share.kindYouTubeChannel""": """YouTube channel""",
+  """share.kindYouTubePlaylist""": """YouTube playlist""",
+  """share.kindRadio""": """Radio stream""",
+  """share.unsupported""": """Jukebox can't use this link""",
+  """share.unsupportedHint""":
+      """Share a podcast feed, a YouTube video or channel, or a radio stream to Jukebox.""",
+  """share.youtubePlaylistHint""":
+      """Jukebox saves YouTube videos and channels, not playlists. Share a video from this playlist, or its channel.""",
+  """share.radioTitle""": """Add this station from Radio search""",
+  """share.radioHint""":
+      """Jukebox adds the radio stations it finds in its station directory. Search for this station in Radio in Jukebox on the web.""",
+  """share.subscribed""": """Subscribed""",
+  """share.alreadySubscribed""": """You're already subscribed""",
+  """share.saved""": """Saved to Jukebox""",
+  """share.following""": """You're following this channel""",
+  """share.noPlaylists""": """You have no playlists to add to.""",
+  """share.needsServer""":
+      """This needs your server. Check your connection and try again.""",
+  """share.failed""": """Something went wrong. Try again.""",
   """sync.offline""": """Offline""",
   """sync.syncing""": """Syncing changes…""",
   """sync.synced""": """All changes saved""",

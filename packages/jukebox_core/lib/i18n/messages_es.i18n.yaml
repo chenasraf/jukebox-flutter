@@ -389,8 +389,27 @@ notifications:
 share:
   title: Compartir con Jukebox
   subscribe: "Suscribirse"
-  play: "Reproducir"
+  save: "Guardar en Jukebox"
+  follow: "Seguir canal"
   addToPlaylist: "Añadir a la lista de reproducción"
+  kindPodcast: "Pódcast"
+  kindYouTubeVideo: "Vídeo de YouTube"
+  kindYouTubeChannel: "Canal de YouTube"
+  kindYouTubePlaylist: "Lista de YouTube"
+  kindRadio: "Emisión de radio"
+  unsupported: "Jukebox no puede usar este enlace"
+  unsupportedHint: "Comparte con Jukebox el feed de un pódcast, un vídeo o canal de YouTube, o una emisión de radio."
+  youtubePlaylistHint: "Jukebox guarda vídeos y canales de YouTube, no listas. Comparte un vídeo de esta lista o su canal."
+  radioTitle: "Añade esta emisora desde la búsqueda de Radio"
+  radioHint: "Jukebox añade las emisoras que encuentra en su directorio. Busca esta emisora en Radio en Jukebox en la web."
+  subscribed: "Suscrito"
+  alreadySubscribed: "Ya estás suscrito"
+  saved: "Guardado en Jukebox"
+  following: "Sigues este canal"
+  addedTo(String name): "Añadido a «${name}»"
+  noPlaylists: "No tienes listas a las que añadir."
+  needsServer: "Esto necesita tu servidor. Comprueba tu conexión e inténtalo de nuevo."
+  failed: "Algo ha fallado. Inténtalo de nuevo."
 
 sync:
   offline: Sin conexión

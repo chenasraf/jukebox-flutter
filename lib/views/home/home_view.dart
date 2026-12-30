@@ -85,6 +85,7 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     // share sheet on a cold start).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _consumePendingShare();
+      _consumePendingShareLink();
       _consumePendingWatchSetup();
       if (!mounted) return;
       final prefs = PrefsService.instance;
@@ -105,6 +106,7 @@ class _HomeViewBodyState extends State<_HomeViewBody>
       _notificationsController.refresh,
     );
     ShareIntentService.instance.pending.addListener(_consumePendingShare);
+    AppLinkService.instance.pendingLink.addListener(_consumePendingShareLink);
     AppLinkService.instance.pendingWatchSetup.addListener(
       _consumePendingWatchSetup,
     );
@@ -116,6 +118,9 @@ class _HomeViewBodyState extends State<_HomeViewBody>
       _notificationsController.refresh,
     );
     ShareIntentService.instance.pending.removeListener(_consumePendingShare);
+    AppLinkService.instance.pendingLink.removeListener(
+      _consumePendingShareLink,
+    );
     AppLinkService.instance.pendingWatchSetup.removeListener(
       _consumePendingWatchSetup,
     );
@@ -139,7 +144,20 @@ class _HomeViewBodyState extends State<_HomeViewBody>
     final files = ShareIntentService.instance.consume();
     if (files == null || files.isEmpty || !mounted) return;
     final link = sharedLink(files);
-    if (link == null) return;
+    if (link != null) _openShareLink(link);
+  }
+
+  /// `jukebox://share?url=…` opens the same screen as a link shared from
+  /// another app.
+  void _consumePendingShareLink() {
+    final uri = AppLinkService.instance.pendingLink.value;
+    if (uri == null || uri.host != 'share' || !mounted) return;
+    AppLinkService.instance.pendingLink.value = null;
+    final link = linkInText(uri.queryParameters['url'] ?? '');
+    if (link != null) _openShareLink(link);
+  }
+
+  void _openShareLink(Uri link) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ShareLinkView(link: link),

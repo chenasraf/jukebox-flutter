@@ -2039,14 +2039,113 @@ class ShareMessagesNn extends ShareMessages {
   String get subscribe => """Abonner""";
 
   /// ```dart
-  /// "Spel av"
+  /// "Lagra i Jukebox"
   /// ```
-  String get play => """Spel av""";
+  String get save => """Lagra i Jukebox""";
+
+  /// ```dart
+  /// "Følg kanalen"
+  /// ```
+  String get follow => """Følg kanalen""";
 
   /// ```dart
   /// "Legg til i speleliste"
   /// ```
   String get addToPlaylist => """Legg til i speleliste""";
+
+  /// ```dart
+  /// "Podkast"
+  /// ```
+  String get kindPodcast => """Podkast""";
+
+  /// ```dart
+  /// "YouTube-video"
+  /// ```
+  String get kindYouTubeVideo => """YouTube-video""";
+
+  /// ```dart
+  /// "YouTube-kanal"
+  /// ```
+  String get kindYouTubeChannel => """YouTube-kanal""";
+
+  /// ```dart
+  /// "YouTube-speleliste"
+  /// ```
+  String get kindYouTubePlaylist => """YouTube-speleliste""";
+
+  /// ```dart
+  /// "Radiostraum"
+  /// ```
+  String get kindRadio => """Radiostraum""";
+
+  /// ```dart
+  /// "Jukebox kan ikkje bruka denne lenkja"
+  /// ```
+  String get unsupported => """Jukebox kan ikkje bruka denne lenkja""";
+
+  /// ```dart
+  /// "Del ein podkast-feed, ein YouTube-video eller -kanal, eller ein radiostraum med Jukebox."
+  /// ```
+  String get unsupportedHint =>
+      """Del ein podkast-feed, ein YouTube-video eller -kanal, eller ein radiostraum med Jukebox.""";
+
+  /// ```dart
+  /// "Jukebox lagrar YouTube-videoar og -kanalar, ikkje spelelister. Del ein video frå denne spelelista, eller kanalen hennar."
+  /// ```
+  String get youtubePlaylistHint =>
+      """Jukebox lagrar YouTube-videoar og -kanalar, ikkje spelelister. Del ein video frå denne spelelista, eller kanalen hennar.""";
+
+  /// ```dart
+  /// "Legg til denne stasjonen frå radiosøket"
+  /// ```
+  String get radioTitle => """Legg til denne stasjonen frå radiosøket""";
+
+  /// ```dart
+  /// "Jukebox legg til radiostasjonar han finn i stasjonskatalogen sin. Søk etter stasjonen under Radio i Jukebox på nettet."
+  /// ```
+  String get radioHint =>
+      """Jukebox legg til radiostasjonar han finn i stasjonskatalogen sin. Søk etter stasjonen under Radio i Jukebox på nettet.""";
+
+  /// ```dart
+  /// "Abonnert"
+  /// ```
+  String get subscribed => """Abonnert""";
+
+  /// ```dart
+  /// "Du abonnerer alt"
+  /// ```
+  String get alreadySubscribed => """Du abonnerer alt""";
+
+  /// ```dart
+  /// "Lagra i Jukebox"
+  /// ```
+  String get saved => """Lagra i Jukebox""";
+
+  /// ```dart
+  /// "Du følgjer denne kanalen"
+  /// ```
+  String get following => """Du følgjer denne kanalen""";
+
+  /// ```dart
+  /// "Lagt til i «${name}»"
+  /// ```
+  String addedTo(String name) => """Lagt til i «${name}»""";
+
+  /// ```dart
+  /// "Du har ingen spelelister å leggja til i."
+  /// ```
+  String get noPlaylists => """Du har ingen spelelister å leggja til i.""";
+
+  /// ```dart
+  /// "Dette treng tenaren din. Sjekk tilkoplinga og prøv igjen."
+  /// ```
+  String get needsServer =>
+      """Dette treng tenaren din. Sjekk tilkoplinga og prøv igjen.""";
+
+  /// ```dart
+  /// "Noko gjekk gale. Prøv igjen."
+  /// ```
+  String get failed => """Noko gjekk gale. Prøv igjen.""";
 }
 
 class SyncMessagesNn extends SyncMessages {
@@ -2935,8 +3034,30 @@ Fullfør innlogginga i nettlesaren din.""",
   """notifications.dismissed""": """Varsel avvist""",
   """share.title""": """Del til Jukebox""",
   """share.subscribe""": """Abonner""",
-  """share.play""": """Spel av""",
+  """share.save""": """Lagra i Jukebox""",
+  """share.follow""": """Følg kanalen""",
   """share.addToPlaylist""": """Legg til i speleliste""",
+  """share.kindPodcast""": """Podkast""",
+  """share.kindYouTubeVideo""": """YouTube-video""",
+  """share.kindYouTubeChannel""": """YouTube-kanal""",
+  """share.kindYouTubePlaylist""": """YouTube-speleliste""",
+  """share.kindRadio""": """Radiostraum""",
+  """share.unsupported""": """Jukebox kan ikkje bruka denne lenkja""",
+  """share.unsupportedHint""":
+      """Del ein podkast-feed, ein YouTube-video eller -kanal, eller ein radiostraum med Jukebox.""",
+  """share.youtubePlaylistHint""":
+      """Jukebox lagrar YouTube-videoar og -kanalar, ikkje spelelister. Del ein video frå denne spelelista, eller kanalen hennar.""",
+  """share.radioTitle""": """Legg til denne stasjonen frå radiosøket""",
+  """share.radioHint""":
+      """Jukebox legg til radiostasjonar han finn i stasjonskatalogen sin. Søk etter stasjonen under Radio i Jukebox på nettet.""",
+  """share.subscribed""": """Abonnert""",
+  """share.alreadySubscribed""": """Du abonnerer alt""",
+  """share.saved""": """Lagra i Jukebox""",
+  """share.following""": """Du følgjer denne kanalen""",
+  """share.noPlaylists""": """Du har ingen spelelister å leggja til i.""",
+  """share.needsServer""":
+      """Dette treng tenaren din. Sjekk tilkoplinga og prøv igjen.""",
+  """share.failed""": """Noko gjekk gale. Prøv igjen.""",
   """sync.offline""": """Fråkobla""",
   """sync.syncing""": """Synkroniserer endringar…""",
   """sync.synced""": """Alle endringar er lagra""",

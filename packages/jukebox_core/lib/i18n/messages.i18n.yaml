@@ -389,8 +389,27 @@ notifications:
 share:
   title: Share to Jukebox
   subscribe: "Subscribe"
-  play: "Play"
+  save: "Save to Jukebox"
+  follow: "Follow channel"
   addToPlaylist: "Add to playlist"
+  kindPodcast: "Podcast"
+  kindYouTubeVideo: "YouTube video"
+  kindYouTubeChannel: "YouTube channel"
+  kindYouTubePlaylist: "YouTube playlist"
+  kindRadio: "Radio stream"
+  unsupported: "Jukebox can't use this link"
+  unsupportedHint: "Share a podcast feed, a YouTube video or channel, or a radio stream to Jukebox."
+  youtubePlaylistHint: "Jukebox saves YouTube videos and channels, not playlists. Share a video from this playlist, or its channel."
+  radioTitle: "Add this station from Radio search"
+  radioHint: "Jukebox adds the radio stations it finds in its station directory. Search for this station in Radio in Jukebox on the web."
+  subscribed: "Subscribed"
+  alreadySubscribed: "You're already subscribed"
+  saved: "Saved to Jukebox"
+  following: "You're following this channel"
+  addedTo(String name): "Added to “${name}”"
+  noPlaylists: "You have no playlists to add to."
+  needsServer: "This needs your server. Check your connection and try again."
+  failed: "Something went wrong. Try again."
 
 sync:
   offline: Offline

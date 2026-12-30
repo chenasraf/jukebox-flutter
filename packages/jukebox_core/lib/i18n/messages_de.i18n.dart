@@ -2049,14 +2049,114 @@ class ShareMessagesDe extends ShareMessages {
   String get subscribe => """Abonnieren""";
 
   /// ```dart
-  /// "Abspielen"
+  /// "In Jukebox speichern"
   /// ```
-  String get play => """Abspielen""";
+  String get save => """In Jukebox speichern""";
+
+  /// ```dart
+  /// "Kanal folgen"
+  /// ```
+  String get follow => """Kanal folgen""";
 
   /// ```dart
   /// "Zur Playlist hinzufügen"
   /// ```
   String get addToPlaylist => """Zur Playlist hinzufügen""";
+
+  /// ```dart
+  /// "Podcast"
+  /// ```
+  String get kindPodcast => """Podcast""";
+
+  /// ```dart
+  /// "YouTube-Video"
+  /// ```
+  String get kindYouTubeVideo => """YouTube-Video""";
+
+  /// ```dart
+  /// "YouTube-Kanal"
+  /// ```
+  String get kindYouTubeChannel => """YouTube-Kanal""";
+
+  /// ```dart
+  /// "YouTube-Playlist"
+  /// ```
+  String get kindYouTubePlaylist => """YouTube-Playlist""";
+
+  /// ```dart
+  /// "Radiostream"
+  /// ```
+  String get kindRadio => """Radiostream""";
+
+  /// ```dart
+  /// "Jukebox kann mit diesem Link nichts anfangen"
+  /// ```
+  String get unsupported => """Jukebox kann mit diesem Link nichts anfangen""";
+
+  /// ```dart
+  /// "Teile einen Podcast-Feed, ein YouTube-Video, einen YouTube-Kanal oder einen Radiostream mit Jukebox."
+  /// ```
+  String get unsupportedHint =>
+      """Teile einen Podcast-Feed, ein YouTube-Video, einen YouTube-Kanal oder einen Radiostream mit Jukebox.""";
+
+  /// ```dart
+  /// "Jukebox speichert YouTube-Videos und -Kanäle, keine Playlists. Teile ein Video aus dieser Playlist oder ihren Kanal."
+  /// ```
+  String get youtubePlaylistHint =>
+      """Jukebox speichert YouTube-Videos und -Kanäle, keine Playlists. Teile ein Video aus dieser Playlist oder ihren Kanal.""";
+
+  /// ```dart
+  /// "Füge diesen Sender über die Radiosuche hinzu"
+  /// ```
+  String get radioTitle => """Füge diesen Sender über die Radiosuche hinzu""";
+
+  /// ```dart
+  /// "Jukebox fügt Radiosender aus seinem Senderverzeichnis hinzu. Suche diesen Sender unter Radio in Jukebox im Web."
+  /// ```
+  String get radioHint =>
+      """Jukebox fügt Radiosender aus seinem Senderverzeichnis hinzu. Suche diesen Sender unter Radio in Jukebox im Web.""";
+
+  /// ```dart
+  /// "Abonniert"
+  /// ```
+  String get subscribed => """Abonniert""";
+
+  /// ```dart
+  /// "Du hast ihn bereits abonniert"
+  /// ```
+  String get alreadySubscribed => """Du hast ihn bereits abonniert""";
+
+  /// ```dart
+  /// "In Jukebox gespeichert"
+  /// ```
+  String get saved => """In Jukebox gespeichert""";
+
+  /// ```dart
+  /// "Du folgst diesem Kanal"
+  /// ```
+  String get following => """Du folgst diesem Kanal""";
+
+  /// ```dart
+  /// "Zu „${name}“ hinzugefügt"
+  /// ```
+  String addedTo(String name) => """Zu „${name}“ hinzugefügt""";
+
+  /// ```dart
+  /// "Du hast keine Playlists, zu denen du etwas hinzufügen kannst."
+  /// ```
+  String get noPlaylists =>
+      """Du hast keine Playlists, zu denen du etwas hinzufügen kannst.""";
+
+  /// ```dart
+  /// "Dafür wird dein Server gebraucht. Prüfe deine Verbindung und versuche es erneut."
+  /// ```
+  String get needsServer =>
+      """Dafür wird dein Server gebraucht. Prüfe deine Verbindung und versuche es erneut.""";
+
+  /// ```dart
+  /// "Etwas ist schiefgelaufen. Versuche es erneut."
+  /// ```
+  String get failed => """Etwas ist schiefgelaufen. Versuche es erneut.""";
 }
 
 class SyncMessagesDe extends SyncMessages {
@@ -2958,8 +3058,31 @@ Bitte melde dich in deinem Browser an.""",
   """notifications.dismissed""": """Benachrichtigung verworfen""",
   """share.title""": """An Jukebox senden""",
   """share.subscribe""": """Abonnieren""",
-  """share.play""": """Abspielen""",
+  """share.save""": """In Jukebox speichern""",
+  """share.follow""": """Kanal folgen""",
   """share.addToPlaylist""": """Zur Playlist hinzufügen""",
+  """share.kindPodcast""": """Podcast""",
+  """share.kindYouTubeVideo""": """YouTube-Video""",
+  """share.kindYouTubeChannel""": """YouTube-Kanal""",
+  """share.kindYouTubePlaylist""": """YouTube-Playlist""",
+  """share.kindRadio""": """Radiostream""",
+  """share.unsupported""": """Jukebox kann mit diesem Link nichts anfangen""",
+  """share.unsupportedHint""":
+      """Teile einen Podcast-Feed, ein YouTube-Video, einen YouTube-Kanal oder einen Radiostream mit Jukebox.""",
+  """share.youtubePlaylistHint""":
+      """Jukebox speichert YouTube-Videos und -Kanäle, keine Playlists. Teile ein Video aus dieser Playlist oder ihren Kanal.""",
+  """share.radioTitle""": """Füge diesen Sender über die Radiosuche hinzu""",
+  """share.radioHint""":
+      """Jukebox fügt Radiosender aus seinem Senderverzeichnis hinzu. Suche diesen Sender unter Radio in Jukebox im Web.""",
+  """share.subscribed""": """Abonniert""",
+  """share.alreadySubscribed""": """Du hast ihn bereits abonniert""",
+  """share.saved""": """In Jukebox gespeichert""",
+  """share.following""": """Du folgst diesem Kanal""",
+  """share.noPlaylists""":
+      """Du hast keine Playlists, zu denen du etwas hinzufügen kannst.""",
+  """share.needsServer""":
+      """Dafür wird dein Server gebraucht. Prüfe deine Verbindung und versuche es erneut.""",
+  """share.failed""": """Etwas ist schiefgelaufen. Versuche es erneut.""",
   """sync.offline""": """Offline""",
   """sync.syncing""": """Änderungen werden synchronisiert…""",
   """sync.synced""": """Alle Änderungen gespeichert""",

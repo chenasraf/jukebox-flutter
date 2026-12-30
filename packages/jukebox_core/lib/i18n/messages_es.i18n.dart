@@ -2045,14 +2045,113 @@ class ShareMessagesEs extends ShareMessages {
   String get subscribe => """Suscribirse""";
 
   /// ```dart
-  /// "Reproducir"
+  /// "Guardar en Jukebox"
   /// ```
-  String get play => """Reproducir""";
+  String get save => """Guardar en Jukebox""";
+
+  /// ```dart
+  /// "Seguir canal"
+  /// ```
+  String get follow => """Seguir canal""";
 
   /// ```dart
   /// "Añadir a la lista de reproducción"
   /// ```
   String get addToPlaylist => """Añadir a la lista de reproducción""";
+
+  /// ```dart
+  /// "Pódcast"
+  /// ```
+  String get kindPodcast => """Pódcast""";
+
+  /// ```dart
+  /// "Vídeo de YouTube"
+  /// ```
+  String get kindYouTubeVideo => """Vídeo de YouTube""";
+
+  /// ```dart
+  /// "Canal de YouTube"
+  /// ```
+  String get kindYouTubeChannel => """Canal de YouTube""";
+
+  /// ```dart
+  /// "Lista de YouTube"
+  /// ```
+  String get kindYouTubePlaylist => """Lista de YouTube""";
+
+  /// ```dart
+  /// "Emisión de radio"
+  /// ```
+  String get kindRadio => """Emisión de radio""";
+
+  /// ```dart
+  /// "Jukebox no puede usar este enlace"
+  /// ```
+  String get unsupported => """Jukebox no puede usar este enlace""";
+
+  /// ```dart
+  /// "Comparte con Jukebox el feed de un pódcast, un vídeo o canal de YouTube, o una emisión de radio."
+  /// ```
+  String get unsupportedHint =>
+      """Comparte con Jukebox el feed de un pódcast, un vídeo o canal de YouTube, o una emisión de radio.""";
+
+  /// ```dart
+  /// "Jukebox guarda vídeos y canales de YouTube, no listas. Comparte un vídeo de esta lista o su canal."
+  /// ```
+  String get youtubePlaylistHint =>
+      """Jukebox guarda vídeos y canales de YouTube, no listas. Comparte un vídeo de esta lista o su canal.""";
+
+  /// ```dart
+  /// "Añade esta emisora desde la búsqueda de Radio"
+  /// ```
+  String get radioTitle => """Añade esta emisora desde la búsqueda de Radio""";
+
+  /// ```dart
+  /// "Jukebox añade las emisoras que encuentra en su directorio. Busca esta emisora en Radio en Jukebox en la web."
+  /// ```
+  String get radioHint =>
+      """Jukebox añade las emisoras que encuentra en su directorio. Busca esta emisora en Radio en Jukebox en la web.""";
+
+  /// ```dart
+  /// "Suscrito"
+  /// ```
+  String get subscribed => """Suscrito""";
+
+  /// ```dart
+  /// "Ya estás suscrito"
+  /// ```
+  String get alreadySubscribed => """Ya estás suscrito""";
+
+  /// ```dart
+  /// "Guardado en Jukebox"
+  /// ```
+  String get saved => """Guardado en Jukebox""";
+
+  /// ```dart
+  /// "Sigues este canal"
+  /// ```
+  String get following => """Sigues este canal""";
+
+  /// ```dart
+  /// "Añadido a «${name}»"
+  /// ```
+  String addedTo(String name) => """Añadido a «${name}»""";
+
+  /// ```dart
+  /// "No tienes listas a las que añadir."
+  /// ```
+  String get noPlaylists => """No tienes listas a las que añadir.""";
+
+  /// ```dart
+  /// "Esto necesita tu servidor. Comprueba tu conexión e inténtalo de nuevo."
+  /// ```
+  String get needsServer =>
+      """Esto necesita tu servidor. Comprueba tu conexión e inténtalo de nuevo.""";
+
+  /// ```dart
+  /// "Algo ha fallado. Inténtalo de nuevo."
+  /// ```
+  String get failed => """Algo ha fallado. Inténtalo de nuevo.""";
 }
 
 class SyncMessagesEs extends SyncMessages {
@@ -2949,8 +3048,30 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """notifications.dismissed""": """Notificación descartada""",
   """share.title""": """Compartir con Jukebox""",
   """share.subscribe""": """Suscribirse""",
-  """share.play""": """Reproducir""",
+  """share.save""": """Guardar en Jukebox""",
+  """share.follow""": """Seguir canal""",
   """share.addToPlaylist""": """Añadir a la lista de reproducción""",
+  """share.kindPodcast""": """Pódcast""",
+  """share.kindYouTubeVideo""": """Vídeo de YouTube""",
+  """share.kindYouTubeChannel""": """Canal de YouTube""",
+  """share.kindYouTubePlaylist""": """Lista de YouTube""",
+  """share.kindRadio""": """Emisión de radio""",
+  """share.unsupported""": """Jukebox no puede usar este enlace""",
+  """share.unsupportedHint""":
+      """Comparte con Jukebox el feed de un pódcast, un vídeo o canal de YouTube, o una emisión de radio.""",
+  """share.youtubePlaylistHint""":
+      """Jukebox guarda vídeos y canales de YouTube, no listas. Comparte un vídeo de esta lista o su canal.""",
+  """share.radioTitle""": """Añade esta emisora desde la búsqueda de Radio""",
+  """share.radioHint""":
+      """Jukebox añade las emisoras que encuentra en su directorio. Busca esta emisora en Radio en Jukebox en la web.""",
+  """share.subscribed""": """Suscrito""",
+  """share.alreadySubscribed""": """Ya estás suscrito""",
+  """share.saved""": """Guardado en Jukebox""",
+  """share.following""": """Sigues este canal""",
+  """share.noPlaylists""": """No tienes listas a las que añadir.""",
+  """share.needsServer""":
+      """Esto necesita tu servidor. Comprueba tu conexión e inténtalo de nuevo.""",
+  """share.failed""": """Algo ha fallado. Inténtalo de nuevo.""",
   """sync.offline""": """Sin conexión""",
   """sync.syncing""": """Sincronizando cambios…""",
   """sync.synced""": """Todos los cambios guardados""",

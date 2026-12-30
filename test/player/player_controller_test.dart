@@ -166,6 +166,24 @@ void main() {
     expect(player.currentEpisode?.id, 1);
   });
 
+  test('previousItem goes back however far into the episode it is', () async {
+    await player.playEpisodes([ep(1), ep(2)], index: 1);
+    engine.emitPosition(const Duration(seconds: 30));
+    expect(player.preceding?.id, '1');
+    await player.previousItem();
+    expect(player.currentEpisode?.id, 1);
+    expect(player.isPlaying, isTrue);
+  });
+
+  test('nextItem moves on to the upcoming episode, still playing', () async {
+    await player.playEpisodes([ep(1), ep(2)]);
+    await player.nextItem();
+    expect(player.currentEpisode?.id, 2);
+    expect(player.isPlaying, isTrue);
+    await player.nextItem();
+    expect(player.currentEpisode?.id, 2);
+  });
+
   test('removing the current episode while playing plays the next', () async {
     await player.playEpisodes([ep(1), ep(2)]);
     await player.removeAt(0);

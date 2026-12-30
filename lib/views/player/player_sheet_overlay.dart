@@ -51,11 +51,15 @@ class PlayerSheetOverlay extends StatelessWidget {
       child: PlayerViewBuilder(
         builder: (context, player, view) => CoverTheme(
           coverUrl: view.coverUrl,
+          swipe: sheet.coverSwipe,
           child: Builder(
             builder: (context) {
               final scheme = Theme.of(context).colorScheme;
               final miniBackground = miniPlayerBackground(scheme);
-              final backdrop = NowPlayingBackdrop(coverUrl: view.coverUrl);
+              final backdrop = NowPlayingBackdrop(
+                coverUrl: view.coverUrl,
+                swipe: sheet.coverSwipe,
+              );
               return AnimatedBuilder(
                 animation: sheet,
                 child: const NowPlayingView(),

@@ -188,6 +188,51 @@ void main() {
       expect(find.text('Show 2'), findsOneWidget);
     });
 
+    testWidgets('a tap on the cover pauses and plays', (tester) async {
+      await player.playEpisodes([ep(1), ep(2)]);
+      await open(tester);
+      final cover = find.bySemanticsLabel('Pause');
+
+      await tester.tap(cover.first);
+      await tester.pump();
+      expect(player.isPlaying, isFalse);
+
+      await tester.tap(find.bySemanticsLabel('Play').first);
+      await tester.pump();
+      expect(player.isPlaying, isTrue);
+    });
+
+    testWidgets('a short swipe on the cover springs back, a full one moves', (
+      tester,
+    ) async {
+      await player.playEpisodes([ep(1), ep(2)]);
+      await open(tester);
+      final pages = find.byType(PageView);
+
+      final drag = await tester.startGesture(tester.getCenter(pages));
+      await drag.moveBy(const Offset(-20, 0));
+      await drag.moveBy(const Offset(-240, 0));
+      await tester.pump();
+      // The incoming title takes over past halfway, before letting go.
+      expect(player.currentEpisode?.id, 1);
+      expect(
+        find.descendant(
+          of: find.byType(NowPlayingView),
+          matching: find.text('Show 2'),
+        ),
+        findsWidgets,
+      );
+      await drag.moveBy(const Offset(200, 0));
+      await drag.up();
+      await settle(tester);
+      expect(player.currentEpisode?.id, 1);
+
+      await tester.fling(pages, const Offset(-300, 0), 1000);
+      await settle(tester);
+      expect(player.currentEpisode?.id, 2);
+      expect(player.isPlaying, isTrue);
+    });
+
     testWidgets('speed is picked from its panel', (tester) async {
       await player.playEpisode(ep(1));
       await open(tester);

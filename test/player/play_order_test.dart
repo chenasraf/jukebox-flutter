@@ -79,4 +79,20 @@ void main() {
     order.sync(queue);
     expect(queue.items[order.upcomingIndex(queue)!].id, '3');
   });
+
+  test('peeking at previous leaves shuffle history as it was', () {
+    final queue = PlayQueue([for (var i = 0; i < 4; i++) item(i)]);
+    final order = PlayOrder(random: math.Random(5))
+      ..setShuffle(true, queue)
+      ..sync(queue);
+    final first = queue.current!.key;
+    step(order, queue);
+    step(order, queue);
+    final second = order.peekPreviousIndex(queue);
+    expect(order.peekPreviousIndex(queue), second);
+    expect(order.previousIndex(queue), second);
+    queue.jumpTo(second!);
+    order.sync(queue, back: true);
+    expect(queue.items[order.peekPreviousIndex(queue)!].key, first);
+  });
 }

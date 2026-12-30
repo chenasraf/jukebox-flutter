@@ -5,6 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:jukebox/views/player/cover_swipe.dart';
+
 /// How open the phone's player is: 0 is the mini player resting above the
 /// navigation, 1 is Now Playing over the whole screen, and the values between
 /// follow the finger while it is dragged.
@@ -16,6 +18,10 @@ class PlayerSheetController extends ChangeNotifier
   }
 
   final AnimationController _motion;
+
+  /// A swipe on Now Playing's cover, which the sheet's own colours and
+  /// backdrop follow too.
+  final coverSwipe = CoverSwipe();
 
   /// A release faster than this, in logical pixels a second, settles the way
   /// it was flung, wherever the player was let go. A thumb flicking the player
@@ -132,6 +138,7 @@ class PlayerSheetController extends ChangeNotifier
   @override
   void dispose() {
     _motion.dispose();
+    coverSwipe.dispose();
     super.dispose();
   }
 }

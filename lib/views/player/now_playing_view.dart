@@ -11,6 +11,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 
 import 'package:jukebox/player/audiobook_kind.dart';
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
@@ -27,6 +28,7 @@ import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/cover_swipe.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/player/live_indicator.dart';
 import 'package:jukebox/views/player/lyrics_view.dart';
@@ -90,7 +92,7 @@ void closeNowPlaying(BuildContext context) {
 /// it, and the queue and the episode's notes in tabs below, all one scroll.
 /// Scrolled up to its tabs, the player stays at hand as a compact bar pinned
 /// above them. Its colours come from the cover.
-class NowPlayingView extends StatelessWidget {
+class NowPlayingView extends StatefulWidget {
   /// Where a book's chapters, bookmarks and marks come from.
   final AudiobookService? books;
 
@@ -98,6 +100,20 @@ class NowPlayingView extends StatelessWidget {
   final LyricsService? lyrics;
 
   const NowPlayingView({super.key, this.books, this.lyrics});
+
+  @override
+  State<NowPlayingView> createState() => _NowPlayingViewState();
+}
+
+class _NowPlayingViewState extends State<NowPlayingView> {
+  /// Off the sheet, which otherwise holds it for its own colours too.
+  CoverSwipe? _ownSwipe;
+
+  @override
+  void dispose() {
+    _ownSwipe?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,19 +126,34 @@ class NowPlayingView extends StatelessWidget {
       });
       return const SizedBox.shrink();
     }
+    final swipe =
+        PlayerSheetScope.maybeOf(context)?.sheet.coverSwipe ??
+        (_ownSwipe ??= CoverSwipe());
     return CoverTheme(
       coverUrl: item.cover,
-      child: _NowPlayingBody(player: player, books: books, lyrics: lyrics),
+      swipe: swipe,
+      child: _NowPlayingBody(
+        player: player,
+        swipe: swipe,
+        books: widget.books,
+        lyrics: widget.lyrics,
+      ),
     );
   }
 }
 
 class _NowPlayingBody extends StatefulWidget {
   final PlayerController player;
+  final CoverSwipe swipe;
   final AudiobookService? books;
   final LyricsService? lyrics;
 
-  const _NowPlayingBody({required this.player, this.books, this.lyrics});
+  const _NowPlayingBody({
+    required this.player,
+    required this.swipe,
+    this.books,
+    this.lyrics,
+  });
 
   @override
   State<_NowPlayingBody> createState() => _NowPlayingBodyState();
@@ -277,7 +308,8 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (!onSheet) NowPlayingBackdrop(coverUrl: view.coverUrl),
+          if (!onSheet)
+            NowPlayingBackdrop(coverUrl: view.coverUrl, swipe: widget.swipe),
           SafeArea(
             bottom: false,
             child: CustomScrollView(
@@ -302,6 +334,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                         child: _PlayerSection(
                           player: player,
                           view: view,
+                          swipe: widget.swipe,
                           books: widget.books,
                         ),
                       ),
@@ -419,23 +452,38 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
 class NowPlayingBackdrop extends StatelessWidget {
   final String? coverUrl;
 
-  const NowPlayingBackdrop({super.key, required this.coverUrl});
+  /// A swipe on the cover, whose incoming cover fades in over this one.
+  final CoverSwipe? swipe;
+
+  const NowPlayingBackdrop({super.key, required this.coverUrl, this.swipe});
+
+  static Widget _blurred(ImageProvider cover) => ImageFiltered(
+    imageFilter: ui.ImageFilter.blur(sigmaX: 48, sigmaY: 48),
+    child: Image(
+      image: cover,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final cover = coverImageProvider(coverUrl);
+    final swipe = this.swipe;
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (cover != null)
-          ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(sigmaX: 48, sigmaY: 48),
-            child: Image(
-              image: cover,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+        if (cover != null) _blurred(cover),
+        if (swipe != null)
+          ListenableBuilder(
+            listenable: swipe,
+            builder: (context, _) {
+              final incoming = coverImageProvider(swipe.toward?.cover);
+              if (incoming == null) return const SizedBox.shrink();
+              return Opacity(opacity: swipe.t, child: _blurred(incoming));
+            },
           ),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -982,9 +1030,15 @@ class NowPlayingCompactBar extends StatelessWidget {
 class _PlayerSection extends StatelessWidget {
   final PlayerController player;
   final PlayerViewModel view;
+  final CoverSwipe swipe;
   final AudiobookService? books;
 
-  const _PlayerSection({required this.player, required this.view, this.books});
+  const _PlayerSection({
+    required this.player,
+    required this.view,
+    required this.swipe,
+    this.books,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1022,40 +1076,11 @@ class _PlayerSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          PlayerSheetGlideTarget(
-            anchor: (a) => a.full.cover,
-            child: Container(
-              width: isVideoItem(view.item)
-                  ? nowPlayingVideoWidth(MediaQuery.sizeOf(context))
-                  : coverSize,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: 32,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: isVideoItem(view.item)
-                  ? VideoArea(
-                      player: player,
-                      width: nowPlayingVideoWidth(MediaQuery.sizeOf(context)),
-                      radius: 20,
-                    )
-                  : PodcastCover.ofKind(
-                      view.item?.kind,
-                      url: view.coverUrl,
-                      radius: 20,
-                      iconSize: 96,
-                    ),
-            ),
-          ),
+          _CoverPager(player: player, swipe: swipe, coverSize: coverSize),
           const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
-            child: NowPlayingTitle(view: view),
+            child: _SwipedTitle(view: view, swipe: swipe),
           ),
           const SizedBox(height: 16),
           Padding(
@@ -1108,6 +1133,283 @@ class _PlayerSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The cover, between the previous and next items' covers: a tap plays or
+/// pauses, a swipe moves to the item swiped in. The move happens only once
+/// the swipe settles on the other page, so a swipe let go of short of it
+/// springs back without touching playback.
+class _CoverPager extends StatelessWidget {
+  final PlayerController player;
+  final CoverSwipe swipe;
+  final double coverSize;
+
+  const _CoverPager({
+    required this.player,
+    required this.swipe,
+    required this.coverSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final current = player.current;
+    if (current == null) return const SizedBox.shrink();
+    final previous = player.preceding;
+    // Keyed by what's current and whether there's a page before it, so each
+    // move starts afresh on the new current item's page.
+    return _CoverPages(
+      key: ValueKey('${current.key}:${previous != null}'),
+      player: player,
+      swipe: swipe,
+      current: current,
+      previous: previous,
+      next: player.upcoming,
+      coverSize: coverSize,
+    );
+  }
+}
+
+class _CoverPages extends StatefulWidget {
+  final PlayerController player;
+  final CoverSwipe swipe;
+  final Playable current;
+  final Playable? previous;
+  final Playable? next;
+  final double coverSize;
+
+  const _CoverPages({
+    super.key,
+    required this.player,
+    required this.swipe,
+    required this.current,
+    required this.previous,
+    required this.next,
+    required this.coverSize,
+  });
+
+  @override
+  State<_CoverPages> createState() => _CoverPagesState();
+}
+
+class _CoverPagesState extends State<_CoverPages> {
+  late final int _home = widget.previous == null ? 0 : 1;
+  late final _pages = PageController(initialPage: _home)..addListener(_report);
+  bool _moving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A swipe that just moved here still reads as fully on this item, which
+    // looks the same; it is let go of once this page is up.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.swipe.update(null, 0);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The neighbours' colours and backdrops ready before a swipe shows them.
+    for (final item in [widget.previous, widget.next]) {
+      if (item == null) continue;
+      warmCoverColors(context, item.cover);
+      final image = coverImageProvider(item.cover);
+      if (image != null) {
+        precacheImage(image, context, onError: (_, _) {});
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _report() {
+    if (!_pages.hasClients || !_pages.position.haveDimensions) return;
+    final page = _pages.page;
+    if (page == null) return;
+    final d = page - _home;
+    final toward = d < 0
+        ? widget.previous
+        : d > 0
+        ? widget.next
+        : null;
+    widget.swipe.update(toward, d.abs());
+  }
+
+  bool _onScrollEnd(ScrollEndNotification notification) {
+    final page = _pages.page?.round();
+    if (!_moving && page != null && page != _home) _move(back: page < _home);
+    return false;
+  }
+
+  Future<void> _move({required bool back}) async {
+    setState(() => _moving = true);
+    final player = widget.player;
+    await (back ? player.previousItem() : player.nextItem());
+    // Moved, this page gives way to the new current item's. Still here, the
+    // item it showed was no longer there to move to.
+    if (!mounted) return;
+    setState(() => _moving = false);
+    if (_pages.hasClients) {
+      await _pages.animateToPage(
+        _home,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  Widget _framed({required double width, required Widget child}) => Container(
+    width: width,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.3),
+          blurRadius: 32,
+          offset: const Offset(0, 12),
+        ),
+      ],
+    ),
+    child: child,
+  );
+
+  Widget _cover(Playable item, double size) => _framed(
+    width: size,
+    child: PodcastCover.ofKind(
+      item.kind,
+      url: item.cover,
+      radius: 20,
+      iconSize: 96,
+    ),
+  );
+
+  Widget _currentPage(double coverSize, double videoWidth) {
+    final player = widget.player;
+    final item = widget.current;
+    if (isVideoItem(item)) {
+      return PlayerSheetGlideTarget(
+        anchor: (a) => a.full.cover,
+        child: _framed(
+          width: videoWidth,
+          child: VideoArea(player: player, width: videoWidth, radius: 20),
+        ),
+      );
+    }
+    final playing = PlayerViewModel.of(player, player.position.value).playing;
+    return PlayerSheetGlideTarget(
+      anchor: (a) => a.full.cover,
+      child: Semantics(
+        button: true,
+        label: playing ? m.player.pause : m.player.play,
+        child: GestureDetector(
+          onTap: player.togglePlay,
+          child: _cover(item, coverSize),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context);
+    final videoWidth = nowPlayingVideoWidth(screen);
+    final height = isVideoItem(widget.current)
+        ? videoWidth / kVideoAspect
+        : widget.coverSize;
+    final neighbourSize = math.min(widget.coverSize, height);
+    final pages = [
+      if (widget.previous case final previous?) _cover(previous, neighbourSize),
+      _currentPage(widget.coverSize, videoWidth),
+      if (widget.next case final next?) _cover(next, neighbourSize),
+    ];
+    return SizedBox(
+      height: height,
+      // Clipped at the sides only: the cover's shadow reaches below it.
+      child: ClipRect(
+        clipper: const _SidesOnly(bleed: 48),
+        child: NotificationListener<ScrollEndNotification>(
+          onNotification: _onScrollEnd,
+          child: PageView(
+            controller: _pages,
+            clipBehavior: Clip.none,
+            physics: _moving ? const NeverScrollableScrollPhysics() : null,
+            children: [for (final page in pages) Center(child: page)],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidesOnly extends CustomClipper<Rect> {
+  final double bleed;
+
+  const _SidesOnly({required this.bleed});
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, -bleed, size.width, size.height + bleed);
+
+  @override
+  bool shouldReclip(_SidesOnly oldClipper) => oldClipper.bleed != bleed;
+}
+
+/// [NowPlayingTitle], handing over to the title of the item a swipe brings
+/// in: the current one fades out over the first half of the swipe, the
+/// incoming one in over the second.
+class _SwipedTitle extends StatelessWidget {
+  final PlayerViewModel view;
+  final CoverSwipe swipe;
+
+  const _SwipedTitle({required this.view, required this.swipe});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: swipe,
+    builder: (context, current) {
+      final toward = swipe.toward;
+      final t = swipe.t;
+      if (toward == null || t < 0.5) {
+        return Opacity(opacity: (1 - 2 * t).clamp(0.0, 1.0), child: current);
+      }
+      final theme = Theme.of(context);
+      final title = toward.displayTitle;
+      final subtitle = toward.subtitle ?? '';
+      return Opacity(
+        opacity: (2 * t - 1).clamp(0.0, 1.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Directionality(
+              textDirection: detectTextDirection(title),
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: NowPlayingTitle.titleStyle(theme),
+              ),
+            ),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: NowPlayingTitle.subtitleStyle(theme),
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+    child: NowPlayingTitle(view: view),
+  );
 }
 
 /// The title, podcast and any failure to play, as Now Playing shows them.

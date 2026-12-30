@@ -145,10 +145,16 @@ class PlayOrder {
   /// Where in [queue] previous goes back to, stepping back through the
   /// history when shuffled; null when there is nothing earlier.
   int? previousIndex(PlayQueue queue) {
+    final at = peekPreviousIndex(queue);
+    if (_shuffle && _history.length >= 2) _history.removeLast();
+    return at;
+  }
+
+  /// Where [previousIndex] would go back to, without stepping back.
+  int? peekPreviousIndex(PlayQueue queue) {
     if (!_shuffle) return queue.hasPrevious ? queue.currentIndex - 1 : null;
     if (_history.length < 2) return null;
-    _history.removeLast();
-    final earlier = _history.last;
+    final earlier = _history[_history.length - 2];
     final at = queue.items.indexWhere((e) => e.key == earlier);
     return at < 0 ? null : at;
   }

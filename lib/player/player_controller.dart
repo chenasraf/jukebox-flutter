@@ -203,6 +203,13 @@ class PlayerController extends ChangeNotifier {
     return at == null ? null : _queue.items[at];
   }
 
+  /// The item [previousItem] goes back to: the one before in the queue, or
+  /// before in shuffle's history.
+  Playable? get preceding {
+    final at = _order.peekPreviousIndex(_queue);
+    return at == null ? null : _queue.items[at];
+  }
+
   static const _shuffleKey = 'shuffle';
   static const _repeatKey = 'repeat';
 
@@ -672,6 +679,26 @@ class PlayerController extends ChangeNotifier {
     if (to == null) return;
     final wasPlaying = isPlaying;
     _order.advancing(_queue);
+    _queue.jumpTo(to);
+    await _switchTo(playing: wasPlaying);
+  }
+
+  /// On to the [upcoming] item, past any chapters left in this one.
+  Future<void> nextItem() async {
+    final to = _order.upcomingIndex(_queue);
+    if (to == null) return;
+    final wasPlaying = isPlaying || isLoading;
+    _order.advancing(_queue);
+    _queue.jumpTo(to);
+    await _switchTo(playing: wasPlaying);
+  }
+
+  /// Back to the [preceding] item, however far into this one it is.
+  Future<void> previousItem() async {
+    final to = _order.previousIndex(_queue);
+    if (to == null) return;
+    final wasPlaying = isPlaying || isLoading;
+    _goingBack = true;
     _queue.jumpTo(to);
     await _switchTo(playing: wasPlaying);
   }

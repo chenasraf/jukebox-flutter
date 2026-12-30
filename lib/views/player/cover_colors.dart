@@ -6,6 +6,7 @@ import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/theme/app_theme.dart';
 import 'package:jukebox/utils/cover_source.dart';
+import 'package:jukebox/views/player/cover_swipe.dart';
 
 /// The cover at [url] as an image provider: held in the address itself, read
 /// from the copy kept with a download, or fetched (with the session's
@@ -27,11 +28,25 @@ class CoverColors extends StatefulWidget {
   final String? coverUrl;
   final Widget Function(BuildContext context, ColorScheme scheme) builder;
 
-  const CoverColors({super.key, required this.coverUrl, required this.builder});
+  /// What stands in until the cover's colours are worked out; the app's own
+  /// when null.
+  final ColorScheme? fallback;
+
+  const CoverColors({
+    super.key,
+    required this.coverUrl,
+    required this.builder,
+    this.fallback,
+  });
 
   @override
   State<CoverColors> createState() => _CoverColorsState();
 }
+
+/// Starts working out the colours of the cover at [url], so they're at hand
+/// by the time it is shown.
+void warmCoverColors(BuildContext context, String? url) =>
+    _CoverColorsState._ensure(Theme.of(context).brightness, url);
 
 /// Remembers [scheme] as the colours of the cover at [url] in [brightness],
 /// as if worked out from the image, for tests that have no image to read.
@@ -110,10 +125,16 @@ class _CoverColorsState extends State<CoverColors> {
       _scheme = known;
       return;
     }
+    _ensure(brightness, widget.coverUrl);
+  }
+
+  static void _ensure(Brightness brightness, String? url) {
+    final key = _keyOf(brightness, url);
+    if (_known.containsKey(key)) return;
     if (_working.contains(key) || _unreadable.contains(key)) return;
     // Right after the app starts, the cover can't be read until the sign-in
     // is restored; asked again on the next rebuild, it can.
-    final provider = coverImageProvider(widget.coverUrl);
+    final provider = coverImageProvider(url);
     if (provider == null) return;
     _working.add(key);
     ColorScheme.fromImageProvider(provider: provider, brightness: brightness)
@@ -126,8 +147,10 @@ class _CoverColorsState extends State<CoverColors> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _scheme ?? Theme.of(context).colorScheme);
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    _scheme ?? widget.fallback ?? Theme.of(context).colorScheme,
+  );
 }
 
 /// [base] recoloured from [scheme]: every colour ThemeData works out from its
@@ -159,17 +182,46 @@ ThemeData coverTheme(ThemeData base, ColorScheme scheme) {
 }
 
 /// Gives everything under it the colours of the cover at [coverUrl], the
-/// app's own standing in until they're worked out.
+/// app's own standing in until they're worked out. With [swipe], the colours
+/// blend towards those of the cover being swiped in.
 class CoverTheme extends StatelessWidget {
   final String? coverUrl;
+  final CoverSwipe? swipe;
   final Widget child;
 
-  const CoverTheme({super.key, required this.coverUrl, required this.child});
+  const CoverTheme({
+    super.key,
+    required this.coverUrl,
+    this.swipe,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) => CoverColors(
     coverUrl: coverUrl,
-    builder: (context, scheme) =>
-        Theme(data: coverTheme(Theme.of(context), scheme), child: child),
+    builder: (context, scheme) {
+      final base = Theme.of(context);
+      final swipe = this.swipe;
+      if (swipe == null) {
+        return Theme(data: coverTheme(base, scheme), child: child);
+      }
+      // The same widgets whether a swipe is on or not, so nothing under it
+      // is built afresh as one starts.
+      return ListenableBuilder(
+        listenable: swipe,
+        builder: (context, child) => CoverColors(
+          coverUrl: swipe.toward?.cover ?? coverUrl,
+          fallback: scheme,
+          builder: (context, other) => Theme(
+            data: coverTheme(
+              base,
+              swipe.t == 0 ? scheme : ColorScheme.lerp(scheme, other, swipe.t),
+            ),
+            child: child!,
+          ),
+        ),
+        child: child,
+      );
+    },
   );
 }

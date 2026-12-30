@@ -1127,6 +1127,26 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "חזרה פעילה"
   /// ```
   String get repeatOn => """חזרה פעילה""";
+
+  /// ```dart
+  /// "מילים"
+  /// ```
+  String get lyrics => """מילים""";
+
+  /// ```dart
+  /// "אין מילים לשיר הזה"
+  /// ```
+  String get lyricsNone => """אין מילים לשיר הזה""";
+
+  /// ```dart
+  /// "המילים זמינות רק מהשרת שלך"
+  /// ```
+  String get lyricsOffline => """המילים זמינות רק מהשרת שלך""";
+
+  /// ```dart
+  /// "לעקוב אחרי השיר"
+  /// ```
+  String get lyricsFollow => """לעקוב אחרי השיר""";
 }
 
 class CastMessagesHe extends CastMessages {
@@ -2842,6 +2862,10 @@ Map<String, String> get messagesHeMap => {
   """player.shuffleOn""": """ערבוב פעיל""",
   """player.repeat""": """חזרה""",
   """player.repeatOn""": """חזרה פעילה""",
+  """player.lyrics""": """מילים""",
+  """player.lyricsNone""": """אין מילים לשיר הזה""",
+  """player.lyricsOffline""": """המילים זמינות רק מהשרת שלך""",
+  """player.lyricsFollow""": """לעקוב אחרי השיר""",
   """cast.cast""": """העברה למסך""",
   """cast.pickerTitle""": """העברה למכשיר""",
   """cast.searching""": """מחפש מכשירים ברשת שלך…""",

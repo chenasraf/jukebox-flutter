@@ -6,7 +6,10 @@ import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/services/lyrics_service.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/lyrics_view.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/player/book_info.dart';
@@ -32,7 +35,7 @@ class PlayerPanelState {
       open.value = open.value == tab ? null : tab;
 }
 
-enum PlayerPanelTab { queue, chapters, bookmarks, info }
+enum PlayerPanelTab { queue, chapters, bookmarks, lyrics, info }
 
 /// Height of the player bar.
 const double kPlayerBarHeight = 84;
@@ -262,6 +265,14 @@ class _Extras extends StatelessWidget {
                       PlayerPanelState.toggle(PlayerPanelTab.bookmarks),
                   icon: const Icon(Icons.bookmarks_outlined),
                 ),
+              if (player.currentTrack != null)
+                IconButton(
+                  tooltip: m.player.lyrics,
+                  isSelected: open == PlayerPanelTab.lyrics,
+                  onPressed: () =>
+                      PlayerPanelState.toggle(PlayerPanelTab.lyrics),
+                  icon: const Icon(Icons.lyrics_outlined),
+                ),
               IconButton(
                 tooltip: m.player.info,
                 isSelected: open == PlayerPanelTab.info,
@@ -282,7 +293,15 @@ class PlayerSidePanel extends StatelessWidget {
   final PlayerController player;
   final PlayerPanelTab tab;
 
-  const PlayerSidePanel({super.key, required this.player, required this.tab});
+  /// Where a track's lyrics come from.
+  final LyricsService? lyrics;
+
+  const PlayerSidePanel({
+    super.key,
+    required this.player,
+    required this.tab,
+    this.lyrics,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -297,10 +316,13 @@ class PlayerSidePanel extends StatelessWidget {
     final theme = Theme.of(context);
     final chaptered = player.chapters.isNotEmpty;
     final book = player.currentBookId != null;
-    // Left open on chapters or bookmarks when an item without any comes on.
+    final track = player.currentTrack != null;
+    // Left open on chapters, bookmarks or lyrics when an item without any
+    // comes on.
     final tab =
         (this.tab == PlayerPanelTab.chapters && !chaptered) ||
-            (this.tab == PlayerPanelTab.bookmarks && !book)
+            (this.tab == PlayerPanelTab.bookmarks && !book) ||
+            (this.tab == PlayerPanelTab.lyrics && !track)
         ? PlayerPanelTab.queue
         : this.tab;
     return ValueListenableBuilder<double>(
@@ -360,6 +382,11 @@ class PlayerSidePanel extends StatelessWidget {
                                     value: PlayerPanelTab.bookmarks,
                                     label: Text(m.audiobooks.bookmarks),
                                   ),
+                                if (track)
+                                  ButtonSegment(
+                                    value: PlayerPanelTab.lyrics,
+                                    label: Text(m.player.lyrics),
+                                  ),
                                 ButtonSegment(
                                   value: PlayerPanelTab.info,
                                   label: Text(m.player.info),
@@ -384,6 +411,10 @@ class PlayerSidePanel extends StatelessWidget {
                         PlayerPanelTab.chapters => ChapterList(player: player),
                         PlayerPanelTab.bookmarks => BookmarkList(
                           player: player,
+                        ),
+                        PlayerPanelTab.lyrics => LyricsView(
+                          player: player,
+                          service: lyrics,
                         ),
                         PlayerPanelTab.info =>
                           episode == null

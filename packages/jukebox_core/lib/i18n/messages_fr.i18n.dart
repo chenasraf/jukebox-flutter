@@ -1133,6 +1133,26 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "Répétition activée"
   /// ```
   String get repeatOn => """Répétition activée""";
+
+  /// ```dart
+  /// "Paroles"
+  /// ```
+  String get lyrics => """Paroles""";
+
+  /// ```dart
+  /// "Pas de paroles pour cette chanson"
+  /// ```
+  String get lyricsNone => """Pas de paroles pour cette chanson""";
+
+  /// ```dart
+  /// "Les paroles ont besoin de votre serveur"
+  /// ```
+  String get lyricsOffline => """Les paroles ont besoin de votre serveur""";
+
+  /// ```dart
+  /// "Suivre les paroles"
+  /// ```
+  String get lyricsFollow => """Suivre les paroles""";
 }
 
 class CastMessagesFr extends CastMessages {
@@ -2875,6 +2895,10 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.shuffleOn""": """Lecture aléatoire activée""",
   """player.repeat""": """Répéter""",
   """player.repeatOn""": """Répétition activée""",
+  """player.lyrics""": """Paroles""",
+  """player.lyricsNone""": """Pas de paroles pour cette chanson""",
+  """player.lyricsOffline""": """Les paroles ont besoin de votre serveur""",
+  """player.lyricsFollow""": """Suivre les paroles""",
   """cast.cast""": """Caster""",
   """cast.pickerTitle""": """Caster vers un appareil""",
   """cast.searching""": """Recherche d'appareils sur votre réseau…""",

@@ -1132,6 +1132,26 @@ class PlayerMessagesEs extends PlayerMessages {
   /// "Repetir activado"
   /// ```
   String get repeatOn => """Repetir activado""";
+
+  /// ```dart
+  /// "Letra"
+  /// ```
+  String get lyrics => """Letra""";
+
+  /// ```dart
+  /// "Esta canción no tiene letra"
+  /// ```
+  String get lyricsNone => """Esta canción no tiene letra""";
+
+  /// ```dart
+  /// "La letra necesita tu servidor"
+  /// ```
+  String get lyricsOffline => """La letra necesita tu servidor""";
+
+  /// ```dart
+  /// "Seguir la letra"
+  /// ```
+  String get lyricsFollow => """Seguir la letra""";
 }
 
 class CastMessagesEs extends CastMessages {
@@ -2870,6 +2890,10 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.shuffleOn""": """Aleatorio activado""",
   """player.repeat""": """Repetir""",
   """player.repeatOn""": """Repetir activado""",
+  """player.lyrics""": """Letra""",
+  """player.lyricsNone""": """Esta canción no tiene letra""",
+  """player.lyricsOffline""": """La letra necesita tu servidor""",
+  """player.lyricsFollow""": """Seguir la letra""",
   """cast.cast""": """Enviar""",
   """cast.pickerTitle""": """Enviar a un dispositivo""",
   """cast.searching""": """Buscando dispositivos en tu red…""",

@@ -209,6 +209,10 @@ player:
   shuffleOn: "ערבוב פעיל"
   repeat: "חזרה"
   repeatOn: "חזרה פעילה"
+  lyrics: "מילים"
+  lyricsNone: "אין מילים לשיר הזה"
+  lyricsOffline: "המילים זמינות רק מהשרת שלך"
+  lyricsFollow: "לעקוב אחרי השיר"
 
 cast:
   cast: "העברה למסך"

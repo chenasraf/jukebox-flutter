@@ -15,7 +15,9 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
+import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/services/lyrics_service.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
@@ -23,6 +25,7 @@ import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/lyrics_view.dart';
 import 'package:jukebox/views/player/mini_player.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_glide_paint.dart';
@@ -80,7 +83,10 @@ class NowPlayingView extends StatelessWidget {
   /// Where a book's chapters, bookmarks and marks come from.
   final AudiobookService? books;
 
-  const NowPlayingView({super.key, this.books});
+  /// Where a track's lyrics come from.
+  final LyricsService? lyrics;
+
+  const NowPlayingView({super.key, this.books, this.lyrics});
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +101,7 @@ class NowPlayingView extends StatelessWidget {
     }
     return CoverTheme(
       coverUrl: item.cover,
-      child: _NowPlayingBody(player: player, books: books),
+      child: _NowPlayingBody(player: player, books: books, lyrics: lyrics),
     );
   }
 }
@@ -103,16 +109,17 @@ class NowPlayingView extends StatelessWidget {
 class _NowPlayingBody extends StatefulWidget {
   final PlayerController player;
   final AudiobookService? books;
+  final LyricsService? lyrics;
 
-  const _NowPlayingBody({required this.player, this.books});
+  const _NowPlayingBody({required this.player, this.books, this.lyrics});
 
   @override
   State<_NowPlayingBody> createState() => _NowPlayingBodyState();
 }
 
 /// What Now Playing's tabs can hold; chapters only for an item with them,
-/// bookmarks only for a book.
-enum _NowPlayingTab { queue, chapters, bookmarks, info }
+/// bookmarks only for a book, lyrics only for a track.
+enum _NowPlayingTab { queue, chapters, bookmarks, lyrics, info }
 
 class _NowPlayingBodyState extends State<_NowPlayingBody>
     with TickerProviderStateMixin {
@@ -123,6 +130,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   late TabController _tabs = _controllerFor(_shown);
   ScrollController? _scroll;
   late PlayerSheetAnchors _anchors;
+  final _lyricsFollow = LyricsFollow();
 
   /// The full player's height as laid out, which can be more than the screen
   /// leaves it when the type is large or the screen short.
@@ -149,6 +157,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   void dispose() {
     _tabs.dispose();
     _scroll?.dispose();
+    _lyricsFollow.dispose();
     super.dispose();
   }
 
@@ -169,13 +178,19 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
   }
 
   /// Puts the Chapters tab in or out as the item playing has chapters or
-  /// not, and the Bookmarks tab as it is a book or not, staying on the tab
-  /// that was open where it still exists.
-  void _syncTabs({required bool chaptered, required bool book}) {
+  /// not, the Bookmarks tab as it is a book or not, and the Lyrics tab as it
+  /// is a track or not, staying on the tab that was open where it still
+  /// exists.
+  void _syncTabs({
+    required bool chaptered,
+    required bool book,
+    required bool track,
+  }) {
     final tabs = [
       _NowPlayingTab.queue,
       if (chaptered) _NowPlayingTab.chapters,
       if (book) _NowPlayingTab.bookmarks,
+      if (track) _NowPlayingTab.lyrics,
       _NowPlayingTab.info,
     ];
     if (listEquals(tabs, _shown)) return;
@@ -239,6 +254,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
     _syncTabs(
       chaptered: player.chapters.isNotEmpty,
       book: player.currentBookId != null,
+      track: player.currentTrack != null,
     );
     final tab = _shown[_tabs.index];
 
@@ -308,6 +324,12 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                       player: player,
                       service: widget.books,
                     ),
+                    _NowPlayingTab.lyrics => LyricsView.sliver(
+                      player: player,
+                      service: widget.lyrics,
+                      follow: _lyricsFollow,
+                      followFrom: () => _collapseOffset,
+                    ),
                     _NowPlayingTab.info => SliverToBoxAdapter(
                       child: episode != null
                           ? EpisodeDetails(
@@ -368,6 +390,13 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
               );
             },
           ),
+          if (tab == _NowPlayingTab.lyrics)
+            PositionedDirectional(
+              start: 0,
+              end: 0,
+              bottom: fade + 8,
+              child: Center(child: LyricsFollowChip(follow: _lyricsFollow)),
+            ),
         ],
       ),
     );
@@ -1173,6 +1202,7 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
                 _NowPlayingTab.queue => m.player.queue,
                 _NowPlayingTab.chapters => m.audiobooks.chapters,
                 _NowPlayingTab.bookmarks => m.audiobooks.bookmarks,
+                _NowPlayingTab.lyrics => m.player.lyrics,
                 _NowPlayingTab.info => m.player.info,
               },
             ),

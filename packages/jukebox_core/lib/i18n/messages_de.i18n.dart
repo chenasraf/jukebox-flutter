@@ -1135,6 +1135,26 @@ class PlayerMessagesDe extends PlayerMessages {
   /// "Wiederholen ist an"
   /// ```
   String get repeatOn => """Wiederholen ist an""";
+
+  /// ```dart
+  /// "Songtext"
+  /// ```
+  String get lyrics => """Songtext""";
+
+  /// ```dart
+  /// "Kein Songtext für diesen Song"
+  /// ```
+  String get lyricsNone => """Kein Songtext für diesen Song""";
+
+  /// ```dart
+  /// "Songtexte brauchen deinen Server"
+  /// ```
+  String get lyricsOffline => """Songtexte brauchen deinen Server""";
+
+  /// ```dart
+  /// "Mitlesen"
+  /// ```
+  String get lyricsFollow => """Mitlesen""";
 }
 
 class CastMessagesDe extends CastMessages {
@@ -2879,6 +2899,10 @@ Bitte melde dich in deinem Browser an.""",
   """player.shuffleOn""": """Zufallswiedergabe ist an""",
   """player.repeat""": """Wiederholen""",
   """player.repeatOn""": """Wiederholen ist an""",
+  """player.lyrics""": """Songtext""",
+  """player.lyricsNone""": """Kein Songtext für diesen Song""",
+  """player.lyricsOffline""": """Songtexte brauchen deinen Server""",
+  """player.lyricsFollow""": """Mitlesen""",
   """cast.cast""": """Streamen""",
   """cast.pickerTitle""": """Auf ein Gerät streamen""",
   """cast.searching""": """Suche nach Geräten in deinem Netzwerk…""",

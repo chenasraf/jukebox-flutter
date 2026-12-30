@@ -1129,6 +1129,26 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Gjentaking er på"
   /// ```
   String get repeatOn => """Gjentaking er på""";
+
+  /// ```dart
+  /// "Songtekst"
+  /// ```
+  String get lyrics => """Songtekst""";
+
+  /// ```dart
+  /// "Ingen songtekst til denne songen"
+  /// ```
+  String get lyricsNone => """Ingen songtekst til denne songen""";
+
+  /// ```dart
+  /// "Songtekstar treng tenaren din"
+  /// ```
+  String get lyricsOffline => """Songtekstar treng tenaren din""";
+
+  /// ```dart
+  /// "Følg med"
+  /// ```
+  String get lyricsFollow => """Følg med""";
 }
 
 class CastMessagesNn extends CastMessages {
@@ -2860,6 +2880,10 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.shuffleOn""": """Stokking er på""",
   """player.repeat""": """Gjenta""",
   """player.repeatOn""": """Gjentaking er på""",
+  """player.lyrics""": """Songtekst""",
+  """player.lyricsNone""": """Ingen songtekst til denne songen""",
+  """player.lyricsOffline""": """Songtekstar treng tenaren din""",
+  """player.lyricsFollow""": """Følg med""",
   """cast.cast""": """Cast""",
   """cast.pickerTitle""": """Cast til ei eining""",
   """cast.searching""": """Ser etter einingar på nettverket ditt…""",

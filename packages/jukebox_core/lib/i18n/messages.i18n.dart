@@ -1128,6 +1128,26 @@ class PlayerMessages {
   /// "Repeat is on"
   /// ```
   String get repeatOn => """Repeat is on""";
+
+  /// ```dart
+  /// "Lyrics"
+  /// ```
+  String get lyrics => """Lyrics""";
+
+  /// ```dart
+  /// "No lyrics for this song"
+  /// ```
+  String get lyricsNone => """No lyrics for this song""";
+
+  /// ```dart
+  /// "Lyrics need your server"
+  /// ```
+  String get lyricsOffline => """Lyrics need your server""";
+
+  /// ```dart
+  /// "Follow along"
+  /// ```
+  String get lyricsFollow => """Follow along""";
 }
 
 class CastMessages {
@@ -2851,6 +2871,10 @@ Please complete login in your browser.""",
   """player.shuffleOn""": """Shuffle is on""",
   """player.repeat""": """Repeat""",
   """player.repeatOn""": """Repeat is on""",
+  """player.lyrics""": """Lyrics""",
+  """player.lyricsNone""": """No lyrics for this song""",
+  """player.lyricsOffline""": """Lyrics need your server""",
+  """player.lyricsFollow""": """Follow along""",
   """cast.cast""": """Cast""",
   """cast.pickerTitle""": """Cast to a device""",
   """cast.searching""": """Looking for devices on your network…""",

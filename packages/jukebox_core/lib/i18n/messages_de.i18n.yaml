@@ -209,6 +209,10 @@ player:
   shuffleOn: "Zufallswiedergabe ist an"
   repeat: "Wiederholen"
   repeatOn: "Wiederholen ist an"
+  lyrics: "Songtext"
+  lyricsNone: "Kein Songtext für diesen Song"
+  lyricsOffline: "Songtexte brauchen deinen Server"
+  lyricsFollow: "Mitlesen"
 
 cast:
   cast: "Streamen"

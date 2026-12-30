@@ -209,6 +209,10 @@ player:
   shuffleOn: "Lecture aléatoire activée"
   repeat: "Répéter"
   repeatOn: "Répétition activée"
+  lyrics: "Paroles"
+  lyricsNone: "Pas de paroles pour cette chanson"
+  lyricsOffline: "Les paroles ont besoin de votre serveur"
+  lyricsFollow: "Suivre les paroles"
 
 cast:
   cast: "Caster"

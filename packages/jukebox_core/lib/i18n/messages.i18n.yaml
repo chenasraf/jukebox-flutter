@@ -209,6 +209,10 @@ player:
   shuffleOn: "Shuffle is on"
   repeat: "Repeat"
   repeatOn: "Repeat is on"
+  lyrics: "Lyrics"
+  lyricsNone: "No lyrics for this song"
+  lyricsOffline: "Lyrics need your server"
+  lyricsFollow: "Follow along"
 
 cast:
   cast: "Cast"

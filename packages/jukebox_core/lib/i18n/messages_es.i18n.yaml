@@ -209,6 +209,10 @@ player:
   shuffleOn: "Aleatorio activado"
   repeat: "Repetir"
   repeatOn: "Repetir activado"
+  lyrics: "Letra"
+  lyricsNone: "Esta canción no tiene letra"
+  lyricsOffline: "La letra necesita tu servidor"
+  lyricsFollow: "Seguir la letra"
 
 cast:
   cast: "Enviar"

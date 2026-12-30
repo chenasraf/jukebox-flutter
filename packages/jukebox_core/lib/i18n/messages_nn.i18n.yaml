@@ -230,6 +230,10 @@ player:
   shuffleOn: "Stokking er på"
   repeat: "Gjenta"
   repeatOn: "Gjentaking er på"
+  lyrics: "Songtekst"
+  lyricsNone: "Ingen songtekst til denne songen"
+  lyricsOffline: "Songtekstar treng tenaren din"
+  lyricsFollow: "Følg med"
 
 cast:
   cast: "Cast"

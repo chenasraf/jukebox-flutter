@@ -45,6 +45,7 @@ class PrefsService extends ChangeNotifier {
   static const _podcastsAsGridKey = 'podcasts_as_grid';
   static const _audiobooksSortKey = 'audiobooks_sort';
   static const _audiobooksBySeriesKey = 'audiobooks_by_series';
+  static const _musicKeyPrefix = 'music_';
   static const _downloadOverMobileDataKey = 'download_over_mobile_data';
 
   /// Allowed auto-refresh intervals in seconds. 0 means "off" (no background
@@ -201,6 +202,19 @@ class PrefsService extends ChangeNotifier {
   bool _audiobooksBySeries = false;
   bool get audiobooksBySeries => _audiobooksBySeries;
 
+  /// The Music section's choices by name: the tab showing, and each tab's
+  /// sort and layout. Per device, like [podcastsAsGrid].
+  final Map<String, String> _music = {};
+
+  String? musicPref(String name) => _music[name];
+
+  Future<void> setMusicPref(String name, String value) async {
+    if (_music[name] == value) return;
+    _music[name] = value;
+    notifyListeners();
+    await _storage.write(key: '$_musicKeyPrefix$name', value: value);
+  }
+
   /// Whether downloads may use mobile data; off, they wait for Wi-Fi. Per
   /// device, and only read on a phone.
   bool _downloadOverMobileData = false;
@@ -279,6 +293,11 @@ class PrefsService extends ChangeNotifier {
     _podcastsAsGrid = all[_podcastsAsGridKey] != 'false';
     _audiobooksSort = all[_audiobooksSortKey];
     _audiobooksBySeries = all[_audiobooksBySeriesKey] == 'true';
+    for (final e in all.entries) {
+      if (e.key.startsWith(_musicKeyPrefix)) {
+        _music[e.key.substring(_musicKeyPrefix.length)] = e.value;
+      }
+    }
     _downloadOverMobileData = all[_downloadOverMobileDataKey] == 'true';
   }
 
@@ -373,8 +392,11 @@ class PrefsService extends ChangeNotifier {
     _podcastsAsGrid = true;
     _audiobooksSort = null;
     _audiobooksBySeries = false;
+    final musicKeys = [for (final name in _music.keys) '$_musicKeyPrefix$name'];
+    _music.clear();
     _downloadOverMobileData = false;
     final keys = [
+      ...musicKeys,
       _notificationsEnabledKey,
       _pollIntervalMinutesKey,
       _notificationsIntroSeenKey,

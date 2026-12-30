@@ -3,17 +3,20 @@
 /// deep links to a tab.
 enum NavSection {
   podcasts,
-  audiobooks;
+  audiobooks,
+  music;
 
   /// Serialized form persisted in prefs and emitted by [encodeNavOrder].
   String get id => switch (this) {
     NavSection.podcasts => 'podcasts',
     NavSection.audiobooks => 'audiobooks',
+    NavSection.music => 'music',
   };
 
   static NavSection? fromId(String? id) => switch (id) {
     'podcasts' => NavSection.podcasts,
     'audiobooks' => NavSection.audiobooks,
+    'music' => NavSection.music,
     _ => null,
   };
 }
@@ -27,6 +30,7 @@ const int kMaxNavSections = 6;
 const List<NavSection> kDefaultNavOrder = [
   NavSection.podcasts,
   NavSection.audiobooks,
+  NavSection.music,
 ];
 
 /// Parse a comma-separated list of section ids into a complete ordered list.

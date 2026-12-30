@@ -20,6 +20,7 @@ void main() {
     expect(decodeNavOrder('gone,podcasts,podcasts'), [
       NavSection.podcasts,
       NavSection.audiobooks,
+      NavSection.music,
     ]);
   });
 

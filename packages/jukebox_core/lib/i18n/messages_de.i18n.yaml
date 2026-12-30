@@ -68,6 +68,7 @@ home:
 nav:
   podcasts: "Podcasts"
   audiobooks: "Hörbücher"
+  music: "Musik"
 
 podcasts:
   continueListening: "Weiterhören"
@@ -143,6 +144,30 @@ audiobooks:
   markListened: "Als gehört markieren"
   markNotListened: "Als nicht gehört markieren"
   markListenedUpToHere: "Bis hier als gehört markieren"
+
+music:
+  albums: "Alben"
+  artists: "Künstler"
+  tracks: "Titel"
+  genres: "Genres"
+  emptyTitle: "Noch keine Musik"
+  emptyBody: "Musik aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheint hier."
+  loadFailed: "Deine Musik konnte nicht geladen werden"
+  albumLoadFailed: "Dieses Album konnte nicht geladen werden"
+  artistLoadFailed: "Dieser Künstler konnte nicht geladen werden"
+  genreLoadFailed: "Dieses Genre konnte nicht geladen werden"
+  sortTitle: "Titel"
+  sortArtist: "Künstler"
+  sortAlbum: "Album"
+  sortYear: "Jahr"
+  sortRecentlyAdded: "Zuletzt hinzugefügt"
+  showAsGrid: "Als Raster anzeigen"
+  showAsList: "Als Liste anzeigen"
+  unknownAlbum: "Unbekanntes Album"
+  unknownArtist: "Unbekannter Künstler"
+  untitledTrack: "Ohne Titel"
+  disc(int number): "CD ${number}"
+  trackCount(int count): "${_plural(count, one: '1 Titel', many: '${count} Titel')}"
 
 player:
   notificationChannel: "Wiedergabe"

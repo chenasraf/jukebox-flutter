@@ -69,6 +69,7 @@ class MessagesHe extends Messages {
   NavMessagesHe get nav => NavMessagesHe(this);
   PodcastsMessagesHe get podcasts => PodcastsMessagesHe(this);
   AudiobooksMessagesHe get audiobooks => AudiobooksMessagesHe(this);
+  MusicMessagesHe get music => MusicMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
   CastMessagesHe get cast => CastMessagesHe(this);
   DownloadsMessagesHe get downloads => DownloadsMessagesHe(this);
@@ -433,6 +434,11 @@ class NavMessagesHe extends NavMessages {
   /// "ספרי שמע"
   /// ```
   String get audiobooks => """ספרי שמע""";
+
+  /// ```dart
+  /// "מוזיקה"
+  /// ```
+  String get music => """מוזיקה""";
 }
 
 class PodcastsMessagesHe extends PodcastsMessages {
@@ -803,6 +809,123 @@ class AudiobooksMessagesHe extends AudiobooksMessages {
   /// "סימון כהואזן עד כאן"
   /// ```
   String get markListenedUpToHere => """סימון כהואזן עד כאן""";
+}
+
+class MusicMessagesHe extends MusicMessages {
+  final MessagesHe _parent;
+  const MusicMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "אלבומים"
+  /// ```
+  String get albums => """אלבומים""";
+
+  /// ```dart
+  /// "אמנים"
+  /// ```
+  String get artists => """אמנים""";
+
+  /// ```dart
+  /// "שירים"
+  /// ```
+  String get tracks => """שירים""";
+
+  /// ```dart
+  /// "ז׳אנרים"
+  /// ```
+  String get genres => """ז׳אנרים""";
+
+  /// ```dart
+  /// "אין עדיין מוזיקה"
+  /// ```
+  String get emptyTitle => """אין עדיין מוזיקה""";
+
+  /// ```dart
+  /// "מוזיקה מהתיקיות ש-Jukebox סורק ב-Nextcloud תופיע כאן."
+  /// ```
+  String get emptyBody =>
+      """מוזיקה מהתיקיות ש-Jukebox סורק ב-Nextcloud תופיע כאן.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את המוזיקה שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את המוזיקה שלך""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את האלבום הזה"
+  /// ```
+  String get albumLoadFailed => """לא ניתן לטעון את האלבום הזה""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את האמן הזה"
+  /// ```
+  String get artistLoadFailed => """לא ניתן לטעון את האמן הזה""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הז׳אנר הזה"
+  /// ```
+  String get genreLoadFailed => """לא ניתן לטעון את הז׳אנר הזה""";
+
+  /// ```dart
+  /// "כותרת"
+  /// ```
+  String get sortTitle => """כותרת""";
+
+  /// ```dart
+  /// "אמן"
+  /// ```
+  String get sortArtist => """אמן""";
+
+  /// ```dart
+  /// "אלבום"
+  /// ```
+  String get sortAlbum => """אלבום""";
+
+  /// ```dart
+  /// "שנה"
+  /// ```
+  String get sortYear => """שנה""";
+
+  /// ```dart
+  /// "נוספו לאחרונה"
+  /// ```
+  String get sortRecentlyAdded => """נוספו לאחרונה""";
+
+  /// ```dart
+  /// "הצגה כרשת"
+  /// ```
+  String get showAsGrid => """הצגה כרשת""";
+
+  /// ```dart
+  /// "הצגה כרשימה"
+  /// ```
+  String get showAsList => """הצגה כרשימה""";
+
+  /// ```dart
+  /// "אלבום לא ידוע"
+  /// ```
+  String get unknownAlbum => """אלבום לא ידוע""";
+
+  /// ```dart
+  /// "אמן לא ידוע"
+  /// ```
+  String get unknownArtist => """אמן לא ידוע""";
+
+  /// ```dart
+  /// "ללא כותרת"
+  /// ```
+  String get untitledTrack => """ללא כותרת""";
+
+  /// ```dart
+  /// "דיסק ${number}"
+  /// ```
+  String disc(int number) => """דיסק ${number}""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'שיר אחד', two: '2 שירים', many: '${count} שירים')}"
+  /// ```
+  String trackCount(int count) =>
+      """${_plural(count, one: 'שיר אחד', two: '2 שירים', many: '${count} שירים')}""";
 }
 
 class PlayerMessagesHe extends PlayerMessages {
@@ -2475,6 +2598,7 @@ Map<String, String> get messagesHeMap => {
   """podcasts.showMore""": """הצג עוד""",
   """podcasts.showLess""": """הצג פחות""",
   """podcasts.showNotes""": """תיאור הפרק""",
+  """nav.music""": """מוזיקה""",
   """podcasts.noShowNotes""": """לפרק זה אין תיאור.""",
   """podcasts.notesLoadFailed""": """לא ניתן לטעון את תיאור הפרק""",
   """podcasts.settingFailed""": """לא ניתן לשמור את ההגדרה""",
@@ -2537,6 +2661,27 @@ Map<String, String> get messagesHeMap => {
   """player.sleepTimer""": """טיימר שינה""",
   """player.sleepEndOfEpisode""": """בסוף הפרק""",
   """player.sleepEndOfChapter""": """בסוף הפרק הנוכחי""",
+  """music.albums""": """אלבומים""",
+  """music.artists""": """אמנים""",
+  """music.tracks""": """שירים""",
+  """music.genres""": """ז׳אנרים""",
+  """music.emptyTitle""": """אין עדיין מוזיקה""",
+  """music.emptyBody""":
+      """מוזיקה מהתיקיות ש-Jukebox סורק ב-Nextcloud תופיע כאן.""",
+  """music.loadFailed""": """לא ניתן לטעון את המוזיקה שלך""",
+  """music.albumLoadFailed""": """לא ניתן לטעון את האלבום הזה""",
+  """music.artistLoadFailed""": """לא ניתן לטעון את האמן הזה""",
+  """music.genreLoadFailed""": """לא ניתן לטעון את הז׳אנר הזה""",
+  """music.sortTitle""": """כותרת""",
+  """music.sortArtist""": """אמן""",
+  """music.sortAlbum""": """אלבום""",
+  """music.sortYear""": """שנה""",
+  """music.sortRecentlyAdded""": """נוספו לאחרונה""",
+  """music.showAsGrid""": """הצגה כרשת""",
+  """music.showAsList""": """הצגה כרשימה""",
+  """music.unknownAlbum""": """אלבום לא ידוע""",
+  """music.unknownArtist""": """אמן לא ידוע""",
+  """music.untitledTrack""": """ללא כותרת""",
   """player.sleepEndOfEpisodeShort""": """סוף""",
   """player.sleepOff""": """כיבוי""",
   """player.queue""": """תור""",

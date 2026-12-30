@@ -2,11 +2,13 @@ import 'package:jukebox_core/services/cache_store.dart';
 
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/services/audiobook_service.dart';
+import 'package:jukebox/services/music_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
 final List<CacheStore> _startupCaches = [
   PodcastService.instance.cache,
   AudiobookService.instance.cache,
+  MusicService.instance.cache,
   playerCache,
 ];
 

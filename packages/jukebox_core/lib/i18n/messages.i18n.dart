@@ -68,6 +68,7 @@ class Messages {
   NavMessages get nav => NavMessages(this);
   PodcastsMessages get podcasts => PodcastsMessages(this);
   AudiobooksMessages get audiobooks => AudiobooksMessages(this);
+  MusicMessages get music => MusicMessages(this);
   PlayerMessages get player => PlayerMessages(this);
   CastMessages get cast => CastMessages(this);
   DownloadsMessages get downloads => DownloadsMessages(this);
@@ -434,6 +435,11 @@ class NavMessages {
   /// "Audiobooks"
   /// ```
   String get audiobooks => """Audiobooks""";
+
+  /// ```dart
+  /// "Music"
+  /// ```
+  String get music => """Music""";
 }
 
 class PodcastsMessages {
@@ -804,6 +810,123 @@ class AudiobooksMessages {
   /// "Mark as listened up to here"
   /// ```
   String get markListenedUpToHere => """Mark as listened up to here""";
+}
+
+class MusicMessages {
+  final Messages _parent;
+  const MusicMessages(this._parent);
+
+  /// ```dart
+  /// "Albums"
+  /// ```
+  String get albums => """Albums""";
+
+  /// ```dart
+  /// "Artists"
+  /// ```
+  String get artists => """Artists""";
+
+  /// ```dart
+  /// "Tracks"
+  /// ```
+  String get tracks => """Tracks""";
+
+  /// ```dart
+  /// "Genres"
+  /// ```
+  String get genres => """Genres""";
+
+  /// ```dart
+  /// "No music yet"
+  /// ```
+  String get emptyTitle => """No music yet""";
+
+  /// ```dart
+  /// "Music in the folders Jukebox on Nextcloud scans shows up here."
+  /// ```
+  String get emptyBody =>
+      """Music in the folders Jukebox on Nextcloud scans shows up here.""";
+
+  /// ```dart
+  /// "Couldn't load your music"
+  /// ```
+  String get loadFailed => """Couldn't load your music""";
+
+  /// ```dart
+  /// "Couldn't load this album"
+  /// ```
+  String get albumLoadFailed => """Couldn't load this album""";
+
+  /// ```dart
+  /// "Couldn't load this artist"
+  /// ```
+  String get artistLoadFailed => """Couldn't load this artist""";
+
+  /// ```dart
+  /// "Couldn't load this genre"
+  /// ```
+  String get genreLoadFailed => """Couldn't load this genre""";
+
+  /// ```dart
+  /// "Title"
+  /// ```
+  String get sortTitle => """Title""";
+
+  /// ```dart
+  /// "Artist"
+  /// ```
+  String get sortArtist => """Artist""";
+
+  /// ```dart
+  /// "Album"
+  /// ```
+  String get sortAlbum => """Album""";
+
+  /// ```dart
+  /// "Year"
+  /// ```
+  String get sortYear => """Year""";
+
+  /// ```dart
+  /// "Recently added"
+  /// ```
+  String get sortRecentlyAdded => """Recently added""";
+
+  /// ```dart
+  /// "Show as grid"
+  /// ```
+  String get showAsGrid => """Show as grid""";
+
+  /// ```dart
+  /// "Show as list"
+  /// ```
+  String get showAsList => """Show as list""";
+
+  /// ```dart
+  /// "Unknown album"
+  /// ```
+  String get unknownAlbum => """Unknown album""";
+
+  /// ```dart
+  /// "Unknown artist"
+  /// ```
+  String get unknownArtist => """Unknown artist""";
+
+  /// ```dart
+  /// "Untitled"
+  /// ```
+  String get untitledTrack => """Untitled""";
+
+  /// ```dart
+  /// "Disc ${number}"
+  /// ```
+  String disc(int number) => """Disc ${number}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 track', many: '${count} tracks')}"
+  /// ```
+  String trackCount(int count) =>
+      """${_plural(count, one: '1 track', many: '${count} tracks')}""";
 }
 
 class PlayerMessages {
@@ -2484,6 +2607,7 @@ Please complete login in your browser.""",
   """podcasts.showLess""": """Show less""",
   """podcasts.showNotes""": """Show notes""",
   """podcasts.noShowNotes""": """This episode has no show notes.""",
+  """nav.music""": """Music""",
   """podcasts.notesLoadFailed""": """Couldn't load the show notes""",
   """podcasts.settingFailed""": """Couldn't save the setting""",
   """podcasts.untitledEpisode""": """Untitled episode""",
@@ -2546,6 +2670,27 @@ Please complete login in your browser.""",
   """player.sleepEndOfEpisode""": """End of episode""",
   """player.sleepEndOfChapter""": """End of chapter""",
   """player.sleepEndOfEpisodeShort""": """End""",
+  """music.albums""": """Albums""",
+  """music.artists""": """Artists""",
+  """music.tracks""": """Tracks""",
+  """music.genres""": """Genres""",
+  """music.emptyTitle""": """No music yet""",
+  """music.emptyBody""":
+      """Music in the folders Jukebox on Nextcloud scans shows up here.""",
+  """music.loadFailed""": """Couldn't load your music""",
+  """music.albumLoadFailed""": """Couldn't load this album""",
+  """music.artistLoadFailed""": """Couldn't load this artist""",
+  """music.genreLoadFailed""": """Couldn't load this genre""",
+  """music.sortTitle""": """Title""",
+  """music.sortArtist""": """Artist""",
+  """music.sortAlbum""": """Album""",
+  """music.sortYear""": """Year""",
+  """music.sortRecentlyAdded""": """Recently added""",
+  """music.showAsGrid""": """Show as grid""",
+  """music.showAsList""": """Show as list""",
+  """music.unknownAlbum""": """Unknown album""",
+  """music.unknownArtist""": """Unknown artist""",
+  """music.untitledTrack""": """Untitled""",
   """player.sleepOff""": """Turn off""",
   """player.queue""": """Queue""",
   """player.info""": """Info""",

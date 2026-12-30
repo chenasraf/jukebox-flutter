@@ -1,0 +1,546 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/music.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
+
+import 'package:jukebox/services/music_service.dart';
+import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/views/home/home_app_bar_spec.dart';
+import 'package:jukebox/views/music/album_view.dart';
+import 'package:jukebox/views/music/artist_view.dart';
+import 'package:jukebox/views/music/genre_view.dart';
+import 'package:jukebox/views/music/music_controller.dart';
+import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/widgets/readable_width.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
+
+/// The names [PrefsService.musicPref] keeps the section's choices under.
+abstract final class MusicPrefs {
+  static const tab = 'tab';
+  static const albumsSort = 'albums_sort';
+  static const tracksSort = 'tracks_sort';
+
+  /// Whether [tab] shows as a grid, for the tabs that have one.
+  static String grid(MusicTab tab) => '${tab.id}_grid';
+
+  static bool showsGrid(PrefsService prefs, MusicTab tab) =>
+      switch (prefs.musicPref(grid(tab))) {
+        'true' => true,
+        'false' => false,
+        // Covers carry albums and artists; genres read best by name.
+        _ => tab == MusicTab.albums || tab == MusicTab.artists,
+      };
+}
+
+/// The Music section: swipeable Albums, Artists, Tracks and Genres tabs, the
+/// last one used showing again on the next visit.
+class MusicSectionView extends StatefulWidget {
+  final ScrollController scrollController;
+  final ValueNotifier<Future<void> Function()?>? refreshHolder;
+  final ValueNotifier<HomeAppBarSpec?>? appBarSpec;
+  final MusicController? controller;
+
+  const MusicSectionView({
+    super.key,
+    required this.scrollController,
+    this.refreshHolder,
+    this.appBarSpec,
+    this.controller,
+  });
+
+  @override
+  State<MusicSectionView> createState() => _MusicSectionViewState();
+}
+
+class _MusicSectionViewState extends State<MusicSectionView>
+    with SingleTickerProviderStateMixin {
+  late final MusicController _controller =
+      widget.controller ?? MusicController();
+
+  late final TabController _tabs = TabController(
+    length: MusicTab.values.length,
+    vsync: this,
+    initialIndex: MusicTab.fromId(
+      PrefsService.instance.musicPref(MusicPrefs.tab),
+    ).index,
+  );
+
+  // Each tab scrolls on its own; the shell's controller, which it scrolls
+  // back to the top, goes to the tab showing.
+  final _tabScrollers = [for (final _ in MusicTab.values) ScrollController()];
+
+  MusicTab get _tab => MusicTab.values[_tabs.index];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs.addListener(_onTabChanged);
+    PrefsService.instance.addListener(_offerAppBar);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.refreshHolder?.value = _refresh;
+      _offerAppBar();
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabs.removeListener(_onTabChanged);
+    PrefsService.instance.removeListener(_offerAppBar);
+    if (widget.refreshHolder?.value == _refresh) {
+      widget.refreshHolder?.value = null;
+    }
+    _tabs.dispose();
+    for (final s in _tabScrollers) {
+      s.dispose();
+    }
+    if (widget.controller == null) _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTabChanged() {
+    if (_tabs.indexIsChanging) return;
+    PrefsService.instance.setMusicPref(MusicPrefs.tab, _tab.id);
+    _offerAppBar();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _refresh() => _controller.loaderFor(_tab).refresh();
+
+  void _offerAppBar() {
+    final holder = widget.appBarSpec;
+    if (holder == null || !mounted) return;
+    final tab = _tab;
+    if (tab == MusicTab.tracks) {
+      holder.value = const HomeAppBarSpec();
+      return;
+    }
+    final grid = MusicPrefs.showsGrid(PrefsService.instance, tab);
+    holder.value = HomeAppBarSpec(
+      actions: [
+        IconButton(
+          tooltip: grid ? m.music.showAsList : m.music.showAsGrid,
+          icon: Icon(
+            grid ? Icons.view_list_outlined : Icons.grid_view_outlined,
+          ),
+          onPressed: () => PrefsService.instance.setMusicPref(
+            MusicPrefs.grid(tab),
+            '${!grid}',
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _tabLabel(MusicTab tab) => switch (tab) {
+    MusicTab.albums => m.music.albums,
+    MusicTab.artists => m.music.artists,
+    MusicTab.tracks => m.music.tracks,
+    MusicTab.genres => m.music.genres,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabs,
+          // A wide window keeps the tabs together at the start rather than
+          // spread across its whole width.
+          isScrollable: wide,
+          tabAlignment: wide ? TabAlignment.start : TabAlignment.fill,
+          tabs: [for (final tab in MusicTab.values) Tab(text: _tabLabel(tab))],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              for (final tab in MusicTab.values)
+                _KeepAlive(
+                  child: _MusicTabView(
+                    tab: tab,
+                    controller: _controller,
+                    scrollController: tab == _tab
+                        ? widget.scrollController
+                        : _tabScrollers[tab.index],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One tab's list: loaded the first time it shows, from the cache and then
+/// the server.
+class _MusicTabView extends StatefulWidget {
+  final MusicTab tab;
+  final MusicController controller;
+  final ScrollController scrollController;
+
+  const _MusicTabView({
+    required this.tab,
+    required this.controller,
+    required this.scrollController,
+  });
+
+  @override
+  State<_MusicTabView> createState() => _MusicTabViewState();
+}
+
+class _MusicTabViewState extends State<_MusicTabView> {
+  MusicLoader<List<Object>> get _loader =>
+      widget.controller.loaderFor(widget.tab);
+  MusicService get _service => widget.controller.service;
+
+  @override
+  void initState() {
+    super.initState();
+    _loader.addListener(_onChanged);
+    _loader.loadOnce();
+  }
+
+  @override
+  void dispose() {
+    _loader.removeListener(_onChanged);
+    super.dispose();
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _pullToRefresh() async {
+    await _loader.refresh();
+    if (_loader.failed) {
+      showAppToast(message: m.music.loadFailed, kind: ToastKind.error);
+    }
+  }
+
+  // A library's tracks run to the thousands: sorted once per answer and
+  // order, not on every rebuild.
+  (Object, Object, List<Object>)? _sorted;
+
+  List<T> _sortedOnce<T extends Object>(
+    List<T> items,
+    Object order,
+    List<T> Function() sort,
+  ) {
+    final memo = _sorted;
+    if (memo != null && identical(memo.$1, items) && memo.$2 == order) {
+      return memo.$3 as List<T>;
+    }
+    final sorted = sort();
+    _sorted = (items, order, sorted);
+    return sorted;
+  }
+
+  static List<SortOption> get _albumSorts => [
+    (key: AlbumSort.title.id, label: m.music.sortTitle),
+    (key: AlbumSort.artist.id, label: m.music.sortArtist),
+    (key: AlbumSort.year.id, label: m.music.sortYear),
+    (key: AlbumSort.recentlyAdded.id, label: m.music.sortRecentlyAdded),
+  ];
+
+  static List<SortOption> get _trackSorts => [
+    (key: TrackSort.title.id, label: m.music.sortTitle),
+    (key: TrackSort.artist.id, label: m.music.sortArtist),
+    (key: TrackSort.album.id, label: m.music.sortAlbum),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _loader.value;
+    if (items == null) {
+      if (_loader.failed) {
+        return MusicMessage(
+          icon: Icons.cloud_off_outlined,
+          title: m.music.loadFailed,
+          action: TextButton(
+            onPressed: _loader.refresh,
+            child: Text(m.common.retry),
+          ),
+        );
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final prefs = PrefsService.instance;
+    // Only this tab's own choices rebuild it.
+    context.select<PrefsService, (String?, String?)>(
+      (p) => (
+        p.musicPref(MusicPrefs.grid(widget.tab)),
+        p.musicPref(switch (widget.tab) {
+          MusicTab.albums => MusicPrefs.albumsSort,
+          _ => MusicPrefs.tracksSort,
+        }),
+      ),
+    );
+    final bottom = MediaQuery.paddingOf(context).bottom;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final wide = width >= 600;
+        // A list's rows stay readable on a wide window; a grid keeps the
+        // whole width and grows columns instead.
+        final listGutter = math.max(0.0, (width - kReadableWidth) / 2);
+        final grid =
+            widget.tab != MusicTab.tracks &&
+            MusicPrefs.showsGrid(prefs, widget.tab);
+
+        return RefreshIndicator(
+          onRefresh: _pullToRefresh,
+          child: CustomScrollView(
+            key: PageStorageKey('music-${widget.tab.id}'),
+            controller: widget.scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              if (items.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: MusicMessage(
+                    icon: Icons.library_music_outlined,
+                    title: m.music.emptyTitle,
+                    body: m.music.emptyBody,
+                  ),
+                )
+              else
+                ..._content(
+                  context,
+                  prefs: prefs,
+                  grid: grid,
+                  wide: wide,
+                  listGutter: listGutter,
+                ),
+              SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _content(
+    BuildContext context, {
+    required PrefsService prefs,
+    required bool grid,
+    required bool wide,
+    required double listGutter,
+  }) {
+    final listPadding = EdgeInsetsDirectional.symmetric(horizontal: listGutter);
+    final controller = widget.controller;
+    final service = _service;
+
+    switch (widget.tab) {
+      case MusicTab.albums:
+        final sort = AlbumSort.fromId(prefs.musicPref(MusicPrefs.albumsSort));
+        final all = controller.albums.value!;
+        final albums = _sortedOnce(all, sort, () => sortAlbums(all, sort));
+        void open(MusicAlbum album) =>
+            AlbumView.open(context, album, service: service);
+        return [
+          _SortBar(
+            start: grid ? 16 : listGutter + 16,
+            options: _albumSorts,
+            selected: sort.id,
+            onPicked: (id) => prefs.setMusicPref(MusicPrefs.albumsSort, id),
+          ),
+          if (grid)
+            AlbumGrid(
+              albums: albums,
+              service: service,
+              wide: wide,
+              onOpen: open,
+            )
+          else
+            SliverPadding(
+              padding: listPadding,
+              sliver: SliverList.builder(
+                itemCount: albums.length,
+                itemBuilder: (context, i) => AlbumRow(
+                  key: ValueKey('album-${albums[i].key}'),
+                  album: albums[i],
+                  service: service,
+                  onTap: () => open(albums[i]),
+                ),
+              ),
+            ),
+        ];
+      case MusicTab.artists:
+        final all = controller.artists.value!;
+        final artists = _sortedOnce(all, 'name', () => sortArtists(all));
+        void open(MusicArtist artist) => ArtistView.open(
+          context,
+          artist.name,
+          cover: artist.cover,
+          service: service,
+        );
+        return [
+          const SliverPadding(padding: EdgeInsetsDirectional.only(top: 12)),
+          if (grid)
+            CoverGrid(
+              itemCount: artists.length,
+              maxTileWidth: wide ? 180 : 150,
+              lineStyles: CoverTile.lineStyles(context, sub: false),
+              itemBuilder: (context, i) => CoverTile(
+                key: ValueKey('artist-${artists[i].name}'),
+                cover: MusicCover(
+                  url: artists[i].cover,
+                  service: service,
+                  icon: Icons.person_outline,
+                  circle: true,
+                ),
+                title: artists[i].name,
+                onTap: () => open(artists[i]),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: listPadding,
+              sliver: SliverList.builder(
+                itemCount: artists.length,
+                itemBuilder: (context, i) => ArtistRow(
+                  key: ValueKey('artist-${artists[i].name}'),
+                  artist: artists[i],
+                  service: service,
+                  onTap: () => open(artists[i]),
+                ),
+              ),
+            ),
+        ];
+      case MusicTab.tracks:
+        final sort = TrackSort.fromId(prefs.musicPref(MusicPrefs.tracksSort));
+        final all = controller.tracks.value!;
+        final tracks = _sortedOnce(all, sort, () => sortTracks(all, sort));
+        return [
+          _SortBar(
+            start: listGutter + 16,
+            options: _trackSorts,
+            selected: sort.id,
+            onPicked: (id) => prefs.setMusicPref(MusicPrefs.tracksSort, id),
+          ),
+          SliverPadding(
+            padding: listPadding,
+            sliver: SliverList.builder(
+              itemCount: tracks.length,
+              itemBuilder: (context, i) => TrackRow(
+                key: ValueKey('track-${tracks[i].id}'),
+                track: tracks[i],
+                service: service,
+              ),
+            ),
+          ),
+        ];
+      case MusicTab.genres:
+        final all = controller.genres.value!;
+        final genres = _sortedOnce(all, 'name', () => sortGenres(all));
+        void open(MusicGenre genre) =>
+            GenreView.open(context, genre, service: service);
+        return [
+          const SliverPadding(padding: EdgeInsetsDirectional.only(top: 12)),
+          if (grid)
+            CoverGrid(
+              itemCount: genres.length,
+              maxTileWidth: wide ? 200 : 170,
+              lineStyles: CoverTile.lineStyles(context),
+              itemBuilder: (context, i) => CoverTile(
+                key: ValueKey('genre-${genres[i].name}'),
+                cover: MusicCover(
+                  url: genres[i].cover,
+                  service: service,
+                  icon: Icons.category_outlined,
+                ),
+                title: genres[i].name,
+                subtitle: m.music.trackCount(genres[i].trackCount),
+                onTap: () => open(genres[i]),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: listPadding,
+              sliver: SliverList.builder(
+                itemCount: genres.length,
+                itemBuilder: (context, i) => GenreRow(
+                  key: ValueKey('genre-${genres[i].name}'),
+                  genre: genres[i],
+                  service: service,
+                  onTap: () => open(genres[i]),
+                ),
+              ),
+            ),
+        ];
+    }
+  }
+}
+
+/// The sort chip above a tab's list.
+class _SortBar extends StatelessWidget {
+  final double start;
+  final List<SortOption> options;
+  final String selected;
+  final ValueChanged<String> onPicked;
+
+  const _SortBar({
+    required this.start,
+    required this.options,
+    required this.selected,
+    required this.onPicked,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: EdgeInsetsDirectional.fromSTEB(start, 12, 16, 12),
+      sliver: SliverToBoxAdapter(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Builder(
+            builder: (anchor) => ActionChip(
+              avatar: const Icon(Icons.sort, size: 18),
+              label: Text(sortLabelOf(options, selected)),
+              tooltip: m.common.sort,
+              onPressed: () async {
+                final picked = await showSortPicker(
+                  anchor,
+                  options: options,
+                  selected: selected,
+                );
+                if (picked != null) onPicked(picked);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps a tab's list, and where it was scrolled to, while another tab shows.
+class _KeepAlive extends StatefulWidget {
+  final Widget child;
+
+  const _KeepAlive({required this.child});
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
+}

@@ -8,12 +8,23 @@ void main() {
       expect(decodeNavOrder('podcasts'), [
         NavSection.podcasts,
         NavSection.audiobooks,
+        NavSection.music,
+      ]);
+      // After the audiobooks, wherever the user put them.
+      expect(decodeNavOrder('audiobooks,podcasts'), [
+        NavSection.audiobooks,
+        NavSection.music,
+        NavSection.podcasts,
       ]);
     },
   );
 
   test('a reordered navigation reads back as saved', () {
-    final order = [NavSection.audiobooks, NavSection.podcasts];
+    final order = [
+      NavSection.music,
+      NavSection.audiobooks,
+      NavSection.podcasts,
+    ];
     expect(decodeNavOrder(encodeNavOrder(order)), order);
     expect(decodeNavDisabled('audiobooks,nope'), {NavSection.audiobooks});
   });

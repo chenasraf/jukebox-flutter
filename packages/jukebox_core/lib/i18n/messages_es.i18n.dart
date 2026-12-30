@@ -69,6 +69,7 @@ class MessagesEs extends Messages {
   NavMessagesEs get nav => NavMessagesEs(this);
   PodcastsMessagesEs get podcasts => PodcastsMessagesEs(this);
   AudiobooksMessagesEs get audiobooks => AudiobooksMessagesEs(this);
+  MusicMessagesEs get music => MusicMessagesEs(this);
   PlayerMessagesEs get player => PlayerMessagesEs(this);
   CastMessagesEs get cast => CastMessagesEs(this);
   DownloadsMessagesEs get downloads => DownloadsMessagesEs(this);
@@ -437,6 +438,11 @@ class NavMessagesEs extends NavMessages {
   /// "Audiolibros"
   /// ```
   String get audiobooks => """Audiolibros""";
+
+  /// ```dart
+  /// "Música"
+  /// ```
+  String get music => """Música""";
 }
 
 class PodcastsMessagesEs extends PodcastsMessages {
@@ -808,6 +814,123 @@ class AudiobooksMessagesEs extends AudiobooksMessages {
   /// "Marcar como escuchado hasta aquí"
   /// ```
   String get markListenedUpToHere => """Marcar como escuchado hasta aquí""";
+}
+
+class MusicMessagesEs extends MusicMessages {
+  final MessagesEs _parent;
+  const MusicMessagesEs(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Álbumes"
+  /// ```
+  String get albums => """Álbumes""";
+
+  /// ```dart
+  /// "Artistas"
+  /// ```
+  String get artists => """Artistas""";
+
+  /// ```dart
+  /// "Canciones"
+  /// ```
+  String get tracks => """Canciones""";
+
+  /// ```dart
+  /// "Géneros"
+  /// ```
+  String get genres => """Géneros""";
+
+  /// ```dart
+  /// "Aún no hay música"
+  /// ```
+  String get emptyTitle => """Aún no hay música""";
+
+  /// ```dart
+  /// "La música de las carpetas que Jukebox analiza en Nextcloud aparece aquí."
+  /// ```
+  String get emptyBody =>
+      """La música de las carpetas que Jukebox analiza en Nextcloud aparece aquí.""";
+
+  /// ```dart
+  /// "No se pudo cargar tu música"
+  /// ```
+  String get loadFailed => """No se pudo cargar tu música""";
+
+  /// ```dart
+  /// "No se pudo cargar este álbum"
+  /// ```
+  String get albumLoadFailed => """No se pudo cargar este álbum""";
+
+  /// ```dart
+  /// "No se pudo cargar este artista"
+  /// ```
+  String get artistLoadFailed => """No se pudo cargar este artista""";
+
+  /// ```dart
+  /// "No se pudo cargar este género"
+  /// ```
+  String get genreLoadFailed => """No se pudo cargar este género""";
+
+  /// ```dart
+  /// "Título"
+  /// ```
+  String get sortTitle => """Título""";
+
+  /// ```dart
+  /// "Artista"
+  /// ```
+  String get sortArtist => """Artista""";
+
+  /// ```dart
+  /// "Álbum"
+  /// ```
+  String get sortAlbum => """Álbum""";
+
+  /// ```dart
+  /// "Año"
+  /// ```
+  String get sortYear => """Año""";
+
+  /// ```dart
+  /// "Añadidos recientemente"
+  /// ```
+  String get sortRecentlyAdded => """Añadidos recientemente""";
+
+  /// ```dart
+  /// "Ver como cuadrícula"
+  /// ```
+  String get showAsGrid => """Ver como cuadrícula""";
+
+  /// ```dart
+  /// "Ver como lista"
+  /// ```
+  String get showAsList => """Ver como lista""";
+
+  /// ```dart
+  /// "Álbum desconocido"
+  /// ```
+  String get unknownAlbum => """Álbum desconocido""";
+
+  /// ```dart
+  /// "Artista desconocido"
+  /// ```
+  String get unknownArtist => """Artista desconocido""";
+
+  /// ```dart
+  /// "Sin título"
+  /// ```
+  String get untitledTrack => """Sin título""";
+
+  /// ```dart
+  /// "Disco ${number}"
+  /// ```
+  String disc(int number) => """Disco ${number}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 canción', many: '${count} canciones')}"
+  /// ```
+  String trackCount(int count) =>
+      """${_plural(count, one: '1 canción', many: '${count} canciones')}""";
 }
 
 class PlayerMessagesEs extends PlayerMessages {
@@ -2503,6 +2626,7 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """podcasts.noShowNotes""": """Este episodio no tiene notas.""",
   """podcasts.notesLoadFailed""": """No se pudieron cargar las notas""",
   """podcasts.settingFailed""": """No se pudo guardar el ajuste""",
+  """nav.music""": """Música""",
   """podcasts.untitledEpisode""": """Episodio sin título""",
   """audiobooks.continueListening""": """Seguir escuchando""",
   """audiobooks.library""": """Biblioteca""",
@@ -2565,6 +2689,27 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.sleepEndOfEpisodeShort""": """Final""",
   """player.sleepOff""": """Desactivar""",
   """player.queue""": """Cola""",
+  """music.albums""": """Álbumes""",
+  """music.artists""": """Artistas""",
+  """music.tracks""": """Canciones""",
+  """music.genres""": """Géneros""",
+  """music.emptyTitle""": """Aún no hay música""",
+  """music.emptyBody""":
+      """La música de las carpetas que Jukebox analiza en Nextcloud aparece aquí.""",
+  """music.loadFailed""": """No se pudo cargar tu música""",
+  """music.albumLoadFailed""": """No se pudo cargar este álbum""",
+  """music.artistLoadFailed""": """No se pudo cargar este artista""",
+  """music.genreLoadFailed""": """No se pudo cargar este género""",
+  """music.sortTitle""": """Título""",
+  """music.sortArtist""": """Artista""",
+  """music.sortAlbum""": """Álbum""",
+  """music.sortYear""": """Año""",
+  """music.sortRecentlyAdded""": """Añadidos recientemente""",
+  """music.showAsGrid""": """Ver como cuadrícula""",
+  """music.showAsList""": """Ver como lista""",
+  """music.unknownAlbum""": """Álbum desconocido""",
+  """music.unknownArtist""": """Artista desconocido""",
+  """music.untitledTrack""": """Sin título""",
   """player.info""": """Información""",
   """player.queueEmpty""": """No hay nada en la cola.""",
   """player.reorder""": """Reordenar""",

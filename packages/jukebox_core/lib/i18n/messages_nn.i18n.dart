@@ -69,6 +69,7 @@ class MessagesNn extends Messages {
   NavMessagesNn get nav => NavMessagesNn(this);
   PodcastsMessagesNn get podcasts => PodcastsMessagesNn(this);
   AudiobooksMessagesNn get audiobooks => AudiobooksMessagesNn(this);
+  MusicMessagesNn get music => MusicMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
   CastMessagesNn get cast => CastMessagesNn(this);
   DownloadsMessagesNn get downloads => DownloadsMessagesNn(this);
@@ -434,6 +435,11 @@ class NavMessagesNn extends NavMessages {
   /// "Lydbøker"
   /// ```
   String get audiobooks => """Lydbøker""";
+
+  /// ```dart
+  /// "Musikk"
+  /// ```
+  String get music => """Musikk""";
 }
 
 class PodcastsMessagesNn extends PodcastsMessages {
@@ -805,6 +811,123 @@ class AudiobooksMessagesNn extends AudiobooksMessages {
   /// "Merk som høyrt hit"
   /// ```
   String get markListenedUpToHere => """Merk som høyrt hit""";
+}
+
+class MusicMessagesNn extends MusicMessages {
+  final MessagesNn _parent;
+  const MusicMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Album"
+  /// ```
+  String get albums => """Album""";
+
+  /// ```dart
+  /// "Artistar"
+  /// ```
+  String get artists => """Artistar""";
+
+  /// ```dart
+  /// "Spor"
+  /// ```
+  String get tracks => """Spor""";
+
+  /// ```dart
+  /// "Sjangrar"
+  /// ```
+  String get genres => """Sjangrar""";
+
+  /// ```dart
+  /// "Ingen musikk enno"
+  /// ```
+  String get emptyTitle => """Ingen musikk enno""";
+
+  /// ```dart
+  /// "Musikk frå mappene Jukebox på Nextcloud skannar, kjem opp her."
+  /// ```
+  String get emptyBody =>
+      """Musikk frå mappene Jukebox på Nextcloud skannar, kjem opp her.""";
+
+  /// ```dart
+  /// "Kunne ikkje laste musikken din"
+  /// ```
+  String get loadFailed => """Kunne ikkje laste musikken din""";
+
+  /// ```dart
+  /// "Kunne ikkje laste dette albumet"
+  /// ```
+  String get albumLoadFailed => """Kunne ikkje laste dette albumet""";
+
+  /// ```dart
+  /// "Kunne ikkje laste denne artisten"
+  /// ```
+  String get artistLoadFailed => """Kunne ikkje laste denne artisten""";
+
+  /// ```dart
+  /// "Kunne ikkje laste denne sjangeren"
+  /// ```
+  String get genreLoadFailed => """Kunne ikkje laste denne sjangeren""";
+
+  /// ```dart
+  /// "Tittel"
+  /// ```
+  String get sortTitle => """Tittel""";
+
+  /// ```dart
+  /// "Artist"
+  /// ```
+  String get sortArtist => """Artist""";
+
+  /// ```dart
+  /// "Album"
+  /// ```
+  String get sortAlbum => """Album""";
+
+  /// ```dart
+  /// "År"
+  /// ```
+  String get sortYear => """År""";
+
+  /// ```dart
+  /// "Nyleg lagt til"
+  /// ```
+  String get sortRecentlyAdded => """Nyleg lagt til""";
+
+  /// ```dart
+  /// "Vis som rutenett"
+  /// ```
+  String get showAsGrid => """Vis som rutenett""";
+
+  /// ```dart
+  /// "Vis som liste"
+  /// ```
+  String get showAsList => """Vis som liste""";
+
+  /// ```dart
+  /// "Ukjend album"
+  /// ```
+  String get unknownAlbum => """Ukjend album""";
+
+  /// ```dart
+  /// "Ukjend artist"
+  /// ```
+  String get unknownArtist => """Ukjend artist""";
+
+  /// ```dart
+  /// "Utan tittel"
+  /// ```
+  String get untitledTrack => """Utan tittel""";
+
+  /// ```dart
+  /// "Plate ${number}"
+  /// ```
+  String disc(int number) => """Plate ${number}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 spor', many: '${count} spor')}"
+  /// ```
+  String trackCount(int count) =>
+      """${_plural(count, one: '1 spor', many: '${count} spor')}""";
 }
 
 class PlayerMessagesNn extends PlayerMessages {
@@ -2493,6 +2616,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """podcasts.showLess""": """Vis mindre""",
   """podcasts.showNotes""": """Programnotat""",
   """podcasts.noShowNotes""": """Denne episoden har ingen programnotat.""",
+  """nav.music""": """Musikk""",
   """podcasts.notesLoadFailed""": """Kunne ikkje laste programnotata""",
   """podcasts.settingFailed""": """Kunne ikkje lagre innstillinga""",
   """podcasts.untitledEpisode""": """Episode utan tittel""",
@@ -2555,6 +2679,27 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.sleepEndOfEpisode""": """Slutten av episoden""",
   """player.sleepEndOfChapter""": """Slutten av kapittelet""",
   """player.sleepEndOfEpisodeShort""": """Slutt""",
+  """music.albums""": """Album""",
+  """music.artists""": """Artistar""",
+  """music.tracks""": """Spor""",
+  """music.genres""": """Sjangrar""",
+  """music.emptyTitle""": """Ingen musikk enno""",
+  """music.emptyBody""":
+      """Musikk frå mappene Jukebox på Nextcloud skannar, kjem opp her.""",
+  """music.loadFailed""": """Kunne ikkje laste musikken din""",
+  """music.albumLoadFailed""": """Kunne ikkje laste dette albumet""",
+  """music.artistLoadFailed""": """Kunne ikkje laste denne artisten""",
+  """music.genreLoadFailed""": """Kunne ikkje laste denne sjangeren""",
+  """music.sortTitle""": """Tittel""",
+  """music.sortArtist""": """Artist""",
+  """music.sortAlbum""": """Album""",
+  """music.sortYear""": """År""",
+  """music.sortRecentlyAdded""": """Nyleg lagt til""",
+  """music.showAsGrid""": """Vis som rutenett""",
+  """music.showAsList""": """Vis som liste""",
+  """music.unknownAlbum""": """Ukjend album""",
+  """music.unknownArtist""": """Ukjend artist""",
+  """music.untitledTrack""": """Utan tittel""",
   """player.sleepOff""": """Slå av""",
   """player.queue""": """Kø""",
   """player.info""": """Info""",

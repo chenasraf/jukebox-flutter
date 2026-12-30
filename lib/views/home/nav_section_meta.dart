@@ -7,9 +7,11 @@ import 'package:jukebox_core/models/nav_section.dart';
 String navSectionTitle(NavSection section) => switch (section) {
   NavSection.podcasts => m.nav.podcasts,
   NavSection.audiobooks => m.nav.audiobooks,
+  NavSection.music => m.nav.music,
 };
 
 IconData navSectionIcon(NavSection section) => switch (section) {
   NavSection.podcasts => Icons.podcasts,
   NavSection.audiobooks => Icons.auto_stories_outlined,
+  NavSection.music => Icons.library_music_outlined,
 };

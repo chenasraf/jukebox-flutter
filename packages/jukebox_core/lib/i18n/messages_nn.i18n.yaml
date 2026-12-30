@@ -89,6 +89,7 @@ home:
 nav:
   podcasts: "Podkastar"
   audiobooks: "Lydbøker"
+  music: "Musikk"
 
 podcasts:
   continueListening: "Lytt vidare"
@@ -164,6 +165,30 @@ audiobooks:
   markListened: "Merk som høyrt"
   markNotListened: "Merk som ikkje høyrt"
   markListenedUpToHere: "Merk som høyrt hit"
+
+music:
+  albums: "Album"
+  artists: "Artistar"
+  tracks: "Spor"
+  genres: "Sjangrar"
+  emptyTitle: "Ingen musikk enno"
+  emptyBody: "Musikk frå mappene Jukebox på Nextcloud skannar, kjem opp her."
+  loadFailed: "Kunne ikkje laste musikken din"
+  albumLoadFailed: "Kunne ikkje laste dette albumet"
+  artistLoadFailed: "Kunne ikkje laste denne artisten"
+  genreLoadFailed: "Kunne ikkje laste denne sjangeren"
+  sortTitle: "Tittel"
+  sortArtist: "Artist"
+  sortAlbum: "Album"
+  sortYear: "År"
+  sortRecentlyAdded: "Nyleg lagt til"
+  showAsGrid: "Vis som rutenett"
+  showAsList: "Vis som liste"
+  unknownAlbum: "Ukjend album"
+  unknownArtist: "Ukjend artist"
+  untitledTrack: "Utan tittel"
+  disc(int number): "Plate ${number}"
+  trackCount(int count): "${_plural(count, one: '1 spor', many: '${count} spor')}"
 
 player:
   notificationChannel: "Avspeling"

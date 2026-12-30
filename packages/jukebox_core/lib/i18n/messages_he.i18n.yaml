@@ -68,6 +68,7 @@ home:
 nav:
   podcasts: "פודקאסטים"
   audiobooks: "ספרי שמע"
+  music: "מוזיקה"
 
 podcasts:
   continueListening: "המשך האזנה"
@@ -143,6 +144,30 @@ audiobooks:
   markListened: "סימון כהואזן"
   markNotListened: "סימון כלא הואזן"
   markListenedUpToHere: "סימון כהואזן עד כאן"
+
+music:
+  albums: "אלבומים"
+  artists: "אמנים"
+  tracks: "שירים"
+  genres: "ז׳אנרים"
+  emptyTitle: "אין עדיין מוזיקה"
+  emptyBody: "מוזיקה מהתיקיות ש-Jukebox סורק ב-Nextcloud תופיע כאן."
+  loadFailed: "לא ניתן לטעון את המוזיקה שלך"
+  albumLoadFailed: "לא ניתן לטעון את האלבום הזה"
+  artistLoadFailed: "לא ניתן לטעון את האמן הזה"
+  genreLoadFailed: "לא ניתן לטעון את הז׳אנר הזה"
+  sortTitle: "כותרת"
+  sortArtist: "אמן"
+  sortAlbum: "אלבום"
+  sortYear: "שנה"
+  sortRecentlyAdded: "נוספו לאחרונה"
+  showAsGrid: "הצגה כרשת"
+  showAsList: "הצגה כרשימה"
+  unknownAlbum: "אלבום לא ידוע"
+  unknownArtist: "אמן לא ידוע"
+  untitledTrack: "ללא כותרת"
+  disc(int number): "דיסק ${number}"
+  trackCount(int count): "${_plural(count, one: 'שיר אחד', two: '2 שירים', many: '${count} שירים')}"
 
 player:
   notificationChannel: "השמעה"

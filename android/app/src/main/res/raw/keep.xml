@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The notification status-bar icon is referenced only by name from Dart
-  (flutter_local_notifications resolves it via Resources.getIdentifier at
-  runtime), so the release resource shrinker treats it as unused and strips
-  it. Without the icon, plugin.initialize() throws invalid_icon on startup.
-  Keep it explicitly.
+  Drawables that plugins look up by name through Resources.getIdentifier, which
+  the release resource shrinker can't see, so it strips them as unused.
+
+  - ic_stat_notification: flutter_local_notifications and audio_service's
+    status-bar icon; without it plugin.initialize() throws invalid_icon.
+  - audio_service_*: on Android 13 and later the media session's rewind and
+    fast-forward buttons are custom actions built from these. Without them
+    every playback state update throws, the playback service never reaches the
+    foreground, and the system freezes the app once the screen locks.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_notification" />
+    tools:keep="@drawable/ic_stat_notification,@drawable/audio_service_*" />

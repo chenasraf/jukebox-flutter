@@ -71,6 +71,7 @@ class MessagesHe extends Messages {
   AudiobooksMessagesHe get audiobooks => AudiobooksMessagesHe(this);
   MusicMessagesHe get music => MusicMessagesHe(this);
   RadioMessagesHe get radio => RadioMessagesHe(this);
+  VideosMessagesHe get videos => VideosMessagesHe(this);
   PlaylistsMessagesHe get playlists => PlaylistsMessagesHe(this);
   PlayerMessagesHe get player => PlayerMessagesHe(this);
   CastMessagesHe get cast => CastMessagesHe(this);
@@ -442,6 +443,11 @@ class NavMessagesHe extends NavMessages {
   /// "מוזיקה"
   /// ```
   String get music => """מוזיקה""";
+
+  /// ```dart
+  /// "סרטונים"
+  /// ```
+  String get videos => """סרטונים""";
 
   /// ```dart
   /// "רדיו"
@@ -1055,6 +1061,135 @@ class RadioMessagesHe extends RadioMessages {
   /// "תחנה ללא שם"
   /// ```
   String get untitled => """תחנה ללא שם""";
+}
+
+class VideosMessagesHe extends VideosMessages {
+  final MessagesHe _parent;
+  const VideosMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "להמשיך לצפות"
+  /// ```
+  String get continueWatching => """להמשיך לצפות""";
+
+  /// ```dart
+  /// "סדרות"
+  /// ```
+  String get shows => """סדרות""";
+
+  /// ```dart
+  /// "סרטונים נוספים"
+  /// ```
+  String get otherVideos => """סרטונים נוספים""";
+
+  /// ```dart
+  /// "אין עדיין סרטונים"
+  /// ```
+  String get emptyTitle => """אין עדיין סרטונים""";
+
+  /// ```dart
+  /// "סרטונים מהקבצים שלך ב־Nextcloud יופיעו כאן ברגע ש־Jukebox ימצא אותם."
+  /// ```
+  String get emptyBody =>
+      """סרטונים מהקבצים שלך ב־Nextcloud יופיעו כאן ברגע ש־Jukebox ימצא אותם.""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הסרטונים שלך"
+  /// ```
+  String get loadFailed => """לא ניתן לטעון את הסרטונים שלך""";
+
+  /// ```dart
+  /// "לא ניתן לטעון את הסדרה"
+  /// ```
+  String get seriesLoadFailed => """לא ניתן לטעון את הסדרה""";
+
+  /// ```dart
+  /// "לא ניתן להפעיל את הסרטון"
+  /// ```
+  String get playFailed => """לא ניתן להפעיל את הסרטון""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'עונה אחת', two: '2 עונות', many: '${count} עונות')}"
+  /// ```
+  String seasonCount(int count) =>
+      """${_plural(count, one: 'עונה אחת', two: '2 עונות', many: '${count} עונות')}""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}"
+  /// ```
+  String episodeCount(int count) =>
+      """${_plural(count, one: 'פרק אחד', two: '2 פרקים', many: '${count} פרקים')}""";
+
+  /// ```dart
+  /// "עונה ${number}"
+  /// ```
+  String season(int number) => """עונה ${number}""";
+
+  /// ```dart
+  /// "פרקים מיוחדים"
+  /// ```
+  String get specials => """פרקים מיוחדים""";
+
+  /// ```dart
+  /// "הפעלת העונה"
+  /// ```
+  String get playSeason => """הפעלת העונה""";
+
+  /// ```dart
+  /// "הפעלת הכול"
+  /// ```
+  String get playAll => """הפעלת הכול""";
+
+  /// ```dart
+  /// "פרק ${number} · ${title}"
+  /// ```
+  String episodeTitle(int number, String title) =>
+      """פרק ${number} · ${title}""";
+
+  /// ```dart
+  /// "פרק ${number}"
+  /// ```
+  String episodeNumber(int number) => """פרק ${number}""";
+
+  /// ```dart
+  /// "ע${season} פ${episode}"
+  /// ```
+  String seasonEpisode(int season, int episode) => """ע${season} פ${episode}""";
+
+  /// ```dart
+  /// "פ${episode}"
+  /// ```
+  String episodeShort(int episode) => """פ${episode}""";
+
+  /// ```dart
+  /// "ע${season}"
+  /// ```
+  String seasonShort(int season) => """ע${season}""";
+
+  /// ```dart
+  /// "נצפה"
+  /// ```
+  String get watched => """נצפה""";
+
+  /// ```dart
+  /// "מסך מלא"
+  /// ```
+  String get fullscreen => """מסך מלא""";
+
+  /// ```dart
+  /// "יציאה ממסך מלא"
+  /// ```
+  String get exitFullscreen => """יציאה ממסך מלא""";
+
+  /// ```dart
+  /// "כתוביות"
+  /// ```
+  String get subtitles => """כתוביות""";
+
+  /// ```dart
+  /// "כבויות"
+  /// ```
+  String get subtitlesOff => """כבויות""";
 }
 
 class PlaylistsMessagesHe extends PlaylistsMessages {
@@ -3263,6 +3398,7 @@ Map<String, String> get messagesHeMap => {
   """nav.podcasts""": """פודקאסטים""",
   """nav.audiobooks""": """ספרי שמע""",
   """nav.music""": """מוזיקה""",
+  """nav.videos""": """סרטונים""",
   """nav.radio""": """רדיו""",
   """nav.playlists""": """פלייליסטים""",
   """podcasts.continueListening""": """המשך האזנה""",
@@ -3367,6 +3503,23 @@ Map<String, String> get messagesHeMap => {
   """radio.unfavorite""": """הסרה מהמועדפים""",
   """radio.favoriteFailed""": """לא ניתן לעדכן את המועדפים שלך""",
   """radio.untitled""": """תחנה ללא שם""",
+  """videos.continueWatching""": """להמשיך לצפות""",
+  """videos.shows""": """סדרות""",
+  """videos.otherVideos""": """סרטונים נוספים""",
+  """videos.emptyTitle""": """אין עדיין סרטונים""",
+  """videos.emptyBody""":
+      """סרטונים מהקבצים שלך ב־Nextcloud יופיעו כאן ברגע ש־Jukebox ימצא אותם.""",
+  """videos.loadFailed""": """לא ניתן לטעון את הסרטונים שלך""",
+  """videos.seriesLoadFailed""": """לא ניתן לטעון את הסדרה""",
+  """videos.playFailed""": """לא ניתן להפעיל את הסרטון""",
+  """videos.specials""": """פרקים מיוחדים""",
+  """videos.playSeason""": """הפעלת העונה""",
+  """videos.playAll""": """הפעלת הכול""",
+  """videos.watched""": """נצפה""",
+  """videos.fullscreen""": """מסך מלא""",
+  """videos.exitFullscreen""": """יציאה ממסך מלא""",
+  """videos.subtitles""": """כתוביות""",
+  """videos.subtitlesOff""": """כבויות""",
   """playlists.yours""": """הפלייליסטים שלך""",
   """playlists.sharedWithYou""": """שותפו איתך""",
   """playlists.emptyTitle""": """אין עדיין פלייליסטים""",

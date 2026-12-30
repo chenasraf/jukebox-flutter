@@ -3,12 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
 import 'package:jukebox/downloads/download_manager.dart';
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/cover_source.dart';
 
+/// The glyph that stands in for the cover of an item of [kind] without one.
+IconData kindGlyph(PlayableKind? kind) => switch (kind) {
+  PlayableKind.radio => Icons.radio_outlined,
+  PlayableKind.track => Icons.music_note_rounded,
+  PlayableKind.video => Icons.movie_outlined,
+  PlayableKind.audiobook => Icons.auto_stories_outlined,
+  PlayableKind.podcast || null => Icons.podcasts,
+};
+
 /// A podcast's square cover, read through the image cache with the session's
 /// sign-in, or from the copy kept with a download. A podcast without one, or
-/// whose cover can't be had, shows a podcast glyph instead.
+/// whose cover can't be had, shows a podcast glyph instead, or [icon].
 class PodcastCover extends StatelessWidget {
   final String? url;
   final double radius;
@@ -16,12 +26,30 @@ class PodcastCover extends StatelessWidget {
   /// Size of the stand-in glyph, which scales with the cover around it.
   final double iconSize;
 
+  /// The stand-in glyph.
+  final IconData icon;
+
+  /// Width over height; square unless given.
+  final double aspectRatio;
+
   const PodcastCover({
     super.key,
     required this.url,
     this.radius = 12,
     this.iconSize = 40,
+    this.icon = Icons.podcasts,
+    this.aspectRatio = 1,
   });
+
+  /// The cover of an item of [kind], whose stand-in glyph is the kind's.
+  PodcastCover.ofKind(
+    PlayableKind? kind, {
+    super.key,
+    required this.url,
+    this.radius = 12,
+    this.iconSize = 40,
+    this.aspectRatio = 1,
+  }) : icon = kindGlyph(kind);
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +57,7 @@ class PodcastCover extends StatelessWidget {
     final placeholder = ColoredBox(
       color: cs.surfaceContainerHighest,
       child: Center(
-        child: Icon(Icons.podcasts, size: iconSize, color: cs.onSurfaceVariant),
+        child: Icon(icon, size: iconSize, color: cs.onSurfaceVariant),
       ),
     );
     final inline = dataCoverBytes(url);
@@ -38,7 +66,7 @@ class PodcastCover extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: AspectRatio(
-        aspectRatio: 1,
+        aspectRatio: aspectRatio,
         child: inline != null
             ? Image.memory(
                 inline,

@@ -71,6 +71,7 @@ class MessagesNn extends Messages {
   AudiobooksMessagesNn get audiobooks => AudiobooksMessagesNn(this);
   MusicMessagesNn get music => MusicMessagesNn(this);
   RadioMessagesNn get radio => RadioMessagesNn(this);
+  VideosMessagesNn get videos => VideosMessagesNn(this);
   PlaylistsMessagesNn get playlists => PlaylistsMessagesNn(this);
   PlayerMessagesNn get player => PlayerMessagesNn(this);
   CastMessagesNn get cast => CastMessagesNn(this);
@@ -443,6 +444,11 @@ class NavMessagesNn extends NavMessages {
   /// "Musikk"
   /// ```
   String get music => """Musikk""";
+
+  /// ```dart
+  /// "Videoar"
+  /// ```
+  String get videos => """Videoar""";
 
   /// ```dart
   /// "Radio"
@@ -1058,6 +1064,135 @@ class RadioMessagesNn extends RadioMessages {
   /// "Kanal utan namn"
   /// ```
   String get untitled => """Kanal utan namn""";
+}
+
+class VideosMessagesNn extends VideosMessages {
+  final MessagesNn _parent;
+  const VideosMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Hald fram med å sjå"
+  /// ```
+  String get continueWatching => """Hald fram med å sjå""";
+
+  /// ```dart
+  /// "Seriar"
+  /// ```
+  String get shows => """Seriar""";
+
+  /// ```dart
+  /// "Andre videoar"
+  /// ```
+  String get otherVideos => """Andre videoar""";
+
+  /// ```dart
+  /// "Ingen videoar enno"
+  /// ```
+  String get emptyTitle => """Ingen videoar enno""";
+
+  /// ```dart
+  /// "Videoar i Nextcloud-filene dine kjem hit så snart Jukebox finn dei."
+  /// ```
+  String get emptyBody =>
+      """Videoar i Nextcloud-filene dine kjem hit så snart Jukebox finn dei.""";
+
+  /// ```dart
+  /// "Klarte ikkje å laste videoane dine"
+  /// ```
+  String get loadFailed => """Klarte ikkje å laste videoane dine""";
+
+  /// ```dart
+  /// "Klarte ikkje å laste denne serien"
+  /// ```
+  String get seriesLoadFailed => """Klarte ikkje å laste denne serien""";
+
+  /// ```dart
+  /// "Klarte ikkje å spele av denne videoen"
+  /// ```
+  String get playFailed => """Klarte ikkje å spele av denne videoen""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 sesong', many: '${count} sesongar')}"
+  /// ```
+  String seasonCount(int count) =>
+      """${_plural(count, one: '1 sesong', many: '${count} sesongar')}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 episode', many: '${count} episodar')}"
+  /// ```
+  String episodeCount(int count) =>
+      """${_plural(count, one: '1 episode', many: '${count} episodar')}""";
+
+  /// ```dart
+  /// "Sesong ${number}"
+  /// ```
+  String season(int number) => """Sesong ${number}""";
+
+  /// ```dart
+  /// "Spesialepisodar"
+  /// ```
+  String get specials => """Spesialepisodar""";
+
+  /// ```dart
+  /// "Spel av sesongen"
+  /// ```
+  String get playSeason => """Spel av sesongen""";
+
+  /// ```dart
+  /// "Spel av alle"
+  /// ```
+  String get playAll => """Spel av alle""";
+
+  /// ```dart
+  /// "Episode ${number} · ${title}"
+  /// ```
+  String episodeTitle(int number, String title) =>
+      """Episode ${number} · ${title}""";
+
+  /// ```dart
+  /// "Episode ${number}"
+  /// ```
+  String episodeNumber(int number) => """Episode ${number}""";
+
+  /// ```dart
+  /// "S${season} E${episode}"
+  /// ```
+  String seasonEpisode(int season, int episode) => """S${season} E${episode}""";
+
+  /// ```dart
+  /// "E${episode}"
+  /// ```
+  String episodeShort(int episode) => """E${episode}""";
+
+  /// ```dart
+  /// "S${season}"
+  /// ```
+  String seasonShort(int season) => """S${season}""";
+
+  /// ```dart
+  /// "Sett"
+  /// ```
+  String get watched => """Sett""";
+
+  /// ```dart
+  /// "Fullskjerm"
+  /// ```
+  String get fullscreen => """Fullskjerm""";
+
+  /// ```dart
+  /// "Gå ut av fullskjerm"
+  /// ```
+  String get exitFullscreen => """Gå ut av fullskjerm""";
+
+  /// ```dart
+  /// "Undertekstar"
+  /// ```
+  String get subtitles => """Undertekstar""";
+
+  /// ```dart
+  /// "Av"
+  /// ```
+  String get subtitlesOff => """Av""";
 }
 
 class PlaylistsMessagesNn extends PlaylistsMessages {
@@ -3283,6 +3418,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """nav.podcasts""": """Podkastar""",
   """nav.audiobooks""": """Lydbøker""",
   """nav.music""": """Musikk""",
+  """nav.videos""": """Videoar""",
   """nav.radio""": """Radio""",
   """nav.playlists""": """Spelelister""",
   """podcasts.continueListening""": """Lytt vidare""",
@@ -3387,6 +3523,23 @@ Fullfør innlogginga i nettlesaren din.""",
   """radio.unfavorite""": """Fjern frå favorittar""",
   """radio.favoriteFailed""": """Kunne ikkje endre favorittane dine""",
   """radio.untitled""": """Kanal utan namn""",
+  """videos.continueWatching""": """Hald fram med å sjå""",
+  """videos.shows""": """Seriar""",
+  """videos.otherVideos""": """Andre videoar""",
+  """videos.emptyTitle""": """Ingen videoar enno""",
+  """videos.emptyBody""":
+      """Videoar i Nextcloud-filene dine kjem hit så snart Jukebox finn dei.""",
+  """videos.loadFailed""": """Klarte ikkje å laste videoane dine""",
+  """videos.seriesLoadFailed""": """Klarte ikkje å laste denne serien""",
+  """videos.playFailed""": """Klarte ikkje å spele av denne videoen""",
+  """videos.specials""": """Spesialepisodar""",
+  """videos.playSeason""": """Spel av sesongen""",
+  """videos.playAll""": """Spel av alle""",
+  """videos.watched""": """Sett""",
+  """videos.fullscreen""": """Fullskjerm""",
+  """videos.exitFullscreen""": """Gå ut av fullskjerm""",
+  """videos.subtitles""": """Undertekstar""",
+  """videos.subtitlesOff""": """Av""",
   """playlists.yours""": """Speleliste dine""",
   """playlists.sharedWithYou""": """Delte med deg""",
   """playlists.emptyTitle""": """Ingen spelelister enno""",

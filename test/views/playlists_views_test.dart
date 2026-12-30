@@ -8,7 +8,9 @@ import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/playlists/playlist_playback.dart';
@@ -68,6 +70,12 @@ void main() {
         ),
         TrackKind(
           stream: (id) => (uri: Uri.parse('https://x/t/$id'), headers: {}),
+        ),
+        VideoKind(
+          stream: (id) => (uri: Uri.parse('https://x/v/$id'), headers: {}),
+        ),
+        RadioKind(
+          stream: (id) => (uri: Uri.parse('https://x/r/$id'), headers: {}),
         ),
       ], (path) => (uri: Uri.parse('https://x$path'), headers: {})),
       random: math.Random(3),
@@ -270,7 +278,7 @@ void main() {
       expect(find.byType(PlaylistEntryCover), findsNWidgets(7));
       expect(find.byTooltip('Audiobook chapter'), findsOneWidget);
       expect(find.byTooltip('Radio station'), findsOneWidget);
-      expect(find.textContaining('Plays on the web'), findsNWidgets(3));
+      expect(find.textContaining('Plays on the web'), findsOneWidget);
       expect(find.textContaining('Played · Sea book'), findsOneWidget);
       expect(find.textContaining('15 min left'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -287,9 +295,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('playlist-play')));
       await tester.pumpAndSettle();
 
-      expect(player.current?.title, 'The storm');
-      expect(player.queue.length, 4);
-      expect(service.calls.last, 'last 1 3');
+      expect(player.current?.title, 'Holiday');
+      expect(player.queue.length, 6);
+      expect(service.calls.last, 'last 1 2');
     });
 
     testWidgets('a tapped item plays the playlist from it', (tester) async {
@@ -303,7 +311,7 @@ void main() {
       tester,
     ) async {
       await pumpPage(tester, 1);
-      await tester.tap(find.text('Holiday'));
+      await tester.tap(find.text('A talk'));
       await tester.pump();
       expect(player.current, isNull);
       expect(find.text('Plays on the web'), findsOneWidget);

@@ -8,7 +8,9 @@ import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/shared_playlist_item.dart';
+import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/views/playlists/playlist_playback.dart';
 import 'package:jukebox_core/models/playlist.dart';
 
@@ -27,14 +29,32 @@ void main() {
   group('a playlist as the player queues it', () {
     final queue = PlaylistQueue.of(road.entries, art: art);
 
-    test('plays songs, episodes and chapters, skipping the rest', () {
+    test('plays songs, episodes, videos, chapters and stations, skipping '
+        'the rest', () {
       expect(keys(queue.items), [
         'track:5',
         'podcast:40',
+        'video:7',
         'audiobook:9/3',
+        'radio:uuid-2',
         'track:6',
       ]);
-      expect(queue.indexes, [0, 1, 3, 6]);
+      expect(queue.indexes, [0, 1, 2, 3, 5, 6]);
+    });
+
+    test('a video plays through the video kind', () {
+      final video = queue.items[2] as VideoPlayable;
+      expect(video.video.id, 7);
+      expect(video.title, 'Holiday');
+      expect(video.duration, const Duration(seconds: 90));
+      expect(video.files.single.ref, '7');
+    });
+
+    test('a station plays through the radio kind, by its Radio Browser id', () {
+      final station = queue.items[4] as RadioPlayable;
+      expect(station.id, 'uuid-2');
+      expect(station.title, 'Jazz FM');
+      expect(stationOf(station)?.remoteUuid, 'uuid-2');
     });
 
     test('a song carries its art as this session reaches it', () {
@@ -54,7 +74,7 @@ void main() {
     test(
       'a chapter is its stretch of the book file, as the book queues it',
       () {
-        final chapter = queue.items[2];
+        final chapter = queue.items[3];
         expect(chapter.kind, PlayableKind.audiobook);
         expect(isChapterClip(chapter), isTrue);
         expect(chapter.id, chapterClipId(9, 3));
@@ -76,12 +96,12 @@ void main() {
       'starting from an entry the app skips starts at the next it plays',
       () {
         expect(queue.startFor(0), 0);
+        expect(queue.startFor(2), 2);
         expect(
-          queue.startFor(2),
-          2,
-          reason: 'the video gives way to the chapter',
+          queue.startFor(4),
+          4,
+          reason: 'the YouTube video gives way to the station',
         );
-        expect(queue.startFor(4), 3);
         expect(queue.startFor(99), 0);
       },
     );
@@ -138,6 +158,12 @@ void main() {
           TrackKind(
             stream: (id) => (uri: Uri.parse('https://x/t/$id'), headers: {}),
           ),
+          VideoKind(
+            stream: (id) => (uri: Uri.parse('https://x/v/$id'), headers: {}),
+          ),
+          RadioKind(
+            stream: (id) => (uri: Uri.parse('https://x/r/$id'), headers: {}),
+          ),
         ], (path) => (uri: Uri.parse('https://x$path'), headers: {})),
         random: math.Random(3),
         sleepFade: Duration.zero,
@@ -154,10 +180,9 @@ void main() {
     test('Continue starts at the last item played, and notes it', () async {
       await playback.play(road, from: road.resumeIndex);
       await pumpEventQueue();
-      // Entry 2 is the video: the chapter after it plays.
-      expect(player.current?.key, 'audiobook:9/3');
-      expect(service.calls, ['last 1 3']);
-      expect(playback.playing, (playlistId: 1, entry: 3));
+      expect(player.current?.key, 'video:7');
+      expect(service.calls, ['last 1 2']);
+      expect(playback.playing, (playlistId: 1, entry: 2));
     });
 
     test('moving on notes the next item’s place in the playlist', () async {
@@ -202,14 +227,12 @@ void main() {
     test('shuffle queues everything it plays and turns shuffle on', () async {
       await playback.play(road, shuffle: true);
       expect(player.shuffle, isTrue);
-      expect(player.queue.length, 4);
+      expect(player.queue.length, 6);
     });
 
     test('a playlist of nothing the app plays plays nothing', () async {
-      final videos = road.copyWith(
-        entries: [road.entries[2], road.entries[4], road.entries[5]],
-      );
-      expect(await playback.play(videos), isFalse);
+      final youtube = road.copyWith(entries: [road.entries[4]]);
+      expect(await playback.play(youtube), isFalse);
       expect(player.current, isNull);
     });
   });

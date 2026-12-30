@@ -5,18 +5,21 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/music.dart';
 import 'package:jukebox_core/models/nav_section.dart';
 import 'package:jukebox_core/models/search.dart';
+import 'package:jukebox_core/models/video.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/services/music_service.dart';
+import 'package:jukebox/services/video_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/music/music_section_view.dart';
 import 'package:jukebox/views/music/track_actions.dart';
 import 'package:jukebox/views/podcasts/podcasts_section_view.dart';
 import 'package:jukebox/views/radio/radio_section_view.dart';
+import 'package:jukebox/views/videos/video_widgets.dart';
 
 /// The ways the search screen leaves for what a result leads to.
 abstract interface class SearchOpener {
@@ -28,6 +31,9 @@ abstract interface class SearchOpener {
 
   /// Plays the track, returning whether it could.
   Future<bool> playTrack(BuildContext context, SearchTrackTarget track);
+
+  /// Plays the video, returning whether it could.
+  Future<bool> playVideo(BuildContext context, SearchVideoTarget video);
 
   /// Opens [path] in the web app.
   Future<void> openOnWeb(String path);
@@ -41,20 +47,25 @@ NavSection? sectionOfTarget(SearchTarget target) => switch (target) {
   SearchPodcastTarget() => NavSection.podcasts,
   SearchAudiobookTarget() => NavSection.audiobooks,
   SearchStationTarget() => NavSection.radio,
+  SearchVideoTarget() => NavSection.videos,
   SearchWebTarget() => null,
 };
 
 /// What [result] leads to with the sections [opener] shows: a page in a
-/// hidden section opens on the web. A track plays wherever it lives.
+/// hidden section opens on the web. A track or a video plays wherever it
+/// lives.
 SearchTarget targetOf(SearchResult result, SearchOpener opener) {
   final target = SearchTarget.of(result);
-  if (target is SearchTrackTarget) return target;
+  if (target is SearchTrackTarget || target is SearchVideoTarget) {
+    return target;
+  }
   final section = sectionOfTarget(target);
   if (section == null || opener.showsSection(section)) return target;
   return SearchWebTarget(result.path);
 }
 
-/// Opens [result]: a page in its section, a track playing, or the web app.
+/// Opens [result]: a page in its section, a track or video playing, or the
+/// web app.
 /// [close] puts the search away once the app has moved on from it; it stays
 /// behind a web page, to come back to.
 Future<void> openSearchResult(
@@ -69,6 +80,8 @@ Future<void> openSearchResult(
   switch (target) {
     case SearchTrackTarget():
       if (await opener.playTrack(context, target)) close();
+    case SearchVideoTarget():
+      if (await opener.playVideo(context, target)) close();
     case SearchAlbumTarget(:final albumArtist, :final album):
       close();
       opener.openInSection(
@@ -119,6 +132,21 @@ Future<MusicTrack?> findSearchTrack(
   return inList(service.cachedTracks());
 }
 
+/// [video] as the video list has it, else as the server says.
+Future<Video?> findSearchVideo(
+  SearchVideoTarget video,
+  VideoService service,
+) async {
+  final cached = service.cachedVideo(video.videoId);
+  if (cached != null) return cached;
+  try {
+    return await service.fetchVideo(video.videoId);
+  } catch (e) {
+    DiagnosticLog.instance.warning('search', 'Video not read: $e');
+    return null;
+  }
+}
+
 /// Where the web app serves [path] on the signed-in server.
 Uri? webAppUri(String path) {
   final server = AuthService.instance.credentials?.serverUrl;
@@ -133,9 +161,11 @@ Uri? webAppUri(String path) {
 /// browser.
 class AppSearchOpener implements SearchOpener {
   final MusicService music;
+  final VideoService videos;
 
-  AppSearchOpener({MusicService? music})
-    : music = music ?? MusicService.instance;
+  AppSearchOpener({MusicService? music, VideoService? videos})
+    : music = music ?? MusicService.instance,
+      videos = videos ?? VideoService.instance;
 
   @override
   bool showsSection(NavSection section) =>
@@ -153,6 +183,18 @@ class AppSearchOpener implements SearchOpener {
     }
     if (!context.mounted) return false;
     playTracks(context, [found], service: music);
+    return true;
+  }
+
+  @override
+  Future<bool> playVideo(BuildContext context, SearchVideoTarget video) async {
+    final found = await findSearchVideo(video, videos);
+    if (found == null) {
+      showAppToast(message: m.videos.playFailed, kind: ToastKind.error);
+      return false;
+    }
+    if (!context.mounted) return false;
+    await playVideos(context, [found]);
     return true;
   }
 

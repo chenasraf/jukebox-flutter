@@ -336,7 +336,7 @@ class PlayerSheetGlideTarget extends StatelessWidget {
 }
 
 /// One thing a [GlideLayer] carries between two spots. A [size]d one is
-/// drawn at that size and scaled to the spot (a cover); one without is laid
+/// drawn that wide and scaled to the spot (a cover); one without is laid
 /// out at the width its spots allow, its own child already styled part way
 /// between the two (a line of text).
 class GlideItem {
@@ -350,6 +350,12 @@ class GlideItem {
   final Offset fromShift;
   final Offset toShift;
 
+  /// The width over height of a [size]d one at either spot, for one that
+  /// changes shape on the way: a video's 16:9 picture going to a square
+  /// cover.
+  final double fromAspect;
+  final double toAspect;
+
   const GlideItem({
     required this.from,
     required this.to,
@@ -357,6 +363,8 @@ class GlideItem {
     this.size,
     this.fromShift = Offset.zero,
     this.toShift = Offset.zero,
+    this.fromAspect = 1,
+    this.toAspect = 1,
   });
 }
 
@@ -459,7 +467,8 @@ class _GlideDelegate extends FlowDelegate {
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) {
     final item = items[i];
     if (item.size case final size?) {
-      return BoxConstraints.tight(Size.square(size));
+      final aspect = lerpDouble(item.fromAspect, item.toAspect, t)!;
+      return BoxConstraints.tight(Size(size, size / aspect));
     }
     // The width each spot lets its text take, so the copy wraps and
     // ellipsizes as the spot's own text does at either end.

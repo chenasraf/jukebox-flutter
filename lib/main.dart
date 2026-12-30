@@ -52,6 +52,7 @@ import 'views/home/home_view.dart';
 import 'views/login/login_view.dart';
 import 'views/notifications_intro/notifications_intro_view.dart';
 import 'views/onboarding/onboarding_pages.dart';
+import 'views/player/video_area.dart';
 import 'widgets/mac_title_bar.dart';
 import 'widgets/server_redirect_banner.dart';
 import 'widgets/session_expired_banner.dart';
@@ -415,7 +416,7 @@ class JukeboxAppState extends State<JukeboxApp> {
                         child: ServerRedirectBanner(
                           suppressed: _reauthOpen,
                           onSignIn: _onReauthRequested,
-                          child: wrapped,
+                          child: PipLayout(child: wrapped),
                         ),
                       ),
                     ),

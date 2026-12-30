@@ -71,6 +71,7 @@ class MessagesFr extends Messages {
   AudiobooksMessagesFr get audiobooks => AudiobooksMessagesFr(this);
   MusicMessagesFr get music => MusicMessagesFr(this);
   RadioMessagesFr get radio => RadioMessagesFr(this);
+  VideosMessagesFr get videos => VideosMessagesFr(this);
   PlaylistsMessagesFr get playlists => PlaylistsMessagesFr(this);
   PlayerMessagesFr get player => PlayerMessagesFr(this);
   CastMessagesFr get cast => CastMessagesFr(this);
@@ -447,6 +448,11 @@ class NavMessagesFr extends NavMessages {
   /// "Musique"
   /// ```
   String get music => """Musique""";
+
+  /// ```dart
+  /// "Vidéos"
+  /// ```
+  String get videos => """Vidéos""";
 
   /// ```dart
   /// "Radio"
@@ -1062,6 +1068,135 @@ class RadioMessagesFr extends RadioMessages {
   /// "Station sans nom"
   /// ```
   String get untitled => """Station sans nom""";
+}
+
+class VideosMessagesFr extends VideosMessages {
+  final MessagesFr _parent;
+  const VideosMessagesFr(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Reprendre"
+  /// ```
+  String get continueWatching => """Reprendre""";
+
+  /// ```dart
+  /// "Séries"
+  /// ```
+  String get shows => """Séries""";
+
+  /// ```dart
+  /// "Autres vidéos"
+  /// ```
+  String get otherVideos => """Autres vidéos""";
+
+  /// ```dart
+  /// "Aucune vidéo pour l’instant"
+  /// ```
+  String get emptyTitle => """Aucune vidéo pour l’instant""";
+
+  /// ```dart
+  /// "Les vidéos de vos fichiers Nextcloud apparaissent ici dès que Jukebox les trouve."
+  /// ```
+  String get emptyBody =>
+      """Les vidéos de vos fichiers Nextcloud apparaissent ici dès que Jukebox les trouve.""";
+
+  /// ```dart
+  /// "Impossible de charger vos vidéos"
+  /// ```
+  String get loadFailed => """Impossible de charger vos vidéos""";
+
+  /// ```dart
+  /// "Impossible de charger cette série"
+  /// ```
+  String get seriesLoadFailed => """Impossible de charger cette série""";
+
+  /// ```dart
+  /// "Impossible de lire cette vidéo"
+  /// ```
+  String get playFailed => """Impossible de lire cette vidéo""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 saison', many: '${count} saisons')}"
+  /// ```
+  String seasonCount(int count) =>
+      """${_plural(count, one: '1 saison', many: '${count} saisons')}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 épisode', many: '${count} épisodes')}"
+  /// ```
+  String episodeCount(int count) =>
+      """${_plural(count, one: '1 épisode', many: '${count} épisodes')}""";
+
+  /// ```dart
+  /// "Saison ${number}"
+  /// ```
+  String season(int number) => """Saison ${number}""";
+
+  /// ```dart
+  /// "Épisodes spéciaux"
+  /// ```
+  String get specials => """Épisodes spéciaux""";
+
+  /// ```dart
+  /// "Lire la saison"
+  /// ```
+  String get playSeason => """Lire la saison""";
+
+  /// ```dart
+  /// "Tout lire"
+  /// ```
+  String get playAll => """Tout lire""";
+
+  /// ```dart
+  /// "Épisode ${number} · ${title}"
+  /// ```
+  String episodeTitle(int number, String title) =>
+      """Épisode ${number} · ${title}""";
+
+  /// ```dart
+  /// "Épisode ${number}"
+  /// ```
+  String episodeNumber(int number) => """Épisode ${number}""";
+
+  /// ```dart
+  /// "S${season} E${episode}"
+  /// ```
+  String seasonEpisode(int season, int episode) => """S${season} E${episode}""";
+
+  /// ```dart
+  /// "E${episode}"
+  /// ```
+  String episodeShort(int episode) => """E${episode}""";
+
+  /// ```dart
+  /// "S${season}"
+  /// ```
+  String seasonShort(int season) => """S${season}""";
+
+  /// ```dart
+  /// "Vu"
+  /// ```
+  String get watched => """Vu""";
+
+  /// ```dart
+  /// "Plein écran"
+  /// ```
+  String get fullscreen => """Plein écran""";
+
+  /// ```dart
+  /// "Quitter le plein écran"
+  /// ```
+  String get exitFullscreen => """Quitter le plein écran""";
+
+  /// ```dart
+  /// "Sous-titres"
+  /// ```
+  String get subtitles => """Sous-titres""";
+
+  /// ```dart
+  /// "Désactivés"
+  /// ```
+  String get subtitlesOff => """Désactivés""";
 }
 
 class PlaylistsMessagesFr extends PlaylistsMessages {
@@ -3301,6 +3436,7 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Livres audio""",
   """nav.music""": """Musique""",
+  """nav.videos""": """Vidéos""",
   """nav.radio""": """Radio""",
   """nav.playlists""": """Playlists""",
   """podcasts.continueListening""": """Reprendre l'écoute""",
@@ -3406,6 +3542,23 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """radio.unfavorite""": """Retirer des favoris""",
   """radio.favoriteFailed""": """Impossible de modifier vos favoris""",
   """radio.untitled""": """Station sans nom""",
+  """videos.continueWatching""": """Reprendre""",
+  """videos.shows""": """Séries""",
+  """videos.otherVideos""": """Autres vidéos""",
+  """videos.emptyTitle""": """Aucune vidéo pour l’instant""",
+  """videos.emptyBody""":
+      """Les vidéos de vos fichiers Nextcloud apparaissent ici dès que Jukebox les trouve.""",
+  """videos.loadFailed""": """Impossible de charger vos vidéos""",
+  """videos.seriesLoadFailed""": """Impossible de charger cette série""",
+  """videos.playFailed""": """Impossible de lire cette vidéo""",
+  """videos.specials""": """Épisodes spéciaux""",
+  """videos.playSeason""": """Lire la saison""",
+  """videos.playAll""": """Tout lire""",
+  """videos.watched""": """Vu""",
+  """videos.fullscreen""": """Plein écran""",
+  """videos.exitFullscreen""": """Quitter le plein écran""",
+  """videos.subtitles""": """Sous-titres""",
+  """videos.subtitlesOff""": """Désactivés""",
   """playlists.yours""": """Vos playlists""",
   """playlists.sharedWithYou""": """Partagées avec vous""",
   """playlists.emptyTitle""": """Aucune playlist""",

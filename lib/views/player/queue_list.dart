@@ -90,7 +90,12 @@ class QueueList extends StatelessWidget {
                 itemKey: item.key,
                 radius: 6,
                 iconSize: 16,
-                child: PodcastCover(url: item.cover, radius: 6, iconSize: 20),
+                child: PodcastCover.ofKind(
+                  item.kind,
+                  url: item.cover,
+                  radius: 6,
+                  iconSize: 20,
+                ),
               ),
             ),
           ],

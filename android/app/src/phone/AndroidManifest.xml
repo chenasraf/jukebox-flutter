@@ -12,6 +12,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application>
+        <!-- A video playing carries on in a picture-in-picture window as the
+             user leaves the app. -->
+        <activity
+            android:name=".MainActivity"
+            android:supportsPictureInPicture="true"
+            tools:node="merge" />
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"

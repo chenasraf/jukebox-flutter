@@ -5,6 +5,7 @@ enum NavSection {
   podcasts,
   audiobooks,
   music,
+  videos,
   radio,
   playlists;
 
@@ -13,6 +14,7 @@ enum NavSection {
     NavSection.podcasts => 'podcasts',
     NavSection.audiobooks => 'audiobooks',
     NavSection.music => 'music',
+    NavSection.videos => 'videos',
     NavSection.radio => 'radio',
     NavSection.playlists => 'playlists',
   };
@@ -21,6 +23,7 @@ enum NavSection {
     'podcasts' => NavSection.podcasts,
     'audiobooks' => NavSection.audiobooks,
     'music' => NavSection.music,
+    'videos' => NavSection.videos,
     'radio' => NavSection.radio,
     'playlists' => NavSection.playlists,
     _ => null,
@@ -37,6 +40,7 @@ const List<NavSection> kDefaultNavOrder = [
   NavSection.podcasts,
   NavSection.audiobooks,
   NavSection.music,
+  NavSection.videos,
   NavSection.radio,
   NavSection.playlists,
 ];

@@ -60,6 +60,10 @@ class CastMedia {
     this.live = false,
   });
 
+  /// Whether it is a video, which the receiver shows as a film rather than
+  /// as music.
+  bool get video => contentType.startsWith('video/');
+
   /// The receiver reports media by the id it was loaded with; the link is
   /// fresh for every load, so it tells one load from another.
   String get contentId => url.toString();

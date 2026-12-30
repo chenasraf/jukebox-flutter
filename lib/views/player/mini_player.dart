@@ -151,7 +151,8 @@ class MiniPlayerRow extends StatelessWidget {
                 SizedBox.square(
                   key: spots?.cover,
                   dimension: kMiniCoverSize,
-                  child: PodcastCover(
+                  child: PodcastCover.ofKind(
+                    view.item?.kind,
                     url: view.coverUrl,
                     radius: 8,
                     iconSize: 22,

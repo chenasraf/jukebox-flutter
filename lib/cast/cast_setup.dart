@@ -5,6 +5,7 @@ import 'package:jukebox/cast/cast_session.dart';
 import 'package:jukebox/cast/chrome_cast_client.dart';
 import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/utils/app_toast.dart';
 
 /// Builds the app's casting over [player], on Android phones and iOS where
@@ -22,12 +23,22 @@ CastSession? initCasting(PlayerController player) {
       sign: player.kinds.sign,
       imageFor: castableCover,
       live: player.kinds.live,
+      contentTypeFor: castContentType,
     ),
     onFailure: (failure) =>
         showAppToast(message: failure.message, kind: ToastKind.error),
   );
   CastSession.install(session);
   return session;
+}
+
+/// The type of [item]'s stream: a video's by its file, as the server serves
+/// it; audio otherwise, the receiver going by the stream's own type from
+/// there.
+String castContentType(Playable item) {
+  final video = videoOf(item);
+  if (video != null) return video.mimeType;
+  return isVideoItem(item) ? 'video/mp4' : 'audio/mpeg';
 }
 
 /// The item's cover for the TV, when the TV can fetch it: covers the server

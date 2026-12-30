@@ -157,6 +157,9 @@ sealed class SearchTarget {
       case 'audiobook':
         final id = int.tryParse(r.id);
         return id == null ? null : SearchAudiobookTarget(id);
+      case 'video':
+        final id = int.tryParse(r.id);
+        return id == null ? null : SearchVideoTarget(id);
       case 'radio':
         // The web's path names no station; the id is its Radio Browser id.
         final uuid = r.id.trim();
@@ -210,6 +213,13 @@ class SearchStationTarget extends SearchTarget {
   final String remoteUuid;
 
   const SearchStationTarget(this.remoteUuid);
+}
+
+/// A video plays.
+class SearchVideoTarget extends SearchTarget {
+  final int videoId;
+
+  const SearchVideoTarget(this.videoId);
 }
 
 /// Opened in the web app, at [path] under it.

@@ -75,10 +75,14 @@ dependencies:
   audio_service_mpris: ^0.2.1
   audio_service_win: ^0.1.1
   media_kit_libs_linux: ^1.2.1
-  media_kit_libs_windows_audio: ^1.0.9
   background_downloader: ^9.8.1
   connectivity_plus: ^7.3.1
   flutter_chrome_cast: ^2.0.0
+  video_player: ^2.14.1
+  floating: ^7.0.0
+  media_kit_video: ^2.0.1
+  media_kit_libs_windows_video: ^1.0.11
+  media_kit: ^1.2.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

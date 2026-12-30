@@ -10,6 +10,13 @@ import 'package:jukebox/views/player/player_sheet_overlay.dart';
 /// Gap between the mini player and what it floats above.
 const double _miniPlayerGap = 8;
 
+/// Bumped to ask the player to show itself: Now Playing on a phone, the
+/// side panel on a wide window.
+final ValueNotifier<int> nowPlayingRequests = ValueNotifier(0);
+
+/// Shows the player, once whatever was just played has reached it.
+void showNowPlaying() => nowPlayingRequests.value++;
+
 /// Puts the player beside a screen's content while something is queued: the
 /// mini player floating at the foot on a phone, above whatever already
 /// claims the bottom padding (the navigation bar), and the player bar with
@@ -59,10 +66,26 @@ class _PlayerDockState extends State<PlayerDock>
   PlayerSheetController get _sheet =>
       widget.sheet ?? (_own ??= PlayerSheetController(vsync: this));
 
+  /// Whether the last build laid out for a wide window.
+  bool _wide = false;
+
   @override
   void initState() {
     super.initState();
     _listen();
+    nowPlayingRequests.addListener(_onRequest);
+  }
+
+  void _onRequest() {
+    // After the frame that brings the mini player in, for a first item.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || PlayerScope.read(context)?.current == null) return;
+      if (_wide) {
+        PlayerPanelState.open.value ??= PlayerPanelTab.queue;
+      } else {
+        _sheet.open();
+      }
+    });
   }
 
   @override
@@ -73,6 +96,7 @@ class _PlayerDockState extends State<PlayerDock>
 
   @override
   void dispose() {
+    nowPlayingRequests.removeListener(_onRequest);
     _listening?.removeListener(_onSheet);
     _own?.dispose();
     super.dispose();
@@ -109,6 +133,7 @@ class _PlayerDockState extends State<PlayerDock>
       return child;
     }
     final isWide = widget.wide ?? isWideWidth(MediaQuery.sizeOf(context).width);
+    _wide = isWide;
 
     if (isWide) {
       _closeSoon();

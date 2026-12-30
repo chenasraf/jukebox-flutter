@@ -53,6 +53,7 @@ class FakeOpener implements SearchOpener {
   final bool trackPlays;
   final links = <DeepLink>[];
   final tracks = <SearchTrackTarget>[];
+  final videos = <SearchVideoTarget>[];
   final web = <String>[];
 
   @override
@@ -65,6 +66,12 @@ class FakeOpener implements SearchOpener {
   Future<bool> playTrack(BuildContext context, SearchTrackTarget track) async {
     tracks.add(track);
     return trackPlays;
+  }
+
+  @override
+  Future<bool> playVideo(BuildContext context, SearchVideoTarget video) async {
+    videos.add(video);
+    return true;
   }
 
   @override
@@ -373,16 +380,27 @@ void main() {
       expect(opener.web, [_ofType('radio').path]);
     });
 
-    testWidgets('videos open on the web, search staying', (tester) async {
+    testWidgets('a video plays in the app, and search closes', (tester) async {
       var closed = 0;
       final opener = await open(
         tester,
         _ofType('video'),
         close: () => closed++,
       );
-      expect(opener.web, [_ofType('video').path]);
+      expect(opener.videos.single.videoId, 8);
+      expect(opener.web, isEmpty);
       expect(opener.links, isEmpty);
-      expect(closed, 0);
+      expect(closed, 1);
+    });
+
+    testWidgets('a video plays with Videos hidden', (tester) async {
+      final opener = await open(
+        tester,
+        _ofType('video'),
+        hidden: {NavSection.videos},
+      );
+      expect(opener.videos, hasLength(1));
+      expect(opener.web, isEmpty);
     });
 
     testWidgets('a page in a hidden section opens on the web', (tester) async {
@@ -497,8 +515,8 @@ void main() {
       expect(tops, orderedEquals([...tops]..sort()));
       expect(find.text('Blue in Green'), findsOneWidget);
       expect(find.text('Miles Davis · Kind of Blue'), findsOneWidget);
-      // Videos say they open on the web; stations play in the app.
-      expect(find.byIcon(Icons.open_in_new), findsOneWidget);
+      // Videos and stations play in the app; nothing opens on the web.
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
     });
 
     testWidgets('says when nothing matches', (tester) async {

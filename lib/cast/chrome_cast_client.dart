@@ -150,14 +150,22 @@ class ChromeCastClient implements CastClient {
           ? CastMediaStreamType.live
           : CastMediaStreamType.buffered,
       duration: media.live ? null : media.duration,
-      metadata: GoogleCastMusicMediaMetadata(
-        title: media.title,
-        artist: media.subtitle,
-        albumName: media.subtitle,
-        images: [
-          if (media.image case final image?) GoogleCastImage(url: image),
-        ],
-      ),
+      metadata: media.video
+          ? GoogleCastMovieMediaMetadata(
+              title: media.title,
+              subtitle: media.subtitle,
+              images: [
+                if (media.image case final image?) GoogleCastImage(url: image),
+              ],
+            )
+          : GoogleCastMusicMediaMetadata(
+              title: media.title,
+              artist: media.subtitle,
+              albumName: media.subtitle,
+              images: [
+                if (media.image case final image?) GoogleCastImage(url: image),
+              ],
+            ),
     ),
     autoPlay: autoplay,
     playPosition: start,

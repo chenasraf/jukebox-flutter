@@ -24,6 +24,20 @@ class MemoryCacheStore extends CacheStore {
     final v = _values[key];
     return v is Map<String, dynamic> ? v : null;
   }
+
+  @override
+  List<T>? getList<T>(String key, T Function(Map<String, dynamic>) fromJson) {
+    final v = _values[key];
+    if (v is! List) return null;
+    return [for (final e in v) fromJson(e as Map<String, dynamic>)];
+  }
+
+  @override
+  void setList<T>(
+    String key,
+    List<T> items,
+    Map<String, dynamic> Function(T) toJson,
+  ) => _values[key] = [for (final i in items) toJson(i)];
 }
 
 /// The player's kinds with podcasts streamed from wherever [locate] says.

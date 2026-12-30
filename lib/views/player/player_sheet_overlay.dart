@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/mini_player.dart';
@@ -9,6 +10,7 @@ import 'package:jukebox/views/player/now_playing_view.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_glide_paint.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
+import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 
 /// The player sheet while it is open or on its way. The mini player's own
@@ -171,7 +173,9 @@ class PlayerSheetOverlay extends StatelessWidget {
             to: to.cover,
             toShift: rest,
             size: coverSize,
-            child: PodcastCover(
+            toAspect: toFull && isVideoItem(view.item) ? kVideoAspect : 1,
+            child: PodcastCover.ofKind(
+              view.item?.kind,
               url: view.coverUrl,
               radius: scaledCoverRadius(
                 from: (8, kMiniCoverSize),

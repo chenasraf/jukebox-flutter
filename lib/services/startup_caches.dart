@@ -7,12 +7,14 @@ import 'package:jukebox/services/playlist_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/services/radio_service.dart';
 import 'package:jukebox/services/search_service.dart';
+import 'package:jukebox/services/video_service.dart';
 
 final List<CacheStore> _startupCaches = [
   PodcastService.instance.cache,
   AudiobookService.instance.cache,
   MusicService.instance.cache,
   RadioService.instance.cache,
+  VideoService.instance.cache,
   PlaylistService.instance.cache,
   SearchService.instance.cache,
   playerCache,

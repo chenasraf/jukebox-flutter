@@ -7,6 +7,7 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/services/lyrics_service.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
 import 'package:jukebox/views/player/lyrics_view.dart';
@@ -17,6 +18,7 @@ import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/queue_list.dart';
+import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 
@@ -120,7 +122,12 @@ class _NowPlayingSummary extends StatelessWidget {
         children: [
           SizedBox(
             width: 56,
-            child: PodcastCover(url: view.coverUrl, radius: 8, iconSize: 24),
+            child: PodcastCover.ofKind(
+              view.item?.kind,
+              url: view.coverUrl,
+              radius: 8,
+              iconSize: 24,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -237,6 +244,7 @@ class _Extras extends StatelessWidget {
             children: [
               const CastButton(),
               if (view.speedAdjustable) SpeedButton(player: player, view: view),
+              if (isVideoItem(view.item)) const SubtitlesButton(),
               PlayerViewBuilder(
                 followPosition: view.sleepActive,
                 builder: (context, player, live) =>
@@ -360,6 +368,24 @@ class PlayerSidePanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // A wide window has no Now Playing: the video plays at
+                    // the head of the panel.
+                    if (isVideoItem(player.current))
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          8,
+                          8,
+                          8,
+                          4,
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, box) => VideoArea(
+                            player: player,
+                            width: box.maxWidth,
+                            radius: 12,
+                          ),
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 4, 0),
                       child: Row(

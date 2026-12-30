@@ -5,25 +5,29 @@ import 'package:flutter/foundation.dart';
 import 'package:jukebox_core/models/music.dart';
 import 'package:jukebox_core/models/playlist.dart';
 import 'package:jukebox_core/models/podcast.dart';
+import 'package:jukebox_core/models/radio.dart';
+import 'package:jukebox_core/models/video.dart';
 
 import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/shared_playlist_item.dart';
 import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/services/music_service.dart';
 import 'package:jukebox/services/playlist_service.dart';
 
-/// Whether the app plays entries of [type]. Videos, YouTube videos and
-/// stations show in a playlist but are left out of its queue.
+/// Whether the app plays entries of [type]. YouTube videos show in a
+/// playlist but are left out of its queue.
 bool playsInApp(PlaylistEntryType type) => switch (type) {
   PlaylistEntryType.track ||
   PlaylistEntryType.podcast ||
-  PlaylistEntryType.chapter => true,
+  PlaylistEntryType.chapter ||
   PlaylistEntryType.video ||
-  PlaylistEntryType.youtube ||
-  PlaylistEntryType.radio => false,
+  PlaylistEntryType.radio => true,
+  PlaylistEntryType.youtube => false,
 };
 
 Duration? _seconds(Object? value) => value is num && value > 0
@@ -57,7 +61,15 @@ Playable? entryPlayable(
       );
     case PlaylistEntryType.chapter:
       return _chapter(entry);
-    case _:
+    case PlaylistEntryType.video:
+      final video = Video.fromJson(media);
+      return video.id > 0 ? VideoPlayable(video) : null;
+    case PlaylistEntryType.radio:
+      // The server's own row id is no use to the player; a station goes by
+      // its Radio Browser id.
+      final station = RadioStation.fromJson(media);
+      return station.remoteUuid.isEmpty ? null : RadioPlayable(station);
+    case PlaylistEntryType.youtube:
       return null;
   }
 }
@@ -94,6 +106,8 @@ Playable _shared(PlaylistEntry entry, String streamPath) {
   final kind = switch (entry.type) {
     PlaylistEntryType.podcast => PlayableKind.podcast,
     PlaylistEntryType.chapter => PlayableKind.audiobook,
+    PlaylistEntryType.video => PlayableKind.video,
+    PlaylistEntryType.radio => PlayableKind.radio,
     _ => PlayableKind.track,
   };
   final isChapter = entry.type == PlaylistEntryType.chapter;
@@ -105,6 +119,7 @@ Playable _shared(PlaylistEntry entry, String streamPath) {
     subtitle: switch (entry.type) {
       PlaylistEntryType.track => _text(media['artist']),
       PlaylistEntryType.chapter => _text(media['album']),
+      PlaylistEntryType.video => _text(media['series']),
       _ => null,
     },
     cover: entry.cover,

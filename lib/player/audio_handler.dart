@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 
 import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/video.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
 import 'package:jukebox_core/sync/sync_manager.dart';
@@ -26,10 +27,15 @@ import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/player/start_position.dart';
+import 'package:jukebox/player/picture_in_picture.dart';
+import 'package:jukebox/player/subtitles.dart';
 import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/player/video_engine.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/services/radio_service.dart';
+import 'package:jukebox/services/video_service.dart';
 import 'package:jukebox/utils/cover_source.dart';
 
 /// Carries the player to the system: the lock screen and media notification,
@@ -231,11 +237,21 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
         DownloadManager.maybeInstance?.bookFile(bookId, fileIndex),
     speeds: BookSpeeds(cache: playerCache),
   );
+  final videos = VideoKind();
   final player =
       PlayerController(
-          engine: JustAudioEngine(),
+          engine: RoutingEngine(
+            audio: JustAudioEngine(),
+            video: platformVideoEngine(),
+          ),
           cache: playerCache,
-          kinds: PlayableKinds([podcasts, books, TrackKind(), RadioKind()]),
+          kinds: PlayableKinds([
+            podcasts,
+            books,
+            TrackKind(),
+            RadioKind(),
+            videos,
+          ]),
         )
         ..beforeFirstPlay = beforeFirstPlay
         ..restore();
@@ -243,9 +259,20 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
   RadioNowPlaying(player: player, fetch: RadioService.instance.nowPlaying);
   _reportListening(player, podcasts);
   final bookProgress = _saveBookProgress(player, books);
+  final videoProgress = _saveVideoProgress(player, videos);
+  SubtitleController.install(
+    SubtitleController(source: VideoSubtitleSource())
+      ..follow(player, () => player.currentVideo?.id),
+  );
+  PictureInPicture.install(
+    PictureInPicture(player: player, platform: platformPip()),
+  );
   _ExitWatch(
     PlaybackReporting(events: player.events, kinds: player.kinds),
-    onBackground: bookProgress.onAppBackground,
+    onBackground: () {
+      bookProgress.onAppBackground();
+      videoProgress.onAppBackground();
+    },
   );
   if (AuthService.instance.isLoggedIn) unawaited(player.refreshSettings());
   unawaited(_connectSystem(player));
@@ -363,6 +390,40 @@ BookProgressReporter _saveBookProgress(
   });
   kind.reporter = reporter;
   return reporter;
+}
+
+/// Starts videos where the viewer left them on any device, and keeps the
+/// server told where they are, which is also how it marks them watched.
+VideoProgressReporter _saveVideoProgress(
+  PlayerController player,
+  VideoKind kind,
+) {
+  final service = VideoService.instance;
+  final log = VideoPositionLog(cache: playerCache);
+  kind.startFrom = VideoStartResolver(
+    fetch: service.fetchVideo,
+    log: log,
+    cached: service.cachedVideo,
+  );
+  final reporter = VideoProgressReporter(
+    player: player,
+    save: service.saveProgress,
+    log: log,
+    onSaved: service.recordProgress,
+  );
+  kind.reporter = reporter;
+  return reporter;
+}
+
+/// The subtitles of the server's videos.
+class VideoSubtitleSource implements SubtitleSource {
+  @override
+  Future<List<VideoSubtitle>> list(int videoId) =>
+      VideoService.instance.fetchSubtitles(videoId);
+
+  @override
+  Future<String> text(int videoId, int index) =>
+      VideoService.instance.fetchSubtitleText(videoId, index);
 }
 
 void _reachedServer(

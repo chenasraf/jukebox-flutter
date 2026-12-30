@@ -16,6 +16,7 @@ import 'package:jukebox/player/player_view_model.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/player/track_kind.dart';
+import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/lyrics_service.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
@@ -33,6 +34,7 @@ import 'package:jukebox/views/player/player_glide_paint.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/player/queue_list.dart';
+import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/widgets/context_menu.dart';
@@ -63,6 +65,12 @@ const double _compactTitleMin = 96;
 /// Size of the cover in Now Playing on a screen of [screen].
 double nowPlayingCoverSize(Size screen) =>
     math.min(screen.width - 64, screen.height * 0.42).clamp(160.0, 420.0);
+
+/// Width of a video in Now Playing on a screen of [screen]: nearly the full
+/// width, as tall as a cover at most.
+double nowPlayingVideoWidth(Size screen) => math
+    .min(screen.width - 32, nowPlayingCoverSize(screen) * kVideoAspect)
+    .clamp(160.0, 720.0);
 
 /// Closes Now Playing: the sheet it is open on, or the route it was pushed as.
 void closeNowPlaying(BuildContext context) {
@@ -709,7 +717,9 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
                         fromShift: home,
                         to: anchors.compact.cover,
                         size: coverSize,
-                        child: PodcastCover(
+                        fromAspect: isVideoItem(view.item) ? kVideoAspect : 1,
+                        child: PodcastCover.ofKind(
+                          view.item?.kind,
                           url: view.coverUrl,
                           radius: scaledCoverRadius(
                             from: (20, coverSize),
@@ -853,7 +863,8 @@ class NowPlayingCompactBar extends StatelessWidget {
                           anchor: (a) => a.compact.cover,
                           child: SizedBox.square(
                             dimension: kCompactCoverSize,
-                            child: PodcastCover(
+                            child: PodcastCover.ofKind(
+                              view.item?.kind,
                               url: view.coverUrl,
                               radius: 10,
                               iconSize: 24,
@@ -1012,7 +1023,9 @@ class _PlayerSection extends StatelessWidget {
           PlayerSheetGlideTarget(
             anchor: (a) => a.full.cover,
             child: Container(
-              width: coverSize,
+              width: isVideoItem(view.item)
+                  ? nowPlayingVideoWidth(MediaQuery.sizeOf(context))
+                  : coverSize,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
@@ -1023,7 +1036,18 @@ class _PlayerSection extends StatelessWidget {
                   ),
                 ],
               ),
-              child: PodcastCover(url: view.coverUrl, radius: 20, iconSize: 96),
+              child: isVideoItem(view.item)
+                  ? VideoArea(
+                      player: player,
+                      width: nowPlayingVideoWidth(MediaQuery.sizeOf(context)),
+                      radius: 20,
+                    )
+                  : PodcastCover.ofKind(
+                      view.item?.kind,
+                      url: view.coverUrl,
+                      radius: 20,
+                      iconSize: 96,
+                    ),
             ),
           ),
           const SizedBox(height: 24),
@@ -1064,6 +1088,8 @@ class _PlayerSection extends StatelessWidget {
                 ),
                 if (live.speedAdjustable)
                   SpeedButton(player: player, view: live),
+                if (isVideoItem(live.item))
+                  SubtitlesButton(color: cs.onSurfaceVariant),
                 SleepTimerButton(player: player, view: live),
                 if (player.currentBookId != null)
                   BookmarkButton(player: player, service: books),

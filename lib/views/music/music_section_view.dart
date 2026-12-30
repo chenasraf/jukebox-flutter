@@ -15,6 +15,7 @@ import 'package:jukebox/views/music/artist_view.dart';
 import 'package:jukebox/views/music/genre_view.dart';
 import 'package:jukebox/views/music/music_controller.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/views/music/track_actions.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 import 'package:jukebox/widgets/sort_picker.dart';
 
@@ -423,9 +424,15 @@ class _MusicTabViewState extends State<_MusicTabView> {
         return [
           _SortBar(
             start: listGutter + 16,
+            end: listGutter + 16,
             options: _trackSorts,
             selected: sort.id,
             onPicked: (id) => prefs.setMusicPref(MusicPrefs.tracksSort, id),
+            trailing: PlayShuffleButtons(
+              tracks: tracks,
+              service: service,
+              dense: true,
+            ),
           ),
           SliverPadding(
             padding: listPadding,
@@ -435,6 +442,10 @@ class _MusicTabViewState extends State<_MusicTabView> {
                 key: ValueKey('track-${tracks[i].id}'),
                 track: tracks[i],
                 service: service,
+                onTap: () =>
+                    playTracks(context, tracks, index: i, service: service),
+                actions: () =>
+                    trackMenuActions(context, tracks[i], service: service),
               ),
             ),
           ),
@@ -484,39 +495,55 @@ class _MusicTabViewState extends State<_MusicTabView> {
 /// The sort chip above a tab's list.
 class _SortBar extends StatelessWidget {
   final double start;
+  final double end;
   final List<SortOption> options;
   final String selected;
   final ValueChanged<String> onPicked;
 
+  /// Beside the chip, at the far end.
+  final Widget? trailing;
+
   const _SortBar({
     required this.start,
+    this.end = 16,
     required this.options,
     required this.selected,
     required this.onPicked,
+    this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
+    final trailing = this.trailing;
     return SliverPadding(
-      padding: EdgeInsetsDirectional.fromSTEB(start, 12, 16, 12),
+      padding: EdgeInsetsDirectional.fromSTEB(start, 12, end, 12),
       sliver: SliverToBoxAdapter(
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Builder(
-            builder: (anchor) => ActionChip(
-              avatar: const Icon(Icons.sort, size: 18),
-              label: Text(sortLabelOf(options, selected)),
-              tooltip: m.common.sort,
-              onPressed: () async {
-                final picked = await showSortPicker(
-                  anchor,
-                  options: options,
-                  selected: selected,
-                );
-                if (picked != null) onPicked(picked);
-              },
-            ),
-          ),
+        child: Row(
+          children: [
+            Expanded(child: _chip()),
+            ?trailing,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chip() {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Builder(
+        builder: (anchor) => ActionChip(
+          avatar: const Icon(Icons.sort, size: 18),
+          label: Text(sortLabelOf(options, selected)),
+          tooltip: m.common.sort,
+          onPressed: () async {
+            final picked = await showSortPicker(
+              anchor,
+              options: options,
+              selected: selected,
+            );
+            if (picked != null) onPicked(picked);
+          },
         ),
       ),
     );

@@ -80,6 +80,16 @@ abstract class AudioEngine {
     Playable? item,
   });
 
+  /// Lines [sources] up to play straight after the loaded ones with no gap
+  /// between, in place of whatever was lined up before; null lines nothing
+  /// up. Once playback runs into them they are the loaded sources, [index]
+  /// counts within them, and [advancedStream] says so. An engine that can't
+  /// play them back to back ignores them and reports completed as before.
+  Future<void> lineUp(List<EngineSource>? sources);
+
+  /// Playback moved on into the sources [lineUp] gave.
+  Stream<void> get advancedStream;
+
   /// Starts playing. Returns once playback has started, not when it ends.
   Future<void> play();
   Future<void> pause();
@@ -99,7 +109,8 @@ abstract class AudioEngine {
 
 /// [AudioEngine] over `just_audio`: ExoPlayer on Android, AVPlayer on iOS and
 /// macOS, and libmpv on Windows and Linux through `just_audio_media_kit`.
-/// Several files play as one gapless playlist.
+/// Several files play as one gapless playlist, and what is lined up next
+/// joins the end of it.
 class JustAudioEngine implements AudioEngine {
   JustAudioEngine({bool? clips})
     // just_audio_media_kit opens a clipped source without its headers, so a
@@ -113,9 +124,36 @@ class JustAudioEngine implements AudioEngine {
         // at once, and nothing needs the Dart isolate to keep serving bytes
         // while the app sits in the background.
         useProxyForRequestHeaders: false,
-      );
+      ) {
+    _player.currentIndexStream.listen(_onIndex);
+  }
 
   final ja.AudioPlayer _player;
+
+  // The playlist holds what has played before the loaded sources, the loaded
+  // sources, then what is lined up. Played entries are left in place, since
+  // taking out entries before the one playing can upset AVQueuePlayer.
+  int _offset = 0;
+  int _count = 0;
+  int _linedUp = 0;
+
+  /// Bumped by every load, so a line-up overtaken by one leaves it alone.
+  int _generation = 0;
+  Future<void> _lining = Future.value();
+  final _advanced = StreamController<void>.broadcast();
+
+  void _onIndex(int? raw) {
+    if (raw == null || _linedUp == 0) return;
+    final next = _offset + _count;
+    if (raw < next || raw >= next + _linedUp) return;
+    _offset = next;
+    _count = _linedUp;
+    _linedUp = 0;
+    _advanced.add(null);
+  }
+
+  @override
+  Stream<void> get advancedStream => _advanced.stream;
 
   @override
   final bool clips;
@@ -149,7 +187,7 @@ class JustAudioEngine implements AudioEngine {
   Stream<Object> get errorStream => _player.errorStream;
 
   @override
-  int get index => _player.currentIndex ?? 0;
+  int get index => (_player.currentIndex ?? 0) - _offset;
 
   @override
   Duration get position => _player.position;
@@ -177,6 +215,10 @@ class JustAudioEngine implements AudioEngine {
     Duration start = Duration.zero,
     Playable? item,
   }) async {
+    _generation++;
+    _offset = 0;
+    _count = sources.length;
+    _linedUp = 0;
     if (sources.length == 1) {
       await _player.setAudioSource(
         _source(sources.single),
@@ -192,6 +234,28 @@ class JustAudioEngine implements AudioEngine {
   }
 
   @override
+  Future<void> lineUp(List<EngineSource>? sources) {
+    final generation = _generation;
+    // One at a time, each working from where the one before left the
+    // playlist.
+    return _lining = _lining
+        .then((_) async {
+          if (generation != _generation) return;
+          final at = _offset + _count;
+          if (_linedUp > 0) {
+            final end = at + _linedUp;
+            _linedUp = 0;
+            await _player.removeAudioSourceRange(at, end);
+          }
+          if (sources == null || sources.isEmpty) return;
+          if (generation != _generation) return;
+          _linedUp = sources.length;
+          await _player.addAudioSources([for (final s in sources) _source(s)]);
+        })
+        .catchError((Object _) {});
+  }
+
+  @override
   Future<void> play() {
     // just_audio's play() completes only once playback stops again.
     unawaited(_player.play());
@@ -203,7 +267,7 @@ class JustAudioEngine implements AudioEngine {
 
   @override
   Future<void> seek(Duration position, {int? index}) =>
-      _player.seek(position, index: index);
+      _player.seek(position, index: index == null ? null : index + _offset);
 
   @override
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);
@@ -215,5 +279,8 @@ class JustAudioEngine implements AudioEngine {
   Future<void> stop() => _player.stop();
 
   @override
-  Future<void> dispose() => _player.dispose();
+  Future<void> dispose() async {
+    await _advanced.close();
+    await _player.dispose();
+  }
 }

@@ -338,9 +338,9 @@ void main() {
       kinds: PlayableKinds([PodcastKind(), books]),
     )..restore();
     addTearDown(skipping.dispose);
-    expect(skipping.skipIntervals.forward, 45, reason: 'nothing queued');
+    expect(skipping.skipIntervals!.forward, 45, reason: 'nothing queued');
     skipping.addToQueue(book);
-    expect(skipping.skipIntervals.back, 30);
-    expect(skipping.skipIntervals.forward, 60);
+    expect(skipping.skipIntervals!.back, 30);
+    expect(skipping.skipIntervals!.forward, 60);
   });
 }

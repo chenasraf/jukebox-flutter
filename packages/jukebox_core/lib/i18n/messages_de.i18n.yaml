@@ -205,6 +205,10 @@ player:
   close: "Schließen"
   resizePanel: "Größe des Bereichs ändern"
   playFailed: "Diese Folge konnte nicht abgespielt werden"
+  shuffle: "Zufallswiedergabe"
+  shuffleOn: "Zufallswiedergabe ist an"
+  repeat: "Wiederholen"
+  repeatOn: "Wiederholen ist an"
 
 cast:
   cast: "Streamen"

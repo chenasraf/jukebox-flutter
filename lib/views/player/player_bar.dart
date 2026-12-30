@@ -158,6 +158,7 @@ class _Centre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skips = view.skips;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: Column(
@@ -169,34 +170,38 @@ class _Centre extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ShuffleButton(player: player, view: view),
                   IconButton(
                     tooltip: m.player.previous,
                     onPressed: view.canPrevious ? player.previous : null,
                     icon: const Icon(Icons.skip_previous_rounded),
                   ),
-                  SkipButton(
-                    forward: false,
-                    seconds: view.skips.back,
-                    onPressed: player.skipBack,
-                    size: 24,
-                  ),
+                  if (skips != null)
+                    SkipButton(
+                      forward: false,
+                      seconds: skips.back,
+                      onPressed: player.skipBack,
+                      size: 24,
+                    ),
                   PlayPauseButton(
                     player: player,
                     view: view,
                     size: 40,
                     filled: true,
                   ),
-                  SkipButton(
-                    forward: true,
-                    seconds: view.skips.forward,
-                    onPressed: player.skipForward,
-                    size: 24,
-                  ),
+                  if (skips != null)
+                    SkipButton(
+                      forward: true,
+                      seconds: skips.forward,
+                      onPressed: player.skipForward,
+                      size: 24,
+                    ),
                   IconButton(
                     tooltip: m.player.next,
                     onPressed: view.canNext ? player.next : null,
                     icon: const Icon(Icons.skip_next_rounded),
                   ),
+                  RepeatButton(player: player, view: view),
                 ],
               ),
             ),
@@ -228,7 +233,7 @@ class _Extras extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const CastButton(),
-              SpeedButton(player: player, view: view),
+              if (view.speedAdjustable) SpeedButton(player: player, view: view),
               PlayerViewBuilder(
                 followPosition: view.sleepActive,
                 builder: (context, player, live) =>

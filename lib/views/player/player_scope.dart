@@ -1,6 +1,7 @@
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 
@@ -57,9 +58,18 @@ class LiveEpisode extends StatelessWidget {
 enum EpisodePlayState { playing, paused }
 
 /// How the item with [itemKey] (a [Playable.key]) stands with the player.
-EpisodePlayState? playState(BuildContext context, String itemKey) {
+EpisodePlayState? playState(BuildContext context, String itemKey) =>
+    playStateWhere(context, (item) => item.key == itemKey);
+
+/// How the player stands when its current item is one [matches] picks out,
+/// such as a track of an album; null when it is something else.
+EpisodePlayState? playStateWhere(
+  BuildContext context,
+  bool Function(Playable item) matches,
+) {
   final player = PlayerScope.maybeOf(context);
-  if (player == null || player.current?.key != itemKey) return null;
+  final current = player?.current;
+  if (player == null || current == null || !matches(current)) return null;
   return player.isPlaying || player.isLoading
       ? EpisodePlayState.playing
       : EpisodePlayState.paused;

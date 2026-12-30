@@ -53,9 +53,16 @@ class FakeAudioEngine implements AudioEngine {
   final _duration = StreamController<Duration?>.broadcast(sync: true);
   final _buffered = StreamController<Duration>.broadcast(sync: true);
   final _errors = StreamController<Object>.broadcast(sync: true);
+  final _advanced = StreamController<void>.broadcast(sync: true);
 
   @override
   final bool clips;
+
+  /// What each [lineUp] was given, null for taking back what was lined up.
+  final lineUps = <List<EngineSource>?>[];
+
+  /// What is lined up to play after the loaded sources now.
+  List<EngineSource>? linedUp;
 
   /// What each load was given; `uri` and `headers` are the file it opened at.
   final loads = <FakeLoad>[];
@@ -106,6 +113,27 @@ class FakeAudioEngine implements AudioEngine {
   /// Plays the stream through to its end.
   void finish() => emit(playing: true, status: EngineStatus.completed);
 
+  /// Plays on from the loaded sources into what was lined up, as a gapless
+  /// playlist does, reporting the new file's length.
+  void advance({Duration? length}) {
+    if (linedUp == null) throw StateError('Nothing lined up');
+    linedUp = null;
+    _index = 0;
+    _at = Duration.zero;
+    _total = length ?? loadedDuration;
+    _advanced.add(null);
+    _duration.add(_total);
+  }
+
+  @override
+  Stream<void> get advancedStream => _advanced.stream;
+
+  @override
+  Future<void> lineUp(List<EngineSource>? sources) async {
+    lineUps.add(sources);
+    linedUp = sources;
+  }
+
   @override
   Stream<EngineState> get stateStream => _state.stream;
   @override
@@ -146,6 +174,7 @@ class FakeAudioEngine implements AudioEngine {
       failNextLoad = null;
       throw failure;
     }
+    linedUp = null;
     _index = index;
     _at = start;
     _total = loadedDuration;
@@ -193,5 +222,6 @@ class FakeAudioEngine implements AudioEngine {
     await _duration.close();
     await _buffered.close();
     await _errors.close();
+    await _advanced.close();
   }
 }

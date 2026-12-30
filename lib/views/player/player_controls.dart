@@ -595,7 +595,62 @@ class SleepTimerButton extends StatelessWidget {
   }
 }
 
-/// Previous, skip back, play/pause, skip forward and next, in a row.
+/// Turns shuffle on and off, lit while it is on.
+class ShuffleButton extends StatelessWidget {
+  final PlayerController player;
+  final PlayerViewModel view;
+  final Color? color;
+
+  const ShuffleButton({
+    super.key,
+    required this.player,
+    required this.view,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final on = view.shuffle;
+    return IconButton(
+      key: const ValueKey('shuffle-toggle'),
+      tooltip: on ? m.player.shuffleOn : m.player.shuffle,
+      isSelected: on,
+      color: on ? null : color,
+      onPressed: () => player.setShuffle(!on),
+      icon: const Icon(Icons.shuffle_rounded),
+    );
+  }
+}
+
+/// Turns repeat on and off, lit while it is on.
+class RepeatButton extends StatelessWidget {
+  final PlayerController player;
+  final PlayerViewModel view;
+  final Color? color;
+
+  const RepeatButton({
+    super.key,
+    required this.player,
+    required this.view,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final on = view.repeat;
+    return IconButton(
+      key: const ValueKey('repeat-toggle'),
+      tooltip: on ? m.player.repeatOn : m.player.repeat,
+      isSelected: on,
+      color: on ? null : color,
+      onPressed: () => player.setRepeat(!on),
+      icon: const Icon(Icons.repeat_rounded),
+    );
+  }
+}
+
+/// Previous, skip back, play/pause, skip forward and next, in a row; the
+/// skips only for an item that has them.
 class TransportRow extends StatelessWidget {
   final PlayerController player;
   final PlayerViewModel view;
@@ -621,6 +676,7 @@ class TransportRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spots = this.spots;
+    final skips = view.skips;
     // Only play/pause travels from the mini player; the rest have no spot
     // there and fade in with the player around them.
     Widget spot(
@@ -647,15 +703,16 @@ class TransportRow extends StatelessWidget {
             icon: const Icon(Icons.skip_previous_rounded),
           ),
         ),
-        spot(
-          (s) => s.skipBack,
-          SkipButton(
-            forward: false,
-            seconds: view.skips.back,
-            onPressed: player.skipBack,
-            color: color,
+        if (skips != null)
+          spot(
+            (s) => s.skipBack,
+            SkipButton(
+              forward: false,
+              seconds: skips.back,
+              onPressed: player.skipBack,
+              color: color,
+            ),
           ),
-        ),
         spot(
           (s) => s.play,
           sheetGlides: true,
@@ -668,15 +725,16 @@ class TransportRow extends StatelessWidget {
             foreground: onAccent,
           ),
         ),
-        spot(
-          (s) => s.skipForward,
-          SkipButton(
-            forward: true,
-            seconds: view.skips.forward,
-            onPressed: player.skipForward,
-            color: color,
+        if (skips != null)
+          spot(
+            (s) => s.skipForward,
+            SkipButton(
+              forward: true,
+              seconds: skips.forward,
+              onPressed: player.skipForward,
+              color: color,
+            ),
           ),
-        ),
         spot(
           (s) => s.next,
           IconButton(

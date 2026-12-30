@@ -226,6 +226,10 @@ player:
   close: "Lukk"
   resizePanel: "Endre storleiken på panelet"
   playFailed: "Kunne ikkje spele av denne episoden"
+  shuffle: "Stokk om"
+  shuffleOn: "Stokking er på"
+  repeat: "Gjenta"
+  repeatOn: "Gjentaking er på"
 
 cast:
   cast: "Cast"

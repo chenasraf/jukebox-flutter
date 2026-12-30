@@ -56,7 +56,16 @@ abstract class PlayableKindSupport {
   Future<SignedLink> sign(Playable item, int file) =>
       signStreamLink(kind.name, item.files[file].ref);
 
-  SkipIntervals skips(SkipSettings settings) => SkipIntervals.defaults;
+  /// How far the skip buttons jump, or null for a kind that has none.
+  SkipIntervals? skips(SkipSettings settings) => SkipIntervals.defaults;
+
+  /// Whether its items play at a speed the listener picks, rather than as
+  /// recorded.
+  bool get adjustableSpeed => true;
+
+  /// Whether one item of this kind plays straight into the next of it with
+  /// no gap, the next opened ahead while the first still plays.
+  bool get gapless => false;
 
   /// Asked where an item opened afresh starts. Without it, it starts where
   /// the player kept it.
@@ -101,10 +110,22 @@ class PlayableKinds {
 
   Future<SignedLink> sign(Playable item, int file) => of(item).sign(item, file);
 
-  /// The skip intervals for [item], or the podcast ones with nothing playing.
-  SkipIntervals skips(Playable? item, SkipSettings settings) =>
-      _kinds[item?.kind ?? PlayableKind.podcast]?.skips(settings) ??
-      SkipIntervals.defaults;
+  /// The skip intervals for [item], or the podcast ones with nothing playing;
+  /// null for a kind without skips.
+  SkipIntervals? skips(Playable? item, SkipSettings settings) {
+    final support = _kinds[item?.kind ?? PlayableKind.podcast];
+    return support == null ? SkipIntervals.defaults : support.skips(settings);
+  }
+
+  bool adjustableSpeed(Playable? item) =>
+      item == null || (_kinds[item.kind]?.adjustableSpeed ?? true);
+
+  /// Whether [item] can play straight on from the item before it with no
+  /// gap: one whole file of a gapless kind.
+  bool gapless(Playable item) =>
+      (_kinds[item.kind]?.gapless ?? false) &&
+      item.files.length == 1 &&
+      !item.files.single.clipped;
 
   bool downloadable(Playable item) =>
       _kinds[item.kind]?.downloadable(item) ?? false;

@@ -344,6 +344,14 @@ class CastEngine implements AudioEngine {
     _state.add(_reported);
   }
 
+  /// The receiver is handed one item at a time, so each item ends as
+  /// completed and the player opens the next.
+  @override
+  Future<void> lineUp(List<EngineSource>? sources) async {}
+
+  @override
+  Stream<void> get advancedStream => const Stream.empty();
+
   @override
   Future<void> play() async {
     final item = _item;

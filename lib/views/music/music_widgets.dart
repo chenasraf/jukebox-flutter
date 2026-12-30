@@ -5,8 +5,13 @@ import 'package:jukebox_core/models/music.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
+import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/services/music_service.dart';
 import 'package:jukebox/utils/audiobook_format.dart';
+import 'package:jukebox/views/music/track_actions.dart';
+import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/views/player/playing_indicator.dart';
+import 'package:jukebox/widgets/context_menu.dart';
 
 String albumTitle(MusicAlbum album) =>
     album.album.isEmpty ? m.music.unknownAlbum : album.album;
@@ -221,12 +226,18 @@ class AlbumGrid extends StatelessWidget {
       padding: padding,
       itemBuilder: (context, i) {
         final album = albums[i];
-        return CoverTile(
+        return ContextMenuArea(
           key: ValueKey('album-${album.key}'),
-          cover: MusicCover(url: album.cover, service: service),
-          title: albumTitle(album),
-          subtitle: albumArtistName(album),
-          onTap: () => onOpen(album),
+          actions: () => albumMenuActions(context, album, service: service),
+          child: CoverTile(
+            cover: PlayStateOverlay.matching(
+              matches: (item) => isTrackOfAlbum(item, album),
+              child: MusicCover(url: album.cover, service: service),
+            ),
+            title: albumTitle(album),
+            subtitle: albumArtistName(album),
+            onTap: () => onOpen(album),
+          ),
         );
       },
     );
@@ -247,15 +258,23 @@ class AlbumRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    List<ContextMenuAction> actions() =>
+        albumMenuActions(context, album, service: service);
+    final hasMenu = PlayerScope.read(context) != null;
+    final tile = ListTile(
       onTap: onTap,
       leading: SizedBox(
         width: 56,
-        child: MusicCover(
-          url: album.cover,
-          service: service,
+        child: PlayStateOverlay.matching(
+          matches: (item) => isTrackOfAlbum(item, album),
           radius: 8,
-          iconSize: 24,
+          iconSize: 20,
+          child: MusicCover(
+            url: album.cover,
+            service: service,
+            radius: 8,
+            iconSize: 24,
+          ),
         ),
       ),
       title: Text(
@@ -271,7 +290,10 @@ class AlbumRow extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
+      trailing: hasMenu ? ContextMenuButton(actions: actions) : null,
     );
+    if (!hasMenu) return tile;
+    return ContextMenuArea(actions: actions, child: tile);
   }
 }
 
@@ -358,6 +380,11 @@ class TrackRow extends StatelessWidget {
 
   /// An artist the subtitle leaves out, being the album's or the page's.
   final String? impliedArtist;
+  final VoidCallback? onTap;
+
+  /// The row's menu, from its ⋮, a long-press or a right-click; none when
+  /// null or empty.
+  final List<ContextMenuAction> Function()? actions;
 
   const TrackRow({
     super.key,
@@ -367,50 +394,82 @@ class TrackRow extends StatelessWidget {
     this.showCover = true,
     this.showAlbum = true,
     this.impliedArtist,
+    this.onTap,
+    this.actions,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final cs = theme.colorScheme;
+    final muted = cs.onSurfaceVariant;
     final artist = track.artist == impliedArtist ? null : track.artist;
     final subtitle = [?artist, if (showAlbum) ?track.album].join(' · ');
-    return ListTile(
+    final state = playState(context, TrackPlayable.keyOf(track.id));
+    final actions = this.actions;
+    final hasMenu = actions != null && actions().isNotEmpty;
+    final cover = MusicCover(
+      url: track.albumArt,
+      service: service,
+      icon: Icons.music_note_outlined,
+      radius: 6,
+      iconSize: 22,
+    );
+    final tile = ListTile(
+      onTap: onTap,
       leading: showCover
           ? SizedBox(
               width: 48,
-              child: MusicCover(
-                url: track.albumArt,
-                service: service,
-                icon: Icons.music_note_outlined,
-                radius: 6,
-                iconSize: 22,
-              ),
+              child: state == null
+                  ? cover
+                  : PlayStateOverlay.item(
+                      itemKey: TrackPlayable.keyOf(track.id),
+                      radius: 6,
+                      iconSize: 18,
+                      child: cover,
+                    ),
             )
           : SizedBox(
               width: 28,
               child: Center(
-                child: Text(
-                  number == null ? '–' : '$number',
-                  style: theme.textTheme.labelLarge?.copyWith(color: muted),
-                ),
+                child: state != null
+                    ? PlayingBars(
+                        paused: state == EpisodePlayState.paused,
+                        color: cs.primary,
+                      )
+                    : Text(
+                        number == null ? '–' : '$number',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: muted,
+                        ),
+                      ),
               ),
             ),
       title: Text(
         trackTitle(track),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        style: state == null ? null : TextStyle(color: cs.primary),
       ),
       subtitle: subtitle.isEmpty
           ? null
           : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: track.duration > 0
-          ? Text(
-              formatClock(track.duration * 1000),
-              style: theme.textTheme.labelMedium?.copyWith(color: muted),
-            )
-          : null,
+      trailing: track.duration <= 0 && !hasMenu
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (track.duration > 0)
+                  Text(
+                    formatClock(track.duration * 1000),
+                    style: theme.textTheme.labelMedium?.copyWith(color: muted),
+                  ),
+                if (hasMenu) ContextMenuButton(actions: actions),
+              ],
+            ),
     );
+    if (!hasMenu) return tile;
+    return ContextMenuArea(actions: actions, child: tile);
   }
 }
 

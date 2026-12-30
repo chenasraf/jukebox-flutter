@@ -1108,6 +1108,26 @@ class PlayerMessages {
   /// "Couldn't play this episode"
   /// ```
   String get playFailed => """Couldn't play this episode""";
+
+  /// ```dart
+  /// "Shuffle"
+  /// ```
+  String get shuffle => """Shuffle""";
+
+  /// ```dart
+  /// "Shuffle is on"
+  /// ```
+  String get shuffleOn => """Shuffle is on""";
+
+  /// ```dart
+  /// "Repeat"
+  /// ```
+  String get repeat => """Repeat""";
+
+  /// ```dart
+  /// "Repeat is on"
+  /// ```
+  String get repeatOn => """Repeat is on""";
 }
 
 class CastMessages {
@@ -2728,6 +2748,10 @@ Please complete login in your browser.""",
   """player.close""": """Close""",
   """player.resizePanel""": """Resize the panel""",
   """player.playFailed""": """Couldn't play this episode""",
+  """player.shuffle""": """Shuffle""",
+  """player.shuffleOn""": """Shuffle is on""",
+  """player.repeat""": """Repeat""",
+  """player.repeatOn""": """Repeat is on""",
   """cast.cast""": """Cast""",
   """cast.pickerTitle""": """Cast to a device""",
   """cast.searching""": """Looking for devices on your network…""",

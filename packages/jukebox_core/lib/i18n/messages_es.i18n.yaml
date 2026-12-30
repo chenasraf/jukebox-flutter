@@ -205,6 +205,10 @@ player:
   close: "Cerrar"
   resizePanel: "Cambiar el tamaño del panel"
   playFailed: "No se pudo reproducir este episodio"
+  shuffle: "Aleatorio"
+  shuffleOn: "Aleatorio activado"
+  repeat: "Repetir"
+  repeatOn: "Repetir activado"
 
 cast:
   cast: "Enviar"

@@ -205,6 +205,10 @@ player:
   close: "Fermer"
   resizePanel: "Redimensionner le panneau"
   playFailed: "Impossible de lire cet épisode"
+  shuffle: "Lecture aléatoire"
+  shuffleOn: "Lecture aléatoire activée"
+  repeat: "Répéter"
+  repeatOn: "Répétition activée"
 
 cast:
   cast: "Caster"

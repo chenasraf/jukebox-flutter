@@ -541,6 +541,7 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
     );
     Color enabled(bool on) =>
         on ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.38);
+    final skips = view.skips;
 
     return Stack(
       clipBehavior: Clip.hardEdge,
@@ -650,7 +651,7 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
                       color: enabled(view.canNext),
                     ),
                   ],
-                  if (shown.skips) ...[
+                  if (shown.skips && skips != null) ...[
                     icon(
                       full.skipBack,
                       compact.skipBack,
@@ -658,7 +659,7 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
                       fromSize: kFullSkipIcon,
                       toSize: kCompactIcon,
                       color: cs.onSurface,
-                      label: '${view.skips.back}',
+                      label: '${skips.back}',
                     ),
                     icon(
                       full.skipForward,
@@ -667,7 +668,7 @@ class _PlayerHeader extends SliverPersistentHeaderDelegate {
                       fromSize: kFullSkipIcon,
                       toSize: kCompactIcon,
                       color: cs.onSurface,
-                      label: '${view.skips.forward}',
+                      label: '${skips.forward}',
                     ),
                   ],
                   GlideLayer(
@@ -812,7 +813,8 @@ class NowPlayingCompactBar extends StatelessWidget {
                     constraints.maxWidth + _padding.horizontal,
                   );
                   final track = shown.track;
-                  final skips = shown.skips;
+                  final intervals = view.skips;
+                  final skips = shown.skips && intervals != null;
                   return Theme(
                     data: theme.copyWith(visualDensity: VisualDensity.compact),
                     child: Row(
@@ -872,7 +874,7 @@ class NowPlayingCompactBar extends StatelessWidget {
                             (s) => s.skipBack,
                             SkipButton(
                               forward: false,
-                              seconds: view.skips.back,
+                              seconds: intervals.back,
                               onPressed: player.skipBack,
                               size: kCompactIcon,
                             ),
@@ -891,7 +893,7 @@ class NowPlayingCompactBar extends StatelessWidget {
                             (s) => s.skipForward,
                             SkipButton(
                               forward: true,
-                              seconds: view.skips.forward,
+                              seconds: intervals.forward,
                               onPressed: player.skipForward,
                               size: kCompactIcon,
                             ),
@@ -1022,10 +1024,21 @@ class _PlayerSection extends StatelessWidget {
             builder: (context, player, live) => Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                SpeedButton(player: player, view: live),
+                ShuffleButton(
+                  player: player,
+                  view: live,
+                  color: cs.onSurfaceVariant,
+                ),
+                if (live.speedAdjustable)
+                  SpeedButton(player: player, view: live),
                 SleepTimerButton(player: player, view: live),
                 if (player.currentBookId != null)
                   BookmarkButton(player: player, service: books),
+                RepeatButton(
+                  player: player,
+                  view: live,
+                  color: cs.onSurfaceVariant,
+                ),
               ],
             ),
           ),

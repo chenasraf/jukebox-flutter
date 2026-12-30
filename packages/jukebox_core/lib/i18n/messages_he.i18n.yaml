@@ -205,6 +205,10 @@ player:
   close: "סגירה"
   resizePanel: "שינוי גודל החלונית"
   playFailed: "לא ניתן להשמיע את הפרק"
+  shuffle: "ערבוב"
+  shuffleOn: "ערבוב פעיל"
+  repeat: "חזרה"
+  repeatOn: "חזרה פעילה"
 
 cast:
   cast: "העברה למסך"

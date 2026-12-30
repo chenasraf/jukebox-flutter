@@ -1107,6 +1107,26 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "לא ניתן להשמיע את הפרק"
   /// ```
   String get playFailed => """לא ניתן להשמיע את הפרק""";
+
+  /// ```dart
+  /// "ערבוב"
+  /// ```
+  String get shuffle => """ערבוב""";
+
+  /// ```dart
+  /// "ערבוב פעיל"
+  /// ```
+  String get shuffleOn => """ערבוב פעיל""";
+
+  /// ```dart
+  /// "חזרה"
+  /// ```
+  String get repeat => """חזרה""";
+
+  /// ```dart
+  /// "חזרה פעילה"
+  /// ```
+  String get repeatOn => """חזרה פעילה""";
 }
 
 class CastMessagesHe extends CastMessages {
@@ -2719,6 +2739,10 @@ Map<String, String> get messagesHeMap => {
   """player.close""": """סגירה""",
   """player.resizePanel""": """שינוי גודל החלונית""",
   """player.playFailed""": """לא ניתן להשמיע את הפרק""",
+  """player.shuffle""": """ערבוב""",
+  """player.shuffleOn""": """ערבוב פעיל""",
+  """player.repeat""": """חזרה""",
+  """player.repeatOn""": """חזרה פעילה""",
   """cast.cast""": """העברה למסך""",
   """cast.pickerTitle""": """העברה למכשיר""",
   """cast.searching""": """מחפש מכשירים ברשת שלך…""",

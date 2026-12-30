@@ -145,6 +145,7 @@ class Playable {
     if (t != null && t.isNotEmpty) return t;
     return switch (kind) {
       PlayableKind.podcast => m.podcasts.untitledEpisode,
+      PlayableKind.track => m.music.untitledTrack,
       _ => '',
     };
   }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
 
+import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 
 /// Three bouncing bars for the episode playing; still while it's paused.
@@ -106,6 +107,7 @@ class _PlayingBarsState extends State<PlayingBars>
 class PlayStateOverlay extends StatelessWidget {
   final int? episodeId;
   final String? itemKey;
+  final bool Function(Playable item)? matches;
   final double radius;
   final double iconSize;
   final Widget child;
@@ -116,7 +118,8 @@ class PlayStateOverlay extends StatelessWidget {
     required this.child,
     this.radius = 12,
     this.iconSize = 24,
-  }) : itemKey = null;
+  }) : itemKey = null,
+       matches = null;
 
   /// For any item, by its `Playable.key`.
   const PlayStateOverlay.item({
@@ -125,12 +128,27 @@ class PlayStateOverlay extends StatelessWidget {
     required this.child,
     this.radius = 12,
     this.iconSize = 24,
-  }) : episodeId = null;
+  }) : episodeId = null,
+       matches = null;
+
+  /// For whatever the playing item belongs to, such as an album for any of
+  /// its tracks.
+  const PlayStateOverlay.matching({
+    super.key,
+    required bool Function(Playable item) this.matches,
+    required this.child,
+    this.radius = 12,
+    this.iconSize = 24,
+  }) : episodeId = null,
+       itemKey = null;
 
   @override
   Widget build(BuildContext context) {
     final key = itemKey;
-    final state = key != null
+    final match = matches;
+    final state = match != null
+        ? playStateWhere(context, match)
+        : key != null
         ? playState(context, key)
         : episodePlayState(context, episodeId!);
     if (state == null) return child;

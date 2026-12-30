@@ -9,6 +9,7 @@ import 'package:jukebox/views/music/artist_view.dart';
 import 'package:jukebox/views/music/music_controller.dart';
 import 'package:jukebox/views/music/music_page.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/views/music/track_actions.dart';
 
 /// An album's page: a large cover header over its tracks in disc and track
 /// order, with a heading per disc when there is more than one.
@@ -68,6 +69,7 @@ class _AlbumViewState extends State<AlbumView> {
       ],
       content: (context, album, layout) {
         final discs = groupByDisc(album.tracks);
+        final ordered = [for (final disc in discs) ...disc.tracks];
         final artist = album.displayArtist;
         return [
           for (final disc in discs) ...[
@@ -91,6 +93,14 @@ class _AlbumViewState extends State<AlbumView> {
                     showCover: false,
                     showAlbum: false,
                     impliedArtist: artist,
+                    onTap: () => playTracks(
+                      context,
+                      ordered,
+                      index: ordered.indexOf(track),
+                      service: service,
+                    ),
+                    actions: () =>
+                        trackMenuActions(context, track, service: service),
                   );
                 },
               ),
@@ -153,6 +163,19 @@ class _AlbumHeader extends StatelessWidget {
             ),
           ),
         if (facts.isNotEmpty) HeaderLine(facts.join(' · '), wide: wide),
+        if (hasTracks)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 8),
+            child: Align(
+              alignment: wide
+                  ? AlignmentDirectional.centerStart
+                  : Alignment.center,
+              child: PlayShuffleButtons(
+                tracks: sortInAlbum(album.tracks),
+                service: service,
+              ),
+            ),
+          ),
       ],
     );
   }

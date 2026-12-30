@@ -1112,6 +1112,26 @@ class PlayerMessagesEs extends PlayerMessages {
   /// "No se pudo reproducir este episodio"
   /// ```
   String get playFailed => """No se pudo reproducir este episodio""";
+
+  /// ```dart
+  /// "Aleatorio"
+  /// ```
+  String get shuffle => """Aleatorio""";
+
+  /// ```dart
+  /// "Aleatorio activado"
+  /// ```
+  String get shuffleOn => """Aleatorio activado""";
+
+  /// ```dart
+  /// "Repetir"
+  /// ```
+  String get repeat => """Repetir""";
+
+  /// ```dart
+  /// "Repetir activado"
+  /// ```
+  String get repeatOn => """Repetir activado""";
 }
 
 class CastMessagesEs extends CastMessages {
@@ -2747,6 +2767,10 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """player.close""": """Cerrar""",
   """player.resizePanel""": """Cambiar el tamaño del panel""",
   """player.playFailed""": """No se pudo reproducir este episodio""",
+  """player.shuffle""": """Aleatorio""",
+  """player.shuffleOn""": """Aleatorio activado""",
+  """player.repeat""": """Repetir""",
+  """player.repeatOn""": """Repetir activado""",
   """cast.cast""": """Enviar""",
   """cast.pickerTitle""": """Enviar a un dispositivo""",
   """cast.searching""": """Buscando dispositivos en tu red…""",

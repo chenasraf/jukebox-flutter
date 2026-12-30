@@ -1109,6 +1109,26 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Kunne ikkje spele av denne episoden"
   /// ```
   String get playFailed => """Kunne ikkje spele av denne episoden""";
+
+  /// ```dart
+  /// "Stokk om"
+  /// ```
+  String get shuffle => """Stokk om""";
+
+  /// ```dart
+  /// "Stokking er på"
+  /// ```
+  String get shuffleOn => """Stokking er på""";
+
+  /// ```dart
+  /// "Gjenta"
+  /// ```
+  String get repeat => """Gjenta""";
+
+  /// ```dart
+  /// "Gjentaking er på"
+  /// ```
+  String get repeatOn => """Gjentaking er på""";
 }
 
 class CastMessagesNn extends CastMessages {
@@ -2737,6 +2757,10 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.close""": """Lukk""",
   """player.resizePanel""": """Endre storleiken på panelet""",
   """player.playFailed""": """Kunne ikkje spele av denne episoden""",
+  """player.shuffle""": """Stokk om""",
+  """player.shuffleOn""": """Stokking er på""",
+  """player.repeat""": """Gjenta""",
+  """player.repeatOn""": """Gjentaking er på""",
   """cast.cast""": """Cast""",
   """cast.pickerTitle""": """Cast til ei eining""",
   """cast.searching""": """Ser etter einingar på nettverket ditt…""",

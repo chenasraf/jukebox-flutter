@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -7,6 +8,7 @@ import 'package:jukebox_core/services/diagnostic_log.dart';
 
 import 'package:jukebox/player/audio_engine.dart';
 import 'package:jukebox/player/heard_ranges.dart';
+import 'package:jukebox/player/play_order.dart';
 import 'package:jukebox/player/play_queue.dart';
 import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/playable_kinds.dart';
@@ -53,17 +55,23 @@ class PlayerController extends ChangeNotifier {
     PlaybackSettingsService? settings,
     DateTime Function()? now,
     TimerFactory? createTimer,
+    math.Random? random,
     this.sleepFade = const Duration(seconds: 3),
   }) : _engine = engine,
        localEngine = engine,
        kinds = kinds ?? PlayableKinds([PodcastKind()]),
        _settings = settings ?? PlaybackSettingsService(cache: cache),
-       _now = now ?? DateTime.now {
-    sleepTimer = SleepTimer(
-      onFire: _fallAsleep,
-      now: now,
-      createTimer: createTimer,
-    )..addListener(notifyListeners);
+       _now = now ?? DateTime.now,
+       _random = random ?? math.Random() {
+    _order = PlayOrder(random: _random);
+    sleepTimer =
+        SleepTimer(onFire: _fallAsleep, now: now, createTimer: createTimer)
+          ..addListener(notifyListeners)
+          // Stopping at the end of the item means not running into the next.
+          ..addListener(_lineUpNext);
+    _order
+      ..setShuffle(cache.get<bool>(_shuffleKey) ?? false, _queue)
+      ..setRepeat(cache.get<bool>(_repeatKey) ?? false, _queue);
     _listenTo(_engine);
   }
 
@@ -98,6 +106,12 @@ class PlayerController extends ChangeNotifier {
 
   late final SleepTimer sleepTimer;
   final _queue = PlayQueue();
+  final math.Random _random;
+  late final PlayOrder _order;
+
+  /// The move under way is previous stepping back, which shuffle's history
+  /// doesn't record again.
+  bool _goingBack = false;
   final List<StreamSubscription<Object?>> _engineSubscriptions = [];
   final _events = StreamController<PlayerEvent>.broadcast();
 
@@ -125,6 +139,13 @@ class PlayerController extends ChangeNotifier {
 
   /// Asking where the item being opened starts.
   bool _resolving = false;
+
+  /// The engine has the loaded item open, so something can be lined up
+  /// after it.
+  bool _engineReady = false;
+
+  /// The item lined up on the engine to follow the loaded one with no gap.
+  String? _linedUpKey;
   final _heard = HeardRanges();
 
   /// Bumped by every load, so one overtaken by a later tap doesn't start.
@@ -143,8 +164,45 @@ class PlayerController extends ChangeNotifier {
   int get currentIndex => _queue.currentIndex;
   Playable? get current => _queue.current;
   List<Playable> get upNext => _queue.upNext;
-  bool get hasNext => _queue.hasNext;
-  bool get hasPrevious => _queue.hasPrevious;
+
+  /// Whether something plays after the current item: the next in order or
+  /// shuffled, or the queue starting over on repeat.
+  bool get hasNext => _order.upcomingIndex(_queue) != null;
+
+  /// Whether previous has an earlier item to go back to: the one before in
+  /// the queue, or before in shuffle's history.
+  bool get hasPrevious => _order.hasPrevious(_queue);
+
+  /// The item played after the current one, picked ahead when shuffled.
+  Playable? get upcoming {
+    final at = _order.upcomingIndex(_queue);
+    return at == null ? null : _queue.items[at];
+  }
+
+  static const _shuffleKey = 'shuffle';
+  static const _repeatKey = 'repeat';
+
+  /// Whether the queue plays shuffled. Kept for this device, whoever signs
+  /// in.
+  bool get shuffle => _order.shuffle;
+
+  /// Whether the queue starts over once everything has played. Kept for this
+  /// device, whoever signs in.
+  bool get repeat => _order.repeat;
+
+  void setShuffle(bool on) {
+    if (on == shuffle) return;
+    _order.setShuffle(on, _queue);
+    cache.set(_shuffleKey, on);
+    _changed();
+  }
+
+  void setRepeat(bool on) {
+    if (on == repeat) return;
+    _order.setRepeat(on, _queue);
+    cache.set(_repeatKey, on);
+    _changed();
+  }
 
   bool get isPlaying => _engineState.playing && !_failed;
   bool get isLoading =>
@@ -158,7 +216,14 @@ class PlayerController extends ChangeNotifier {
 
   /// The current item's own speed when its kind keeps one, the player's
   /// otherwise.
-  double get speed => _ownSpeed(current) ?? _speed;
+  double get speed {
+    final item = current;
+    if (!kinds.adjustableSpeed(item)) return 1;
+    return _ownSpeed(item) ?? _speed;
+  }
+
+  /// Whether the current item plays at a speed the listener picks.
+  bool get speedAdjustable => kinds.adjustableSpeed(current);
 
   double? _ownSpeed(Playable? item) {
     if (item == null) return null;
@@ -181,7 +246,8 @@ class PlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  SkipIntervals get skipIntervals => kinds.skips(current, _skips);
+  /// How far the skip buttons jump, or null when the current item has none.
+  SkipIntervals? get skipIntervals => kinds.skips(current, _skips);
 
   /// The current item laid out, kept while it stays current so the file
   /// lengths the engine reports stay with it.
@@ -245,6 +311,9 @@ class PlayerController extends ChangeNotifier {
     if (queue is Map<String, dynamic>) {
       final restored = PlayQueue.fromJson(queue, decode: kinds.decode);
       _queue.replace(restored.items, index: restored.currentIndex);
+      // The round isn't kept: what came before the current item counts as
+      // played, as when shuffle is turned on partway.
+      _order.setShuffle(_order.shuffle, _queue);
     }
     final ms = saved['position_ms'];
     position.value = Duration(milliseconds: ms is int ? ms : 0);
@@ -282,15 +351,58 @@ class PlayerController extends ChangeNotifier {
 
   /// Replaces the queue with [item] and plays it from the start.
   Future<void> playItem(Playable item) async {
+    _order.reset();
     _queue.playNow(item);
     await _open(autoplay: true, start: Duration.zero);
   }
 
-  /// Plays [items] in order from the one at [index].
+  /// Plays [items] from the one at [index]: in order, or shuffled when
+  /// shuffle is on.
   Future<void> playAll(List<Playable> items, {int index = 0}) async {
     if (items.isEmpty) return;
+    _order.reset();
     _queue.replace(items, index: index);
     await _open(autoplay: true, start: Duration.zero);
+  }
+
+  /// Queues [items] and plays them shuffled, from one picked at random.
+  Future<void> playShuffled(List<Playable> items) {
+    if (items.isEmpty) return Future.value();
+    if (!shuffle) {
+      _order.setShuffle(true, _queue);
+      cache.set(_shuffleKey, true);
+    }
+    return playAll(items, index: _random.nextInt(items.length));
+  }
+
+  /// Queues [items], in their order, right after the one playing. With
+  /// nothing queued the first becomes the current item, ready to play.
+  void playAllNext(List<Playable> items) {
+    if (items.isEmpty) return;
+    if (_queue.isEmpty) {
+      addAllToQueue(items);
+      return;
+    }
+    var moved = false;
+    for (final item in items.reversed) {
+      moved = _queue.playNext(item) || moved;
+    }
+    if (moved) _changed();
+  }
+
+  /// Queues [items], in their order, at the end, leaving out any already
+  /// queued. With nothing queued the first becomes the current item, ready
+  /// to play. Answers how many were added.
+  int addAllToQueue(List<Playable> items) {
+    final wasEmpty = _queue.isEmpty;
+    var added = 0;
+    for (final item in items) {
+      if (_queue.add(item)) added++;
+    }
+    if (added == 0) return 0;
+    if (wasEmpty) _resetPosition();
+    _changed();
+    return added;
   }
 
   /// Queues [item] right after the one playing. With nothing queued it
@@ -335,6 +447,7 @@ class PlayerController extends ChangeNotifier {
     _leave();
     _loadGeneration++;
     _queue.clear();
+    _order.reset();
     _unload();
     _failed = false;
     _line = null;
@@ -345,8 +458,41 @@ class PlayerController extends ChangeNotifier {
   }
 
   void _changed() {
+    _order.sync(_queue, back: _goingBack);
+    _goingBack = false;
+    _lineUpNext();
     _save();
     notifyListeners();
+  }
+
+  /// Lines the upcoming item up on the engine when it can follow the loaded
+  /// one with no gap, and takes back what was lined up when that changed.
+  void _lineUpNext() {
+    if (!_engineReady || _failed) return;
+    final next = _gaplessNext();
+    if (next?.key == _linedUpKey) return;
+    _linedUpKey = next?.key;
+    final sources = next == null
+        ? null
+        : [
+            for (var i = 0; i < next.files.length; i++)
+              _sourceOf(next, i, kinds.locate(next, i)),
+          ];
+    unawaited(_engine.lineUp(sources));
+  }
+
+  Playable? _gaplessNext() {
+    final item = _loaded;
+    if (item == null || item.key != current?.key) return null;
+    final mode = sleepTimer.mode;
+    if (mode == SleepMode.endOfEpisode || mode == SleepMode.endOfChapter) {
+      return null;
+    }
+    final next = upcoming;
+    if (next == null || !kinds.gapless(item) || !kinds.gapless(next)) {
+      return null;
+    }
+    return next;
   }
 
   void _resetPosition() {
@@ -358,6 +504,8 @@ class PlayerController extends ChangeNotifier {
     _loadedKey = null;
     _loaded = null;
     _resolving = false;
+    _engineReady = false;
+    _linedUpKey = null;
   }
 
   PlayerEvent _event(PlayerEventKind kind, Playable item, Duration at) {
@@ -446,12 +594,17 @@ class PlayerController extends ChangeNotifier {
     await seek(line.chapterStart(index));
   }
 
-  Future<void> skipBack() =>
-      seek(position.value - Duration(seconds: skipIntervals.back));
+  Future<void> skipBack() async {
+    final skips = skipIntervals;
+    if (skips == null) return;
+    await seek(position.value - Duration(seconds: skips.back));
+  }
 
   Future<void> skipForward() {
+    final skips = skipIntervals;
+    if (skips == null) return Future.value();
     final total = duration;
-    var target = position.value + Duration(seconds: skipIntervals.forward);
+    var target = position.value + Duration(seconds: skips.forward);
     // Short of the very end, so a skip doesn't count as finishing it.
     if (total != null) {
       final limit = total - const Duration(milliseconds: 500);
@@ -464,8 +617,12 @@ class PlayerController extends ChangeNotifier {
   Future<void> next() async {
     final i = chapterIndex;
     if (i != null && i < chapters.length - 1) return seekToChapter(i + 1);
-    if (_queue.advance() == null) return;
-    await _switchTo(playing: isPlaying);
+    final to = _order.upcomingIndex(_queue);
+    if (to == null) return;
+    final wasPlaying = isPlaying;
+    _order.advancing(_queue);
+    _queue.jumpTo(to);
+    await _switchTo(playing: wasPlaying);
   }
 
   /// Back to the start of the chapter (or of an item without chapters), or
@@ -478,12 +635,16 @@ class PlayerController extends ChangeNotifier {
       if (position.value - start > _restartAfter) return seek(start);
       if (i > 0) return seekToChapter(i - 1);
     }
-    if (position.value > _restartAfter || !_queue.hasPrevious) {
+    final to = position.value > _restartAfter
+        ? null
+        : _order.previousIndex(_queue);
+    if (to == null) {
       await seek(Duration.zero);
       return;
     }
     final wasPlaying = isPlaying;
-    _queue.back();
+    _goingBack = true;
+    _queue.jumpTo(to);
     await _switchTo(playing: wasPlaying);
   }
 
@@ -501,6 +662,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> setSpeed(double speed) async {
+    if (!speedAdjustable) return;
     final item = current;
     final memory = item == null ? null : kinds[item.kind]?.speeds;
     if (memory != null) {
@@ -585,6 +747,7 @@ class PlayerController extends ChangeNotifier {
       engine.durationStream.listen(_onDuration),
       engine.bufferedStream.listen((b) => buffered.value = b),
       engine.errorStream.listen(_onError),
+      engine.advancedStream.listen(_onAdvanced),
     ]);
   }
 
@@ -602,6 +765,8 @@ class PlayerController extends ChangeNotifier {
     if (item == null) return;
     _leave();
     final generation = ++_loadGeneration;
+    _engineReady = false;
+    _linedUpKey = null;
     _loadedKey = item.key;
     _loaded = item;
     _line = PlayableTimeline(item);
@@ -638,6 +803,8 @@ class PlayerController extends ChangeNotifier {
         item: item,
       );
       if (generation != _loadGeneration) return;
+      _engineReady = true;
+      _lineUpNext();
       await _engine.setSpeed(speed);
       if (autoplay) await _startEngine(item);
     } catch (e) {
@@ -688,6 +855,8 @@ class PlayerController extends ChangeNotifier {
     if (item == null || _loadedKey != current?.key || _resolving) return;
     final line = timeline;
     if (line == null) return;
+    // Already into what was lined up, before the engine has said so.
+    if (_engine.index >= line.fileCount) return;
     final file = _engine.index.clamp(0, line.fileCount - 1);
     final end = item.files[file].end;
     if (!_engine.clips && end != null && at >= end) {
@@ -743,9 +912,39 @@ class PlayerController extends ChangeNotifier {
   void _onDuration(Duration? total) {
     if (_loadedKey == null) return;
     final line = timeline;
-    if (line == null) return;
+    if (line == null || _engine.index >= line.fileCount) return;
     final file = _engine.index.clamp(0, line.fileCount - 1);
     if (line.learn(file, total, clipped: _engine.clips)) notifyListeners();
+  }
+
+  /// The engine played on into the item lined up after the one it had: that
+  /// one is finished and the lined-up one is current, already playing.
+  void _onAdvanced(void _) {
+    final left = _loaded;
+    final key = _linedUpKey;
+    _linedUpKey = null;
+    if (left == null || key == null) return;
+    final at = _queue.items.indexWhere((e) => e.key == key);
+    if (at < 0) {
+      // It left the queue as playback reached it: on as if nothing had been
+      // lined up.
+      unawaited(Future.microtask(_onCompleted));
+      return;
+    }
+    _emit(PlayerEventKind.completed, left, duration ?? position.value);
+    _order.advancing(_queue);
+    _queue.jumpTo(at);
+    final item = _queue.current!;
+    _loadedKey = item.key;
+    _loaded = item;
+    final line = _line = PlayableTimeline(item);
+    line.learn(0, _engine.duration, clipped: _engine.clips);
+    _completionHandled = false;
+    _heard.reset();
+    _lastChapter = null;
+    _resetPosition();
+    _emit(PlayerEventKind.started, item, Duration.zero);
+    _changed();
   }
 
   void _onError(Object error) {
@@ -768,7 +967,8 @@ class PlayerController extends ChangeNotifier {
       return _stopShort(item, _heard.furthestBefore(total));
     }
     _emit(PlayerEventKind.completed, item, duration ?? position.value);
-    if (sleepTimer.takeEpisodeEnd() || !_queue.hasNext) {
+    final to = _order.upcomingIndex(_queue);
+    if (sleepTimer.takeEpisodeEnd() || to == null) {
       await _engine.pause();
       await _seekEngine(Duration.zero);
       position.value = Duration.zero;
@@ -777,7 +977,8 @@ class PlayerController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    _queue.advance();
+    _order.advancing(_queue);
+    _queue.jumpTo(to);
     await _open(autoplay: true, start: Duration.zero);
   }
 

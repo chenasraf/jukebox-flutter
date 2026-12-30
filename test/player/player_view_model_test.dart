@@ -116,8 +116,8 @@ void main() {
 
   test('carries the skip intervals and speed', () {
     final v = view(speed: 1.25);
-    expect(v.skips.back, 10);
-    expect(v.skips.forward, 45);
+    expect(v.skips!.back, 10);
+    expect(v.skips!.forward, 45);
     expect(v.speedLabel, '1.25×');
   });
 

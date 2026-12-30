@@ -8,6 +8,7 @@ import 'package:jukebox/views/music/album_view.dart';
 import 'package:jukebox/views/music/music_controller.dart';
 import 'package:jukebox/views/music/music_page.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/views/music/track_actions.dart';
 
 /// An artist's page: their albums as a grid of covers, newest first, then
 /// every track of theirs.
@@ -71,6 +72,19 @@ class _ArtistViewState extends State<ArtistView> {
               lines: [
                 if (details?.artist.genre case final genre?)
                   HeaderLine(genre, wide: layout.wide),
+                if (details != null && details.tracks.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 8),
+                    child: Align(
+                      alignment: layout.wide
+                          ? AlignmentDirectional.centerStart
+                          : Alignment.center,
+                      child: PlayShuffleButtons(
+                        tracks: sortTracks(details.tracks, TrackSort.album),
+                        service: service,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -104,6 +118,10 @@ class _ArtistViewState extends State<ArtistView> {
                   track: tracks[i],
                   service: service,
                   impliedArtist: widget.name,
+                  onTap: () =>
+                      playTracks(context, tracks, index: i, service: service),
+                  actions: () =>
+                      trackMenuActions(context, tracks[i], service: service),
                 ),
               ),
             ),

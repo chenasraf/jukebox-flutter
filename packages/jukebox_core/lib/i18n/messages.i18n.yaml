@@ -205,6 +205,10 @@ player:
   close: "Close"
   resizePanel: "Resize the panel"
   playFailed: "Couldn't play this episode"
+  shuffle: "Shuffle"
+  shuffleOn: "Shuffle is on"
+  repeat: "Repeat"
+  repeatOn: "Repeat is on"
 
 cast:
   cast: "Cast"

@@ -45,7 +45,14 @@ class PlayerViewModel {
   final bool canPrevious;
   final bool canNext;
   final double speed;
-  final SkipIntervals skips;
+
+  /// Whether the speed is the listener's to pick, for the item playing.
+  final bool speedAdjustable;
+
+  /// How far the skip buttons jump, or null when the item has none.
+  final SkipIntervals? skips;
+  final bool shuffle;
+  final bool repeat;
   final SleepMode sleepMode;
   final Duration? sleepRemaining;
 
@@ -69,7 +76,10 @@ class PlayerViewModel {
     required this.canPrevious,
     required this.canNext,
     required this.speed,
+    required this.speedAdjustable,
     required this.skips,
+    required this.shuffle,
+    required this.repeat,
     required this.sleepMode,
     required this.sleepRemaining,
     required this.wholeItem,
@@ -85,7 +95,10 @@ class PlayerViewModel {
     required bool hasPrevious,
     required bool hasNext,
     required double speed,
-    required SkipIntervals skips,
+    required SkipIntervals? skips,
+    bool speedAdjustable = true,
+    bool shuffle = false,
+    bool repeat = false,
     PlayableChapter? chapter,
     Duration? chapterPosition,
     Duration? chapterDuration,
@@ -122,7 +135,10 @@ class PlayerViewModel {
       canPrevious: item != null && (hasPrevious || at > Duration.zero),
       canNext: hasNext,
       speed: speed,
+      speedAdjustable: speedAdjustable,
       skips: skips,
+      shuffle: shuffle,
+      repeat: repeat,
       sleepMode: sleepMode,
       sleepRemaining: sleepMode == SleepMode.timed ? sleepRemaining : null,
       wholeItem: wholeItem,
@@ -150,6 +166,9 @@ class PlayerViewModel {
       hasNext: player.canGoNext,
       speed: player.speed,
       skips: player.skipIntervals,
+      speedAdjustable: player.speedAdjustable,
+      shuffle: player.shuffle,
+      repeat: player.repeat,
       chapter: chapterIndex == null ? null : player.chapters[chapterIndex],
       chapterPosition: chapterStart == null ? null : position - chapterStart,
       chapterDuration: chapterStart == null || chapterEnd == null

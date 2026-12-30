@@ -25,6 +25,7 @@ import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/start_position.dart';
+import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
@@ -51,11 +52,16 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   }) {
     final kept = DownloadManager.maybeInstance?.coverFile(item.cover);
     final art = kept == null ? coverUrlOnServer(item.cover) : null;
+    final track = trackOf(item);
     return MediaItem(
       id: item.key,
       title: chapter?.title ?? item.displayTitle,
-      album: chapter == null ? item.subtitle : item.displayTitle,
-      artist: item.subtitle,
+      album: track != null
+          ? track.album
+          : chapter == null
+          ? item.subtitle
+          : item.displayTitle,
+      artist: track != null ? track.artist ?? track.albumArtist : item.subtitle,
       duration: duration,
       artUri: kept?.uri ?? (art == null ? null : Uri.tryParse(art)),
       artHeaders: art == null
@@ -100,21 +106,29 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The playback state the system shows for [player].
   static PlaybackState stateFor(PlayerController player) {
     final playing = player.isPlaying;
+    final skips = player.skipIntervals != null;
     return PlaybackState(
       controls: [
         MediaControl.skipToPrevious,
-        MediaControl.rewind,
+        if (skips) MediaControl.rewind,
         if (playing) MediaControl.pause else MediaControl.play,
-        MediaControl.fastForward,
+        if (skips) MediaControl.fastForward,
         MediaControl.skipToNext,
       ],
-      androidCompactActionIndices: const [1, 2, 3],
-      systemActions: const {
+      androidCompactActionIndices: skips ? const [1, 2, 3] : const [0, 1, 2],
+      systemActions: {
         MediaAction.seek,
-        MediaAction.seekForward,
-        MediaAction.seekBackward,
-        MediaAction.setSpeed,
+        if (skips) ...const [MediaAction.seekForward, MediaAction.seekBackward],
+        if (player.speedAdjustable) MediaAction.setSpeed,
+        MediaAction.setShuffleMode,
+        MediaAction.setRepeatMode,
       },
+      shuffleMode: player.shuffle
+          ? AudioServiceShuffleMode.all
+          : AudioServiceShuffleMode.none,
+      repeatMode: player.repeat
+          ? AudioServiceRepeatMode.all
+          : AudioServiceRepeatMode.none,
       processingState: player.current == null
           ? AudioProcessingState.idle
           : player.failed
@@ -162,6 +176,14 @@ class JukeboxAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> setSpeed(double speed) => player.setSpeed(speed);
 
   @override
+  Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async =>
+      player.setShuffle(shuffleMode != AudioServiceShuffleMode.none);
+
+  @override
+  Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async =>
+      player.setRepeat(repeatMode != AudioServiceRepeatMode.none);
+
+  @override
   Future<void> stop() async {
     await player.pause();
     await super.stop();
@@ -194,7 +216,7 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
       PlayerController(
           engine: JustAudioEngine(),
           cache: playerCache,
-          kinds: PlayableKinds([podcasts, books]),
+          kinds: PlayableKinds([podcasts, books, TrackKind()]),
         )
         ..beforeFirstPlay = beforeFirstPlay
         ..restore();
@@ -369,6 +391,7 @@ Future<void> _connectSystem(PlayerController player) async {
   } catch (e) {
     DiagnosticLog.instance.warning('player', 'Audio session not set: $e');
   }
+  final skips = player.skipIntervals ?? SkipIntervals.defaults;
   try {
     await AudioService.init(
       builder: () => JukeboxAudioHandler(player),
@@ -380,8 +403,8 @@ Future<void> _connectSystem(PlayerController player) async {
         // bring a service back to the foreground from the background, which
         // is where a headset's play button finds it.
         androidStopForegroundOnPause: false,
-        rewindInterval: Duration(seconds: player.skipIntervals.back),
-        fastForwardInterval: Duration(seconds: player.skipIntervals.forward),
+        rewindInterval: Duration(seconds: skips.back),
+        fastForwardInterval: Duration(seconds: skips.forward),
       ),
     );
   } catch (e) {

@@ -84,9 +84,9 @@ void main() {
       podcast: SkipIntervals(back: 10, forward: 45),
       audiobook: SkipIntervals(back: 30, forward: 60),
     );
-    expect(kinds.skips(EpisodePlayable(episode), settings).forward, 45);
-    expect(kinds.skips(book, settings).forward, 60);
-    expect(kinds.skips(null, settings).back, 10);
+    expect(kinds.skips(EpisodePlayable(episode), settings)!.forward, 45);
+    expect(kinds.skips(book, settings)!.forward, 60);
+    expect(kinds.skips(null, settings)!.back, 10);
   });
 
   test('episodes can be downloaded; books here cannot', () {

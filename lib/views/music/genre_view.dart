@@ -8,6 +8,7 @@ import 'package:jukebox/views/music/album_view.dart';
 import 'package:jukebox/views/music/music_controller.dart';
 import 'package:jukebox/views/music/music_page.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
+import 'package:jukebox/views/music/track_actions.dart';
 
 /// A genre's page: the albums its tracks come from, then the tracks.
 class GenreView extends StatefulWidget {
@@ -66,6 +67,19 @@ class _GenreViewState extends State<GenreView> {
                   ),
                   wide: layout.wide,
                 ),
+                if (details != null && details.tracks.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 8),
+                    child: Align(
+                      alignment: layout.wide
+                          ? AlignmentDirectional.centerStart
+                          : Alignment.center,
+                      child: PlayShuffleButtons(
+                        tracks: sortTracks(details.tracks, TrackSort.artist),
+                        service: service,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -98,6 +112,10 @@ class _GenreViewState extends State<GenreView> {
                   key: ValueKey('track-${tracks[i].id}'),
                   track: tracks[i],
                   service: service,
+                  onTap: () =>
+                      playTracks(context, tracks, index: i, service: service),
+                  actions: () =>
+                      trackMenuActions(context, tracks[i], service: service),
                 ),
               ),
             ),

@@ -1115,6 +1115,26 @@ class PlayerMessagesDe extends PlayerMessages {
   /// "Diese Folge konnte nicht abgespielt werden"
   /// ```
   String get playFailed => """Diese Folge konnte nicht abgespielt werden""";
+
+  /// ```dart
+  /// "Zufallswiedergabe"
+  /// ```
+  String get shuffle => """Zufallswiedergabe""";
+
+  /// ```dart
+  /// "Zufallswiedergabe ist an"
+  /// ```
+  String get shuffleOn => """Zufallswiedergabe ist an""";
+
+  /// ```dart
+  /// "Wiederholen"
+  /// ```
+  String get repeat => """Wiederholen""";
+
+  /// ```dart
+  /// "Wiederholen ist an"
+  /// ```
+  String get repeatOn => """Wiederholen ist an""";
 }
 
 class CastMessagesDe extends CastMessages {
@@ -2755,6 +2775,10 @@ Bitte melde dich in deinem Browser an.""",
   """player.close""": """Schließen""",
   """player.resizePanel""": """Größe des Bereichs ändern""",
   """player.playFailed""": """Diese Folge konnte nicht abgespielt werden""",
+  """player.shuffle""": """Zufallswiedergabe""",
+  """player.shuffleOn""": """Zufallswiedergabe ist an""",
+  """player.repeat""": """Wiederholen""",
+  """player.repeatOn""": """Wiederholen ist an""",
   """cast.cast""": """Streamen""",
   """cast.pickerTitle""": """Auf ein Gerät streamen""",
   """cast.searching""": """Suche nach Geräten in deinem Netzwerk…""",

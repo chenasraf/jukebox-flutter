@@ -1113,6 +1113,26 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "Impossible de lire cet épisode"
   /// ```
   String get playFailed => """Impossible de lire cet épisode""";
+
+  /// ```dart
+  /// "Lecture aléatoire"
+  /// ```
+  String get shuffle => """Lecture aléatoire""";
+
+  /// ```dart
+  /// "Lecture aléatoire activée"
+  /// ```
+  String get shuffleOn => """Lecture aléatoire activée""";
+
+  /// ```dart
+  /// "Répéter"
+  /// ```
+  String get repeat => """Répéter""";
+
+  /// ```dart
+  /// "Répétition activée"
+  /// ```
+  String get repeatOn => """Répétition activée""";
 }
 
 class CastMessagesFr extends CastMessages {
@@ -2751,6 +2771,10 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.close""": """Fermer""",
   """player.resizePanel""": """Redimensionner le panneau""",
   """player.playFailed""": """Impossible de lire cet épisode""",
+  """player.shuffle""": """Lecture aléatoire""",
+  """player.shuffleOn""": """Lecture aléatoire activée""",
+  """player.repeat""": """Répéter""",
+  """player.repeatOn""": """Répétition activée""",
   """cast.cast""": """Caster""",
   """cast.pickerTitle""": """Caster vers un appareil""",
   """cast.searching""": """Recherche d'appareils sur votre réseau…""",

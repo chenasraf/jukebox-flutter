@@ -52,7 +52,9 @@ List<ContextMenuAction> episodePlayedActions(
       onSelected: () =>
           podcasts.markPlayed(episode, played: true, upToHere: true),
     ),
-    if (episode.played)
+    // Also offered partway through, as the way to start an episode over and
+    // take it out of Continue listening.
+    if (episode.played || (episode.position ?? 0) > 0)
       ContextMenuAction(
         icon: Icons.undo_rounded,
         label: m.podcasts.markUnplayed,

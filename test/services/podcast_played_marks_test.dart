@@ -172,6 +172,15 @@ void main() {
     expect(selectContinueEpisodes(service.cachedNextEpisodes()!), isEmpty);
   });
 
+  test('one started over leaves the continue row', () async {
+    await seed();
+    expect(selectContinueEpisodes(service.cachedNextEpisodes()!), isNotEmpty);
+    manager.setOnline(false);
+    service.markPlayed(cached(3), played: false);
+    expect(cached(3).position, 0);
+    expect(selectContinueEpisodes(service.cachedNextEpisodes()!), isEmpty);
+  });
+
   test('up to here marks every earlier episode, and only those', () async {
     await seed();
     await online(() {

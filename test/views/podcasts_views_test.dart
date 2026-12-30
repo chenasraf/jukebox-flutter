@@ -385,6 +385,17 @@ void main() {
       expect(service.marks.single, (id: 19, played: false, upToHere: false));
     });
 
+    testWidgets('one partway through can be started over', (tester) async {
+      final service = await openMenu(tester, 'Halfway There');
+
+      expect(find.text('Mark as played'), findsOneWidget);
+      expect(find.text('Mark as unplayed'), findsOneWidget);
+
+      await tester.tap(find.text('Mark as unplayed'));
+      await tester.pumpAndSettle();
+      expect(service.marks.single, (id: 20, played: false, upToHere: false));
+    });
+
     testWidgets('up to here marks the earlier ones too', (tester) async {
       final service = await openMenu(tester, 'Halfway There');
 

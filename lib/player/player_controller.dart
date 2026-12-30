@@ -951,14 +951,19 @@ class PlayerController extends ChangeNotifier {
   }
 
   /// Keeps an eye on a live stream's state: one that plays has recovered,
-  /// and one that buffers for long has dropped without saying so.
+  /// and one that opens or buffers for long has dropped without saying so.
+  /// A stream that never opens never fails its load either: AVPlayer keeps
+  /// asking for an HLS playlist's missing segments rather than giving up.
   void _watchLive(EngineState state) {
     final item = _loaded;
     if (item == null || !kinds.live(item)) return;
     if (state.playing && state.status == EngineStatus.ready) {
       _liveTries = 0;
     }
-    if (state.status != EngineStatus.buffering || !_liveWanted) {
+    final waiting =
+        state.status == EngineStatus.buffering ||
+        state.status == EngineStatus.loading;
+    if (!waiting || !_liveWanted) {
       _liveStall?.cancel();
       _liveStall = null;
       return;

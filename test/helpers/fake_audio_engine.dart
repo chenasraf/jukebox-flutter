@@ -93,6 +93,10 @@ class FakeAudioEngine implements AudioEngine {
   /// Thrown from the next [load], once.
   Object? failNextLoad;
 
+  /// When set, the next [load] reports loading and waits on it, as a stream
+  /// that never opens does.
+  Completer<void>? holdNextLoad;
+
   /// Reported as the opened file's length on every load.
   Duration? loadedDuration = const Duration(minutes: 60);
 
@@ -186,6 +190,12 @@ class FakeAudioEngine implements AudioEngine {
       index: index,
       sources: sources,
     ));
+    final hold = holdNextLoad;
+    if (hold != null) {
+      holdNextLoad = null;
+      emit(playing: false, status: EngineStatus.loading);
+      await hold.future;
+    }
     final failure = failNextLoad;
     if (failure != null) {
       failNextLoad = null;

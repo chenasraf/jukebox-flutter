@@ -242,6 +242,31 @@ void main() {
       expect(engine.loads, hasLength(2));
     });
 
+    test('a stream that never opens counts as a drop', () async {
+      engine.holdNextLoad = Completer<void>();
+      unawaited(player.playItem(radio(jazzUuid, 'Jazz FM')));
+      await pumpEventQueue();
+      expect(player.isLoading, isTrue);
+
+      clock.pending(kLiveStall).fire();
+      expect(player.isLoading, isTrue);
+      clock.pending(const Duration(seconds: 1)).fire();
+      await pumpEventQueue();
+      expect(engine.loads, hasLength(2));
+      expect(player.isPlaying, isTrue);
+    });
+
+    test(
+      'a stream that never opens, paused meanwhile, is left alone',
+      () async {
+        engine.holdNextLoad = Completer<void>();
+        unawaited(player.playItem(radio(jazzUuid, 'Jazz FM')));
+        await pumpEventQueue();
+        await player.pause();
+        expect(clock.active.where((t) => t.duration == kLiveStall), isEmpty);
+      },
+    );
+
     test('buffering that recovers is left alone', () async {
       await player.playItem(radio(jazzUuid, 'Jazz FM'));
       engine.emit(playing: true, status: EngineStatus.buffering);

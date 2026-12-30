@@ -8,6 +8,8 @@ import 'package:jukebox/views/music/genre_view.dart';
 import 'package:jukebox/views/music/music_controller.dart';
 import 'package:jukebox/views/music/music_section_view.dart';
 import 'package:jukebox_core/models/music.dart';
+import 'package:jukebox_core/models/nav_section.dart';
+import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import '../helpers/music_fixtures.dart';
@@ -176,6 +178,50 @@ void main() {
 
       expect(find.byType(AlbumView), findsOneWidget);
       expect(find.text('Opening'), findsOneWidget);
+    });
+
+    Future<void> follow(WidgetTester tester, DeepLink deepLink) async {
+      phone(tester);
+      final controller = MusicController(service: FakeMusicService());
+      addTearDown(controller.dispose);
+      final link = ValueNotifier<DeepLink?>(deepLink);
+      addTearDown(link.dispose);
+      await tester.pumpWidget(
+        wrapForTest(
+          MusicSectionView(
+            scrollController: ScrollController(),
+            controller: controller,
+            deepLink: link,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(link.value, isNull);
+    }
+
+    testWidgets('a link to an album opens its page', (tester) async {
+      await follow(
+        tester,
+        DeepLink(
+          section: NavSection.music,
+          objectType: kAlbumLinkType,
+          objectId: albumLinkId('Ada', 'Alpha'),
+        ),
+      );
+      expect(find.byType(AlbumView), findsOneWidget);
+      expect(find.text('Opening'), findsOneWidget);
+    });
+
+    testWidgets('a link to an artist opens their page', (tester) async {
+      await follow(
+        tester,
+        const DeepLink(
+          section: NavSection.music,
+          objectType: kArtistLinkType,
+          objectId: 'Ada',
+        ),
+      );
+      expect(find.byType(ArtistView), findsOneWidget);
     });
   });
 

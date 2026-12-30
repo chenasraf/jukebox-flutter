@@ -81,6 +81,7 @@ class MessagesNn extends Messages {
   SettingsMessagesNn get settings => SettingsMessagesNn(this);
   NotificationsMessagesNn get notifications => NotificationsMessagesNn(this);
   ShareMessagesNn get share => ShareMessagesNn(this);
+  SearchMessagesNn get search => SearchMessagesNn(this);
   SyncMessagesNn get sync => SyncMessagesNn(this);
   WearMessagesNn get wear => WearMessagesNn(this);
   WatchMessagesNn get watch => WatchMessagesNn(this);
@@ -2435,6 +2436,132 @@ class ShareMessagesNn extends ShareMessages {
   String get failed => """Noko gjekk gale. Prøv igjen.""";
 }
 
+class SearchMessagesNn extends SearchMessages {
+  final MessagesNn _parent;
+  const SearchMessagesNn(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Søk"
+  /// ```
+  String get title => """Søk""";
+
+  /// ```dart
+  /// "Søk i biblioteket ditt"
+  /// ```
+  String get hint => """Søk i biblioteket ditt""";
+
+  /// ```dart
+  /// "Musikk"
+  /// ```
+  String get kindMusic => """Musikk""";
+
+  /// ```dart
+  /// "Videoar"
+  /// ```
+  String get kindVideos => """Videoar""";
+
+  /// ```dart
+  /// "Podkastar"
+  /// ```
+  String get kindPodcasts => """Podkastar""";
+
+  /// ```dart
+  /// "Lydbøker"
+  /// ```
+  String get kindAudiobooks => """Lydbøker""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get kindRadio => """Radio""";
+
+  /// ```dart
+  /// "Spor"
+  /// ```
+  String get groupTracks => """Spor""";
+
+  /// ```dart
+  /// "Album"
+  /// ```
+  String get groupAlbums => """Album""";
+
+  /// ```dart
+  /// "Artistar"
+  /// ```
+  String get groupArtists => """Artistar""";
+
+  /// ```dart
+  /// "Podkastar"
+  /// ```
+  String get groupPodcasts => """Podkastar""";
+
+  /// ```dart
+  /// "Podkastepisodar"
+  /// ```
+  String get groupEpisodes => """Podkastepisodar""";
+
+  /// ```dart
+  /// "Lydbøker"
+  /// ```
+  String get groupAudiobooks => """Lydbøker""";
+
+  /// ```dart
+  /// "Videoar"
+  /// ```
+  String get groupVideos => """Videoar""";
+
+  /// ```dart
+  /// "Radiokanalar"
+  /// ```
+  String get groupStations => """Radiokanalar""";
+
+  /// ```dart
+  /// "Skriv minst to teikn for å søkja."
+  /// ```
+  String get typeMore => """Skriv minst to teikn for å søkja.""";
+
+  /// ```dart
+  /// "Ingenting i biblioteket ditt passar med «${query}»."
+  /// ```
+  String nothingFound(String query) =>
+      """Ingenting i biblioteket ditt passar med «${query}».""";
+
+  /// ```dart
+  /// "Kunne ikkje søkja i biblioteket ditt"
+  /// ```
+  String get failed => """Kunne ikkje søkja i biblioteket ditt""";
+
+  /// ```dart
+  /// "Nylege søk"
+  /// ```
+  String get recent => """Nylege søk""";
+
+  /// ```dart
+  /// "Tøm nylege søk"
+  /// ```
+  String get clearRecent => """Tøm nylege søk""";
+
+  /// ```dart
+  /// "Fjern frå nylege søk"
+  /// ```
+  String get forgetRecent => """Fjern frå nylege søk""";
+
+  /// ```dart
+  /// "Opne på nettet"
+  /// ```
+  String get openOnWeb => """Opne på nettet""";
+
+  /// ```dart
+  /// "Gå til albumet"
+  /// ```
+  String get goToAlbum => """Gå til albumet""";
+
+  /// ```dart
+  /// "Fann ikkje dette sporet"
+  /// ```
+  String get trackFailed => """Fann ikkje dette sporet""";
+}
+
 class SyncMessagesNn extends SyncMessages {
   final MessagesNn _parent;
   const SyncMessagesNn(this._parent) : super(_parent);
@@ -3399,6 +3526,29 @@ Fullfør innlogginga i nettlesaren din.""",
   """share.needsServer""":
       """Dette treng tenaren din. Sjekk tilkoplinga og prøv igjen.""",
   """share.failed""": """Noko gjekk gale. Prøv igjen.""",
+  """search.title""": """Søk""",
+  """search.hint""": """Søk i biblioteket ditt""",
+  """search.kindMusic""": """Musikk""",
+  """search.kindVideos""": """Videoar""",
+  """search.kindPodcasts""": """Podkastar""",
+  """search.kindAudiobooks""": """Lydbøker""",
+  """search.kindRadio""": """Radio""",
+  """search.groupTracks""": """Spor""",
+  """search.groupAlbums""": """Album""",
+  """search.groupArtists""": """Artistar""",
+  """search.groupPodcasts""": """Podkastar""",
+  """search.groupEpisodes""": """Podkastepisodar""",
+  """search.groupAudiobooks""": """Lydbøker""",
+  """search.groupVideos""": """Videoar""",
+  """search.groupStations""": """Radiokanalar""",
+  """search.typeMore""": """Skriv minst to teikn for å søkja.""",
+  """search.failed""": """Kunne ikkje søkja i biblioteket ditt""",
+  """search.recent""": """Nylege søk""",
+  """search.clearRecent""": """Tøm nylege søk""",
+  """search.forgetRecent""": """Fjern frå nylege søk""",
+  """search.openOnWeb""": """Opne på nettet""",
+  """search.goToAlbum""": """Gå til albumet""",
+  """search.trackFailed""": """Fann ikkje dette sporet""",
   """sync.offline""": """Fråkobla""",
   """sync.syncing""": """Synkroniserer endringar…""",
   """sync.synced""": """Alle endringar er lagra""",

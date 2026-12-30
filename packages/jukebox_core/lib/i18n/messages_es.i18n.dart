@@ -81,6 +81,7 @@ class MessagesEs extends Messages {
   SettingsMessagesEs get settings => SettingsMessagesEs(this);
   NotificationsMessagesEs get notifications => NotificationsMessagesEs(this);
   ShareMessagesEs get share => ShareMessagesEs(this);
+  SearchMessagesEs get search => SearchMessagesEs(this);
   SyncMessagesEs get sync => SyncMessagesEs(this);
   WearMessagesEs get wear => WearMessagesEs(this);
   WatchMessagesEs get watch => WatchMessagesEs(this);
@@ -2440,6 +2441,132 @@ class ShareMessagesEs extends ShareMessages {
   String get failed => """Algo ha fallado. Inténtalo de nuevo.""";
 }
 
+class SearchMessagesEs extends SearchMessages {
+  final MessagesEs _parent;
+  const SearchMessagesEs(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "Buscar"
+  /// ```
+  String get title => """Buscar""";
+
+  /// ```dart
+  /// "Busca en tu biblioteca"
+  /// ```
+  String get hint => """Busca en tu biblioteca""";
+
+  /// ```dart
+  /// "Música"
+  /// ```
+  String get kindMusic => """Música""";
+
+  /// ```dart
+  /// "Vídeos"
+  /// ```
+  String get kindVideos => """Vídeos""";
+
+  /// ```dart
+  /// "Pódcasts"
+  /// ```
+  String get kindPodcasts => """Pódcasts""";
+
+  /// ```dart
+  /// "Audiolibros"
+  /// ```
+  String get kindAudiobooks => """Audiolibros""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get kindRadio => """Radio""";
+
+  /// ```dart
+  /// "Canciones"
+  /// ```
+  String get groupTracks => """Canciones""";
+
+  /// ```dart
+  /// "Álbumes"
+  /// ```
+  String get groupAlbums => """Álbumes""";
+
+  /// ```dart
+  /// "Artistas"
+  /// ```
+  String get groupArtists => """Artistas""";
+
+  /// ```dart
+  /// "Pódcasts"
+  /// ```
+  String get groupPodcasts => """Pódcasts""";
+
+  /// ```dart
+  /// "Episodios de pódcast"
+  /// ```
+  String get groupEpisodes => """Episodios de pódcast""";
+
+  /// ```dart
+  /// "Audiolibros"
+  /// ```
+  String get groupAudiobooks => """Audiolibros""";
+
+  /// ```dart
+  /// "Vídeos"
+  /// ```
+  String get groupVideos => """Vídeos""";
+
+  /// ```dart
+  /// "Emisoras de radio"
+  /// ```
+  String get groupStations => """Emisoras de radio""";
+
+  /// ```dart
+  /// "Escribe al menos dos caracteres para buscar."
+  /// ```
+  String get typeMore => """Escribe al menos dos caracteres para buscar.""";
+
+  /// ```dart
+  /// "Nada en tu biblioteca coincide con «${query}»."
+  /// ```
+  String nothingFound(String query) =>
+      """Nada en tu biblioteca coincide con «${query}».""";
+
+  /// ```dart
+  /// "No se pudo buscar en tu biblioteca"
+  /// ```
+  String get failed => """No se pudo buscar en tu biblioteca""";
+
+  /// ```dart
+  /// "Búsquedas recientes"
+  /// ```
+  String get recent => """Búsquedas recientes""";
+
+  /// ```dart
+  /// "Borrar búsquedas recientes"
+  /// ```
+  String get clearRecent => """Borrar búsquedas recientes""";
+
+  /// ```dart
+  /// "Quitar de las búsquedas recientes"
+  /// ```
+  String get forgetRecent => """Quitar de las búsquedas recientes""";
+
+  /// ```dart
+  /// "Abrir en la web"
+  /// ```
+  String get openOnWeb => """Abrir en la web""";
+
+  /// ```dart
+  /// "Ir al álbum"
+  /// ```
+  String get goToAlbum => """Ir al álbum""";
+
+  /// ```dart
+  /// "No se encontró esta canción"
+  /// ```
+  String get trackFailed => """No se encontró esta canción""";
+}
+
 class SyncMessagesEs extends SyncMessages {
   final MessagesEs _parent;
   const SyncMessagesEs(this._parent) : super(_parent);
@@ -3411,6 +3538,29 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """share.needsServer""":
       """Esto necesita tu servidor. Comprueba tu conexión e inténtalo de nuevo.""",
   """share.failed""": """Algo ha fallado. Inténtalo de nuevo.""",
+  """search.title""": """Buscar""",
+  """search.hint""": """Busca en tu biblioteca""",
+  """search.kindMusic""": """Música""",
+  """search.kindVideos""": """Vídeos""",
+  """search.kindPodcasts""": """Pódcasts""",
+  """search.kindAudiobooks""": """Audiolibros""",
+  """search.kindRadio""": """Radio""",
+  """search.groupTracks""": """Canciones""",
+  """search.groupAlbums""": """Álbumes""",
+  """search.groupArtists""": """Artistas""",
+  """search.groupPodcasts""": """Pódcasts""",
+  """search.groupEpisodes""": """Episodios de pódcast""",
+  """search.groupAudiobooks""": """Audiolibros""",
+  """search.groupVideos""": """Vídeos""",
+  """search.groupStations""": """Emisoras de radio""",
+  """search.typeMore""": """Escribe al menos dos caracteres para buscar.""",
+  """search.failed""": """No se pudo buscar en tu biblioteca""",
+  """search.recent""": """Búsquedas recientes""",
+  """search.clearRecent""": """Borrar búsquedas recientes""",
+  """search.forgetRecent""": """Quitar de las búsquedas recientes""",
+  """search.openOnWeb""": """Abrir en la web""",
+  """search.goToAlbum""": """Ir al álbum""",
+  """search.trackFailed""": """No se encontró esta canción""",
   """sync.offline""": """Sin conexión""",
   """sync.syncing""": """Sincronizando cambios…""",
   """sync.synced""": """Todos los cambios guardados""",

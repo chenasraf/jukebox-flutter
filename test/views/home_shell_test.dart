@@ -195,6 +195,37 @@ void main() {
       )
       .position;
 
+  testWidgets('search opens from the app bar and on Cmd+K, on the section '
+      'showing', (tester) async {
+    tester.view.physicalSize = _phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final searched = <NavSection>[];
+    await tester.pumpWidget(
+      PlayerScope(
+        player: player,
+        child: wrapForTest(
+          HomeShell(
+            order: const [NavSection.podcasts, NavSection.audiobooks],
+            sectionBuilder: (context, section, slots) =>
+                _FakeSection(section: section, slots: slots),
+            onSearch: searched.add,
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Search').first);
+    await tester.tap(navItem('Audiobooks'));
+    await settle(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+
+    expect(searched, [NavSection.podcasts, NavSection.audiobooks]);
+  });
+
   testWidgets('a page opens under the one player and nav, which stay put', (
     tester,
   ) async {

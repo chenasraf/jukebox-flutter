@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/music.dart';
+import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/services/music_service.dart';
@@ -18,6 +19,28 @@ import 'package:jukebox/views/music/music_widgets.dart';
 import 'package:jukebox/views/music/track_actions.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 import 'package:jukebox/widgets/sort_picker.dart';
+
+/// The object type of a link to an album's page, its object id made by
+/// [albumLinkId].
+const kAlbumLinkType = 'album';
+
+/// The object type of a link to an artist's page, its object id the
+/// artist's name.
+const kArtistLinkType = 'artist';
+
+/// Slugs can't hold `/`, so they part the two names where a name itself may
+/// hold any separator.
+String albumLinkId(String albumArtist, String album) =>
+    '${musicSlug(albumArtist)}/${musicSlug(album)}';
+
+MusicAlbum? albumOfLinkId(String? id) {
+  final parts = id?.split('/');
+  if (parts == null || parts.length != 2) return null;
+  final artist = decodeMusicSlug(parts[0]);
+  final album = decodeMusicSlug(parts[1]);
+  if (artist == null || album == null) return null;
+  return MusicAlbum(album: album, albumArtist: artist);
+}
 
 /// The names [PrefsService.musicPref] keeps the section's choices under.
 abstract final class MusicPrefs {
@@ -45,12 +68,17 @@ class MusicSectionView extends StatefulWidget {
   final ValueNotifier<HomeAppBarSpec?>? appBarSpec;
   final MusicController? controller;
 
+  /// A link to an album's or an artist's page, which the section opens.
+  /// Cleared once handled.
+  final ValueNotifier<DeepLink?>? deepLink;
+
   const MusicSectionView({
     super.key,
     required this.scrollController,
     this.refreshHolder,
     this.appBarSpec,
     this.controller,
+    this.deepLink,
   });
 
   @override
@@ -81,15 +109,18 @@ class _MusicSectionViewState extends State<MusicSectionView>
     super.initState();
     _tabs.addListener(_onTabChanged);
     PrefsService.instance.addListener(_offerAppBar);
+    widget.deepLink?.addListener(_followLink);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.refreshHolder?.value = _refresh;
       _offerAppBar();
+      _followLink();
     });
   }
 
   @override
   void dispose() {
+    widget.deepLink?.removeListener(_followLink);
     _tabs.removeListener(_onTabChanged);
     PrefsService.instance.removeListener(_offerAppBar);
     if (widget.refreshHolder?.value == _refresh) {
@@ -111,6 +142,24 @@ class _MusicSectionViewState extends State<MusicSectionView>
   }
 
   Future<void> _refresh() => _controller.loaderFor(_tab).refresh();
+
+  void _followLink() {
+    final holder = widget.deepLink;
+    final link = holder?.value;
+    if (holder == null || link == null || !mounted) return;
+    holder.value = null;
+    final service = _controller.service;
+    switch (link.objectType) {
+      case kAlbumLinkType:
+        if (albumOfLinkId(link.objectId) case final album?) {
+          AlbumView.open(context, album, service: service);
+        }
+      case kArtistLinkType:
+        if (link.objectId case final name?) {
+          ArtistView.open(context, name, service: service);
+        }
+    }
+  }
 
   void _offerAppBar() {
     final holder = widget.appBarSpec;

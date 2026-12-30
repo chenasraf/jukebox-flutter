@@ -81,6 +81,7 @@ class MessagesHe extends Messages {
   SettingsMessagesHe get settings => SettingsMessagesHe(this);
   NotificationsMessagesHe get notifications => NotificationsMessagesHe(this);
   ShareMessagesHe get share => ShareMessagesHe(this);
+  SearchMessagesHe get search => SearchMessagesHe(this);
   SyncMessagesHe get sync => SyncMessagesHe(this);
   WearMessagesHe get wear => WearMessagesHe(this);
   WatchMessagesHe get watch => WatchMessagesHe(this);
@@ -2426,6 +2427,132 @@ class ShareMessagesHe extends ShareMessages {
   String get failed => """משהו השתבש. כדאי לנסות שוב.""";
 }
 
+class SearchMessagesHe extends SearchMessages {
+  final MessagesHe _parent;
+  const SearchMessagesHe(this._parent) : super(_parent);
+
+  /// ```dart
+  /// "חיפוש"
+  /// ```
+  String get title => """חיפוש""";
+
+  /// ```dart
+  /// "חיפוש בספרייה שלך"
+  /// ```
+  String get hint => """חיפוש בספרייה שלך""";
+
+  /// ```dart
+  /// "מוזיקה"
+  /// ```
+  String get kindMusic => """מוזיקה""";
+
+  /// ```dart
+  /// "סרטונים"
+  /// ```
+  String get kindVideos => """סרטונים""";
+
+  /// ```dart
+  /// "פודקאסטים"
+  /// ```
+  String get kindPodcasts => """פודקאסטים""";
+
+  /// ```dart
+  /// "ספרי שמע"
+  /// ```
+  String get kindAudiobooks => """ספרי שמע""";
+
+  /// ```dart
+  /// "רדיו"
+  /// ```
+  String get kindRadio => """רדיו""";
+
+  /// ```dart
+  /// "שירים"
+  /// ```
+  String get groupTracks => """שירים""";
+
+  /// ```dart
+  /// "אלבומים"
+  /// ```
+  String get groupAlbums => """אלבומים""";
+
+  /// ```dart
+  /// "אמנים"
+  /// ```
+  String get groupArtists => """אמנים""";
+
+  /// ```dart
+  /// "פודקאסטים"
+  /// ```
+  String get groupPodcasts => """פודקאסטים""";
+
+  /// ```dart
+  /// "פרקי פודקאסטים"
+  /// ```
+  String get groupEpisodes => """פרקי פודקאסטים""";
+
+  /// ```dart
+  /// "ספרי שמע"
+  /// ```
+  String get groupAudiobooks => """ספרי שמע""";
+
+  /// ```dart
+  /// "סרטונים"
+  /// ```
+  String get groupVideos => """סרטונים""";
+
+  /// ```dart
+  /// "תחנות רדיו"
+  /// ```
+  String get groupStations => """תחנות רדיו""";
+
+  /// ```dart
+  /// "יש להקליד לפחות שני תווים כדי לחפש."
+  /// ```
+  String get typeMore => """יש להקליד לפחות שני תווים כדי לחפש.""";
+
+  /// ```dart
+  /// "שום דבר בספרייה שלך לא תואם ל-„${query}”."
+  /// ```
+  String nothingFound(String query) =>
+      """שום דבר בספרייה שלך לא תואם ל-„${query}”.""";
+
+  /// ```dart
+  /// "לא ניתן היה לחפש בספרייה שלך"
+  /// ```
+  String get failed => """לא ניתן היה לחפש בספרייה שלך""";
+
+  /// ```dart
+  /// "חיפושים אחרונים"
+  /// ```
+  String get recent => """חיפושים אחרונים""";
+
+  /// ```dart
+  /// "ניקוי החיפושים האחרונים"
+  /// ```
+  String get clearRecent => """ניקוי החיפושים האחרונים""";
+
+  /// ```dart
+  /// "הסרה מהחיפושים האחרונים"
+  /// ```
+  String get forgetRecent => """הסרה מהחיפושים האחרונים""";
+
+  /// ```dart
+  /// "פתיחה באתר"
+  /// ```
+  String get openOnWeb => """פתיחה באתר""";
+
+  /// ```dart
+  /// "מעבר לאלבום"
+  /// ```
+  String get goToAlbum => """מעבר לאלבום""";
+
+  /// ```dart
+  /// "השיר הזה לא נמצא"
+  /// ```
+  String get trackFailed => """השיר הזה לא נמצא""";
+}
+
 class SyncMessagesHe extends SyncMessages {
   final MessagesHe _parent;
   const SyncMessagesHe(this._parent) : super(_parent);
@@ -3374,6 +3501,29 @@ Map<String, String> get messagesHeMap => {
   """share.needsServer""":
       """לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב.""",
   """share.failed""": """משהו השתבש. כדאי לנסות שוב.""",
+  """search.title""": """חיפוש""",
+  """search.hint""": """חיפוש בספרייה שלך""",
+  """search.kindMusic""": """מוזיקה""",
+  """search.kindVideos""": """סרטונים""",
+  """search.kindPodcasts""": """פודקאסטים""",
+  """search.kindAudiobooks""": """ספרי שמע""",
+  """search.kindRadio""": """רדיו""",
+  """search.groupTracks""": """שירים""",
+  """search.groupAlbums""": """אלבומים""",
+  """search.groupArtists""": """אמנים""",
+  """search.groupPodcasts""": """פודקאסטים""",
+  """search.groupEpisodes""": """פרקי פודקאסטים""",
+  """search.groupAudiobooks""": """ספרי שמע""",
+  """search.groupVideos""": """סרטונים""",
+  """search.groupStations""": """תחנות רדיו""",
+  """search.typeMore""": """יש להקליד לפחות שני תווים כדי לחפש.""",
+  """search.failed""": """לא ניתן היה לחפש בספרייה שלך""",
+  """search.recent""": """חיפושים אחרונים""",
+  """search.clearRecent""": """ניקוי החיפושים האחרונים""",
+  """search.forgetRecent""": """הסרה מהחיפושים האחרונים""",
+  """search.openOnWeb""": """פתיחה באתר""",
+  """search.goToAlbum""": """מעבר לאלבום""",
+  """search.trackFailed""": """השיר הזה לא נמצא""",
   """sync.offline""": """לא מקוון""",
   """sync.syncing""": """מסנכרן שינויים…""",
   """sync.synced""": """כל השינויים נשמרו""",

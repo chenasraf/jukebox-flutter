@@ -289,6 +289,15 @@ List<MusicAlbum> albumsOfTracks(Iterable<MusicTrack> tracks) {
 String musicSlug(String name) =>
     base64Url.encode(utf8.encode(name)).replaceAll('=', '');
 
+/// The name [slug] stands for; null when it isn't a [musicSlug].
+String? decodeMusicSlug(String slug) {
+  try {
+    return utf8.decode(base64Url.decode(base64Url.normalize(slug)));
+  } on FormatException {
+    return null;
+  }
+}
+
 // -- Tabs and sorting --
 
 /// The tabs across the top of the Music section.

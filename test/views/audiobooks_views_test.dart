@@ -14,6 +14,8 @@ import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_section_view.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox_core/models/audiobook.dart';
+import 'package:jukebox_core/models/nav_section.dart';
+import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import '../helpers/fake_audio_engine.dart';
@@ -126,6 +128,37 @@ void main() {
       ),
     );
   }
+
+  testWidgets('a link to a book opens its page once the books are known', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final controller = AudiobooksController(service: _FakeAudiobookService());
+    addTearDown(controller.dispose);
+    final link = ValueNotifier<DeepLink?>(
+      const DeepLink(
+        section: NavSection.audiobooks,
+        objectType: kAudiobookLinkType,
+        objectId: '2',
+      ),
+    );
+    addTearDown(link.dispose);
+    await tester.pumpWidget(
+      wrapForTest(
+        AudiobooksSectionView(
+          scrollController: ScrollController(),
+          controller: controller,
+          deepLink: link,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AudiobookView), findsOneWidget);
+    expect(link.value, isNull);
+  });
 
   testWidgets('the section shows the books in progress, then the grid', (
     tester,

@@ -80,6 +80,7 @@ class Messages {
   SettingsMessages get settings => SettingsMessages(this);
   NotificationsMessages get notifications => NotificationsMessages(this);
   ShareMessages get share => ShareMessages(this);
+  SearchMessages get search => SearchMessages(this);
   SyncMessages get sync => SyncMessages(this);
   WearMessages get wear => WearMessages(this);
   WatchMessages get watch => WatchMessages(this);
@@ -2428,6 +2429,132 @@ class ShareMessages {
   String get failed => """Something went wrong. Try again.""";
 }
 
+class SearchMessages {
+  final Messages _parent;
+  const SearchMessages(this._parent);
+
+  /// ```dart
+  /// "Search"
+  /// ```
+  String get title => """Search""";
+
+  /// ```dart
+  /// "Search your library"
+  /// ```
+  String get hint => """Search your library""";
+
+  /// ```dart
+  /// "Music"
+  /// ```
+  String get kindMusic => """Music""";
+
+  /// ```dart
+  /// "Videos"
+  /// ```
+  String get kindVideos => """Videos""";
+
+  /// ```dart
+  /// "Podcasts"
+  /// ```
+  String get kindPodcasts => """Podcasts""";
+
+  /// ```dart
+  /// "Audiobooks"
+  /// ```
+  String get kindAudiobooks => """Audiobooks""";
+
+  /// ```dart
+  /// "Radio"
+  /// ```
+  String get kindRadio => """Radio""";
+
+  /// ```dart
+  /// "Tracks"
+  /// ```
+  String get groupTracks => """Tracks""";
+
+  /// ```dart
+  /// "Albums"
+  /// ```
+  String get groupAlbums => """Albums""";
+
+  /// ```dart
+  /// "Artists"
+  /// ```
+  String get groupArtists => """Artists""";
+
+  /// ```dart
+  /// "Podcasts"
+  /// ```
+  String get groupPodcasts => """Podcasts""";
+
+  /// ```dart
+  /// "Podcast episodes"
+  /// ```
+  String get groupEpisodes => """Podcast episodes""";
+
+  /// ```dart
+  /// "Audiobooks"
+  /// ```
+  String get groupAudiobooks => """Audiobooks""";
+
+  /// ```dart
+  /// "Videos"
+  /// ```
+  String get groupVideos => """Videos""";
+
+  /// ```dart
+  /// "Radio stations"
+  /// ```
+  String get groupStations => """Radio stations""";
+
+  /// ```dart
+  /// "Type at least two characters to search."
+  /// ```
+  String get typeMore => """Type at least two characters to search.""";
+
+  /// ```dart
+  /// "Nothing in your library matches “${query}”."
+  /// ```
+  String nothingFound(String query) =>
+      """Nothing in your library matches “${query}”.""";
+
+  /// ```dart
+  /// "Couldn't search your library"
+  /// ```
+  String get failed => """Couldn't search your library""";
+
+  /// ```dart
+  /// "Recent searches"
+  /// ```
+  String get recent => """Recent searches""";
+
+  /// ```dart
+  /// "Clear recent searches"
+  /// ```
+  String get clearRecent => """Clear recent searches""";
+
+  /// ```dart
+  /// "Remove from recent searches"
+  /// ```
+  String get forgetRecent => """Remove from recent searches""";
+
+  /// ```dart
+  /// "Open on the web"
+  /// ```
+  String get openOnWeb => """Open on the web""";
+
+  /// ```dart
+  /// "Go to album"
+  /// ```
+  String get goToAlbum => """Go to album""";
+
+  /// ```dart
+  /// "Couldn't find this track"
+  /// ```
+  String get trackFailed => """Couldn't find this track""";
+}
+
 class SyncMessages {
   final Messages _parent;
   const SyncMessages(this._parent);
@@ -3382,6 +3509,29 @@ Please complete login in your browser.""",
   """share.needsServer""":
       """This needs your server. Check your connection and try again.""",
   """share.failed""": """Something went wrong. Try again.""",
+  """search.title""": """Search""",
+  """search.hint""": """Search your library""",
+  """search.kindMusic""": """Music""",
+  """search.kindVideos""": """Videos""",
+  """search.kindPodcasts""": """Podcasts""",
+  """search.kindAudiobooks""": """Audiobooks""",
+  """search.kindRadio""": """Radio""",
+  """search.groupTracks""": """Tracks""",
+  """search.groupAlbums""": """Albums""",
+  """search.groupArtists""": """Artists""",
+  """search.groupPodcasts""": """Podcasts""",
+  """search.groupEpisodes""": """Podcast episodes""",
+  """search.groupAudiobooks""": """Audiobooks""",
+  """search.groupVideos""": """Videos""",
+  """search.groupStations""": """Radio stations""",
+  """search.typeMore""": """Type at least two characters to search.""",
+  """search.failed""": """Couldn't search your library""",
+  """search.recent""": """Recent searches""",
+  """search.clearRecent""": """Clear recent searches""",
+  """search.forgetRecent""": """Remove from recent searches""",
+  """search.openOnWeb""": """Open on the web""",
+  """search.goToAlbum""": """Go to album""",
+  """search.trackFailed""": """Couldn't find this track""",
   """sync.offline""": """Offline""",
   """sync.syncing""": """Syncing changes…""",
   """sync.synced""": """All changes saved""",

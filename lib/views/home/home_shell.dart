@@ -12,6 +12,7 @@ import 'package:jukebox/views/home/nav_section_meta.dart';
 import 'package:jukebox/views/home/section_navigator.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
+import 'package:jukebox/views/search/search_shortcuts.dart';
 import 'package:jukebox/widgets/refresh_shortcuts.dart';
 
 /// What passes between the home shell and one section: what the section
@@ -88,12 +89,17 @@ class HomeShell extends StatefulWidget {
   /// of the rail when there is one.
   final Widget Function({required bool showName})? userMenu;
 
+  /// Opens search from a section's app bar, or on Cmd+K / Ctrl+K, starting
+  /// on the section showing.
+  final void Function(NavSection section)? onSearch;
+
   const HomeShell({
     super.key,
     required this.order,
     required this.sectionBuilder,
     this.standIn,
     this.userMenu,
+    this.onSearch,
   });
 
   @override
@@ -399,6 +405,12 @@ class _HomeShellState extends State<HomeShell>
           // left, as on a wide window without the avatar.
           centerTitle: false,
           actions: [
+            if (widget.onSearch case final search? when widget.standIn == null)
+              IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: m.search.title,
+                onPressed: () => search(section),
+              ),
             ...?spec?.actions,
             if (usesPointer(context) && (spec?.hostRefresh ?? true))
               ValueListenableBuilder<Future<void> Function()?>(
@@ -467,9 +479,16 @@ class _HomeShellState extends State<HomeShell>
   @override
   Widget build(BuildContext context) {
     final current = _currentSlots;
-    final shell = SectionNavigatorScope(
-      current: () => _currentSlots?.navigatorKey.currentState,
-      child: LayoutBuilder(builder: _layout),
+    final search = widget.onSearch;
+    final section = _currentSection;
+    final shell = SearchShortcuts(
+      onSearch: search == null || section == null || widget.standIn != null
+          ? null
+          : () => search(section),
+      child: SectionNavigatorScope(
+        current: () => _currentSlots?.navigatorKey.currentState,
+        child: LayoutBuilder(builder: _layout),
+      ),
     );
     if (current == null) return shell;
     return ValueListenableBuilder<bool>(

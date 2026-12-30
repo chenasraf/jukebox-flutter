@@ -468,6 +468,32 @@ share:
   needsServer: "Cela nécessite votre serveur. Vérifiez votre connexion et réessayez."
   failed: "Une erreur s'est produite. Réessayez."
 
+search:
+  title: "Rechercher"
+  hint: "Rechercher dans votre bibliothèque"
+  kindMusic: "Musique"
+  kindVideos: "Vidéos"
+  kindPodcasts: "Podcasts"
+  kindAudiobooks: "Livres audio"
+  kindRadio: "Radio"
+  groupTracks: "Titres"
+  groupAlbums: "Albums"
+  groupArtists: "Artistes"
+  groupPodcasts: "Podcasts"
+  groupEpisodes: "Épisodes de podcast"
+  groupAudiobooks: "Livres audio"
+  groupVideos: "Vidéos"
+  groupStations: "Stations de radio"
+  typeMore: "Saisissez au moins deux caractères pour rechercher."
+  nothingFound(String query): "Rien dans votre bibliothèque ne correspond à « ${query} »."
+  failed: "Impossible de rechercher dans votre bibliothèque"
+  recent: "Recherches récentes"
+  clearRecent: "Effacer les recherches récentes"
+  forgetRecent: "Retirer des recherches récentes"
+  openOnWeb: "Ouvrir sur le web"
+  goToAlbum: "Aller à l'album"
+  trackFailed: "Impossible de trouver ce titre"
+
 sync:
   offline: Hors ligne
   syncing: "Synchronisation des modifications…"

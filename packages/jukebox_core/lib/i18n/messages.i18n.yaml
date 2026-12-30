@@ -468,6 +468,32 @@ share:
   needsServer: "This needs your server. Check your connection and try again."
   failed: "Something went wrong. Try again."
 
+search:
+  title: "Search"
+  hint: "Search your library"
+  kindMusic: "Music"
+  kindVideos: "Videos"
+  kindPodcasts: "Podcasts"
+  kindAudiobooks: "Audiobooks"
+  kindRadio: "Radio"
+  groupTracks: "Tracks"
+  groupAlbums: "Albums"
+  groupArtists: "Artists"
+  groupPodcasts: "Podcasts"
+  groupEpisodes: "Podcast episodes"
+  groupAudiobooks: "Audiobooks"
+  groupVideos: "Videos"
+  groupStations: "Radio stations"
+  typeMore: "Type at least two characters to search."
+  nothingFound(String query): "Nothing in your library matches “${query}”."
+  failed: "Couldn't search your library"
+  recent: "Recent searches"
+  clearRecent: "Clear recent searches"
+  forgetRecent: "Remove from recent searches"
+  openOnWeb: "Open on the web"
+  goToAlbum: "Go to album"
+  trackFailed: "Couldn't find this track"
+
 sync:
   offline: Offline
   syncing: Syncing changes…

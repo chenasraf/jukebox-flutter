@@ -468,6 +468,32 @@ share:
   needsServer: "Dafür wird dein Server gebraucht. Prüfe deine Verbindung und versuche es erneut."
   failed: "Etwas ist schiefgelaufen. Versuche es erneut."
 
+search:
+  title: "Suche"
+  hint: "Deine Mediathek durchsuchen"
+  kindMusic: "Musik"
+  kindVideos: "Videos"
+  kindPodcasts: "Podcasts"
+  kindAudiobooks: "Hörbücher"
+  kindRadio: "Radio"
+  groupTracks: "Titel"
+  groupAlbums: "Alben"
+  groupArtists: "Künstler"
+  groupPodcasts: "Podcasts"
+  groupEpisodes: "Podcast-Folgen"
+  groupAudiobooks: "Hörbücher"
+  groupVideos: "Videos"
+  groupStations: "Radiosender"
+  typeMore: "Gib mindestens zwei Zeichen ein, um zu suchen."
+  nothingFound(String query): "Nichts in deiner Mediathek passt zu „${query}“."
+  failed: "Deine Mediathek konnte nicht durchsucht werden"
+  recent: "Letzte Suchen"
+  clearRecent: "Letzte Suchen löschen"
+  forgetRecent: "Aus den letzten Suchen entfernen"
+  openOnWeb: "Im Web öffnen"
+  goToAlbum: "Zum Album"
+  trackFailed: "Dieser Titel wurde nicht gefunden"
+
 sync:
   offline: Offline
   syncing: Änderungen werden synchronisiert…

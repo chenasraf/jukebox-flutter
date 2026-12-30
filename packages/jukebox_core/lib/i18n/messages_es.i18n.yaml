@@ -468,6 +468,32 @@ share:
   needsServer: "Esto necesita tu servidor. Comprueba tu conexión e inténtalo de nuevo."
   failed: "Algo ha fallado. Inténtalo de nuevo."
 
+search:
+  title: "Buscar"
+  hint: "Busca en tu biblioteca"
+  kindMusic: "Música"
+  kindVideos: "Vídeos"
+  kindPodcasts: "Pódcasts"
+  kindAudiobooks: "Audiolibros"
+  kindRadio: "Radio"
+  groupTracks: "Canciones"
+  groupAlbums: "Álbumes"
+  groupArtists: "Artistas"
+  groupPodcasts: "Pódcasts"
+  groupEpisodes: "Episodios de pódcast"
+  groupAudiobooks: "Audiolibros"
+  groupVideos: "Vídeos"
+  groupStations: "Emisoras de radio"
+  typeMore: "Escribe al menos dos caracteres para buscar."
+  nothingFound(String query): "Nada en tu biblioteca coincide con «${query}»."
+  failed: "No se pudo buscar en tu biblioteca"
+  recent: "Búsquedas recientes"
+  clearRecent: "Borrar búsquedas recientes"
+  forgetRecent: "Quitar de las búsquedas recientes"
+  openOnWeb: "Abrir en la web"
+  goToAlbum: "Ir al álbum"
+  trackFailed: "No se encontró esta canción"
+
 sync:
   offline: Sin conexión
   syncing: Sincronizando cambios…

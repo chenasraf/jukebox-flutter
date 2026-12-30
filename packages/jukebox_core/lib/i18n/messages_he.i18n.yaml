@@ -468,6 +468,32 @@ share:
   needsServer: "לשם כך צריך את השרת שלך. כדאי לבדוק את החיבור ולנסות שוב."
   failed: "משהו השתבש. כדאי לנסות שוב."
 
+search:
+  title: "חיפוש"
+  hint: "חיפוש בספרייה שלך"
+  kindMusic: "מוזיקה"
+  kindVideos: "סרטונים"
+  kindPodcasts: "פודקאסטים"
+  kindAudiobooks: "ספרי שמע"
+  kindRadio: "רדיו"
+  groupTracks: "שירים"
+  groupAlbums: "אלבומים"
+  groupArtists: "אמנים"
+  groupPodcasts: "פודקאסטים"
+  groupEpisodes: "פרקי פודקאסטים"
+  groupAudiobooks: "ספרי שמע"
+  groupVideos: "סרטונים"
+  groupStations: "תחנות רדיו"
+  typeMore: "יש להקליד לפחות שני תווים כדי לחפש."
+  nothingFound(String query): "שום דבר בספרייה שלך לא תואם ל-„${query}”."
+  failed: "לא ניתן היה לחפש בספרייה שלך"
+  recent: "חיפושים אחרונים"
+  clearRecent: "ניקוי החיפושים האחרונים"
+  forgetRecent: "הסרה מהחיפושים האחרונים"
+  openOnWeb: "פתיחה באתר"
+  goToAlbum: "מעבר לאלבום"
+  trackFailed: "השיר הזה לא נמצא"
+
 sync:
   offline: לא מקוון
   syncing: מסנכרן שינויים…

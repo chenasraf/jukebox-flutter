@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/audiobook.dart';
+import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/downloads/download_manager.dart';
@@ -18,6 +19,9 @@ import 'package:jukebox/views/home/home_app_bar_spec.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/sort_picker.dart';
 
+/// The object type of a link to a book's page, its object id the book's.
+const kAudiobookLinkType = 'audiobook';
+
 /// The Audiobooks section: books to continue across the top, then the whole
 /// library as a grid of covers, sorted or grouped by series, optionally of
 /// one author only.
@@ -27,12 +31,17 @@ class AudiobooksSectionView extends StatefulWidget {
   final ValueNotifier<HomeAppBarSpec?>? appBarSpec;
   final AudiobooksController? controller;
 
+  /// A link to a book's page, which the section opens once the books are
+  /// known. Cleared once handled.
+  final ValueNotifier<DeepLink?>? deepLink;
+
   const AudiobooksSectionView({
     super.key,
     required this.scrollController,
     this.refreshHolder,
     this.appBarSpec,
     this.controller,
+    this.deepLink,
   });
 
   @override
@@ -45,20 +54,52 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
 
   String? _author;
 
+  /// The link the books were last read again for, so a book missing from
+  /// them is looked for once before the link is dropped.
+  DeepLink? _refreshedFor;
+
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
     DownloadManager.maybeInstance?.addListener(_onDownloadsChanged);
+    widget.deepLink?.addListener(_followLink);
     _controller.load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.refreshHolder?.value = _controller.refresh;
+      _followLink();
     });
+  }
+
+  void _followLink() {
+    final holder = widget.deepLink;
+    final link = holder?.value;
+    if (holder == null || link == null || !mounted) return;
+    if (link.objectType != kAudiobookLinkType) {
+      holder.value = null;
+      return;
+    }
+    final books = _controller.books;
+    final id = int.tryParse(link.objectId ?? '');
+    final match = books?.where((b) => b.id == id).firstOrNull;
+    if (match != null) {
+      holder.value = null;
+      _openBook(match);
+    } else if (books != null && !_controller.refreshing) {
+      if (!identical(_refreshedFor, link)) {
+        // Added since the books were last read.
+        _refreshedFor = link;
+        _controller.refresh();
+        return;
+      }
+      holder.value = null;
+    }
   }
 
   @override
   void dispose() {
+    widget.deepLink?.removeListener(_followLink);
     _controller.removeListener(_onChanged);
     DownloadManager.maybeInstance?.removeListener(_onDownloadsChanged);
     if (widget.refreshHolder?.value == _controller.refresh) {
@@ -70,6 +111,7 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
 
   void _onChanged() {
     if (mounted) setState(() {});
+    _followLink();
   }
 
   /// Only matters while the books couldn't be read, when the downloaded ones

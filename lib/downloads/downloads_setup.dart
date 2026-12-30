@@ -11,12 +11,14 @@ import 'package:jukebox/downloads/download_transport.dart';
 import 'package:jukebox/downloads/http_download_transport.dart';
 import 'package:jukebox/downloads/native_download_transport.dart';
 import 'package:jukebox/downloads/stream_links.dart';
+import 'package:jukebox/player/audiobook_kind.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/podcast_service.dart';
 
-/// Builds the app's downloads and hands them to the player and the podcast
-/// lists. Once per process, on every host but the watch.
+/// Builds the app's downloads and hands them to the player, the podcast
+/// lists and the audiobooks. Once per process, on every host but the watch.
 DownloadManager initDownloads() {
   final manager = DownloadManager(
     root: getApplicationSupportDirectory,
@@ -26,14 +28,19 @@ DownloadManager initDownloads() {
     // platform's transfers, which keep their tasks on disk.
     fallbackTransport: HttpDownloadTransport.new,
     signLink: signEpisodeLink,
+    signBookLink: signBookFileLink,
     account: playerAccountKey,
     source: serverStream,
+    bookSource: serverBookStream,
     overMobileData: () => PrefsService.instance.downloadOverMobileData,
     fetchCover: _fetchCover,
     coverUrl: coverUrlOnServer,
   );
   DownloadManager.install(manager);
   PodcastService.instance.onEpisodesFetched = manager.refreshEpisodes;
+  final books = AudiobookService.instance;
+  books.updates.listen(manager.refreshBook);
+  books.keptDetails = (id) => manager.book(id)?.details;
   return manager;
 }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:jukebox_core/models/audiobook.dart';
 
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 
 /// The Audiobooks section's state: the books, and when each one in progress
@@ -11,10 +12,24 @@ class AudiobooksController extends ChangeNotifier {
   final AudiobookService _service;
   AudiobookService get service => _service;
 
-  AudiobooksController({AudiobookService? service})
-    : _service = service ?? AudiobookService.instance {
+  AudiobooksController({
+    AudiobookService? service,
+    List<Audiobook> Function()? downloaded,
+  }) : _service = service ?? AudiobookService.instance,
+       _downloaded = downloaded ?? _appDownloads {
     _updates = _service.updates.listen(_onUpdate);
   }
+
+  final List<Audiobook> Function() _downloaded;
+
+  static List<Audiobook> _appDownloads() => [
+    for (final b in DownloadManager.maybeInstance?.books ?? const []) b.book,
+  ];
+
+  /// The books whose every file is on this device, as kept with their
+  /// downloads, by title.
+  List<Audiobook> get downloadedBooks =>
+      sortAudiobooks(_downloaded(), AudiobookSort.title);
 
   late final StreamSubscription<AudiobookDetails> _updates;
 

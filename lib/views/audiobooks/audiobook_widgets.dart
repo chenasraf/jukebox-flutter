@@ -4,6 +4,7 @@ import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 
 /// A book's square cover, read through the image cache with the session's
@@ -41,6 +42,9 @@ class BookCover extends StatelessWidget {
       ),
     );
     final url = service.coverUrl(book);
+    final kept = url == null
+        ? null
+        : DownloadManager.maybeInstance?.bookCoverFile(book.id);
     final progress = showProgress ? book.progress : null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -49,7 +53,9 @@ class BookCover extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (url == null)
+            if (kept != null)
+              AvifFileImage(kept, fit: BoxFit.cover, errorWidget: placeholder)
+            else if (url == null)
               placeholder
             else
               AvifNetworkImage(

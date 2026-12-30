@@ -70,9 +70,16 @@ class AudiobookService {
   List<Audiobook>? cachedBooks() =>
       cache.getList(_key('books'), Audiobook.fromJson);
 
+  /// The copy of a book kept with its download on this device, if it has
+  /// one.
+  AudiobookDetails? Function(int bookId)? keptDetails;
+
+  /// A book's details as last read, or as kept with its download when they
+  /// were never read on this device.
   AudiobookDetails? cachedDetails(int bookId) {
     final json = cache.getObject(_bookKey('book', bookId));
-    return json == null ? null : AudiobookDetails.fromJson(json);
+    if (json == null) return keptDetails?.call(bookId);
+    return AudiobookDetails.fromJson(json);
   }
 
   List<AudiobookBookmark>? cachedBookmarks(int bookId) =>

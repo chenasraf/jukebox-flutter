@@ -185,7 +185,11 @@ PlayerController initPlayback({Future<void> Function()? beforeFirstPlay}) {
   final podcasts = PodcastKind(
     downloaded: (id) => DownloadManager.maybeInstance?.localFile(id),
   );
-  final books = AudiobookKind(speeds: BookSpeeds(cache: playerCache));
+  final books = AudiobookKind(
+    downloaded: (bookId, fileIndex) =>
+        DownloadManager.maybeInstance?.bookFile(bookId, fileIndex),
+    speeds: BookSpeeds(cache: playerCache),
+  );
   final player =
       PlayerController(
           engine: JustAudioEngine(),

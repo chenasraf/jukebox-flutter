@@ -1297,10 +1297,10 @@ class DownloadsMessagesHe extends DownloadsMessages {
   String get emptyTitle => """אין הורדות""";
 
   /// ```dart
-  /// "אפשר להוריד פרקים מהתפריט שלהם כדי להאזין בלי חיבור."
+  /// "אפשר להוריד פרקים וספרי שמע כדי להאזין בלי חיבור."
   /// ```
   String get emptyBody =>
-      """אפשר להוריד פרקים מהתפריט שלהם כדי להאזין בלי חיבור.""";
+      """אפשר להוריד פרקים וספרי שמע כדי להאזין בלי חיבור.""";
 
   /// ```dart
   /// "בהורדה"
@@ -1313,9 +1313,9 @@ class DownloadsMessagesHe extends DownloadsMessages {
   String get onThisDevice => """במכשיר זה""";
 
   /// ```dart
-  /// "מחיקת פרקים שהושמעו"
+  /// "מחיקת מה שהושמע והסתיים"
   /// ```
-  String get deletePlayed => """מחיקת פרקים שהושמעו""";
+  String get deletePlayed => """מחיקת מה שהושמע והסתיים""";
 
   /// ```dart
   /// "מחיקת הכול"
@@ -1338,15 +1338,20 @@ class DownloadsMessagesHe extends DownloadsMessages {
   String get deleteOneBody => """הפרק נשאר בשרת שלך ואפשר להוריד אותו שוב.""";
 
   /// ```dart
-  /// "למחוק פרקים שהושמעו?"
+  /// "הספר נשאר בשרת שלך ואפשר להוריד אותו שוב."
   /// ```
-  String get deletePlayedTitle => """למחוק פרקים שהושמעו?""";
+  String get deleteBookBody => """הספר נשאר בשרת שלך ואפשר להוריד אותו שוב.""";
 
   /// ```dart
-  /// "${_plural(count, one: 'פרק אחד שהושמע יימחק מהמכשיר.', two: '2 פרקים שהושמעו יימחקו מהמכשיר.', many: '${count} פרקים שהושמעו יימחקו מהמכשיר.')}"
+  /// "למחוק את מה שסיימת?"
+  /// ```
+  String get deletePlayedTitle => """למחוק את מה שסיימת?""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'הורדה אחת שהושמעה או הסתיימה תימחק מהמכשיר.', two: '2 הורדות שהושמעו או הסתיימו יימחקו מהמכשיר.', many: '${count} הורדות שהושמעו או הסתיימו יימחקו מהמכשיר.')}"
   /// ```
   String deletePlayedBody(int count) =>
-      """${_plural(count, one: 'פרק אחד שהושמע יימחק מהמכשיר.', two: '2 פרקים שהושמעו יימחקו מהמכשיר.', many: '${count} פרקים שהושמעו יימחקו מהמכשיר.')}""";
+      """${_plural(count, one: 'הורדה אחת שהושמעה או הסתיימה תימחק מהמכשיר.', two: '2 הורדות שהושמעו או הסתיימו יימחקו מהמכשיר.', many: '${count} הורדות שהושמעו או הסתיימו יימחקו מהמכשיר.')}""";
 
   /// ```dart
   /// "למחוק את כל ההורדות?"
@@ -1354,15 +1359,15 @@ class DownloadsMessagesHe extends DownloadsMessages {
   String get deleteAllTitle => """למחוק את כל ההורדות?""";
 
   /// ```dart
-  /// "כל הפרקים שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך."
+  /// "כל הפרקים וספרי השמע שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך."
   /// ```
   String get deleteAllBody =>
-      """כל הפרקים שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך.""";
+      """כל הפרקים וספרי השמע שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך.""";
 
   /// ```dart
-  /// "אין פרקים שהושמעו למחיקה"
+  /// "אין מה שהושמע או הסתיים למחיקה"
   /// ```
-  String get nothingPlayed => """אין פרקים שהושמעו למחיקה""";
+  String get nothingPlayed => """אין מה שהושמע או הסתיים למחיקה""";
 
   /// ```dart
   /// "ההורדות שלך"
@@ -1381,9 +1386,25 @@ class DownloadsMessagesHe extends DownloadsMessages {
       """כשהאפשרות כבויה, ההורדות ממתינות ל-Wi-Fi.""";
 
   /// ```dart
-  /// "מוריד פרק"
+  /// "מוריד להאזנה בלי חיבור"
   /// ```
-  String get notificationRunning => """מוריד פרק""";
+  String get notificationRunning => """מוריד להאזנה בלי חיבור""";
+
+  /// ```dart
+  /// "${done} מתוך ${total} קבצים"
+  /// ```
+  String filesDone(int done, int total) => """${done} מתוך ${total} קבצים""";
+
+  /// ```dart
+  /// "${_plural(count, one: 'קובץ אחד לא הורד', two: '2 קבצים לא הורדו', many: '${count} קבצים לא הורדו')}"
+  /// ```
+  String filesFailed(int count) =>
+      """${_plural(count, one: 'קובץ אחד לא הורד', two: '2 קבצים לא הורדו', many: '${count} קבצים לא הורדו')}""";
+
+  /// ```dart
+  /// "קובץ ${number}"
+  /// ```
+  String fileNumber(int number) => """קובץ ${number}""";
 }
 
 class OnboardingMessagesHe extends OnboardingMessages {
@@ -2577,6 +2598,7 @@ Map<String, String> get messagesHeMap => {
   """home.serverAppOutdatedTitle""": """יש לעדכן את Jukebox""",
   """nav.podcasts""": """פודקאסטים""",
   """nav.audiobooks""": """ספרי שמע""",
+  """nav.music""": """מוזיקה""",
   """podcasts.continueListening""": """המשך האזנה""",
   """podcasts.subscriptions""": """מינויים""",
   """podcasts.emptyTitle""": """עדיין אין פודקאסטים""",
@@ -2598,7 +2620,6 @@ Map<String, String> get messagesHeMap => {
   """podcasts.showMore""": """הצג עוד""",
   """podcasts.showLess""": """הצג פחות""",
   """podcasts.showNotes""": """תיאור הפרק""",
-  """nav.music""": """מוזיקה""",
   """podcasts.noShowNotes""": """לפרק זה אין תיאור.""",
   """podcasts.notesLoadFailed""": """לא ניתן לטעון את תיאור הפרק""",
   """podcasts.settingFailed""": """לא ניתן לשמור את ההגדרה""",
@@ -2640,27 +2661,6 @@ Map<String, String> get messagesHeMap => {
   """audiobooks.markListened""": """סימון כהואזן""",
   """audiobooks.markNotListened""": """סימון כלא הואזן""",
   """audiobooks.markListenedUpToHere""": """סימון כהואזן עד כאן""",
-  """player.notificationChannel""": """השמעה""",
-  """player.nowPlaying""": """מושמע כעת""",
-  """player.miniPlayer""": """נגן""",
-  """player.playing""": """מושמע""",
-  """player.paused""": """מושהה""",
-  """player.play""": """השמעה""",
-  """player.pause""": """השהיה""",
-  """player.resume""": """המשך""",
-  """player.playNext""": """השמעה בהמשך""",
-  """player.addToQueue""": """הוספה לתור""",
-  """player.playingNext""": """יושמע בהמשך""",
-  """player.addedToQueue""": """נוסף לתור""",
-  """player.alreadyQueued""": """כבר נמצא בתור""",
-  """player.details""": """פרטים""",
-  """player.moreActions""": """פעולות נוספות""",
-  """player.previous""": """הקודם""",
-  """player.next""": """הבא""",
-  """player.speed""": """מהירות השמעה""",
-  """player.sleepTimer""": """טיימר שינה""",
-  """player.sleepEndOfEpisode""": """בסוף הפרק""",
-  """player.sleepEndOfChapter""": """בסוף הפרק הנוכחי""",
   """music.albums""": """אלבומים""",
   """music.artists""": """אמנים""",
   """music.tracks""": """שירים""",
@@ -2682,6 +2682,27 @@ Map<String, String> get messagesHeMap => {
   """music.unknownAlbum""": """אלבום לא ידוע""",
   """music.unknownArtist""": """אמן לא ידוע""",
   """music.untitledTrack""": """ללא כותרת""",
+  """player.notificationChannel""": """השמעה""",
+  """player.nowPlaying""": """מושמע כעת""",
+  """player.miniPlayer""": """נגן""",
+  """player.playing""": """מושמע""",
+  """player.paused""": """מושהה""",
+  """player.play""": """השמעה""",
+  """player.pause""": """השהיה""",
+  """player.resume""": """המשך""",
+  """player.playNext""": """השמעה בהמשך""",
+  """player.addToQueue""": """הוספה לתור""",
+  """player.playingNext""": """יושמע בהמשך""",
+  """player.addedToQueue""": """נוסף לתור""",
+  """player.alreadyQueued""": """כבר נמצא בתור""",
+  """player.details""": """פרטים""",
+  """player.moreActions""": """פעולות נוספות""",
+  """player.previous""": """הקודם""",
+  """player.next""": """הבא""",
+  """player.speed""": """מהירות השמעה""",
+  """player.sleepTimer""": """טיימר שינה""",
+  """player.sleepEndOfEpisode""": """בסוף הפרק""",
+  """player.sleepEndOfChapter""": """בסוף הפרק הנוכחי""",
   """player.sleepEndOfEpisodeShort""": """סוף""",
   """player.sleepOff""": """כיבוי""",
   """player.queue""": """תור""",
@@ -2722,25 +2743,27 @@ Map<String, String> get messagesHeMap => {
   """downloads.removed""": """ההורדה הוסרה""",
   """downloads.emptyTitle""": """אין הורדות""",
   """downloads.emptyBody""":
-      """אפשר להוריד פרקים מהתפריט שלהם כדי להאזין בלי חיבור.""",
+      """אפשר להוריד פרקים וספרי שמע כדי להאזין בלי חיבור.""",
   """downloads.inProgress""": """בהורדה""",
   """downloads.onThisDevice""": """במכשיר זה""",
-  """downloads.deletePlayed""": """מחיקת פרקים שהושמעו""",
+  """downloads.deletePlayed""": """מחיקת מה שהושמע והסתיים""",
   """downloads.deleteAll""": """מחיקת הכול""",
   """downloads.delete""": """מחיקה""",
   """downloads.deleteOneTitle""": """למחוק את ההורדה?""",
   """downloads.deleteOneBody""":
       """הפרק נשאר בשרת שלך ואפשר להוריד אותו שוב.""",
-  """downloads.deletePlayedTitle""": """למחוק פרקים שהושמעו?""",
+  """downloads.deleteBookBody""":
+      """הספר נשאר בשרת שלך ואפשר להוריד אותו שוב.""",
+  """downloads.deletePlayedTitle""": """למחוק את מה שסיימת?""",
   """downloads.deleteAllTitle""": """למחוק את כל ההורדות?""",
   """downloads.deleteAllBody""":
-      """כל הפרקים שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך.""",
-  """downloads.nothingPlayed""": """אין פרקים שהושמעו למחיקה""",
+      """כל הפרקים וספרי השמע שהורדו יימחקו מהמכשיר. הם נשארים בשרת שלך.""",
+  """downloads.nothingPlayed""": """אין מה שהושמע או הסתיים למחיקה""",
   """downloads.offlineDownloads""": """ההורדות שלך""",
   """downloads.overMobileData""": """הורדה דרך חבילת הגלישה""",
   """downloads.overMobileDataBody""":
       """כשהאפשרות כבויה, ההורדות ממתינות ל-Wi-Fi.""",
-  """downloads.notificationRunning""": """מוריד פרק""",
+  """downloads.notificationRunning""": """מוריד להאזנה בלי חיבור""",
   """onboarding.next""": """הבא""",
   """onboarding.back""": """חזור""",
   """onboarding.skip""": """דלג""",

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/services/api_client.dart';
@@ -64,20 +66,12 @@ Map<int, Duration> _fileLengths(AudiobookDetails details) {
   };
 }
 
-List<int> _fileIndexes(AudiobookDetails details) {
-  final indexes = {
-    for (final f in details.files) f.index,
-    for (final c in details.chapters) c.fileIndex,
-  }.toList()..sort();
-  return indexes;
-}
-
 /// [details]' book as one item: every file in order, with their lengths and
 /// the book's chapters placed in them.
 Playable bookPlayable(AudiobookDetails details, {String? cover}) {
   final book = details.book;
   final lengths = _fileLengths(details);
-  final indexes = _fileIndexes(details);
+  final indexes = details.fileIndexes;
   final place = {for (var i = 0; i < indexes.length; i++) indexes[i]: i};
   return Playable(
     kind: PlayableKind.audiobook,
@@ -139,21 +133,25 @@ Playable chapterPlayable(AudiobookDetails details, int index, {String? cover}) {
   );
 }
 
-/// How the player plays audiobooks: each file from the server's stream by
-/// its `bookId:fileIndex`, signed by the same for a receiver; skips by the
+/// How the player plays audiobooks: each file from its download when this
+/// device has one, otherwise from the server's stream by its
+/// `bookId:fileIndex`, signed by the same for a receiver; skips by the
 /// audiobook intervals; starts where the book was left; saves the place in
 /// the book as it plays; and keeps a speed per book.
 class AudiobookKind extends PlayableKindSupport {
   AudiobookKind({
     BookStream stream = serverBookStream,
+    File? Function(int bookId, int fileIndex)? downloaded,
     Future<SignedLink> Function(String kind, String item) sign = signStreamLink,
     this.startFrom,
     this.reporter,
     this.speeds,
   }) : _stream = stream,
+       _downloaded = downloaded,
        _sign = sign;
 
   final BookStream _stream;
+  final File? Function(int bookId, int fileIndex)? _downloaded;
   final Future<SignedLink> Function(String kind, String item) _sign;
 
   @override
@@ -191,11 +189,16 @@ class AudiobookKind extends PlayableKindSupport {
   StreamSource locate(Playable item, int file) {
     final ref = parseBookFileRef(item.files[file].ref);
     if (ref == null) throw ArgumentError('${item.key} is no book file');
+    final kept = _downloaded?.call(ref.bookId, ref.fileIndex);
+    if (kept != null) return (uri: kept.uri, headers: const <String, String>{});
     return _stream(ref.bookId, ref.fileIndex);
   }
 
   @override
   SkipIntervals skips(SkipSettings settings) => settings.audiobook;
+
+  @override
+  bool downloadable(Playable item) => true;
 }
 
 /// A place in a book: a file of it, and a position within that file.

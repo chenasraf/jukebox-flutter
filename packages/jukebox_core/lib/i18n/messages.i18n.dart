@@ -1299,10 +1299,10 @@ class DownloadsMessages {
   String get emptyTitle => """No downloads""";
 
   /// ```dart
-  /// "Download episodes from their menu to listen with no connection."
+  /// "Download episodes and audiobooks to listen with no connection."
   /// ```
   String get emptyBody =>
-      """Download episodes from their menu to listen with no connection.""";
+      """Download episodes and audiobooks to listen with no connection.""";
 
   /// ```dart
   /// "Downloading"
@@ -1315,9 +1315,9 @@ class DownloadsMessages {
   String get onThisDevice => """On this device""";
 
   /// ```dart
-  /// "Delete played"
+  /// "Delete played and finished"
   /// ```
-  String get deletePlayed => """Delete played""";
+  String get deletePlayed => """Delete played and finished""";
 
   /// ```dart
   /// "Delete all"
@@ -1341,15 +1341,21 @@ class DownloadsMessages {
       """The episode stays on your server, and you can download it again.""";
 
   /// ```dart
-  /// "Delete played episodes?"
+  /// "The book stays on your server, and you can download it again."
   /// ```
-  String get deletePlayedTitle => """Delete played episodes?""";
+  String get deleteBookBody =>
+      """The book stays on your server, and you can download it again.""";
 
   /// ```dart
-  /// "${_plural(count, one: '1 played episode is deleted from this device.', many: '${count} played episodes are deleted from this device.')}"
+  /// "Delete what you've finished?"
+  /// ```
+  String get deletePlayedTitle => """Delete what you've finished?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 played episode or finished book is deleted from this device.', many: '${count} played episodes and finished books are deleted from this device.')}"
   /// ```
   String deletePlayedBody(int count) =>
-      """${_plural(count, one: '1 played episode is deleted from this device.', many: '${count} played episodes are deleted from this device.')}""";
+      """${_plural(count, one: '1 played episode or finished book is deleted from this device.', many: '${count} played episodes and finished books are deleted from this device.')}""";
 
   /// ```dart
   /// "Delete all downloads?"
@@ -1357,15 +1363,15 @@ class DownloadsMessages {
   String get deleteAllTitle => """Delete all downloads?""";
 
   /// ```dart
-  /// "Every downloaded episode is deleted from this device. They stay on your server."
+  /// "Every downloaded episode and audiobook is deleted from this device. They stay on your server."
   /// ```
   String get deleteAllBody =>
-      """Every downloaded episode is deleted from this device. They stay on your server.""";
+      """Every downloaded episode and audiobook is deleted from this device. They stay on your server.""";
 
   /// ```dart
-  /// "No played episodes to delete"
+  /// "Nothing played or finished to delete"
   /// ```
-  String get nothingPlayed => """No played episodes to delete""";
+  String get nothingPlayed => """Nothing played or finished to delete""";
 
   /// ```dart
   /// "Your downloads"
@@ -1383,9 +1389,25 @@ class DownloadsMessages {
   String get overMobileDataBody => """When off, downloads wait for Wi-Fi.""";
 
   /// ```dart
-  /// "Downloading an episode"
+  /// "Downloading for offline listening"
   /// ```
-  String get notificationRunning => """Downloading an episode""";
+  String get notificationRunning => """Downloading for offline listening""";
+
+  /// ```dart
+  /// "${done} of ${total} files"
+  /// ```
+  String filesDone(int done, int total) => """${done} of ${total} files""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 file failed to download', many: '${count} files failed to download')}"
+  /// ```
+  String filesFailed(int count) =>
+      """${_plural(count, one: '1 file failed to download', many: '${count} files failed to download')}""";
+
+  /// ```dart
+  /// "File ${number}"
+  /// ```
+  String fileNumber(int number) => """File ${number}""";
 }
 
 class OnboardingMessages {
@@ -2585,6 +2607,7 @@ Please complete login in your browser.""",
   """home.serverAppOutdatedTitle""": """Jukebox needs an update""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Audiobooks""",
+  """nav.music""": """Music""",
   """podcasts.continueListening""": """Continue listening""",
   """podcasts.subscriptions""": """Subscriptions""",
   """podcasts.emptyTitle""": """No podcasts yet""",
@@ -2607,7 +2630,6 @@ Please complete login in your browser.""",
   """podcasts.showLess""": """Show less""",
   """podcasts.showNotes""": """Show notes""",
   """podcasts.noShowNotes""": """This episode has no show notes.""",
-  """nav.music""": """Music""",
   """podcasts.notesLoadFailed""": """Couldn't load the show notes""",
   """podcasts.settingFailed""": """Couldn't save the setting""",
   """podcasts.untitledEpisode""": """Untitled episode""",
@@ -2648,6 +2670,27 @@ Please complete login in your browser.""",
   """audiobooks.markListened""": """Mark as listened""",
   """audiobooks.markNotListened""": """Mark as not listened""",
   """audiobooks.markListenedUpToHere""": """Mark as listened up to here""",
+  """music.albums""": """Albums""",
+  """music.artists""": """Artists""",
+  """music.tracks""": """Tracks""",
+  """music.genres""": """Genres""",
+  """music.emptyTitle""": """No music yet""",
+  """music.emptyBody""":
+      """Music in the folders Jukebox on Nextcloud scans shows up here.""",
+  """music.loadFailed""": """Couldn't load your music""",
+  """music.albumLoadFailed""": """Couldn't load this album""",
+  """music.artistLoadFailed""": """Couldn't load this artist""",
+  """music.genreLoadFailed""": """Couldn't load this genre""",
+  """music.sortTitle""": """Title""",
+  """music.sortArtist""": """Artist""",
+  """music.sortAlbum""": """Album""",
+  """music.sortYear""": """Year""",
+  """music.sortRecentlyAdded""": """Recently added""",
+  """music.showAsGrid""": """Show as grid""",
+  """music.showAsList""": """Show as list""",
+  """music.unknownAlbum""": """Unknown album""",
+  """music.unknownArtist""": """Unknown artist""",
+  """music.untitledTrack""": """Untitled""",
   """player.notificationChannel""": """Playback""",
   """player.nowPlaying""": """Now playing""",
   """player.miniPlayer""": """Player""",
@@ -2670,27 +2713,6 @@ Please complete login in your browser.""",
   """player.sleepEndOfEpisode""": """End of episode""",
   """player.sleepEndOfChapter""": """End of chapter""",
   """player.sleepEndOfEpisodeShort""": """End""",
-  """music.albums""": """Albums""",
-  """music.artists""": """Artists""",
-  """music.tracks""": """Tracks""",
-  """music.genres""": """Genres""",
-  """music.emptyTitle""": """No music yet""",
-  """music.emptyBody""":
-      """Music in the folders Jukebox on Nextcloud scans shows up here.""",
-  """music.loadFailed""": """Couldn't load your music""",
-  """music.albumLoadFailed""": """Couldn't load this album""",
-  """music.artistLoadFailed""": """Couldn't load this artist""",
-  """music.genreLoadFailed""": """Couldn't load this genre""",
-  """music.sortTitle""": """Title""",
-  """music.sortArtist""": """Artist""",
-  """music.sortAlbum""": """Album""",
-  """music.sortYear""": """Year""",
-  """music.sortRecentlyAdded""": """Recently added""",
-  """music.showAsGrid""": """Show as grid""",
-  """music.showAsList""": """Show as list""",
-  """music.unknownAlbum""": """Unknown album""",
-  """music.unknownArtist""": """Unknown artist""",
-  """music.untitledTrack""": """Untitled""",
   """player.sleepOff""": """Turn off""",
   """player.queue""": """Queue""",
   """player.info""": """Info""",
@@ -2730,24 +2752,26 @@ Please complete login in your browser.""",
   """downloads.removed""": """Download removed""",
   """downloads.emptyTitle""": """No downloads""",
   """downloads.emptyBody""":
-      """Download episodes from their menu to listen with no connection.""",
+      """Download episodes and audiobooks to listen with no connection.""",
   """downloads.inProgress""": """Downloading""",
   """downloads.onThisDevice""": """On this device""",
-  """downloads.deletePlayed""": """Delete played""",
+  """downloads.deletePlayed""": """Delete played and finished""",
   """downloads.deleteAll""": """Delete all""",
   """downloads.delete""": """Delete""",
   """downloads.deleteOneTitle""": """Delete this download?""",
   """downloads.deleteOneBody""":
       """The episode stays on your server, and you can download it again.""",
-  """downloads.deletePlayedTitle""": """Delete played episodes?""",
+  """downloads.deleteBookBody""":
+      """The book stays on your server, and you can download it again.""",
+  """downloads.deletePlayedTitle""": """Delete what you've finished?""",
   """downloads.deleteAllTitle""": """Delete all downloads?""",
   """downloads.deleteAllBody""":
-      """Every downloaded episode is deleted from this device. They stay on your server.""",
-  """downloads.nothingPlayed""": """No played episodes to delete""",
+      """Every downloaded episode and audiobook is deleted from this device. They stay on your server.""",
+  """downloads.nothingPlayed""": """Nothing played or finished to delete""",
   """downloads.offlineDownloads""": """Your downloads""",
   """downloads.overMobileData""": """Download over mobile data""",
   """downloads.overMobileDataBody""": """When off, downloads wait for Wi-Fi.""",
-  """downloads.notificationRunning""": """Downloading an episode""",
+  """downloads.notificationRunning""": """Downloading for offline listening""",
   """onboarding.next""": """Next""",
   """onboarding.back""": """Back""",
   """onboarding.skip""": """Skip""",

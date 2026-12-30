@@ -5,6 +5,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
+import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/audiobook_format.dart';
@@ -12,6 +13,7 @@ import 'package:jukebox/views/audiobooks/audiobook_actions.dart';
 import 'package:jukebox/views/audiobooks/audiobook_view.dart';
 import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
+import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/sort_picker.dart';
@@ -47,6 +49,7 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
+    DownloadManager.maybeInstance?.addListener(_onDownloadsChanged);
     _controller.load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -57,6 +60,7 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
   @override
   void dispose() {
     _controller.removeListener(_onChanged);
+    DownloadManager.maybeInstance?.removeListener(_onDownloadsChanged);
     if (widget.refreshHolder?.value == _controller.refresh) {
       widget.refreshHolder?.value = null;
     }
@@ -66,6 +70,12 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
 
   void _onChanged() {
     if (mounted) setState(() {});
+  }
+
+  /// Only matters while the books couldn't be read, when the downloaded ones
+  /// are all this section has to show.
+  void _onDownloadsChanged() {
+    if (_controller.books == null && _controller.failed) _onChanged();
   }
 
   Future<void> _pullToRefresh() async {
@@ -120,6 +130,17 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
   Widget build(BuildContext context) {
     final books = _controller.books;
     if (books == null) {
+      final downloaded = _controller.downloadedBooks;
+      if (_controller.failed && downloaded.isNotEmpty) {
+        return _DownloadedOnly(
+          books: downloaded,
+          scrollController: widget.scrollController,
+          service: _controller.service,
+          onRefresh: _pullToRefresh,
+          onRetry: _controller.refresh,
+          onOpen: _openBook,
+        );
+      }
       if (_controller.failed) {
         return _Message(
           icon: Icons.cloud_off_outlined,
@@ -153,34 +174,11 @@ class _AudiobooksSectionViewState extends State<AudiobooksSectionView> {
         final wide = constraints.maxWidth >= 600;
         final tileWidth = wide ? 200.0 : 170.0;
 
-        Widget grid(List<Audiobook> list) => SliverPadding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
-          sliver: SliverLayoutBuilder(
-            // The first frame can come before the window has a width
-            builder: (context, constraints) => constraints.crossAxisExtent <= 0
-                ? const SliverToBoxAdapter()
-                : SliverGrid(
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: tileWidth,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      mainAxisExtent: _BookTile.extentFor(
-                        context,
-                        crossAxisExtent: constraints.crossAxisExtent,
-                        maxTileWidth: tileWidth,
-                        spacing: 16,
-                      ),
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, i) => _BookTile(
-                        book: list[i],
-                        service: service,
-                        onTap: () => _openBook(list[i]),
-                      ),
-                      childCount: list.length,
-                    ),
-                  ),
-          ),
+        Widget grid(List<Audiobook> list) => _BookGrid(
+          books: list,
+          tileWidth: tileWidth,
+          service: service,
+          onOpen: _openBook,
         );
 
         return RefreshIndicator(
@@ -400,7 +398,7 @@ class _ContinueCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BookCover(book: book, service: service),
+              _BadgedCover(book: book, service: service),
               const SizedBox(height: 8),
               Text(
                 book.title,
@@ -509,7 +507,7 @@ class _BookTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BookCover(book: book, service: service, showProgress: true),
+            _BadgedCover(book: book, service: service, showProgress: true),
             const SizedBox(height: _titleGap),
             Text(
               book.title,
@@ -543,6 +541,151 @@ class _BookTile extends StatelessWidget {
       ),
     );
   }
+}
+
+class _BookGrid extends StatelessWidget {
+  final List<Audiobook> books;
+  final double tileWidth;
+  final AudiobookService service;
+  final ValueChanged<Audiobook> onOpen;
+
+  const _BookGrid({
+    required this.books,
+    required this.tileWidth,
+    required this.service,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+    sliver: SliverLayoutBuilder(
+      // The first frame can come before the window has a width
+      builder: (context, constraints) => constraints.crossAxisExtent <= 0
+          ? const SliverToBoxAdapter()
+          : SliverGrid(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: tileWidth,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                mainAxisExtent: _BookTile.extentFor(
+                  context,
+                  crossAxisExtent: constraints.crossAxisExtent,
+                  maxTileWidth: tileWidth,
+                  spacing: 16,
+                ),
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, i) => _BookTile(
+                  book: books[i],
+                  service: service,
+                  onTap: () => onOpen(books[i]),
+                ),
+                childCount: books.length,
+              ),
+            ),
+    ),
+  );
+}
+
+/// The books downloaded to this device, for when the library couldn't be
+/// read and none of it was kept.
+class _DownloadedOnly extends StatelessWidget {
+  final List<Audiobook> books;
+  final ScrollController scrollController;
+  final AudiobookService service;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onRetry;
+  final ValueChanged<Audiobook> onOpen;
+
+  const _DownloadedOnly({
+    required this.books,
+    required this.scrollController,
+    required this.service,
+    required this.onRefresh,
+    required this.onRetry,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 600;
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: CustomScrollView(
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.cloud_off_outlined,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          m.audiobooks.loadFailed,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: onRetry,
+                        child: Text(m.common.retry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _Header(title: m.downloads.offlineDownloads),
+              _BookGrid(
+                books: books,
+                tileWidth: wide ? 200.0 : 170.0,
+                service: service,
+                onOpen: onOpen,
+              ),
+              SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A book's cover with its download badge in the top corner.
+class _BadgedCover extends StatelessWidget {
+  final Audiobook book;
+  final AudiobookService service;
+  final bool showProgress;
+
+  const _BadgedCover({
+    required this.book,
+    required this.service,
+    this.showProgress = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      BookCover(book: book, service: service, showProgress: showProgress),
+      PositionedDirectional(
+        top: 6,
+        end: 6,
+        child: BookCoverDownloadBadge(bookId: book.id),
+      ),
+    ],
+  );
 }
 
 class _Message extends StatelessWidget {

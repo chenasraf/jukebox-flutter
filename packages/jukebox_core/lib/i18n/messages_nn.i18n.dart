@@ -1299,10 +1299,10 @@ class DownloadsMessagesNn extends DownloadsMessages {
   String get emptyTitle => """Ingen nedlastingar""";
 
   /// ```dart
-  /// "Last ned episodar frå menyen deira for å lytte utan samband."
+  /// "Last ned episodar og lydbøker for å lytte utan samband."
   /// ```
   String get emptyBody =>
-      """Last ned episodar frå menyen deira for å lytte utan samband.""";
+      """Last ned episodar og lydbøker for å lytte utan samband.""";
 
   /// ```dart
   /// "Lastar ned"
@@ -1315,9 +1315,9 @@ class DownloadsMessagesNn extends DownloadsMessages {
   String get onThisDevice => """På denne eininga""";
 
   /// ```dart
-  /// "Slett dei du har lytta til"
+  /// "Slett det du har lytta ferdig til"
   /// ```
-  String get deletePlayed => """Slett dei du har lytta til""";
+  String get deletePlayed => """Slett det du har lytta ferdig til""";
 
   /// ```dart
   /// "Slett alle"
@@ -1341,15 +1341,21 @@ class DownloadsMessagesNn extends DownloadsMessages {
       """Episoden blir verande på tenaren din, og du kan laste han ned på nytt.""";
 
   /// ```dart
-  /// "Slette episodar du har lytta til?"
+  /// "Lydboka blir verande på tenaren din, og du kan laste ho ned på nytt."
   /// ```
-  String get deletePlayedTitle => """Slette episodar du har lytta til?""";
+  String get deleteBookBody =>
+      """Lydboka blir verande på tenaren din, og du kan laste ho ned på nytt.""";
 
   /// ```dart
-  /// "${_plural(count, one: '1 episode du har lytta til blir sletta frå denne eininga.', many: '${count} episodar du har lytta til blir sletta frå denne eininga.')}"
+  /// "Slette det du har lytta ferdig til?"
+  /// ```
+  String get deletePlayedTitle => """Slette det du har lytta ferdig til?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 episode eller lydbok du har lytta ferdig til blir sletta frå denne eininga.', many: '${count} episodar og lydbøker du har lytta ferdig til blir sletta frå denne eininga.')}"
   /// ```
   String deletePlayedBody(int count) =>
-      """${_plural(count, one: '1 episode du har lytta til blir sletta frå denne eininga.', many: '${count} episodar du har lytta til blir sletta frå denne eininga.')}""";
+      """${_plural(count, one: '1 episode eller lydbok du har lytta ferdig til blir sletta frå denne eininga.', many: '${count} episodar og lydbøker du har lytta ferdig til blir sletta frå denne eininga.')}""";
 
   /// ```dart
   /// "Slette alle nedlastingar?"
@@ -1357,15 +1363,15 @@ class DownloadsMessagesNn extends DownloadsMessages {
   String get deleteAllTitle => """Slette alle nedlastingar?""";
 
   /// ```dart
-  /// "Alle nedlasta episodar blir sletta frå denne eininga. Dei blir verande på tenaren din."
+  /// "Alle nedlasta episodar og lydbøker blir sletta frå denne eininga. Dei blir verande på tenaren din."
   /// ```
   String get deleteAllBody =>
-      """Alle nedlasta episodar blir sletta frå denne eininga. Dei blir verande på tenaren din.""";
+      """Alle nedlasta episodar og lydbøker blir sletta frå denne eininga. Dei blir verande på tenaren din.""";
 
   /// ```dart
-  /// "Ingen episodar du har lytta til å slette"
+  /// "Ingenting du har lytta ferdig til å slette"
   /// ```
-  String get nothingPlayed => """Ingen episodar du har lytta til å slette""";
+  String get nothingPlayed => """Ingenting du har lytta ferdig til å slette""";
 
   /// ```dart
   /// "Nedlastingane dine"
@@ -1384,9 +1390,25 @@ class DownloadsMessagesNn extends DownloadsMessages {
       """Når dette er av, ventar nedlastingar på Wi-Fi.""";
 
   /// ```dart
-  /// "Lastar ned ein episode"
+  /// "Lastar ned for lytting utan samband"
   /// ```
-  String get notificationRunning => """Lastar ned ein episode""";
+  String get notificationRunning => """Lastar ned for lytting utan samband""";
+
+  /// ```dart
+  /// "${done} av ${total} filer"
+  /// ```
+  String filesDone(int done, int total) => """${done} av ${total} filer""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 fil vart ikkje lasta ned', many: '${count} filer vart ikkje lasta ned')}"
+  /// ```
+  String filesFailed(int count) =>
+      """${_plural(count, one: '1 fil vart ikkje lasta ned', many: '${count} filer vart ikkje lasta ned')}""";
+
+  /// ```dart
+  /// "Fil ${number}"
+  /// ```
+  String fileNumber(int number) => """Fil ${number}""";
 }
 
 class OnboardingMessagesNn extends OnboardingMessages {
@@ -2594,6 +2616,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """home.serverAppOutdatedTitle""": """Jukebox må oppdaterast""",
   """nav.podcasts""": """Podkastar""",
   """nav.audiobooks""": """Lydbøker""",
+  """nav.music""": """Musikk""",
   """podcasts.continueListening""": """Lytt vidare""",
   """podcasts.subscriptions""": """Abonnement""",
   """podcasts.emptyTitle""": """Ingen podkastar enno""",
@@ -2616,7 +2639,6 @@ Fullfør innlogginga i nettlesaren din.""",
   """podcasts.showLess""": """Vis mindre""",
   """podcasts.showNotes""": """Programnotat""",
   """podcasts.noShowNotes""": """Denne episoden har ingen programnotat.""",
-  """nav.music""": """Musikk""",
   """podcasts.notesLoadFailed""": """Kunne ikkje laste programnotata""",
   """podcasts.settingFailed""": """Kunne ikkje lagre innstillinga""",
   """podcasts.untitledEpisode""": """Episode utan tittel""",
@@ -2657,6 +2679,27 @@ Fullfør innlogginga i nettlesaren din.""",
   """audiobooks.markListened""": """Merk som høyrt""",
   """audiobooks.markNotListened""": """Merk som ikkje høyrt""",
   """audiobooks.markListenedUpToHere""": """Merk som høyrt hit""",
+  """music.albums""": """Album""",
+  """music.artists""": """Artistar""",
+  """music.tracks""": """Spor""",
+  """music.genres""": """Sjangrar""",
+  """music.emptyTitle""": """Ingen musikk enno""",
+  """music.emptyBody""":
+      """Musikk frå mappene Jukebox på Nextcloud skannar, kjem opp her.""",
+  """music.loadFailed""": """Kunne ikkje laste musikken din""",
+  """music.albumLoadFailed""": """Kunne ikkje laste dette albumet""",
+  """music.artistLoadFailed""": """Kunne ikkje laste denne artisten""",
+  """music.genreLoadFailed""": """Kunne ikkje laste denne sjangeren""",
+  """music.sortTitle""": """Tittel""",
+  """music.sortArtist""": """Artist""",
+  """music.sortAlbum""": """Album""",
+  """music.sortYear""": """År""",
+  """music.sortRecentlyAdded""": """Nyleg lagt til""",
+  """music.showAsGrid""": """Vis som rutenett""",
+  """music.showAsList""": """Vis som liste""",
+  """music.unknownAlbum""": """Ukjend album""",
+  """music.unknownArtist""": """Ukjend artist""",
+  """music.untitledTrack""": """Utan tittel""",
   """player.notificationChannel""": """Avspeling""",
   """player.nowPlaying""": """Spelar no""",
   """player.miniPlayer""": """Spelar""",
@@ -2679,27 +2722,6 @@ Fullfør innlogginga i nettlesaren din.""",
   """player.sleepEndOfEpisode""": """Slutten av episoden""",
   """player.sleepEndOfChapter""": """Slutten av kapittelet""",
   """player.sleepEndOfEpisodeShort""": """Slutt""",
-  """music.albums""": """Album""",
-  """music.artists""": """Artistar""",
-  """music.tracks""": """Spor""",
-  """music.genres""": """Sjangrar""",
-  """music.emptyTitle""": """Ingen musikk enno""",
-  """music.emptyBody""":
-      """Musikk frå mappene Jukebox på Nextcloud skannar, kjem opp her.""",
-  """music.loadFailed""": """Kunne ikkje laste musikken din""",
-  """music.albumLoadFailed""": """Kunne ikkje laste dette albumet""",
-  """music.artistLoadFailed""": """Kunne ikkje laste denne artisten""",
-  """music.genreLoadFailed""": """Kunne ikkje laste denne sjangeren""",
-  """music.sortTitle""": """Tittel""",
-  """music.sortArtist""": """Artist""",
-  """music.sortAlbum""": """Album""",
-  """music.sortYear""": """År""",
-  """music.sortRecentlyAdded""": """Nyleg lagt til""",
-  """music.showAsGrid""": """Vis som rutenett""",
-  """music.showAsList""": """Vis som liste""",
-  """music.unknownAlbum""": """Ukjend album""",
-  """music.unknownArtist""": """Ukjend artist""",
-  """music.untitledTrack""": """Utan tittel""",
   """player.sleepOff""": """Slå av""",
   """player.queue""": """Kø""",
   """player.info""": """Info""",
@@ -2739,25 +2761,29 @@ Fullfør innlogginga i nettlesaren din.""",
   """downloads.removed""": """Nedlastinga er fjerna""",
   """downloads.emptyTitle""": """Ingen nedlastingar""",
   """downloads.emptyBody""":
-      """Last ned episodar frå menyen deira for å lytte utan samband.""",
+      """Last ned episodar og lydbøker for å lytte utan samband.""",
   """downloads.inProgress""": """Lastar ned""",
   """downloads.onThisDevice""": """På denne eininga""",
-  """downloads.deletePlayed""": """Slett dei du har lytta til""",
+  """downloads.deletePlayed""": """Slett det du har lytta ferdig til""",
   """downloads.deleteAll""": """Slett alle""",
   """downloads.delete""": """Slett""",
   """downloads.deleteOneTitle""": """Slette denne nedlastinga?""",
   """downloads.deleteOneBody""":
       """Episoden blir verande på tenaren din, og du kan laste han ned på nytt.""",
-  """downloads.deletePlayedTitle""": """Slette episodar du har lytta til?""",
+  """downloads.deleteBookBody""":
+      """Lydboka blir verande på tenaren din, og du kan laste ho ned på nytt.""",
+  """downloads.deletePlayedTitle""": """Slette det du har lytta ferdig til?""",
   """downloads.deleteAllTitle""": """Slette alle nedlastingar?""",
   """downloads.deleteAllBody""":
-      """Alle nedlasta episodar blir sletta frå denne eininga. Dei blir verande på tenaren din.""",
-  """downloads.nothingPlayed""": """Ingen episodar du har lytta til å slette""",
+      """Alle nedlasta episodar og lydbøker blir sletta frå denne eininga. Dei blir verande på tenaren din.""",
+  """downloads.nothingPlayed""":
+      """Ingenting du har lytta ferdig til å slette""",
   """downloads.offlineDownloads""": """Nedlastingane dine""",
   """downloads.overMobileData""": """Last ned over mobildata""",
   """downloads.overMobileDataBody""":
       """Når dette er av, ventar nedlastingar på Wi-Fi.""",
-  """downloads.notificationRunning""": """Lastar ned ein episode""",
+  """downloads.notificationRunning""":
+      """Lastar ned for lytting utan samband""",
   """onboarding.next""": """Neste""",
   """onboarding.back""": """Tilbake""",
   """onboarding.skip""": """Hopp over""",

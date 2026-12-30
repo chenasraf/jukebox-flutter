@@ -5,6 +5,7 @@ import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/downloads/download_transport.dart';
 import 'package:jukebox/downloads/network_gate.dart';
 import 'package:jukebox/downloads/stream_links.dart';
+import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
 /// A [DownloadTransport] that moves nothing: it records the jobs it's given
@@ -104,6 +105,36 @@ PodcastEpisode downloadEpisode(
   image: image,
 );
 
+/// Book [id] with [files] files of one chapter each, ten minutes apiece,
+/// [progressMs] into it.
+AudiobookDetails downloadBookDetails(
+  int id, {
+  int files = 3,
+  int? progressMs,
+  String title = 'The Book',
+}) => AudiobookDetails(
+  book: Audiobook(
+    id: id,
+    title: title,
+    author: 'An Author',
+    duration: files * 600,
+    progressMs: progressMs,
+  ),
+  files: [
+    for (var i = 0; i < files; i++) AudiobookFile(index: i, name: 'part$i.mp3'),
+  ],
+  chapters: [
+    for (var i = 0; i < files; i++)
+      AudiobookChapter(
+        position: i,
+        title: 'Chapter ${i + 1}',
+        fileIndex: i,
+        startMs: 0,
+        durationMs: 600000,
+      ),
+  ],
+);
+
 DownloadManager buildDownloads({
   required Directory root,
   required FakeTransport transport,
@@ -114,14 +145,20 @@ DownloadManager buildDownloads({
   DateTime Function()? now,
   FakeTransport? fallback,
   StreamLinkSigner? signLink,
+  BookLinkSigner? signBookLink,
 }) => DownloadManager(
   root: () async => root,
   transport: () => transport,
   fallbackTransport: fallback == null ? null : () => fallback,
   signLink: signLink,
+  signBookLink: signBookLink,
   account: account ?? () => 'ada@https://cloud.example',
   source: (e) => (
     uri: Uri.parse('https://cloud.example/stream/${e.id}'),
+    headers: const {'Authorization': 'Basic abc'},
+  ),
+  bookSource: (book, file) => (
+    uri: Uri.parse('https://cloud.example/books/$book/$file'),
     headers: const {'Authorization': 'Basic abc'},
   ),
   gate: gate ?? FakeGate(applies: false),

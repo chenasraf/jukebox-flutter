@@ -30,6 +30,9 @@ class StreamLinksUnavailable implements Exception {
 
 typedef StreamLinkSigner = Future<SignedLink> Function(PodcastEpisode episode);
 
+/// Signs file [fileIndex] of book [bookId].
+typedef BookLinkSigner = Future<SignedLink> Function(int bookId, int fileIndex);
+
 /// Signs file [file] of [item].
 typedef PlayableLinkSigner =
     Future<SignedLink> Function(Playable item, int file);
@@ -59,3 +62,10 @@ Future<SignedLink> signStreamLink(
 
 Future<SignedLink> signEpisodeLink(PodcastEpisode episode, {ApiClient? api}) =>
     signStreamLink(PlayableKind.podcast.name, '${episode.id}', api: api);
+
+Future<SignedLink> signBookFileLink(
+  int bookId,
+  int fileIndex, {
+  ApiClient? api,
+}) =>
+    signStreamLink(PlayableKind.audiobook.name, '$bookId:$fileIndex', api: api);

@@ -108,6 +108,45 @@ void main() {
     expect(index.contains(2), isFalse);
   });
 
+  test('persists books with their snapshot and each file\'s state', () async {
+    final dir = Directory('${root.path}/a');
+    final details = downloadBookDetails(4, files: 2, progressMs: 120000);
+    final index = DownloadIndex(dir)
+      ..put(entry(1, size: 100))
+      ..putBook(
+        BookDownload.requested(
+          details,
+          at: DateTime.utc(2026, 12, 30),
+          coverUrl: 'https://cloud.example/books/4/cover',
+        ).withFile(0, 'book-4-0.mp3', 700),
+      );
+    expect(index.totalBytes, 800);
+    await index.flush();
+
+    final reread = DownloadIndex(dir);
+    await reread.load();
+    final book = reread.book(4)!;
+    expect(book.complete, isFalse);
+    expect(book.missing, [1]);
+    expect(book.files[0]!.fileName, 'book-4-0.mp3');
+    expect(book.size, 700);
+    expect(book.requestedAt, DateTime.utc(2026, 12, 30));
+    expect(book.coverUrl, 'https://cloud.example/books/4/cover');
+    expect(book.book.progressMs, 120000);
+    expect(book.details.chapters.map((c) => c.title), [
+      'Chapter 1',
+      'Chapter 2',
+    ]);
+    expect(reread.totalBytes, 800);
+
+    reread.removeBook(4);
+    await reread.flush();
+    final again = DownloadIndex(dir);
+    await again.load();
+    expect(again.books, isEmpty);
+    expect(again.entries.single.episodeId, 1);
+  });
+
   test('an unreadable index reads as empty', () async {
     final dir = Directory('${root.path}/a')..createSync();
     File('${dir.path}/index.json').writeAsStringSync('{not json');

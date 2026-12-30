@@ -9,6 +9,7 @@ import 'package:jukebox/downloads/download_index.dart';
 import 'package:jukebox/downloads/download_manager.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/podcast_format.dart';
+import 'package:jukebox/views/downloads/download_book_rows.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/home/section_navigator.dart';
@@ -23,8 +24,9 @@ Future<void> openDownloads(BuildContext context) => sectionNavigatorOf(
   context,
 ).push(MaterialPageRoute<void>(builder: (_) => const DownloadsView()));
 
-/// Every episode kept on this device and every one on its way, with the room
-/// they take. Drawn from the downloads' own index, so it works offline.
+/// Every episode and book kept on this device and every one on its way, with
+/// the room they take. Drawn from the downloads' own index, so it works
+/// offline.
 class DownloadsView extends StatelessWidget {
   /// The downloads shown; the app's own when not given.
   final DownloadManager? downloads;
@@ -35,7 +37,7 @@ class DownloadsView extends StatelessWidget {
     BuildContext context,
     DownloadManager downloads,
   ) async {
-    final count = downloads.entries.where((e) => e.episode.played).length;
+    final count = downloads.playedCount;
     if (count == 0) {
       showAppToast(message: m.downloads.nothingPlayed);
       return;
@@ -112,6 +114,8 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final books = downloads.books;
+    final pendingBooks = downloads.pendingBooks;
     return LayoutBuilder(
       builder: (context, constraints) {
         final gutter = math.max(
@@ -135,13 +139,17 @@ class _List extends StatelessWidget {
                 ),
               ),
             ),
-            if (pending.isNotEmpty) ...[
+            if (pending.isNotEmpty || pendingBooks.isNotEmpty) ...[
               _SectionTitle(m.downloads.inProgress),
+              for (final book in pendingBooks)
+                PendingBookRow(downloads: downloads, record: book),
               for (final episode in pending)
                 _PendingRow(downloads: downloads, episode: episode),
             ],
-            if (entries.isNotEmpty) ...[
+            if (entries.isNotEmpty || books.isNotEmpty) ...[
               _SectionTitle(m.downloads.onThisDevice),
+              for (final book in books)
+                DownloadedBookRow(downloads: downloads, record: book),
               for (final entry in entries)
                 _DownloadedRow(downloads: downloads, entry: entry),
             ],

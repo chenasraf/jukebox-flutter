@@ -55,7 +55,11 @@ void main() {
     await manager.download(downloadEpisode(id, played: played));
     final job = transport.started.lastWhere((j) => j.id.endsWith('-$id'));
     transport.finish(job, List.filled(size, 1), contentType: contentType);
-    await pumpEventQueue();
+    // Moving the file into place is real disk work, which the event queue
+    // alone doesn't wait for under load.
+    for (var i = 0; i < 200 && !manager.isDownloaded(id); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
   }
 
   test('a finished download is kept under the account, named by episode with '

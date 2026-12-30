@@ -1305,10 +1305,10 @@ class DownloadsMessagesFr extends DownloadsMessages {
   String get emptyTitle => """Aucun téléchargement""";
 
   /// ```dart
-  /// "Téléchargez des épisodes depuis leur menu pour les écouter sans connexion."
+  /// "Téléchargez des épisodes et des livres audio pour les écouter sans connexion."
   /// ```
   String get emptyBody =>
-      """Téléchargez des épisodes depuis leur menu pour les écouter sans connexion.""";
+      """Téléchargez des épisodes et des livres audio pour les écouter sans connexion.""";
 
   /// ```dart
   /// "Téléchargement en cours"
@@ -1321,9 +1321,9 @@ class DownloadsMessagesFr extends DownloadsMessages {
   String get onThisDevice => """Sur cet appareil""";
 
   /// ```dart
-  /// "Supprimer les écoutés"
+  /// "Supprimer les écoutés et terminés"
   /// ```
-  String get deletePlayed => """Supprimer les écoutés""";
+  String get deletePlayed => """Supprimer les écoutés et terminés""";
 
   /// ```dart
   /// "Tout supprimer"
@@ -1347,15 +1347,21 @@ class DownloadsMessagesFr extends DownloadsMessages {
       """L'épisode reste sur votre serveur et vous pouvez le télécharger à nouveau.""";
 
   /// ```dart
-  /// "Supprimer les épisodes écoutés ?"
+  /// "Le livre audio reste sur votre serveur et vous pouvez le télécharger à nouveau."
   /// ```
-  String get deletePlayedTitle => """Supprimer les épisodes écoutés ?""";
+  String get deleteBookBody =>
+      """Le livre audio reste sur votre serveur et vous pouvez le télécharger à nouveau.""";
 
   /// ```dart
-  /// "${_plural(count, one: '1 épisode écouté est supprimé de cet appareil.', many: '${count} épisodes écoutés sont supprimés de cet appareil.')}"
+  /// "Supprimer ce que vous avez terminé ?"
+  /// ```
+  String get deletePlayedTitle => """Supprimer ce que vous avez terminé ?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 épisode écouté ou livre audio terminé est supprimé de cet appareil.', many: '${count} épisodes écoutés et livres audio terminés sont supprimés de cet appareil.')}"
   /// ```
   String deletePlayedBody(int count) =>
-      """${_plural(count, one: '1 épisode écouté est supprimé de cet appareil.', many: '${count} épisodes écoutés sont supprimés de cet appareil.')}""";
+      """${_plural(count, one: '1 épisode écouté ou livre audio terminé est supprimé de cet appareil.', many: '${count} épisodes écoutés et livres audio terminés sont supprimés de cet appareil.')}""";
 
   /// ```dart
   /// "Supprimer tous les téléchargements ?"
@@ -1363,15 +1369,15 @@ class DownloadsMessagesFr extends DownloadsMessages {
   String get deleteAllTitle => """Supprimer tous les téléchargements ?""";
 
   /// ```dart
-  /// "Tous les épisodes téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur."
+  /// "Tous les épisodes et livres audio téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur."
   /// ```
   String get deleteAllBody =>
-      """Tous les épisodes téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur.""";
+      """Tous les épisodes et livres audio téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur.""";
 
   /// ```dart
-  /// "Aucun épisode écouté à supprimer"
+  /// "Rien d'écouté ni de terminé à supprimer"
   /// ```
-  String get nothingPlayed => """Aucun épisode écouté à supprimer""";
+  String get nothingPlayed => """Rien d'écouté ni de terminé à supprimer""";
 
   /// ```dart
   /// "Vos téléchargements"
@@ -1390,9 +1396,26 @@ class DownloadsMessagesFr extends DownloadsMessages {
       """Désactivé, les téléchargements attendent le Wi-Fi.""";
 
   /// ```dart
-  /// "Téléchargement d'un épisode"
+  /// "Téléchargement pour une écoute hors ligne"
   /// ```
-  String get notificationRunning => """Téléchargement d'un épisode""";
+  String get notificationRunning =>
+      """Téléchargement pour une écoute hors ligne""";
+
+  /// ```dart
+  /// "${done} fichiers sur ${total}"
+  /// ```
+  String filesDone(int done, int total) => """${done} fichiers sur ${total}""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 fichier non téléchargé', many: '${count} fichiers non téléchargés')}"
+  /// ```
+  String filesFailed(int count) =>
+      """${_plural(count, one: '1 fichier non téléchargé', many: '${count} fichiers non téléchargés')}""";
+
+  /// ```dart
+  /// "Fichier ${number}"
+  /// ```
+  String fileNumber(int number) => """Fichier ${number}""";
 }
 
 class OnboardingMessagesFr extends OnboardingMessages {
@@ -2607,6 +2630,7 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """home.serverAppOutdatedTitle""": """Jukebox doit être mis à jour""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Livres audio""",
+  """nav.music""": """Musique""",
   """podcasts.continueListening""": """Reprendre l'écoute""",
   """podcasts.subscriptions""": """Abonnements""",
   """podcasts.emptyTitle""": """Aucun podcast pour le moment""",
@@ -2630,7 +2654,6 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """podcasts.showNotes""": """Notes de l'épisode""",
   """podcasts.noShowNotes""": """Cet épisode n'a pas de notes.""",
   """podcasts.notesLoadFailed""": """Impossible de charger les notes""",
-  """nav.music""": """Musique""",
   """podcasts.settingFailed""": """Impossible d'enregistrer le réglage""",
   """podcasts.untitledEpisode""": """Épisode sans titre""",
   """audiobooks.continueListening""": """Reprendre l'écoute""",
@@ -2670,6 +2693,27 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """audiobooks.markListened""": """Marquer comme écouté""",
   """audiobooks.markNotListened""": """Marquer comme non écouté""",
   """audiobooks.markListenedUpToHere""": """Marquer comme écouté jusqu'ici""",
+  """music.albums""": """Albums""",
+  """music.artists""": """Artistes""",
+  """music.tracks""": """Titres""",
+  """music.genres""": """Genres""",
+  """music.emptyTitle""": """Aucune musique pour le moment""",
+  """music.emptyBody""":
+      """La musique des dossiers analysés par Jukebox sur Nextcloud apparaît ici.""",
+  """music.loadFailed""": """Impossible de charger votre musique""",
+  """music.albumLoadFailed""": """Impossible de charger cet album""",
+  """music.artistLoadFailed""": """Impossible de charger cet artiste""",
+  """music.genreLoadFailed""": """Impossible de charger ce genre""",
+  """music.sortTitle""": """Titre""",
+  """music.sortArtist""": """Artiste""",
+  """music.sortAlbum""": """Album""",
+  """music.sortYear""": """Année""",
+  """music.sortRecentlyAdded""": """Ajoutés récemment""",
+  """music.showAsGrid""": """Afficher en grille""",
+  """music.showAsList""": """Afficher en liste""",
+  """music.unknownAlbum""": """Album inconnu""",
+  """music.unknownArtist""": """Artiste inconnu""",
+  """music.untitledTrack""": """Sans titre""",
   """player.notificationChannel""": """Lecture""",
   """player.nowPlaying""": """En cours de lecture""",
   """player.miniPlayer""": """Lecteur""",
@@ -2693,27 +2737,6 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """player.sleepEndOfChapter""": """Fin du chapitre""",
   """player.sleepEndOfEpisodeShort""": """Fin""",
   """player.sleepOff""": """Désactiver""",
-  """music.albums""": """Albums""",
-  """music.artists""": """Artistes""",
-  """music.tracks""": """Titres""",
-  """music.genres""": """Genres""",
-  """music.emptyTitle""": """Aucune musique pour le moment""",
-  """music.emptyBody""":
-      """La musique des dossiers analysés par Jukebox sur Nextcloud apparaît ici.""",
-  """music.loadFailed""": """Impossible de charger votre musique""",
-  """music.albumLoadFailed""": """Impossible de charger cet album""",
-  """music.artistLoadFailed""": """Impossible de charger cet artiste""",
-  """music.genreLoadFailed""": """Impossible de charger ce genre""",
-  """music.sortTitle""": """Titre""",
-  """music.sortArtist""": """Artiste""",
-  """music.sortAlbum""": """Album""",
-  """music.sortYear""": """Année""",
-  """music.sortRecentlyAdded""": """Ajoutés récemment""",
-  """music.showAsGrid""": """Afficher en grille""",
-  """music.showAsList""": """Afficher en liste""",
-  """music.unknownAlbum""": """Album inconnu""",
-  """music.unknownArtist""": """Artiste inconnu""",
-  """music.untitledTrack""": """Sans titre""",
   """player.queue""": """File d'attente""",
   """player.info""": """Infos""",
   """player.queueEmpty""": """La file d'attente est vide.""",
@@ -2754,25 +2777,28 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """downloads.removed""": """Téléchargement supprimé""",
   """downloads.emptyTitle""": """Aucun téléchargement""",
   """downloads.emptyBody""":
-      """Téléchargez des épisodes depuis leur menu pour les écouter sans connexion.""",
+      """Téléchargez des épisodes et des livres audio pour les écouter sans connexion.""",
   """downloads.inProgress""": """Téléchargement en cours""",
   """downloads.onThisDevice""": """Sur cet appareil""",
-  """downloads.deletePlayed""": """Supprimer les écoutés""",
+  """downloads.deletePlayed""": """Supprimer les écoutés et terminés""",
   """downloads.deleteAll""": """Tout supprimer""",
   """downloads.delete""": """Supprimer""",
   """downloads.deleteOneTitle""": """Supprimer ce téléchargement ?""",
   """downloads.deleteOneBody""":
       """L'épisode reste sur votre serveur et vous pouvez le télécharger à nouveau.""",
-  """downloads.deletePlayedTitle""": """Supprimer les épisodes écoutés ?""",
+  """downloads.deleteBookBody""":
+      """Le livre audio reste sur votre serveur et vous pouvez le télécharger à nouveau.""",
+  """downloads.deletePlayedTitle""": """Supprimer ce que vous avez terminé ?""",
   """downloads.deleteAllTitle""": """Supprimer tous les téléchargements ?""",
   """downloads.deleteAllBody""":
-      """Tous les épisodes téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur.""",
-  """downloads.nothingPlayed""": """Aucun épisode écouté à supprimer""",
+      """Tous les épisodes et livres audio téléchargés sont supprimés de cet appareil. Ils restent sur votre serveur.""",
+  """downloads.nothingPlayed""": """Rien d'écouté ni de terminé à supprimer""",
   """downloads.offlineDownloads""": """Vos téléchargements""",
   """downloads.overMobileData""": """Télécharger avec les données mobiles""",
   """downloads.overMobileDataBody""":
       """Désactivé, les téléchargements attendent le Wi-Fi.""",
-  """downloads.notificationRunning""": """Téléchargement d'un épisode""",
+  """downloads.notificationRunning""":
+      """Téléchargement pour une écoute hors ligne""",
   """onboarding.next""": """Suivant""",
   """onboarding.back""": """Retour""",
   """onboarding.skip""": """Ignorer""",

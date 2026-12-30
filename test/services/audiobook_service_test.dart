@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/views/audiobooks/audiobooks_controller.dart';
+import 'package:jukebox_core/models/audiobook.dart';
 import 'package:jukebox_core/services/auth_service.dart';
 import 'package:jukebox_core/services/cache_store.dart';
 import 'package:jukebox_core/sync/sync_manager.dart';
@@ -142,6 +143,26 @@ void main() {
     expect(service.cachedDetails(1)?.progress?.updated, 1001);
     expect(service.cachedBookmarks(1)?.single.id, 9);
     expect(service.lastListened(), {1: 1001});
+  });
+
+  test('a book never read here answers from its download, offline', () async {
+    final service = AudiobookService(
+      cache: CacheStore('audiobook_service_kept.json'),
+    );
+    const kept = AudiobookDetails(
+      book: Audiobook(id: 7, title: 'Kept', duration: 600),
+      files: [AudiobookFile(index: 0, name: 'a.mp3')],
+    );
+    expect(service.cachedDetails(7), isNull);
+
+    service.keptDetails = (id) => id == 7 ? kept : null;
+    expect(service.cachedDetails(7)?.book.title, 'Kept');
+    expect(service.cachedDetails(8), isNull);
+
+    // Once read from the server, that copy wins.
+    await withServer(() => service.fetchDetails(1));
+    service.keptDetails = (_) => kept;
+    expect(service.cachedDetails(1)?.chapters.single.title, 'One');
   });
 
   test('keeps each account apart in the cache', () async {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:jukebox/downloads/stream_links.dart';
@@ -154,6 +156,36 @@ void main() {
       expect(asked, [(9, 1), (9, 1)]);
     });
 
+    test('plays each downloaded file from this device, with no sign-in, the '
+        'rest from the server', () {
+      final kept = File('/downloads/book-9-0.mp3');
+      final kind = AudiobookKind(
+        stream: (book, file) => (
+          uri: Uri.parse('https://cloud.example/books/$book/$file'),
+          headers: const {'Authorization': 'Basic abc'},
+        ),
+        downloaded: (book, file) => book == 9 && file == 0 ? kept : null,
+      );
+      final book = bookPlayable(details());
+      final first = kind.locate(book, 0);
+      expect(first.uri, kept.uri);
+      expect(first.headers, isEmpty);
+      expect(
+        kind.locate(book, 1).uri.toString(),
+        'https://cloud.example/books/9/1',
+      );
+
+      // A chapter on its own plays from the same file of the book.
+      final clip = kind.locate(chapterPlayable(details(), 1), 0);
+      expect(clip.uri, kept.uri);
+      expect(clip.headers, isEmpty);
+      expect(
+        kind.locate(chapterPlayable(details(), 2), 0).uri.toString(),
+        'https://cloud.example/books/9/1',
+      );
+      expect(kind.downloadable(book), isTrue);
+    });
+
     test('signs a file as the audiobook kind, by bookId:fileIndex', () async {
       final signed = <(String, String)>[];
       final kind = AudiobookKind(
@@ -190,6 +222,35 @@ void main() {
       kind.requestStart(item, minute * 30);
       expect(await kind.startAt!(item, Duration.zero), minute * 30);
       expect(await kind.startAt!(item, Duration.zero), minute * 7);
+    });
+
+    test('a downloaded book plays from this device across its files, the '
+        'server never asked', () async {
+      final engine = FakeAudioEngine();
+      final player = PlayerController(
+        engine: engine,
+        cache: MemoryCacheStore(),
+        kinds: PlayableKinds([
+          AudiobookKind(
+            stream: (book, file) =>
+                throw StateError('Streamed $book:$file with no connection'),
+            downloaded: (book, file) => File('/downloads/book-$book-$file.mp3'),
+            startFrom: (item, saved) async =>
+                bookStartPosition(item, fileIndex: 1, positionMs: 60000),
+          ),
+        ]),
+      );
+      addTearDown(player.dispose);
+
+      await player.playItem(bookPlayable(details()));
+      final load = engine.loads.single;
+      expect(load.sources.map((s) => s.uri.path), [
+        '/downloads/book-9-0.mp3',
+        '/downloads/book-9-1.mp3',
+      ]);
+      expect(load.sources.every((s) => s.headers.isEmpty), isTrue);
+      expect(load.index, 1);
+      expect(load.start, minute);
     });
   });
 

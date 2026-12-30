@@ -14,6 +14,7 @@ import 'package:jukebox/views/audiobooks/audiobook_actions.dart';
 import 'package:jukebox/views/audiobooks/audiobook_controller.dart';
 import 'package:jukebox/views/audiobooks/audiobook_widgets.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
+import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
@@ -218,7 +219,19 @@ class _BookHeader extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 16),
-        _PlayButton(book: book, details: details, service: service),
+        Wrap(
+          alignment: wide ? WrapAlignment.start : WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _PlayButton(book: book, details: details, service: service),
+            BookDownloadButton(
+              bookId: book.id,
+              details: details,
+              service: service,
+            ),
+          ],
+        ),
         if (state is BookStarted)
           line(
             m.audiobooks.atChapter(

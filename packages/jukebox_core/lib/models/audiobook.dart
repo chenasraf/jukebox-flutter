@@ -290,6 +290,13 @@ class AudiobookDetails {
   bool isListened(AudiobookChapter chapter) =>
       listened.contains(chapter.position);
 
+  /// The index of every file the book plays from, in reading order: those
+  /// listed, and any a chapter points at.
+  List<int> get fileIndexes => {
+    for (final f in files) f.index,
+    for (final c in chapters) c.fileIndex,
+  }.toList()..sort();
+
   /// [positionMs] into file [fileIndex], measured from the start of the book
   /// the way the server measures it: each file as long as its chapters.
   int bookPositionOf(int fileIndex, int positionMs) {

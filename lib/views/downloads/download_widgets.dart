@@ -201,6 +201,14 @@ Future<bool> confirmRemoveDownload(BuildContext context) => _confirm(
   action: m.downloads.delete,
 );
 
+/// Asks before deleting a book's download.
+Future<bool> confirmRemoveBookDownload(BuildContext context) => _confirm(
+  context,
+  title: m.downloads.deleteOneTitle,
+  body: m.downloads.deleteBookBody,
+  action: m.downloads.delete,
+);
+
 Future<bool> confirmRemovePlayed(BuildContext context, int count) => _confirm(
   context,
   title: m.downloads.deletePlayedTitle,

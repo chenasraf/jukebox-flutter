@@ -1307,10 +1307,10 @@ class DownloadsMessagesDe extends DownloadsMessages {
   String get emptyTitle => """Keine Downloads""";
 
   /// ```dart
-  /// "Lade Folgen über ihr Menü herunter, um sie ohne Verbindung zu hören."
+  /// "Lade Folgen und Hörbücher herunter, um sie ohne Verbindung zu hören."
   /// ```
   String get emptyBody =>
-      """Lade Folgen über ihr Menü herunter, um sie ohne Verbindung zu hören.""";
+      """Lade Folgen und Hörbücher herunter, um sie ohne Verbindung zu hören.""";
 
   /// ```dart
   /// "Wird heruntergeladen"
@@ -1323,9 +1323,9 @@ class DownloadsMessagesDe extends DownloadsMessages {
   String get onThisDevice => """Auf diesem Gerät""";
 
   /// ```dart
-  /// "Gehörte löschen"
+  /// "Gehörte und beendete löschen"
   /// ```
-  String get deletePlayed => """Gehörte löschen""";
+  String get deletePlayed => """Gehörte und beendete löschen""";
 
   /// ```dart
   /// "Alle löschen"
@@ -1349,15 +1349,21 @@ class DownloadsMessagesDe extends DownloadsMessages {
       """Die Folge bleibt auf deinem Server und du kannst sie erneut herunterladen.""";
 
   /// ```dart
-  /// "Gehörte Folgen löschen?"
+  /// "Das Hörbuch bleibt auf deinem Server und du kannst es erneut herunterladen."
   /// ```
-  String get deletePlayedTitle => """Gehörte Folgen löschen?""";
+  String get deleteBookBody =>
+      """Das Hörbuch bleibt auf deinem Server und du kannst es erneut herunterladen.""";
 
   /// ```dart
-  /// "${_plural(count, one: '1 gehörte Folge wird von diesem Gerät gelöscht.', many: '${count} gehörte Folgen werden von diesem Gerät gelöscht.')}"
+  /// "Gehörtes löschen?"
+  /// ```
+  String get deletePlayedTitle => """Gehörtes löschen?""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 gehörte Folge oder beendetes Hörbuch wird von diesem Gerät gelöscht.', many: '${count} gehörte Folgen und beendete Hörbücher werden von diesem Gerät gelöscht.')}"
   /// ```
   String deletePlayedBody(int count) =>
-      """${_plural(count, one: '1 gehörte Folge wird von diesem Gerät gelöscht.', many: '${count} gehörte Folgen werden von diesem Gerät gelöscht.')}""";
+      """${_plural(count, one: '1 gehörte Folge oder beendetes Hörbuch wird von diesem Gerät gelöscht.', many: '${count} gehörte Folgen und beendete Hörbücher werden von diesem Gerät gelöscht.')}""";
 
   /// ```dart
   /// "Alle Downloads löschen?"
@@ -1365,15 +1371,15 @@ class DownloadsMessagesDe extends DownloadsMessages {
   String get deleteAllTitle => """Alle Downloads löschen?""";
 
   /// ```dart
-  /// "Alle heruntergeladenen Folgen werden von diesem Gerät gelöscht. Auf deinem Server bleiben sie erhalten."
+  /// "Alle heruntergeladenen Folgen und Hörbücher werden von diesem Gerät gelöscht. Auf deinem Server bleiben sie erhalten."
   /// ```
   String get deleteAllBody =>
-      """Alle heruntergeladenen Folgen werden von diesem Gerät gelöscht. Auf deinem Server bleiben sie erhalten.""";
+      """Alle heruntergeladenen Folgen und Hörbücher werden von diesem Gerät gelöscht. Auf deinem Server bleiben sie erhalten.""";
 
   /// ```dart
-  /// "Keine gehörten Folgen zum Löschen"
+  /// "Nichts Gehörtes oder Beendetes zum Löschen"
   /// ```
-  String get nothingPlayed => """Keine gehörten Folgen zum Löschen""";
+  String get nothingPlayed => """Nichts Gehörtes oder Beendetes zum Löschen""";
 
   /// ```dart
   /// "Deine Downloads"
@@ -1391,9 +1397,26 @@ class DownloadsMessagesDe extends DownloadsMessages {
   String get overMobileDataBody => """Wenn aus, warten Downloads auf WLAN.""";
 
   /// ```dart
-  /// "Folge wird heruntergeladen"
+  /// "Wird zum Offline-Hören heruntergeladen"
   /// ```
-  String get notificationRunning => """Folge wird heruntergeladen""";
+  String get notificationRunning =>
+      """Wird zum Offline-Hören heruntergeladen""";
+
+  /// ```dart
+  /// "${done} von ${total} Dateien"
+  /// ```
+  String filesDone(int done, int total) => """${done} von ${total} Dateien""";
+
+  /// ```dart
+  /// "${_plural(count, one: '1 Datei nicht heruntergeladen', many: '${count} Dateien nicht heruntergeladen')}"
+  /// ```
+  String filesFailed(int count) =>
+      """${_plural(count, one: '1 Datei nicht heruntergeladen', many: '${count} Dateien nicht heruntergeladen')}""";
+
+  /// ```dart
+  /// "Datei ${number}"
+  /// ```
+  String fileNumber(int number) => """Datei ${number}""";
 }
 
 class OnboardingMessagesDe extends OnboardingMessages {
@@ -2605,6 +2628,7 @@ Bitte melde dich in deinem Browser an.""",
   """home.serverAppOutdatedTitle""": """Jukebox braucht ein Update""",
   """nav.podcasts""": """Podcasts""",
   """nav.audiobooks""": """Hörbücher""",
+  """nav.music""": """Musik""",
   """podcasts.continueListening""": """Weiterhören""",
   """podcasts.subscriptions""": """Abonnements""",
   """podcasts.emptyTitle""": """Noch keine Podcasts""",
@@ -2628,7 +2652,6 @@ Bitte melde dich in deinem Browser an.""",
   """podcasts.showLess""": """Weniger anzeigen""",
   """podcasts.showNotes""": """Shownotes""",
   """podcasts.noShowNotes""": """Diese Folge hat keine Shownotes.""",
-  """nav.music""": """Musik""",
   """podcasts.notesLoadFailed""":
       """Die Shownotes konnten nicht geladen werden""",
   """podcasts.settingFailed""":
@@ -2673,6 +2696,28 @@ Bitte melde dich in deinem Browser an.""",
   """audiobooks.markListened""": """Als gehört markieren""",
   """audiobooks.markNotListened""": """Als nicht gehört markieren""",
   """audiobooks.markListenedUpToHere""": """Bis hier als gehört markieren""",
+  """music.albums""": """Alben""",
+  """music.artists""": """Künstler""",
+  """music.tracks""": """Titel""",
+  """music.genres""": """Genres""",
+  """music.emptyTitle""": """Noch keine Musik""",
+  """music.emptyBody""":
+      """Musik aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheint hier.""",
+  """music.loadFailed""": """Deine Musik konnte nicht geladen werden""",
+  """music.albumLoadFailed""": """Dieses Album konnte nicht geladen werden""",
+  """music.artistLoadFailed""":
+      """Dieser Künstler konnte nicht geladen werden""",
+  """music.genreLoadFailed""": """Dieses Genre konnte nicht geladen werden""",
+  """music.sortTitle""": """Titel""",
+  """music.sortArtist""": """Künstler""",
+  """music.sortAlbum""": """Album""",
+  """music.sortYear""": """Jahr""",
+  """music.sortRecentlyAdded""": """Zuletzt hinzugefügt""",
+  """music.showAsGrid""": """Als Raster anzeigen""",
+  """music.showAsList""": """Als Liste anzeigen""",
+  """music.unknownAlbum""": """Unbekanntes Album""",
+  """music.unknownArtist""": """Unbekannter Künstler""",
+  """music.untitledTrack""": """Ohne Titel""",
   """player.notificationChannel""": """Wiedergabe""",
   """player.nowPlaying""": """Aktuelle Wiedergabe""",
   """player.miniPlayer""": """Player""",
@@ -2696,28 +2741,6 @@ Bitte melde dich in deinem Browser an.""",
   """player.sleepEndOfChapter""": """Ende des Kapitels""",
   """player.sleepEndOfEpisodeShort""": """Ende""",
   """player.sleepOff""": """Ausschalten""",
-  """music.albums""": """Alben""",
-  """music.artists""": """Künstler""",
-  """music.tracks""": """Titel""",
-  """music.genres""": """Genres""",
-  """music.emptyTitle""": """Noch keine Musik""",
-  """music.emptyBody""":
-      """Musik aus den Ordnern, die Jukebox auf Nextcloud durchsucht, erscheint hier.""",
-  """music.loadFailed""": """Deine Musik konnte nicht geladen werden""",
-  """music.albumLoadFailed""": """Dieses Album konnte nicht geladen werden""",
-  """music.artistLoadFailed""":
-      """Dieser Künstler konnte nicht geladen werden""",
-  """music.genreLoadFailed""": """Dieses Genre konnte nicht geladen werden""",
-  """music.sortTitle""": """Titel""",
-  """music.sortArtist""": """Künstler""",
-  """music.sortAlbum""": """Album""",
-  """music.sortYear""": """Jahr""",
-  """music.sortRecentlyAdded""": """Zuletzt hinzugefügt""",
-  """music.showAsGrid""": """Als Raster anzeigen""",
-  """music.showAsList""": """Als Liste anzeigen""",
-  """music.unknownAlbum""": """Unbekanntes Album""",
-  """music.unknownArtist""": """Unbekannter Künstler""",
-  """music.untitledTrack""": """Ohne Titel""",
   """player.queue""": """Warteschlange""",
   """player.info""": """Info""",
   """player.queueEmpty""": """Die Warteschlange ist leer.""",
@@ -2757,25 +2780,29 @@ Bitte melde dich in deinem Browser an.""",
   """downloads.removed""": """Download entfernt""",
   """downloads.emptyTitle""": """Keine Downloads""",
   """downloads.emptyBody""":
-      """Lade Folgen über ihr Menü herunter, um sie ohne Verbindung zu hören.""",
+      """Lade Folgen und Hörbücher herunter, um sie ohne Verbindung zu hören.""",
   """downloads.inProgress""": """Wird heruntergeladen""",
   """downloads.onThisDevice""": """Auf diesem Gerät""",
-  """downloads.deletePlayed""": """Gehörte löschen""",
+  """downloads.deletePlayed""": """Gehörte und beendete löschen""",
   """downloads.deleteAll""": """Alle löschen""",
   """downloads.delete""": """Löschen""",
   """downloads.deleteOneTitle""": """Diesen Download löschen?""",
   """downloads.deleteOneBody""":
       """Die Folge bleibt auf deinem Server und du kannst sie erneut herunterladen.""",
-  """downloads.deletePlayedTitle""": """Gehörte Folgen löschen?""",
+  """downloads.deleteBookBody""":
+      """Das Hörbuch bleibt auf deinem Server und du kannst es erneut herunterladen.""",
+  """downloads.deletePlayedTitle""": """Gehörtes löschen?""",
   """downloads.deleteAllTitle""": """Alle Downloads löschen?""",
   """downloads.deleteAllBody""":
-      """Alle heruntergeladenen Folgen werden von diesem Gerät gelöscht. Auf deinem Server bleiben sie erhalten.""",
-  """downloads.nothingPlayed""": """Keine gehörten Folgen zum Löschen""",
+      """Alle heruntergeladenen Folgen und Hörbücher werden von diesem Gerät gelöscht. Auf deinem Server bleiben sie erhalten.""",
+  """downloads.nothingPlayed""":
+      """Nichts Gehörtes oder Beendetes zum Löschen""",
   """downloads.offlineDownloads""": """Deine Downloads""",
   """downloads.overMobileData""": """Über mobile Daten herunterladen""",
   """downloads.overMobileDataBody""":
       """Wenn aus, warten Downloads auf WLAN.""",
-  """downloads.notificationRunning""": """Folge wird heruntergeladen""",
+  """downloads.notificationRunning""":
+      """Wird zum Offline-Hören heruntergeladen""",
   """onboarding.next""": """Weiter""",
   """onboarding.back""": """Zurück""",
   """onboarding.skip""": """Überspringen""",

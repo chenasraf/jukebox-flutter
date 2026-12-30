@@ -17,6 +17,7 @@ import 'package:jukebox/player/podcast_kind.dart';
 import 'package:jukebox/player/sleep_timer.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
+import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
@@ -1091,20 +1092,24 @@ class NowPlayingTitle extends StatelessWidget {
   }
 }
 
-/// The ⋮ at the top of Now Playing, with what can be done to the episode
-/// playing beyond playing it.
+/// The ⋮ at the top of Now Playing, with what can be done to the episode or
+/// book playing beyond playing it.
 class _NowPlayingMenu extends StatelessWidget {
   final PlayerController player;
 
   const _NowPlayingMenu({required this.player});
 
+  ContextMenuAction? _download(BuildContext context) {
+    final episode = player.currentEpisode;
+    if (episode != null) return downloadMenuAction(context, episode);
+    final bookId = player.currentBookId;
+    if (bookId != null) return bookDownloadMenuAction(context, bookId);
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final episode = player.currentEpisode;
-    final download = episode == null
-        ? null
-        : downloadMenuAction(context, episode);
-    if (download == null) return const SizedBox(width: 48);
+    if (_download(context) == null) return const SizedBox(width: 48);
     return Builder(
       builder: (anchor) => IconButton(
         tooltip: m.player.moreActions,
@@ -1112,10 +1117,9 @@ class _NowPlayingMenu extends StatelessWidget {
         onPressed: () {
           // Read when opened, so it reflects a download that finished while
           // the page was open.
-          final current = player.currentEpisode;
-          if (current == null) return;
-          final action = downloadMenuAction(context, current);
-          showContextMenuBelow(anchor, [?action]);
+          final action = _download(context);
+          if (action == null) return;
+          showContextMenuBelow(anchor, [action]);
         },
       ),
     );

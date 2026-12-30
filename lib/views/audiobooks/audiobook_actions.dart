@@ -10,6 +10,7 @@ import 'package:jukebox/player/playable.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
+import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 
@@ -151,15 +152,16 @@ void _enqueue(PlayerController player, Playable item, {required bool next}) {
   );
 }
 
-/// Play, Play next and Add to queue for a book's card, or nothing without a
-/// player here.
+/// Play, Play next and Add to queue for a book's card (only with a player
+/// here), then its download.
 List<ContextMenuAction> bookMenuActions(
   BuildContext context,
   Audiobook book, {
   AudiobookService? service,
 }) {
-  if (PlayerScope.read(context) == null) return const [];
   final books = service ?? AudiobookService.instance;
+  final download = bookDownloadMenuAction(context, book.id, service: books);
+  if (PlayerScope.read(context) == null) return [?download];
   return [
     ContextMenuAction(
       icon: Icons.play_arrow_rounded,
@@ -176,6 +178,7 @@ List<ContextMenuAction> bookMenuActions(
       label: m.player.addToQueue,
       onSelected: () => unawaited(_queue(context, book, books, next: false)),
     ),
+    ?download,
   ];
 }
 

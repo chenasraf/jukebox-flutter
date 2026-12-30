@@ -103,6 +103,9 @@ podcasts:
   notesLoadFailed: "Die Shownotes konnten nicht geladen werden"
   settingFailed: "Die Einstellung konnte nicht gespeichert werden"
   untitledEpisode: "Folge ohne Titel"
+  markPlayed: "Als gehört markieren"
+  markPlayedUpToHere: "Bis hier als gehört markieren"
+  markUnplayed: "Als nicht gehört markieren"
 
 audiobooks:
   continueListening: "Weiterhören"

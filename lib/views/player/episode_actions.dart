@@ -4,6 +4,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/podcast.dart';
 
 import 'package:jukebox/player/podcast_kind.dart';
+import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
 import 'package:jukebox/views/player/player_scope.dart';
@@ -31,15 +32,49 @@ void addEpisodeToQueue(BuildContext context, PodcastEpisode episode) {
   );
 }
 
+/// Mark as played or unplayed, and Mark as played up to here, for [episode],
+/// as the web offers them.
+List<ContextMenuAction> episodePlayedActions(
+  PodcastEpisode episode, {
+  PodcastService? service,
+}) {
+  final podcasts = service ?? PodcastService.instance;
+  return [
+    if (!episode.played)
+      ContextMenuAction(
+        icon: Icons.check_rounded,
+        label: m.podcasts.markPlayed,
+        onSelected: () => podcasts.markPlayed(episode, played: true),
+      ),
+    ContextMenuAction(
+      icon: Icons.done_all_rounded,
+      label: m.podcasts.markPlayedUpToHere,
+      onSelected: () =>
+          podcasts.markPlayed(episode, played: true, upToHere: true),
+    ),
+    if (episode.played)
+      ContextMenuAction(
+        icon: Icons.undo_rounded,
+        label: m.podcasts.markUnplayed,
+        onSelected: () => podcasts.markPlayed(episode, played: false),
+      ),
+  ];
+}
+
 /// The playback entries of an episode's menu, then downloading it, followed
-/// by [more]. Without a player here only the download entry and [more].
+/// by [more] and the played marks. Without a player here only the download
+/// entry, [more] and the played marks.
 List<ContextMenuAction> episodeMenuActions(
   BuildContext context,
   PodcastEpisode episode, {
   List<ContextMenuAction> more = const [],
+  PodcastService? service,
 }) {
   final download = downloadMenuAction(context, episode);
-  if (PlayerScope.read(context) == null) return [?download, ...more];
+  final played = episodePlayedActions(episode, service: service);
+  if (PlayerScope.read(context) == null) {
+    return [?download, ...more, ...played];
+  }
   return [
     ContextMenuAction(
       icon: Icons.play_arrow_rounded,
@@ -58,6 +93,7 @@ List<ContextMenuAction> episodeMenuActions(
     ),
     ?download,
     ...more,
+    ...played,
   ];
 }
 

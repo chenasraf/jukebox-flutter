@@ -200,6 +200,7 @@ class _PodcastViewState extends State<PodcastView> {
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, i) => EpisodeRow(
             episode: episodes[i],
+            service: _controller.service,
             onTap: () => PlayerScope.read(context) == null
                 ? showEpisodeDetails(
                     context,
@@ -383,16 +384,24 @@ class EpisodeRow extends StatelessWidget {
   /// Opens the episode's details, offered in its menu.
   final VoidCallback? onShowDetails;
 
+  /// Where played marks are made.
+  final PodcastService? service;
+
   const EpisodeRow({
     super.key,
     required this.episode,
     required this.onTap,
     this.onShowDetails,
+    this.service,
   });
 
-  List<ContextMenuAction> _actions(BuildContext context) => episodeMenuActions(
+  List<ContextMenuAction> _actions(
+    BuildContext context,
+    PodcastEpisode episode,
+  ) => episodeMenuActions(
     context,
     episode,
+    service: service,
     more: [
       episodeToPlaylistAction(context, episode.id),
       if (onShowDetails != null)
@@ -460,8 +469,10 @@ class EpisodeRow extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       iconSize: 20,
                       tooltip: m.player.moreActions,
-                      onPressed: () =>
-                          showContextMenuBelow(anchor, _actions(context)),
+                      onPressed: () => showContextMenuBelow(
+                        anchor,
+                        _actions(context, episode),
+                      ),
                       icon: const Icon(Icons.more_vert_rounded),
                     ),
                   ),
@@ -510,7 +521,7 @@ class EpisodeRow extends StatelessWidget {
     );
 
     return ContextMenuArea(
-      actions: () => _actions(context),
+      actions: () => _actions(context, episode),
       child: InkWell(
         onTap: onTap,
         child: Stack(

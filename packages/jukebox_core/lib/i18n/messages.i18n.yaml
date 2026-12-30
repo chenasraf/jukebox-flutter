@@ -103,6 +103,9 @@ podcasts:
   notesLoadFailed: "Couldn't load the show notes"
   settingFailed: "Couldn't save the setting"
   untitledEpisode: "Untitled episode"
+  markPlayed: "Mark as played"
+  markPlayedUpToHere: "Mark as played up to here"
+  markUnplayed: "Mark as unplayed"
 
 audiobooks:
   continueListening: "Continue listening"

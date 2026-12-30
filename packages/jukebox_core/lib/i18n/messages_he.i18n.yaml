@@ -103,6 +103,9 @@ podcasts:
   notesLoadFailed: "לא ניתן לטעון את תיאור הפרק"
   settingFailed: "לא ניתן לשמור את ההגדרה"
   untitledEpisode: "פרק ללא שם"
+  markPlayed: "סימון כהושמע"
+  markPlayedUpToHere: "סימון כהושמע עד כאן"
+  markUnplayed: "סימון כלא הושמע"
 
 audiobooks:
   continueListening: "המשך האזנה"

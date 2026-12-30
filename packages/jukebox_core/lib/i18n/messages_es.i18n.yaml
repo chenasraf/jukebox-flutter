@@ -103,6 +103,9 @@ podcasts:
   notesLoadFailed: "No se pudieron cargar las notas"
   settingFailed: "No se pudo guardar el ajuste"
   untitledEpisode: "Episodio sin título"
+  markPlayed: "Marcar como escuchado"
+  markPlayedUpToHere: "Marcar como escuchado hasta aquí"
+  markUnplayed: "Marcar como no escuchado"
 
 audiobooks:
   continueListening: "Seguir escuchando"

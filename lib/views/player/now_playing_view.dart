@@ -19,6 +19,7 @@ import 'package:jukebox/player/track_kind.dart';
 import 'package:jukebox/player/video_kind.dart';
 import 'package:jukebox/services/audiobook_service.dart';
 import 'package:jukebox/services/lyrics_service.dart';
+import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
@@ -26,6 +27,7 @@ import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
+import 'package:jukebox/views/player/episode_actions.dart';
 import 'package:jukebox/views/player/live_indicator.dart';
 import 'package:jukebox/views/player/lyrics_view.dart';
 import 'package:jukebox/views/player/mini_player.dart';
@@ -1179,27 +1181,38 @@ class _NowPlayingMenu extends StatelessWidget {
 
   const _NowPlayingMenu({required this.player});
 
-  ContextMenuAction? _download(BuildContext context) {
+  List<ContextMenuAction> _actions(BuildContext context) {
     final episode = player.currentEpisode;
-    if (episode != null) return downloadMenuAction(context, episode);
+    if (episode != null) {
+      // The cached lists follow listening and marks made since the episode
+      // was queued, which the player's copy doesn't.
+      final podcasts = PodcastService.instance;
+      return [
+        ?downloadMenuAction(context, episode),
+        ...episodePlayedActions(
+          podcasts.cachedEpisode(episode) ?? episode,
+          service: podcasts,
+        ),
+      ];
+    }
     final bookId = player.currentBookId;
-    if (bookId != null) return bookDownloadMenuAction(context, bookId);
-    return null;
+    if (bookId != null) return [?bookDownloadMenuAction(context, bookId)];
+    return const [];
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_download(context) == null) return const SizedBox(width: 48);
+    if (_actions(context).isEmpty) return const SizedBox(width: 48);
     return Builder(
       builder: (anchor) => IconButton(
         tooltip: m.player.moreActions,
         icon: const Icon(Icons.more_vert_rounded),
         onPressed: () {
-          // Read when opened, so it reflects a download that finished while
-          // the page was open.
-          final action = _download(context);
-          if (action == null) return;
-          showContextMenuBelow(anchor, [action]);
+          // Read when opened, so it reflects a download that finished or a
+          // mark made while the page was open.
+          final actions = _actions(context);
+          if (actions.isEmpty) return;
+          showContextMenuBelow(anchor, actions);
         },
       ),
     );

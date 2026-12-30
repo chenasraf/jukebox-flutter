@@ -613,6 +613,21 @@ class PodcastsMessages {
   /// "Untitled episode"
   /// ```
   String get untitledEpisode => """Untitled episode""";
+
+  /// ```dart
+  /// "Mark as played"
+  /// ```
+  String get markPlayed => """Mark as played""";
+
+  /// ```dart
+  /// "Mark as played up to here"
+  /// ```
+  String get markPlayedUpToHere => """Mark as played up to here""";
+
+  /// ```dart
+  /// "Mark as unplayed"
+  /// ```
+  String get markUnplayed => """Mark as unplayed""";
 }
 
 class AudiobooksMessages {
@@ -3694,6 +3709,9 @@ Please complete login in your browser.""",
   """podcasts.notesLoadFailed""": """Couldn't load the show notes""",
   """podcasts.settingFailed""": """Couldn't save the setting""",
   """podcasts.untitledEpisode""": """Untitled episode""",
+  """podcasts.markPlayed""": """Mark as played""",
+  """podcasts.markPlayedUpToHere""": """Mark as played up to here""",
+  """podcasts.markUnplayed""": """Mark as unplayed""",
   """audiobooks.continueListening""": """Continue listening""",
   """audiobooks.library""": """Library""",
   """audiobooks.emptyTitle""": """No audiobooks yet""",

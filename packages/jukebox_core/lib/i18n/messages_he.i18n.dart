@@ -612,6 +612,21 @@ class PodcastsMessagesHe extends PodcastsMessages {
   /// "פרק ללא שם"
   /// ```
   String get untitledEpisode => """פרק ללא שם""";
+
+  /// ```dart
+  /// "סימון כהושמע"
+  /// ```
+  String get markPlayed => """סימון כהושמע""";
+
+  /// ```dart
+  /// "סימון כהושמע עד כאן"
+  /// ```
+  String get markPlayedUpToHere => """סימון כהושמע עד כאן""";
+
+  /// ```dart
+  /// "סימון כלא הושמע"
+  /// ```
+  String get markUnplayed => """סימון כלא הושמע""";
 }
 
 class AudiobooksMessagesHe extends AudiobooksMessages {
@@ -3681,6 +3696,9 @@ Map<String, String> get messagesHeMap => {
   """podcasts.notesLoadFailed""": """לא ניתן לטעון את תיאור הפרק""",
   """podcasts.settingFailed""": """לא ניתן לשמור את ההגדרה""",
   """podcasts.untitledEpisode""": """פרק ללא שם""",
+  """podcasts.markPlayed""": """סימון כהושמע""",
+  """podcasts.markPlayedUpToHere""": """סימון כהושמע עד כאן""",
+  """podcasts.markUnplayed""": """סימון כלא הושמע""",
   """audiobooks.continueListening""": """המשך האזנה""",
   """audiobooks.library""": """ספרייה""",
   """audiobooks.emptyTitle""": """אין עדיין ספרי שמע""",

@@ -469,6 +469,7 @@ class _ContinueCard extends StatelessWidget {
         actions: () => episodeMenuActions(
           context,
           episode,
+          service: service,
           more: [
             episodeToPlaylistAction(context, episode.id),
             ContextMenuAction(

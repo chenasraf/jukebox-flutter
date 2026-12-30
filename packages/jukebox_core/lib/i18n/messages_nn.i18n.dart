@@ -613,6 +613,21 @@ class PodcastsMessagesNn extends PodcastsMessages {
   /// "Episode utan tittel"
   /// ```
   String get untitledEpisode => """Episode utan tittel""";
+
+  /// ```dart
+  /// "Merk som lytta til"
+  /// ```
+  String get markPlayed => """Merk som lytta til""";
+
+  /// ```dart
+  /// "Merk som lytta til hit"
+  /// ```
+  String get markPlayedUpToHere => """Merk som lytta til hit""";
+
+  /// ```dart
+  /// "Merk som ikkje lytta til"
+  /// ```
+  String get markUnplayed => """Merk som ikkje lytta til""";
 }
 
 class AudiobooksMessagesNn extends AudiobooksMessages {
@@ -3707,6 +3722,9 @@ Fullfør innlogginga i nettlesaren din.""",
   """podcasts.notesLoadFailed""": """Kunne ikkje laste programnotata""",
   """podcasts.settingFailed""": """Kunne ikkje lagre innstillinga""",
   """podcasts.untitledEpisode""": """Episode utan tittel""",
+  """podcasts.markPlayed""": """Merk som lytta til""",
+  """podcasts.markPlayedUpToHere""": """Merk som lytta til hit""",
+  """podcasts.markUnplayed""": """Merk som ikkje lytta til""",
   """audiobooks.continueListening""": """Lytt vidare""",
   """audiobooks.library""": """Bibliotek""",
   """audiobooks.emptyTitle""": """Ingen lydbøker enno""",

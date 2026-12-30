@@ -103,6 +103,9 @@ podcasts:
   notesLoadFailed: "Impossible de charger les notes"
   settingFailed: "Impossible d'enregistrer le réglage"
   untitledEpisode: "Épisode sans titre"
+  markPlayed: "Marquer comme écouté"
+  markPlayedUpToHere: "Marquer comme écouté jusqu'ici"
+  markUnplayed: "Marquer comme non écouté"
 
 audiobooks:
   continueListening: "Reprendre l'écoute"

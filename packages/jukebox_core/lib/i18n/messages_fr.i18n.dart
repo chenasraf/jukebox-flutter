@@ -617,6 +617,21 @@ class PodcastsMessagesFr extends PodcastsMessages {
   /// "Épisode sans titre"
   /// ```
   String get untitledEpisode => """Épisode sans titre""";
+
+  /// ```dart
+  /// "Marquer comme écouté"
+  /// ```
+  String get markPlayed => """Marquer comme écouté""";
+
+  /// ```dart
+  /// "Marquer comme écouté jusqu'ici"
+  /// ```
+  String get markPlayedUpToHere => """Marquer comme écouté jusqu'ici""";
+
+  /// ```dart
+  /// "Marquer comme non écouté"
+  /// ```
+  String get markUnplayed => """Marquer comme non écouté""";
 }
 
 class AudiobooksMessagesFr extends AudiobooksMessages {
@@ -3727,6 +3742,9 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """podcasts.notesLoadFailed""": """Impossible de charger les notes""",
   """podcasts.settingFailed""": """Impossible d'enregistrer le réglage""",
   """podcasts.untitledEpisode""": """Épisode sans titre""",
+  """podcasts.markPlayed""": """Marquer comme écouté""",
+  """podcasts.markPlayedUpToHere""": """Marquer comme écouté jusqu'ici""",
+  """podcasts.markUnplayed""": """Marquer comme non écouté""",
   """audiobooks.continueListening""": """Reprendre l'écoute""",
   """audiobooks.library""": """Bibliothèque""",
   """audiobooks.emptyTitle""": """Aucun livre audio pour le moment""",

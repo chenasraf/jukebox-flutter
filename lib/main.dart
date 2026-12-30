@@ -21,6 +21,7 @@ import 'services/localizations_delegates.dart';
 import 'services/image_cache_service.dart';
 import 'services/local_notifications_service.dart';
 import 'package:jukebox_core/services/nn_localizations.dart';
+import 'services/podcast_service.dart';
 import 'services/startup_caches.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox_core/services/reachability_service.dart';
@@ -137,6 +138,7 @@ void main(List<String> args) async {
   registerListeningSync();
   registerAudiobookProgressSync();
   AudiobookService.instance.registerSync();
+  PodcastService.instance.registerSync();
   final downloads = initDownloads();
 
   if (AuthService.instance.isLoggedIn) {

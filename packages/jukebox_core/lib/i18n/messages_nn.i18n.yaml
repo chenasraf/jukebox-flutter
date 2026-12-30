@@ -124,6 +124,9 @@ podcasts:
   notesLoadFailed: "Kunne ikkje laste programnotata"
   settingFailed: "Kunne ikkje lagre innstillinga"
   untitledEpisode: "Episode utan tittel"
+  markPlayed: "Merk som lytta til"
+  markPlayedUpToHere: "Merk som lytta til hit"
+  markUnplayed: "Merk som ikkje lytta til"
 
 audiobooks:
   continueListening: "Lytt vidare"

@@ -616,6 +616,21 @@ class PodcastsMessagesEs extends PodcastsMessages {
   /// "Episodio sin título"
   /// ```
   String get untitledEpisode => """Episodio sin título""";
+
+  /// ```dart
+  /// "Marcar como escuchado"
+  /// ```
+  String get markPlayed => """Marcar como escuchado""";
+
+  /// ```dart
+  /// "Marcar como escuchado hasta aquí"
+  /// ```
+  String get markPlayedUpToHere => """Marcar como escuchado hasta aquí""";
+
+  /// ```dart
+  /// "Marcar como no escuchado"
+  /// ```
+  String get markUnplayed => """Marcar como no escuchado""";
 }
 
 class AudiobooksMessagesEs extends AudiobooksMessages {
@@ -3716,6 +3731,9 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """podcasts.notesLoadFailed""": """No se pudieron cargar las notas""",
   """podcasts.settingFailed""": """No se pudo guardar el ajuste""",
   """podcasts.untitledEpisode""": """Episodio sin título""",
+  """podcasts.markPlayed""": """Marcar como escuchado""",
+  """podcasts.markPlayedUpToHere""": """Marcar como escuchado hasta aquí""",
+  """podcasts.markUnplayed""": """Marcar como no escuchado""",
   """audiobooks.continueListening""": """Seguir escuchando""",
   """audiobooks.library""": """Biblioteca""",
   """audiobooks.emptyTitle""": """Aún no hay audiolibros""",

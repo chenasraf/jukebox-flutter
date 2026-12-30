@@ -618,6 +618,21 @@ class PodcastsMessagesDe extends PodcastsMessages {
   /// "Folge ohne Titel"
   /// ```
   String get untitledEpisode => """Folge ohne Titel""";
+
+  /// ```dart
+  /// "Als gehört markieren"
+  /// ```
+  String get markPlayed => """Als gehört markieren""";
+
+  /// ```dart
+  /// "Bis hier als gehört markieren"
+  /// ```
+  String get markPlayedUpToHere => """Bis hier als gehört markieren""";
+
+  /// ```dart
+  /// "Als nicht gehört markieren"
+  /// ```
+  String get markUnplayed => """Als nicht gehört markieren""";
 }
 
 class AudiobooksMessagesDe extends AudiobooksMessages {
@@ -3730,6 +3745,9 @@ Bitte melde dich in deinem Browser an.""",
   """podcasts.settingFailed""":
       """Die Einstellung konnte nicht gespeichert werden""",
   """podcasts.untitledEpisode""": """Folge ohne Titel""",
+  """podcasts.markPlayed""": """Als gehört markieren""",
+  """podcasts.markPlayedUpToHere""": """Bis hier als gehört markieren""",
+  """podcasts.markUnplayed""": """Als nicht gehört markieren""",
   """audiobooks.continueListening""": """Weiterhören""",
   """audiobooks.library""": """Bibliothek""",
   """audiobooks.emptyTitle""": """Noch keine Hörbücher""",

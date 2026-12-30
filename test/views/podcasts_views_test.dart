@@ -109,6 +109,15 @@ class _FakePodcastService extends PodcastService {
   @override
   Future<String?> fetchShowNotes(int episodeId) async =>
       '<p>Full notes for $episodeId.</p>';
+
+  final marks = <({int id, bool played, bool upToHere})>[];
+
+  @override
+  void markPlayed(
+    PodcastEpisode episode, {
+    required bool played,
+    bool upToHere = false,
+  }) => marks.add((id: episode.id, played: played, upToHere: upToHere));
 }
 
 /// Gains a podcast after its first read, as when one is subscribed to from a
@@ -331,5 +340,57 @@ void main() {
 
     expect(find.text('Show notes'), findsOneWidget);
     expect(find.text('Full notes for 21.'), findsOneWidget);
+  });
+
+  group('an episode\'s menu offers played marks', () {
+    Future<_FakePodcastService> openMenu(
+      WidgetTester tester,
+      String title,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final service = _FakePodcastService();
+      final subscription = (await service.fetchSubscriptions()).last;
+      await tester.pumpWidget(
+        wrapForTest(PodcastView(subscription: subscription, service: service)),
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text(title));
+      await tester.pumpAndSettle();
+      return service;
+    }
+
+    testWidgets('an unplayed one can be marked played', (tester) async {
+      final service = await openMenu(tester, 'Newest One');
+
+      expect(find.text('Mark as played'), findsOneWidget);
+      expect(find.text('Mark as played up to here'), findsOneWidget);
+      expect(find.text('Mark as unplayed'), findsNothing);
+
+      await tester.tap(find.text('Mark as played'));
+      await tester.pumpAndSettle();
+      expect(service.marks.single, (id: 21, played: true, upToHere: false));
+    });
+
+    testWidgets('a played one can be marked unplayed', (tester) async {
+      final service = await openMenu(tester, 'Old Finished');
+
+      expect(find.text('Mark as played'), findsNothing);
+      expect(find.text('Mark as played up to here'), findsOneWidget);
+      expect(find.text('Mark as unplayed'), findsOneWidget);
+
+      await tester.tap(find.text('Mark as unplayed'));
+      await tester.pumpAndSettle();
+      expect(service.marks.single, (id: 19, played: false, upToHere: false));
+    });
+
+    testWidgets('up to here marks the earlier ones too', (tester) async {
+      final service = await openMenu(tester, 'Halfway There');
+
+      await tester.tap(find.text('Mark as played up to here'));
+      await tester.pumpAndSettle();
+      expect(service.marks.single, (id: 20, played: true, upToHere: true));
+    });
   });
 }

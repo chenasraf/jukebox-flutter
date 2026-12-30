@@ -1,0 +1,15 @@
+The first release of Jukebox: the music, podcasts, audiobooks, radio and videos from the Jukebox app on your Nextcloud server, on your iPhone and iPad.
+
+What's here:
+
+• Podcasts: every subscription and episode, with your place kept across the web, other podcast apps and here. Download episodes to listen offline, and mark them played or unplayed.
+• Audiobooks: pick up the book you're in, browse by series or author, listen chapter by chapter, bookmark moments with a note, and download whole books.
+• Music: browse by album, artist, track or genre, play albums without gaps with shuffle and repeat, and follow the lyrics as songs play.
+• Radio: your stations live, with the song that's on.
+• Videos and series: picking up where you left off, with subtitles and fullscreen. The sound carries on when you leave the app.
+• YouTube: follow channels, save videos by link, and watch in YouTube's own player.
+• Playlists: play, create, edit and reorder them.
+• Search your whole library, control playback from the lock screen and your headphones, and cast to a Chromecast.
+• Share a podcast, YouTube or radio link to Jukebox to save it on your server.
+
+Jukebox needs the Jukebox app installed on your Nextcloud server.

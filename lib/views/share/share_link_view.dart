@@ -194,10 +194,7 @@ class _ShareLinkViewState extends State<ShareLinkView> {
 }
 
 (String, String)? _explanation(SharedLinkKind kind) => switch (kind) {
-  SharedLinkKind.unsupported => (
-    m.share.unsupported,
-    m.share.unsupportedHint,
-  ),
+  SharedLinkKind.unsupported => (m.share.unsupported, m.share.unsupportedHint),
   SharedLinkKind.youtubePlaylist => (
     m.share.unsupported,
     m.share.youtubePlaylistHint,

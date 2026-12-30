@@ -126,10 +126,10 @@ void main() {
         () => service.followYouTubeChannel('https://youtube.com/@someone'),
         (_) async => _json({'id': 12, 'title': 'Someone'}),
       );
-      expect([for (final r in requests) path(r)], [
-        '/youtube',
-        '/youtube/channels',
-      ]);
+      expect(
+        [for (final r in requests) path(r)],
+        ['/youtube', '/youtube/channels'],
+      );
       expect(body(requests[0]), {'url': 'https://youtu.be/abc'});
       expect(body(requests[1]), {'url': 'https://youtube.com/@someone'});
       expect(video.id, 11);
@@ -285,12 +285,10 @@ void main() {
       await withServer(() => controller.addToPlaylist(choices!.single), server);
       await withServer(controller.playlistChoices, server);
 
-      expect([for (final r in requests) path(r)], [
-        '/youtube',
-        '/playlists',
-        '/playlists/4/items',
-        '/playlists',
-      ]);
+      expect(
+        [for (final r in requests) path(r)],
+        ['/youtube', '/playlists', '/playlists/4/items', '/playlists'],
+      );
       expect(controller.isDone(ShareAction.addToPlaylist), isTrue);
     });
 

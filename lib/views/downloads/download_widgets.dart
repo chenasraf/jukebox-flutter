@@ -141,9 +141,12 @@ class CoverDownloadBadge extends StatelessWidget {
     builder: (context, status) {
       if (!status.downloaded && !status.active) return const SizedBox.shrink();
       final cs = Theme.of(context).colorScheme;
+      final waiting = status.progress?.phase == DownloadPhase.waitingForWifi;
       return Tooltip(
         message: status.downloaded
             ? m.downloads.onDevice
+            : waiting
+            ? m.downloads.waitingForWifi
             : m.downloads.inProgress,
         child: Container(
           padding: const EdgeInsetsDirectional.all(4),
@@ -153,6 +156,8 @@ class CoverDownloadBadge extends StatelessWidget {
           ),
           child: status.downloaded
               ? Icon(Icons.download_done_rounded, size: 16, color: cs.primary)
+              : waiting
+              ? Icon(Icons.wifi_rounded, size: 16, color: cs.onSurfaceVariant)
               : Padding(
                   padding: const EdgeInsetsDirectional.all(1),
                   child: DownloadSpinner(progress: status.progress),
@@ -290,16 +295,23 @@ class EpisodeDownloadButton extends StatelessWidget {
           );
         }
         if (status.active) {
-          final fraction = status.progress?.fraction;
+          final progress = status.progress;
+          final fraction = progress?.fraction;
+          final state = switch (progress?.phase) {
+            DownloadPhase.waitingForWifi => m.downloads.waitingForWifi,
+            DownloadPhase.downloading when fraction != null =>
+              m.downloads.percent((fraction * 100).floor()),
+            _ => null,
+          };
           return OutlinedButton.icon(
             onPressed: () => downloads.cancel(episode.id),
-            icon: DownloadSpinner(progress: status.progress, size: 18),
+            icon: progress?.phase == DownloadPhase.waitingForWifi
+                ? const Icon(Icons.wifi_rounded)
+                : DownloadSpinner(progress: progress, size: 18),
             label: Text(
-              fraction != null &&
-                      status.progress?.phase == DownloadPhase.downloading
-                  ? '${m.downloads.cancelDownload} · '
-                        '${m.downloads.percent((fraction * 100).floor())}'
-                  : m.downloads.cancelDownload,
+              state == null
+                  ? m.downloads.cancelDownload
+                  : '${m.downloads.cancelDownload} · $state',
             ),
           );
         }

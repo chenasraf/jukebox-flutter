@@ -382,9 +382,31 @@ Duration bookStartPosition(
   return whole;
 }
 
+/// Where in [clip], a chapter on its own, the place [fileIndex] +
+/// [positionMs] lies; null for a place outside it or in its last seconds,
+/// where the chapter would only end at once.
+Duration? chapterStartPosition(
+  Playable clip, {
+  required int fileIndex,
+  required int positionMs,
+}) {
+  if (clip.files.length != 1) return null;
+  final file = clip.files.single;
+  if (parseBookFileRef(file.ref)?.fileIndex != fileIndex) return null;
+  final at = Duration(milliseconds: positionMs);
+  final end = file.end ?? file.duration;
+  if (at < file.start) return null;
+  if (end != null &&
+      at >= end - const Duration(milliseconds: kBookFinishedWithinMs)) {
+    return null;
+  }
+  return at - file.start;
+}
+
 /// Asks the server where a book starts, and falls back on what this device
 /// knows when the server can't say in time or is behind. A chapter played on
-/// its own starts at its own beginning, or where the player kept it.
+/// its own starts at the book's place when that lies inside it, and
+/// otherwise where the player kept it.
 class BookStartResolver {
   BookStartResolver({
     required this.log,
@@ -407,19 +429,27 @@ class BookStartResolver {
   final Duration timeout;
 
   Future<Duration> call(Playable item, Duration saved) async {
-    if (isChapterClip(item)) return saved;
     final bookId = bookIdOf(item);
     if (bookId == null) return saved;
+    final clip = isChapterClip(item);
+    Duration startAt(int fileIndex, int positionMs) => clip
+        ? chapterStartPosition(
+                item,
+                fileIndex: fileIndex,
+                positionMs: positionMs,
+              ) ??
+              saved
+        : bookStartPosition(
+            item,
+            fileIndex: fileIndex,
+            positionMs: positionMs,
+          );
     if (!hasUnsent(bookId)) {
       try {
         final details = await _fetch(bookId).timeout(timeout);
         final progress = details.progress;
-        if (progress == null) return Duration.zero;
-        return bookStartPosition(
-          item,
-          fileIndex: progress.fileIndex,
-          positionMs: progress.positionMs,
-        );
+        if (progress == null) return clip ? saved : Duration.zero;
+        return startAt(progress.fileIndex, progress.positionMs);
       } catch (e) {
         DiagnosticLog.instance.info(
           'player',
@@ -429,11 +459,7 @@ class BookStartResolver {
     }
     final place = _newestKnown(bookId);
     if (place == null) return saved;
-    return bookStartPosition(
-      item,
-      fileIndex: place.fileIndex,
-      positionMs: place.positionMs,
-    );
+    return startAt(place.fileIndex, place.positionMs);
   }
 
   BookPlace? _newestKnown(int bookId) {

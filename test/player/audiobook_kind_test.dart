@@ -331,10 +331,35 @@ void main() {
       expect(await resolver()(item, minute * 12), minute * 12);
     });
 
-    test('a chapter on its own starts where the player kept it', () async {
+    test('a chapter on its own starts at the book\'s place inside it', () async {
+      server = () => details(progress: at(0, 1500000));
       final clip = chapterPlayable(details(), 1);
+      expect(await resolver()(clip, Duration.zero), minute * 5);
+    });
+
+    test('a chapter on its own the book\'s place is not in starts where the '
+        'player kept it', () async {
+      final clip = chapterPlayable(details(), 1);
+      expect(await resolver()(clip, minute * 2), minute * 2);
+      server = () => details(progress: at(0, 1800000 - 10000));
       expect(await resolver()(clip, Duration.zero), Duration.zero);
-      expect(fetches, 0);
+      server = () => details();
+      expect(await resolver()(clip, minute * 2), minute * 2);
+    });
+
+    test('offline, a chapter on its own starts at the last place this device '
+        'saved inside it', () async {
+      server = () => throw const SocketishException();
+      log.record(
+        const BookProgressSave(
+          bookId: 9,
+          fileIndex: 1,
+          positionMs: 60000,
+          at: 200,
+        ),
+      );
+      final clip = chapterPlayable(details(), 2);
+      expect(await resolver()(clip, Duration.zero), minute);
     });
 
     test('Listen again starts a finished book at its top', () async {

@@ -125,8 +125,8 @@ help:
 	@echo "    linux-build         Build Linux desktop bundle"
 	@echo "    windows-build       Build Windows desktop bundle"
 	@echo "    build-all           Build all platforms"
-	@echo "                        Every *-install target accepts DEVICE=<id> — needed whenever a"
-	@echo "                        phone and a watch are attached at once (flutter devices)"
+	@echo "                        Every *-install target keeps the app's data; DEVICE=<adb serial>"
+	@echo "                        picks the device when a phone and a watch are both attached"
 	@echo ""
 	@echo "  Release:"
 	@echo "    android-release-apk Build APK and copy to build/release/"
@@ -242,15 +242,19 @@ test-coverage:
 
 # Building
 
-# Which device an install lands on. Developing the watch means a phone and a
-# watch are both plugged in, and `flutter install` refuses to choose between
-# them — so name one:
+# Installs reinstall over the app already on the device (`adb install -r`), so
+# it keeps its sign-in and settings: `flutter install` uninstalls first and
+# wipes them. With a phone and a watch both attached adb won't pick one, so
+# name it by its adb serial:
 #   make wear-install-dev DEVICE=192.168.68.110:43639
 #   make android-install-dev DEVICE=53031FDAP000YN
-# Left empty it is omitted entirely, which is right when only one device is
-# attached and is how these targets have always behaved.
+# Left empty, an `adb-wifi` on the PATH finds the phone or the watch over
+# wireless debugging; without one, adb takes the only device attached (a device
+# adb lists under more than one address counts as more than one).
 DEVICE :=
-DEVICE_FLAG := $(if $(DEVICE),-d $(DEVICE),)
+APK_DIR := build/app/outputs/flutter-apk
+# $(call install-apk,phone|watch,<apk file name>)
+install-apk = $(if $(DEVICE),adb -s $(DEVICE) install -r $(APK_DIR)/$(2),if command -v adb-wifi >/dev/null; then adb-wifi install $(1) -w 30 $(APK_DIR)/$(2); else adb install -r $(APK_DIR)/$(2); fi)
 
 .PHONY: android-build-apk
 android-build-apk:
@@ -260,19 +264,18 @@ android-build-apk-split:
 	flutter build apk --release --flavor phone --split-per-abi --obfuscate --split-debug-info=build/debug-info-apk
 .PHONY: android-install
 android-install: android-build-apk
-	flutter install --flavor phone $(DEVICE_FLAG)
+	$(call install-apk,phone,app-phone-release.apk)
 
 # Debug builds, for putting the working tree on a device without waiting out an
-# obfuscated release. The mode is named on both halves deliberately: `flutter
-# install` builds release by default, so a debug build followed by a bare
-# install reaches for an artifact this never wrote.
+# obfuscated release. A debug build is signed with another key than a release
+# one, so it can't replace an installed release build without an uninstall.
 .PHONY: android-build-apk-dev
 android-build-apk-dev:
 	flutter build apk --debug --flavor phone
 
 .PHONY: android-install-dev
 android-install-dev: android-build-apk-dev
-	flutter install --debug --flavor phone $(DEVICE_FLAG)
+	$(call install-apk,phone,app-phone-debug.apk)
 
 # Wear OS. A separate entrypoint (`lib/main_wear.dart`) drives the watch UI from
 # packages/jukebox_wear; the flavor gives it its own merged manifest, minSdk and
@@ -301,7 +304,7 @@ wear-build-aab:
 
 .PHONY: wear-install
 wear-install: wear-build-apk
-	flutter install --flavor wear $(DEVICE_FLAG)
+	$(call install-apk,watch,app-wear-release.apk)
 
 .PHONY: wear-build-apk-dev
 wear-build-apk-dev:
@@ -309,7 +312,7 @@ wear-build-apk-dev:
 
 .PHONY: wear-install-dev
 wear-install-dev: wear-build-apk-dev
-	flutter install --debug --flavor wear $(DEVICE_FLAG)
+	$(call install-apk,watch,app-wear-debug.apk)
 
 # Build a wear APK with one of the platform switches flipped, for a size or
 # cold-start comparison, as `key=value` pairs:
@@ -325,7 +328,7 @@ wear-variant-apk:
 
 .PHONY: wear-variant-install
 wear-variant-install: wear-variant-apk
-	flutter install --flavor wear $(DEVICE_FLAG)
+	$(call install-apk,watch,app-wear-release.apk)
 
 .PHONY: wear-coldstart
 wear-coldstart:

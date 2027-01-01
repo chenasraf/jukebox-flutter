@@ -1,7 +1,5 @@
 # Jukebox
 
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/XXX)
-
 A Flutter client for [Nextcloud Jukebox](https://github.com/chenasraf/nextcloud-jukebox) — music,
 podcasts, audiobooks, radio, videos and YouTube from your self-hosted Nextcloud, on your phone and
 your desktop.

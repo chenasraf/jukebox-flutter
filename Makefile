@@ -27,13 +27,13 @@ strip_ansi = perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g'
 # Usage: $(call labeled,<label>,<target>,<args>)
 labeled = set -o pipefail; script -q /dev/null $(MAKE) $(2) $(3) </dev/null 2>&1 | perl -pe 'BEGIN{$$|=1} s/\r$$//; s/^\^D\x08*// if $$.==1; s/^/[$(1)] /' | tee >($(strip_ansi) >> $(RELEASE_LOG))
 
-# Platforms a deploy aggregate may omit: `make deploy-production SKIP=macos,wear`.
+# Platforms a deploy aggregate may omit: `make deploy-production SKIP=macos,ios`.
 # The tokens are the release workflow's `targets` vocabulary. A skipped platform
 # still prints its line, so the log says what did not run.
 comma := ,
 empty :=
 space := $(empty) $(empty)
-SKIP_PLATFORMS := android wear ios macos
+SKIP_PLATFORMS := android ios macos
 SKIP_LIST := $(subst $(comma),$(space),$(SKIP))
 
 # Deploys publish a finished release unless told otherwise, e.g.
@@ -151,7 +151,7 @@ help:
 	@echo "    macos-submit        Submit the existing Mac App Store build for review (no upload)"
 	@echo "    deploy-production   Build and deploy to production (Google Play + App Store)"
 	@echo "    deploy-beta         Build and deploy to beta (Google Play beta + TestFlight)"
-	@echo "                        Both accept STATUS, SKIP=android,wear,ios,macos and log to release.log"
+	@echo "                        Both accept STATUS, SKIP=android,ios,macos and log to release.log"
 
 # Setup
 .PHONY: get
@@ -678,14 +678,12 @@ release-log-reset:
 .PHONY: deploy-production
 deploy-production: check-skip release-log-reset
 	$(call deploy_step,android,android-deploy,TRACK=production STATUS=$(STATUS))
-	$(call deploy_step,wear,wear-deploy,TRACK=production STATUS=$(STATUS))
 	$(call deploy_step,ios,ios-deploy,DEST=appstore STATUS=$(STATUS))
 	$(call deploy_step,macos,macos-deploy,DEST=appstore STATUS=$(STATUS))
 
 .PHONY: deploy-beta
 deploy-beta: check-skip release-log-reset
 	$(call deploy_step,android,android-deploy,TRACK=beta STATUS=$(STATUS))
-	$(call deploy_step,wear,wear-deploy,TRACK=beta STATUS=$(STATUS))
 	$(call deploy_step,ios,ios-deploy,DEST=testflight)
 	$(call deploy_step,macos,macos-deploy,DEST=testflight)
 

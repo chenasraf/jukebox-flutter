@@ -63,8 +63,4 @@ videos from the Jukebox app on your Nextcloud server.
   on your server.
 - Plays from a server reached over a plain http:// address, such as one on your home network.
 
-### Wear OS
-
-- Jukebox on your watch signs in to your server through your phone.
-
 Jukebox needs the Jukebox app installed on your Nextcloud server.

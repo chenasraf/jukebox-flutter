@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       targets:
-        description: "Comma-separated platforms to build from the selected branch: android, wear, fdroid, macos, linux, windows, ios. 'all' = every auto-release platform (android, wear, fdroid, macos, linux, windows); pass 'ios' explicitly to force the disabled iOS build."
+        description: "Comma-separated platforms to build from the selected branch: android, wear, fdroid, macos, linux, windows, ios. 'all' = every auto-release platform (android, fdroid, macos, linux, windows); pass 'wear' or 'ios' explicitly to build the unreleased watch app or force the disabled iOS build."
         required: true
         default: all
         type: string
@@ -570,14 +570,15 @@ jobs:
   # dependencies the wear flavor compiles against, so F-Droid can never build
   # the watch app and this is the only build a FLOSS user can install — which is
   # also why the wear and F-Droid jobs must not share a checkout.
+  # The watch app is not released: this runs only when `wear` is named in a
+  # manual dispatch, never on a release or for 'all'.
   build-wear:
     needs: [setup, release-please]
     if: >-
       ${{ always()
           && needs.setup.result == 'success'
-          && (needs.release-please.outputs.release_created == 'true'
-              || (github.event_name == 'workflow_dispatch'
-                  && (inputs.targets == 'all' || contains(inputs.targets, 'wear')))) }}
+          && github.event_name == 'workflow_dispatch'
+          && contains(inputs.targets, 'wear') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -1164,24 +1165,6 @@ jobs:
         with:
           name: jukebox-${{ steps.meta.outputs.version }}-windows-x64
           path: jukebox-${{ steps.meta.outputs.version }}-windows-x64.zip
-
-  # Rebuild the marketing/docs website (separate repo) with the new version so
-  # its download links (jukebox-<version>-*.apk/.dmg/.zip/.tar.gz) point at the
-  # assets just uploaded above. Depends on the build jobs so we never publish
-  # links to files that aren't on the release yet.
-  dispatch-website:
-    needs:
-      [release-please, build-android, build-macos, build-linux, build-windows]
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger website rebuild with the new app version
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
-          repository: chenasraf/nextcloud-jukebox
-          event-type: app-release
-          client-payload: '{"version": "${{ needs.release-please.outputs.version }}"}'
 
   post-release-comment:
     needs:

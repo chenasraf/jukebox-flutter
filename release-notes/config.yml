@@ -18,11 +18,6 @@ destinations:
     format: text
     limit: 500
     name: Google Play (phone), also F-Droid
-  wear:
-    file: wear.txt
-    format: text
-    limit: 500
-    name: Google Play (Wear OS)
   ios:
     file: ios.txt
     format: text
@@ -35,13 +30,13 @@ destinations:
     name: Mac App Store
 
 # Which destinations a fragment's `platforms` reach. These are the same names as
-# the platform commit scopes, so a `fix(wear): …` commit's fragment defaults to
-# `platforms: [wear]`. Linux and Windows have no store; their users read the
+# the platform commit scopes, so a `fix(ios): …` commit's fragment defaults to
+# `platforms: [ios]`. Linux and Windows have no store; their users read the
 # GitHub release.
 platforms:
-  all: [play, wear, ios, macos]
-  android: [play, wear]
-  wear: [wear]
+  all: [play, ios, macos]
+  android: [play]
+  wear: []
   mobile: [play, ios]
   ios: [ios]
   apple: [ios, macos]

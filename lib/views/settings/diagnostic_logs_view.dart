@@ -9,13 +9,9 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/services/diagnostic_log.dart';
-import 'package:jukebox_core/services/wear_link_service.dart';
 import 'package:jukebox/services/diagnostic_report.dart';
-import 'package:jukebox/services/wear_diagnostics_host.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/settings/settings_tiles.dart';
-
-enum _Source { device, watch }
 
 class DiagnosticLogsView extends StatefulWidget {
   /// Drawn beside the settings sidebar rather than as a screen of its own, so
@@ -29,57 +25,23 @@ class DiagnosticLogsView extends StatefulWidget {
 }
 
 class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
-  var _source = _Source.device;
   var _problemsOnly = false;
-  var _watchLinkAvailable = false;
 
-  List<LogEntry>? _deviceEntries;
-
-  /// The watch's log as it arrived, kept whole so a share carries it verbatim.
-  String? _watchLog;
-  var _watchLoading = false;
-  var _watchFailed = false;
+  List<LogEntry>? _entries;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_loadDevice());
-    unawaited(_resolveWatchLink());
+    unawaited(_load());
   }
 
-  Future<void> _resolveWatchLink() async {
-    final available = await WearLinkService.instance.isAvailable();
-    if (mounted && available) setState(() => _watchLinkAvailable = true);
-  }
-
-  Future<void> _loadDevice() async {
+  Future<void> _load() async {
     final entries = await DiagnosticLog.instance.entries();
-    if (mounted) setState(() => _deviceEntries = entries);
-  }
-
-  Future<void> _loadWatch() async {
-    setState(() {
-      _watchLoading = true;
-      _watchFailed = false;
-    });
-    final log = await WearDiagnosticsHost.instance.fetch();
-    if (!mounted) return;
-    setState(() {
-      _watchLoading = false;
-      _watchFailed = log == null;
-      _watchLog = log ?? _watchLog;
-    });
-  }
-
-  void _select(_Source source) {
-    setState(() => _source = source);
-    if (source == _Source.watch && _watchLog == null && !_watchLoading) {
-      unawaited(_loadWatch());
-    }
+    if (mounted) setState(() => _entries = entries);
   }
 
   Future<void> _copy() async {
-    final report = await DiagnosticReport.build(watchLog: _watchLog);
+    final report = await DiagnosticReport.build();
     await Clipboard.setData(ClipboardData(text: report));
     if (!mounted) return;
     showAppToast(
@@ -95,7 +57,7 @@ class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
         ? null
         : box.localToGlobal(Offset.zero) & box.size;
     try {
-      final report = await DiagnosticReport.build(watchLog: _watchLog);
+      final report = await DiagnosticReport.build();
       final stamp = DateFormat('yyyyMMdd-HHmmss').format(DateTime.now());
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/jukebox-diagnostics-$stamp.txt');
@@ -135,13 +97,8 @@ class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
     );
     if (confirmed != true) return;
     await DiagnosticLog.instance.clear();
-    await _loadDevice();
+    await _load();
   }
-
-  List<LogEntry>? get _entries => switch (_source) {
-    _Source.device => _deviceEntries,
-    _Source.watch => _watchLog == null ? null : LogEntry.parse(_watchLog!),
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -159,12 +116,11 @@ class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
           onPressed: () => _share(anchor),
         ),
       ),
-      if (_source == _Source.device)
-        IconButton(
-          tooltip: m.common.clear,
-          icon: const Icon(Icons.delete_outline),
-          onPressed: _clear,
-        ),
+      IconButton(
+        tooltip: m.common.clear,
+        icon: const Icon(Icons.delete_outline),
+        onPressed: _clear,
+      ),
     ];
     return Scaffold(
       appBar: widget.embedded
@@ -198,21 +154,6 @@ class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (_watchLinkAvailable)
-          SegmentedButton<_Source>(
-            segments: [
-              ButtonSegment(
-                value: _Source.device,
-                label: Text(diagnostics.thisDevice),
-              ),
-              ButtonSegment(
-                value: _Source.watch,
-                label: Text(diagnostics.watch),
-              ),
-            ],
-            selected: {_source},
-            onSelectionChanged: (s) => _select(s.single),
-          ),
         FilterChip(
           label: Text(diagnostics.problemsOnly),
           selected: _problemsOnly,
@@ -224,20 +165,6 @@ class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
 
   Widget _body() {
     final diagnostics = m.settings.diagnostics;
-    if (_source == _Source.watch) {
-      if (_watchLoading) {
-        return _Message(diagnostics.watchLoading, busy: true);
-      }
-      if (_watchFailed && _watchLog == null) {
-        return _Message(
-          diagnostics.watchUnavailable,
-          action: TextButton(
-            onPressed: _loadWatch,
-            child: Text(m.common.retry),
-          ),
-        );
-      }
-    }
     final all = _entries;
     if (all == null) return const Center(child: CircularProgressIndicator());
     final shown = [
@@ -256,10 +183,8 @@ class _DiagnosticLogsViewState extends State<DiagnosticLogsView> {
 
 class _Message extends StatelessWidget {
   final String text;
-  final bool busy;
-  final Widget? action;
 
-  const _Message(this.text, {this.busy = false, this.action});
+  const _Message(this.text);
 
   @override
   Widget build(BuildContext context) {
@@ -267,22 +192,12 @@ class _Message extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsetsDirectional.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (busy) ...[
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-            ],
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            ?action,
-          ],
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

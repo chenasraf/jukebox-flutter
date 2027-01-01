@@ -92,7 +92,11 @@ void main() {
 
     tearDown(() => controller.dispose());
 
-    Future<void> pumpSection(WidgetTester tester) async {
+    Future<void> pumpSection(WidgetTester tester, {bool asGrid = true}) async {
+      if (!asGrid) {
+        addTearDown(() => PrefsService.instance.setRadioAsGrid(true));
+        await PrefsService.instance.setRadioAsGrid(false);
+      }
       phone(tester);
       await tester.pumpWidget(
         host(
@@ -110,7 +114,7 @@ void main() {
     testWidgets('shows the favourites first, then every station', (
       tester,
     ) async {
-      await pumpSection(tester);
+      await pumpSection(tester, asGrid: false);
 
       expect(find.text('Favorites'), findsOneWidget);
       expect(find.text('Your stations'), findsOneWidget);
@@ -124,25 +128,28 @@ void main() {
       expect(appBar.value?.actions, hasLength(2));
     });
 
-    testWidgets('shows the stations as a grid, which plays the one tapped', (
-      tester,
-    ) async {
-      addTearDown(() => PrefsService.instance.setRadioAsGrid(false));
-      await pumpSection(tester);
-      expect(find.byType(StationTile), findsNothing);
+    testWidgets(
+      'shows the stations as a grid by default, which plays the one tapped',
+      (tester) async {
+        addTearDown(() => PrefsService.instance.setRadioAsGrid(true));
+        await pumpSection(tester);
+        expect(find.byType(StationRow), findsNothing);
+        expect(namesIn(tester, 'favorite'), [jazzUuid, rockUuid]);
+        expect(namesIn(tester, 'station'), [jazzUuid, newsUuid, rockUuid]);
+        final layout = appBar.value!.actions.last as IconButton;
+        expect(layout.tooltip, 'Show as list');
 
-      await PrefsService.instance.setRadioAsGrid(true);
-      await tester.pumpAndSettle();
-      expect(find.byType(StationRow), findsNothing);
-      expect(namesIn(tester, 'favorite'), [jazzUuid, rockUuid]);
-      expect(namesIn(tester, 'station'), [jazzUuid, newsUuid, rockUuid]);
-      final layout = appBar.value!.actions.last as IconButton;
-      expect(layout.tooltip, 'Show as list');
+        await tester.tap(find.byKey(const ValueKey('station-$newsUuid')));
+        await tester.pump();
+        expect(player.current?.key, RadioPlayable.keyOf(newsUuid));
 
-      await tester.tap(find.byKey(const ValueKey('station-$newsUuid')));
-      await tester.pump();
-      expect(player.current?.key, RadioPlayable.keyOf(newsUuid));
-    });
+        layout.onPressed!();
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(StationTile), findsNothing);
+        expect(find.byType(StationRow), findsWidgets);
+      },
+    );
 
     testWidgets('a station a search result names plays', (tester) async {
       deepLink.value = const DeepLink(
@@ -191,7 +198,7 @@ void main() {
     testWidgets('the star favourites a station, which joins the favourites', (
       tester,
     ) async {
-      await pumpSection(tester);
+      await pumpSection(tester, asGrid: false);
       await tester.tap(find.byKey(const ValueKey('star-$newsUuid')).last);
       await tester.pumpAndSettle();
 
@@ -207,7 +214,7 @@ void main() {
     testWidgets('a favourite the server refuses goes back as it was', (
       tester,
     ) async {
-      await pumpSection(tester);
+      await pumpSection(tester, asGrid: false);
       service.failing = true;
       await tester.tap(find.byKey(const ValueKey('star-$newsUuid')).last);
       await tester.pump();

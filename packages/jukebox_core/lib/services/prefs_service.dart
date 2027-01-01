@@ -198,7 +198,7 @@ class PrefsService extends ChangeNotifier {
 
   /// Whether the Radio section shows stations as a grid of pictures. Per
   /// device, like [podcastsAsGrid].
-  bool _radioAsGrid = false;
+  bool _radioAsGrid = true;
   bool get radioAsGrid => _radioAsGrid;
 
   /// The order the Audiobooks section lists books in, by its id, and whether
@@ -310,7 +310,7 @@ class PrefsService extends ChangeNotifier {
     _windowBounds = decodeWindowBounds(all[_windowBoundsKey]);
     _windowMaximized = all[_windowMaximizedKey] == 'true';
     _podcastsAsGrid = all[_podcastsAsGridKey] != 'false';
-    _radioAsGrid = all[_radioAsGridKey] == 'true';
+    _radioAsGrid = all[_radioAsGridKey] != 'false';
     _audiobooksSort = all[_audiobooksSortKey];
     _audiobooksBySeries = all[_audiobooksBySeriesKey] == 'true';
     for (final e in all.entries) {
@@ -418,7 +418,7 @@ class PrefsService extends ChangeNotifier {
     _wearPollSeconds = 60;
     _wearCrownTurnsPages = false;
     _podcastsAsGrid = true;
-    _radioAsGrid = false;
+    _radioAsGrid = true;
     _audiobooksSort = null;
     _audiobooksBySeries = false;
     final musicKeys = [for (final name in _music.keys) '$_musicKeyPrefix$name'];

@@ -1652,6 +1652,11 @@ class PlaylistsMessagesDe extends PlaylistsMessages {
   String get playsOnWeb => """Im Web abspielbar""";
 
   /// ```dart
+  /// "Nicht mehr verfügbar"
+  /// ```
+  String get unavailable => """Nicht mehr verfügbar""";
+
+  /// ```dart
   /// "Titel"
   /// ```
   String get kindTrack => """Titel""";
@@ -3962,6 +3967,7 @@ Bitte melde dich in deinem Browser an.""",
   """playlists.nothingPlayable""":
       """Nichts in dieser Playlist lässt sich in der App abspielen""",
   """playlists.playsOnWeb""": """Im Web abspielbar""",
+  """playlists.unavailable""": """Nicht mehr verfügbar""",
   """playlists.kindTrack""": """Titel""",
   """playlists.kindEpisode""": """Podcast-Folge""",
   """playlists.kindVideo""": """Video""",

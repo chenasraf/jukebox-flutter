@@ -272,7 +272,7 @@ class _PlaylistViewState extends State<PlaylistView> {
         ),
       ],
       // Only the owner's own media go into their playlists.
-      if (ref != null && !_playlist.shared)
+      if (ref != null && !_playlist.shared && !entry.unavailable)
         addToPlaylistAction(context, () => [ref], service: _service),
       // Someone else's playlist plays their media, which keeps no marks of
       // the listener's.
@@ -504,7 +504,7 @@ class _PlaylistViewState extends State<PlaylistView> {
         entry: entry,
         number: i + 1,
         playing: key != null && key == currentKey,
-        onTap: () => _tap(player, i),
+        onTap: entry.unavailable ? null : () => _tap(player, i),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

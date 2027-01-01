@@ -1635,6 +1635,11 @@ class PlaylistsMessages {
   String get playsOnWeb => """Plays on the web""";
 
   /// ```dart
+  /// "No longer available"
+  /// ```
+  String get unavailable => """No longer available""";
+
+  /// ```dart
   /// "Song"
   /// ```
   String get kindTrack => """Song""";
@@ -3915,6 +3920,7 @@ Please complete login in your browser.""",
   """playlists.nothingPlayable""":
       """Nothing in this playlist plays in the app""",
   """playlists.playsOnWeb""": """Plays on the web""",
+  """playlists.unavailable""": """No longer available""",
   """playlists.kindTrack""": """Song""",
   """playlists.kindEpisode""": """Podcast episode""",
   """playlists.kindVideo""": """Video""",

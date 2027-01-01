@@ -308,6 +308,7 @@ playlists:
   nothingHereBody: "אפשר להשתמש ב„הוספה לפלייליסט…” על שיר, אלבום, פרק או פרק בספר שמע."
   nothingPlayable: "שום דבר בפלייליסט הזה לא מתנגן באפליקציה"
   playsOnWeb: "מתנגן באתר"
+  unavailable: "כבר לא זמין"
   kindTrack: "שיר"
   kindEpisode: "פרק פודקאסט"
   kindVideo: "סרטון"

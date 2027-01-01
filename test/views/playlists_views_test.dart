@@ -119,9 +119,11 @@ void main() {
     WidgetTester tester,
     int id, {
     bool withPlayer = true,
+    void Function(FakePlaylistService service)? prepare,
   }) async {
     phone(tester);
     final service = FakePlaylistService();
+    prepare?.call(service);
     final summary = PlaylistDetails.fromJson(service.details[id]!).playlist;
     final page = wrapForTest(PlaylistView(playlist: summary, service: service));
     await tester.pumpWidget(
@@ -309,6 +311,36 @@ void main() {
       await tester.tap(find.text('Closing'));
       await tester.pumpAndSettle();
       expect(player.current?.title, 'Closing');
+    });
+
+    testWidgets('a station gone from the directory is dimmed, says so, and '
+        'is left out of playing', (tester) async {
+      await pumpPage(
+        tester,
+        1,
+        prepare: (service) => (service.details[1]!['items'] as List).insert(0, {
+          'itemId': 99,
+          'type': 'radio',
+          'media': {
+            'id': null,
+            'remoteUuid': 'uuid-gone',
+            'name': 'Gone FM',
+            'unavailable': true,
+          },
+        }),
+      );
+      expect(find.textContaining('No longer available'), findsOneWidget);
+      await tester.tap(find.text('Gone FM'));
+      await tester.pump();
+      expect(player.current, isNull);
+
+      await tester.tap(find.text('Closing'));
+      await tester.pumpAndSettle();
+      expect(player.current?.title, 'Closing');
+      expect(
+        player.queue.map((e) => e.key),
+        isNot(contains('radio:uuid-gone')),
+      );
     });
 
     testWidgets('a YouTube video plays the playlist from it', (tester) async {

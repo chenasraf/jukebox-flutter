@@ -1647,6 +1647,11 @@ class PlaylistsMessagesFr extends PlaylistsMessages {
   String get playsOnWeb => """Se lit sur le web""";
 
   /// ```dart
+  /// "N'est plus disponible"
+  /// ```
+  String get unavailable => """N'est plus disponible""";
+
+  /// ```dart
   /// "Titre"
   /// ```
   String get kindTrack => """Titre""";
@@ -3954,6 +3959,7 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """playlists.nothingPlayable""":
       """Rien dans cette playlist ne se lit dans l'app""",
   """playlists.playsOnWeb""": """Se lit sur le web""",
+  """playlists.unavailable""": """N'est plus disponible""",
   """playlists.kindTrack""": """Titre""",
   """playlists.kindEpisode""": """Épisode de podcast""",
   """playlists.kindVideo""": """Vidéo""",

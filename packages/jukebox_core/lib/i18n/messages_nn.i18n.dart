@@ -1640,6 +1640,11 @@ class PlaylistsMessagesNn extends PlaylistsMessages {
   String get playsOnWeb => """Kan spelast på nettet""";
 
   /// ```dart
+  /// "Ikkje lenger tilgjengeleg"
+  /// ```
+  String get unavailable => """Ikkje lenger tilgjengeleg""";
+
+  /// ```dart
   /// "Song"
   /// ```
   String get kindTrack => """Song""";
@@ -3931,6 +3936,7 @@ Fullfør innlogginga i nettlesaren din.""",
   """playlists.nothingPlayable""":
       """Ingenting i denne spelelista kan spelast i appen""",
   """playlists.playsOnWeb""": """Kan spelast på nettet""",
+  """playlists.unavailable""": """Ikkje lenger tilgjengeleg""",
   """playlists.kindTrack""": """Song""",
   """playlists.kindEpisode""": """Podkastepisode""",
   """playlists.kindVideo""": """Video""",

@@ -308,6 +308,7 @@ playlists:
   nothingHereBody: "Use “Add to playlist…” on a song, an album, an episode or an audiobook chapter."
   nothingPlayable: "Nothing in this playlist plays in the app"
   playsOnWeb: "Plays on the web"
+  unavailable: "No longer available"
   kindTrack: "Song"
   kindEpisode: "Podcast episode"
   kindVideo: "Video"

@@ -1642,6 +1642,11 @@ class PlaylistsMessagesEs extends PlaylistsMessages {
   String get playsOnWeb => """Se reproduce en la web""";
 
   /// ```dart
+  /// "Ya no está disponible"
+  /// ```
+  String get unavailable => """Ya no está disponible""";
+
+  /// ```dart
   /// "Canción"
   /// ```
   String get kindTrack => """Canción""";
@@ -3939,6 +3944,7 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """playlists.nothingPlayable""":
       """Nada de esta lista se reproduce en la app""",
   """playlists.playsOnWeb""": """Se reproduce en la web""",
+  """playlists.unavailable""": """Ya no está disponible""",
   """playlists.kindTrack""": """Canción""",
   """playlists.kindEpisode""": """Episodio de pódcast""",
   """playlists.kindVideo""": """Vídeo""",

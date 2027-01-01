@@ -1631,6 +1631,11 @@ class PlaylistsMessagesHe extends PlaylistsMessages {
   String get playsOnWeb => """מתנגן באתר""";
 
   /// ```dart
+  /// "כבר לא זמין"
+  /// ```
+  String get unavailable => """כבר לא זמין""";
+
+  /// ```dart
   /// "שיר"
   /// ```
   String get kindTrack => """שיר""";
@@ -3899,6 +3904,7 @@ Map<String, String> get messagesHeMap => {
   """playlists.nothingPlayable""":
       """שום דבר בפלייליסט הזה לא מתנגן באפליקציה""",
   """playlists.playsOnWeb""": """מתנגן באתר""",
+  """playlists.unavailable""": """כבר לא זמין""",
   """playlists.kindTrack""": """שיר""",
   """playlists.kindEpisode""": """פרק פודקאסט""",
   """playlists.kindVideo""": """סרטון""",

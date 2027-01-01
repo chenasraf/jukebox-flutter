@@ -235,13 +235,16 @@ class PlaylistEntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final plays = playsInApp(entry.type);
+    final plays = playsInApp(entry.type) && !entry.unavailable;
     final progress = playlistEntryProgress(entry);
     final title = entry.title ?? m.music.untitledTrack;
     final elapsed = entry.elapsedSeconds;
     final duration = entry.durationSeconds;
     final status = [
-      if (!plays) m.playlists.playsOnWeb,
+      if (entry.unavailable)
+        m.playlists.unavailable
+      else if (!plays)
+        m.playlists.playsOnWeb,
       if (entry.played) m.podcasts.played,
       if (progress != null && elapsed != null && duration != null)
         m.podcasts.timeLeft(formatListeningTime(duration - elapsed)),

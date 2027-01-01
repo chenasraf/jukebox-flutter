@@ -308,6 +308,7 @@ playlists:
   nothingHereBody: "Nutze „Zur Playlist hinzufügen…“ bei einem Titel, einem Album, einer Folge oder einem Hörbuchkapitel."
   nothingPlayable: "Nichts in dieser Playlist lässt sich in der App abspielen"
   playsOnWeb: "Im Web abspielbar"
+  unavailable: "Nicht mehr verfügbar"
   kindTrack: "Titel"
   kindEpisode: "Podcast-Folge"
   kindVideo: "Video"

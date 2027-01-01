@@ -308,6 +308,7 @@ playlists:
   nothingHereBody: "Usa «Añadir a una lista…» en una canción, un álbum, un episodio o un capítulo de audiolibro."
   nothingPlayable: "Nada de esta lista se reproduce en la app"
   playsOnWeb: "Se reproduce en la web"
+  unavailable: "Ya no está disponible"
   kindTrack: "Canción"
   kindEpisode: "Episodio de pódcast"
   kindVideo: "Vídeo"

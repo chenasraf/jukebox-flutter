@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:jukebox_core/i18n.dart';
+import 'package:jukebox_core/models/playlist.dart';
 import 'package:jukebox_core/models/radio.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
@@ -11,6 +12,7 @@ import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/cover_source.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
+import 'package:jukebox/views/playlists/add_to_playlist.dart';
 import 'package:jukebox/views/radio/radio_controller.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 
@@ -77,8 +79,8 @@ class StationPicture extends StatelessWidget {
 void playStation(BuildContext context, RadioStation station) =>
     PlayerScope.read(context)?.playItem(RadioPlayable(station));
 
-/// A saved station's menu: play next, add to queue, favourite or not, and
-/// remove.
+/// A saved station's menu: play next, add to queue, add to a playlist,
+/// favourite or not, and remove.
 List<ContextMenuAction> stationMenuActions(
   BuildContext context,
   RadioStation station, {
@@ -99,7 +101,7 @@ List<ContextMenuAction> stationMenuActions(
 ];
 
 /// An unsaved station's menu, for a search result or the one playing: play
-/// next, add to queue, and save.
+/// next, add to queue, add to a playlist, and save.
 List<ContextMenuAction> unsavedStationMenuActions(
   BuildContext context,
   RadioStation station, {
@@ -143,6 +145,11 @@ List<ContextMenuAction> _queueActions(
         },
       ),
     ],
+    // Saved or not: a playlist holds a station without it being saved.
+    addToPlaylistAction(
+      context,
+      () => [PlaylistItemRef(PlaylistEntryType.radio, station.remoteUuid)],
+    ),
   ];
 }
 

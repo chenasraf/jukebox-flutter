@@ -173,6 +173,10 @@ class PlaylistEntry {
   String? get streamPath => _text(media['streamPath']);
 
   bool get viaShare => media['shared'] == true;
+
+  /// Whether the media is gone: a station Radio Browser stopped listing,
+  /// kept as it was added.
+  bool get unavailable => media['unavailable'] == true;
 }
 
 /// A playlist and what it holds now.

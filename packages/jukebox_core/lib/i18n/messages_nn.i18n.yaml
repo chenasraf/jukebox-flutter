@@ -329,6 +329,7 @@ playlists:
   nothingHereBody: "Bruk «Legg til i speleliste…» på ein song, eit album, ein episode eller eit lydbokkapittel."
   nothingPlayable: "Ingenting i denne spelelista kan spelast i appen"
   playsOnWeb: "Kan spelast på nettet"
+  unavailable: "Ikkje lenger tilgjengeleg"
   kindTrack: "Song"
   kindEpisode: "Podkastepisode"
   kindVideo: "Video"

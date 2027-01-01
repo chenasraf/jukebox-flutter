@@ -46,7 +46,7 @@ Playable? entryPlayable(
   PlaylistEntry entry, {
   String? Function(String? url)? art,
 }) {
-  if (!playsInApp(entry.type)) return null;
+  if (!playsInApp(entry.type) || entry.unavailable) return null;
   final media = entry.media;
   final shared = entry.streamPath;
   if (entry.viaShare && shared != null) return _shared(entry, shared);

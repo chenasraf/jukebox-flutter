@@ -399,22 +399,30 @@ void main() {
       expect(find.byKey(const ValueKey('save-$other')), findsOneWidget);
     });
 
-    testWidgets('a result\'s menu queues it or saves it', (tester) async {
-      await pumpSection(tester);
-      await search(tester, 'smooth jazz');
-      final context = tester.element(
-        find.byKey(const ValueKey('result-$other')),
-      );
-      final labels = [
-        for (final a in unsavedStationMenuActions(
-          context,
-          station(other, 'Smooth Jazz 24', id: null),
-          controller: controller,
-        ))
-          a.label,
-      ];
-      expect(labels, ['Play next', 'Add to queue', 'Save station']);
-    });
+    testWidgets(
+      'a result\'s menu queues it, adds it to a playlist or saves it',
+      (tester) async {
+        await pumpSection(tester);
+        await search(tester, 'smooth jazz');
+        final context = tester.element(
+          find.byKey(const ValueKey('result-$other')),
+        );
+        final labels = [
+          for (final a in unsavedStationMenuActions(
+            context,
+            station(other, 'Smooth Jazz 24', id: null),
+            controller: controller,
+          ))
+            a.label,
+        ];
+        expect(labels, [
+          'Play next',
+          'Add to queue',
+          'Add to playlist…',
+          'Save station',
+        ]);
+      },
+    );
 
     testWidgets('a failed search offers to try again', (tester) async {
       await pumpSection(tester);

@@ -125,6 +125,39 @@ void main() {
       },
     );
 
+    test('a station the user never saved plays by its Radio Browser id', () {
+      final entry = PlaylistEntry.fromJson({
+        'itemId': 1,
+        'type': 'radio',
+        'media': {'id': null, 'remoteUuid': 'uuid-9', 'name': 'Lofi Beats'},
+      })!;
+      final station = entryPlayable(entry) as RadioPlayable;
+      expect(station.key, 'radio:uuid-9');
+      expect(station.station.saved, isFalse);
+    });
+
+    test('a station gone from the directory is left out, the rest keeping '
+        'their places', () {
+      final gone = PlaylistEntry.fromJson({
+        'itemId': 2,
+        'type': 'radio',
+        'media': {
+          'remoteUuid': 'uuid-8',
+          'name': 'Gone FM',
+          'unavailable': true,
+        },
+      })!;
+      expect(gone.unavailable, isTrue);
+      final withGone = PlaylistQueue.of([
+        gone,
+        road.entries[0],
+        road.entries[1],
+      ]);
+      expect(keys(withGone.items), ['track:5', 'podcast:40']);
+      expect(withGone.indexes, [1, 2]);
+      expect(withGone.startFor(0), 0);
+    });
+
     test('an entry repeated is queued once, in its first place', () {
       final twice = PlaylistQueue.of([road.entries[0], road.entries[0]]);
       expect(twice.items.length, 1);

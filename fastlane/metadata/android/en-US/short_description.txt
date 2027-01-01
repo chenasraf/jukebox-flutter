@@ -1,1 +1,1 @@
-Shared household lists, photos & notes on your own server — and on your watch.
+Music, podcasts, audiobooks, radio and videos from your own Nextcloud server.

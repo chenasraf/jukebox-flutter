@@ -6,18 +6,21 @@ A Flutter client for [Nextcloud Jukebox](https://github.com/chenasraf/nextcloud-
 podcasts, audiobooks, radio, videos and YouTube from your self-hosted Nextcloud, on your phone and
 your desktop.
 
-**Website & documentation: [XXX](https://XXX)** — including a
-[guide to pairing the app](https://XXX/docs/getting-started/pairing) with your server.
-
 ## Features
 
+- **Podcasts** — every subscription and episode, with your place synced across devices.
+- **Audiobooks** — chapters, bookmarks with notes, and browsing by series or author.
+- **Music** — albums, artists, tracks and genres, gapless playback and synced lyrics.
+- **Radio** — your stations live, with the song that's on.
+- **Videos & YouTube** — your videos and series with subtitles, and the YouTube channels you follow.
+- **Playlists** — play, create, edit and reorder them.
+- **Offline** — download episodes and books, and changes made offline sync once the server is back.
+- **Background playback** — lock screen, headphone and media key controls, and Chromecast on
+  mobile.
+- **Share into the app** — send a podcast, radio or YouTube link from another app to save it on
+  your server.
 - **Self-hosted** — connects directly to your own Nextcloud server via Login Flow v2, including
-  servers with self-signed certificates.
-- **Adaptive layout** — a floating bottom bar on phones, a side rail on wide windows.
-- **Offline-first** — cached data and a queue of changes that syncs once the server is back.
-- **Notifications** — from your Nextcloud server, over UnifiedPush or scheduled checks.
-- **Share into the app** — send a link from another app to Jukebox.
-- **Material Design 3** with dark mode and your Nextcloud theme color.
+  servers with self-signed certificates or a plain `http://` address.
 
 ## Requirements
 
@@ -94,8 +97,10 @@ Translations are very welcome — see the [i18n guide](DEVELOPMENT.md#internatio
 
 ## Privacy
 
-Jukebox is a self-hosted client. Your data never leaves your Nextcloud server. See the
-[privacy policy](https://XXX/privacy/) for details.
+Jukebox is a self-hosted client with no analytics, ads or tracking. Your library and history live on
+your Nextcloud server; outside services are contacted only for features that need them, such as
+YouTube and radio search. See the [privacy policy](https://casraf.dev/jukebox-privacy-policy) for
+details.
 
 ## Contributing
 

@@ -1,25 +1,29 @@
-Pantry is a companion app for the Nextcloud Pantry server app. It lets you and your household members collaborate on shared checklists, a photo board, and a notes wall — all stored on your own Nextcloud server.
+Jukebox is the companion app for Jukebox, the media app for your own Nextcloud server. Your music, podcasts, audiobooks, radio stations, videos and YouTube channels live on your server, and Jukebox plays them on your Mac — no accounts to create, no cloud service in between.
 
-* Checklists
-Create shopping lists and to-do lists with categories, quantities, recurring items, and images. Drag to reorder, sort by name or date, and check items off as you go.
+* Podcasts
+Every subscription and episode from your server, with what you've played and where you stopped. Your place follows you across devices and is saved as you listen. Download episodes to listen offline, and mark episodes played or unplayed.
 
-* Photo Board
-Upload and organize photos into folders. Add captions, drag to reorder, and browse everything in a clean grid view.
+* Audiobooks
+Pick up the book you're in the middle of, browse by series or author, and listen chapter by chapter. Bookmark a moment with a note, and download whole books to listen offline.
 
-* Notes Wall
-Keep shared notes with your household. Color-code them, write in markdown, and pin the important stuff where everyone can see it.
+* Music
+Browse by album, artist, track or genre. Albums play back to back without gaps, with shuffle and repeat, and lyrics follow along as songs play.
 
-* Your data, your server
-Pantry connects directly to your Nextcloud instance. No accounts to create, no cloud services in between. Your data never leaves your server.
+* Radio
+Listen to your radio stations live, with the song that's on.
 
-* Features
-  - Shared checklists with categories, quantities, and recurrence
-  - Photo board with folders, captions, and multi-upload
-  - Color-coded notes wall
-  - Drag-and-drop reordering everywhere
-  - Multi-select for bulk actions
-  - Offline caching for fast loading
-  - Material Design 3 with dark mode support
-  - Secure login flow authentication
+* Videos and YouTube
+Watch your videos and series with subtitles, picking up where you left off, at the top of the side panel or fullscreen. Follow YouTube channels, see what's new, and save videos by link.
 
-* Requires a Nextcloud server with the Pantry app installed. Visit the project page for setup instructions.
+* Everywhere
+  - Search your whole library, or one kind of thing
+  - Play, create, edit and reorder playlists
+  - Control playback with your keyboard's media keys
+  - Offline cache, with changes made offline synced once you're back
+  - Works with self-signed certificates and plain http:// servers on your home network
+  - Dark mode
+
+* Your server, your data
+Jukebox talks directly to your Nextcloud. No ads, no analytics, no tracking.
+
+Requires a Nextcloud server with the Jukebox app installed from the Nextcloud App Store.

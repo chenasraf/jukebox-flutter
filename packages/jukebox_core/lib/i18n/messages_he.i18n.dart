@@ -2391,11 +2391,6 @@ class AboutMessagesHe extends AboutMessages {
   String get developer => """מפתח""";
 
   /// ```dart
-  /// "תיעוד"
-  /// ```
-  String get documentation => """תיעוד""";
-
-  /// ```dart
   /// "מה חדש"
   /// ```
   String get whatsNew => """מה חדש""";
@@ -4031,7 +4026,6 @@ Map<String, String> get messagesHeMap => {
   """notificationsIntro.ok""": """אישור""",
   """about.title""": """אודות""",
   """about.developer""": """מפתח""",
-  """about.documentation""": """תיעוד""",
   """about.whatsNew""": """מה חדש""",
   """about.repository""": """קוד מקור""",
   """about.nextcloudApp""": """אפליקציית Nextcloud""",

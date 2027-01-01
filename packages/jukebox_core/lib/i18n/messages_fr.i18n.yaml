@@ -462,7 +462,6 @@ notificationsIntro:
 about:
   title: "À propos"
   developer: "Développeur"
-  documentation: Documentation
   whatsNew: "Nouveautés"
   repository: Code source
   nextcloudApp: App Nextcloud

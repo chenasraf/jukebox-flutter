@@ -484,7 +484,6 @@ notificationsIntro:
 about:
   title: Om
   developer: Utviklar
-  documentation: Dokumentasjon
   whatsNew: "Kva er nytt"
   repository: Kjeldekode
   nextcloudApp: Nextcloud-app

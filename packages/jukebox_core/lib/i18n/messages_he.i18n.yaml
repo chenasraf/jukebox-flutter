@@ -462,7 +462,6 @@ notificationsIntro:
 about:
   title: אודות
   developer: מפתח
-  documentation: תיעוד
   whatsNew: "מה חדש"
   repository: קוד מקור
   nextcloudApp: אפליקציית Nextcloud

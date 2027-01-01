@@ -2407,11 +2407,6 @@ class AboutMessagesEs extends AboutMessages {
   String get developer => """Desarrollador""";
 
   /// ```dart
-  /// "Documentación"
-  /// ```
-  String get documentation => """Documentación""";
-
-  /// ```dart
   /// "Novedades"
   /// ```
   String get whatsNew => """Novedades""";
@@ -4076,7 +4071,6 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """notificationsIntro.ok""": """OK""",
   """about.title""": """Acerca de""",
   """about.developer""": """Desarrollador""",
-  """about.documentation""": """Documentación""",
   """about.whatsNew""": """Novedades""",
   """about.repository""": """Código fuente""",
   """about.nextcloudApp""": """App de Nextcloud""",

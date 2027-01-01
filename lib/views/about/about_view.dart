@@ -105,11 +105,6 @@ class _AboutViewState extends State<AboutView> {
               onTap: () => showWhatsNew(context),
             ),
             _AboutTile(
-              icon: Icons.menu_book_outlined,
-              label: a.documentation,
-              onTap: () => _launch('https://jukebox.casraf.dev/docs'),
-            ),
-            _AboutTile(
               icon: Icons.code,
               label: a.repository,
               onTap: () =>
@@ -130,7 +125,7 @@ class _AboutViewState extends State<AboutView> {
             _AboutTile(
               icon: Icons.privacy_tip_outlined,
               label: a.privacyPolicy,
-              onTap: () => _launch('https://jukebox.casraf.dev/privacy'),
+              onTap: () => _launch('https://casraf.dev/jukebox-privacy-policy'),
             ),
           ],
         ),

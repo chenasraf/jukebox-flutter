@@ -2414,11 +2414,6 @@ class AboutMessagesFr extends AboutMessages {
   String get developer => """Développeur""";
 
   /// ```dart
-  /// "Documentation"
-  /// ```
-  String get documentation => """Documentation""";
-
-  /// ```dart
   /// "Nouveautés"
   /// ```
   String get whatsNew => """Nouveautés""";
@@ -4095,7 +4090,6 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """notificationsIntro.ok""": """OK""",
   """about.title""": """À propos""",
   """about.developer""": """Développeur""",
-  """about.documentation""": """Documentation""",
   """about.whatsNew""": """Nouveautés""",
   """about.repository""": """Code source""",
   """about.nextcloudApp""": """App Nextcloud""",

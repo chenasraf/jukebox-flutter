@@ -2402,11 +2402,6 @@ class AboutMessagesNn extends AboutMessages {
   String get developer => """Utviklar""";
 
   /// ```dart
-  /// "Dokumentasjon"
-  /// ```
-  String get documentation => """Dokumentasjon""";
-
-  /// ```dart
   /// "Kva er nytt"
   /// ```
   String get whatsNew => """Kva er nytt""";
@@ -4066,7 +4061,6 @@ Fullfør innlogginga i nettlesaren din.""",
   """notificationsIntro.ok""": """Ok""",
   """about.title""": """Om""",
   """about.developer""": """Utviklar""",
-  """about.documentation""": """Dokumentasjon""",
   """about.whatsNew""": """Kva er nytt""",
   """about.repository""": """Kjeldekode""",
   """about.nextcloudApp""": """Nextcloud-app""",

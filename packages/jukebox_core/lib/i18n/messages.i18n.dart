@@ -2397,11 +2397,6 @@ class AboutMessages {
   String get developer => """Developer""";
 
   /// ```dart
-  /// "Documentation"
-  /// ```
-  String get documentation => """Documentation""";
-
-  /// ```dart
   /// "What's new"
   /// ```
   String get whatsNew => """What's new""";
@@ -4048,7 +4043,6 @@ Please complete login in your browser.""",
   """notificationsIntro.ok""": """OK""",
   """about.title""": """About""",
   """about.developer""": """Developer""",
-  """about.documentation""": """Documentation""",
   """about.whatsNew""": """What's new""",
   """about.repository""": """Source code""",
   """about.nextcloudApp""": """Nextcloud app""",

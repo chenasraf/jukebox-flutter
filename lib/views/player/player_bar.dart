@@ -23,6 +23,7 @@ import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/player/volume_control.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
+import 'package:jukebox/views/radio/radio_widgets.dart';
 import 'package:jukebox/views/videos/video_page.dart';
 
 /// Which side panel tab is showing, and how wide the panel is, shared by
@@ -256,6 +257,7 @@ class _Extras extends StatelessWidget {
                     SleepTimerButton(player: player, view: live),
               ),
               BookmarkButton(player: player),
+              SavePlayingStation(player: player),
               IconButton(
                 tooltip: m.player.queue,
                 isSelected: open == PlayerPanelTab.queue,

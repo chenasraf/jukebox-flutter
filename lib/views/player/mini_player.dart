@@ -11,6 +11,7 @@ import 'package:jukebox/views/player/live_indicator.dart';
 import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
+import 'package:jukebox/views/radio/radio_widgets.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 
 /// Height of the mini player, for content under it to keep clear of.
@@ -166,6 +167,7 @@ class MiniPlayerRow extends StatelessWidget {
                     spots: spots,
                   ),
                 ),
+                SavePlayingStation(player: player),
                 PlayPauseButton(
                   key: spots?.play,
                   player: player,

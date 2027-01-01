@@ -999,24 +999,9 @@ class RadioMessagesHe extends RadioMessages {
   String get loadFailed => """לא ניתן לטעון את תחנות הרדיו שלך""";
 
   /// ```dart
-  /// "הוספת תחנה"
-  /// ```
-  String get addStation => """הוספת תחנה""";
-
-  /// ```dart
   /// "חיפוש תחנות"
   /// ```
   String get search => """חיפוש תחנות""";
-
-  /// ```dart
-  /// "שם התחנה"
-  /// ```
-  String get searchHint => """שם התחנה""";
-
-  /// ```dart
-  /// "חפשו תחנות מכל העולם לפי השם שלהן."
-  /// ```
-  String get searchPrompt => """חפשו תחנות מכל העולם לפי השם שלהן.""";
 
   /// ```dart
   /// "לא ניתן לחפש תחנות"
@@ -1032,6 +1017,21 @@ class RadioMessagesHe extends RadioMessages {
   /// "נשמרה"
   /// ```
   String get saved => """נשמרה""";
+
+  /// ```dart
+  /// "שמירה"
+  /// ```
+  String get save => """שמירה""";
+
+  /// ```dart
+  /// "שמירת התחנה"
+  /// ```
+  String get saveStation => """שמירת התחנה""";
+
+  /// ```dart
+  /// "מתנגן עכשיו"
+  /// ```
+  String get nowPlaying => """מתנגן עכשיו""";
 
   /// ```dart
   /// "${name} נוספה"
@@ -1966,6 +1966,11 @@ class PlayerMessagesHe extends PlayerMessages {
   /// "החיבור לתחנה אבד"
   /// ```
   String get liveFailed => """החיבור לתחנה אבד""";
+
+  /// ```dart
+  /// "התחנה ${name} כבר לא זמינה"
+  /// ```
+  String liveGone(String name) => """התחנה ${name} כבר לא זמינה""";
 }
 
 class CastMessagesHe extends CastMessages {
@@ -3784,13 +3789,13 @@ Map<String, String> get messagesHeMap => {
   """radio.emptyBody""":
       """מצאו תחנות רדיו מכל העולם ושמרו כאן את אלה שאהבתם.""",
   """radio.loadFailed""": """לא ניתן לטעון את תחנות הרדיו שלך""",
-  """radio.addStation""": """הוספת תחנה""",
   """radio.search""": """חיפוש תחנות""",
-  """radio.searchHint""": """שם התחנה""",
-  """radio.searchPrompt""": """חפשו תחנות מכל העולם לפי השם שלהן.""",
   """radio.searchFailed""": """לא ניתן לחפש תחנות""",
   """radio.noResults""": """אין תחנות מתאימות""",
   """radio.saved""": """נשמרה""",
+  """radio.save""": """שמירה""",
+  """radio.saveStation""": """שמירת התחנה""",
+  """radio.nowPlaying""": """מתנגן עכשיו""",
   """radio.remove""": """הסרת התחנה""",
   """radio.favorite""": """הוספה למועדפים""",
   """radio.unfavorite""": """הסרה מהמועדפים""",

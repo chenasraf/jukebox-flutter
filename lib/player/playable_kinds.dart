@@ -72,6 +72,11 @@ abstract class PlayableKindSupport {
   /// to, and joined wherever the broadcast is each time they play.
   bool get live => false;
 
+  /// Asked when a live item's stream first drops: whether the broadcast is
+  /// gone for good, so the player gives up on it rather than opening it
+  /// again and again.
+  Future<bool> gone(Playable item) async => false;
+
   /// Asked where an item opened afresh starts. Without it, it starts where
   /// the player kept it.
   StartAt? get startAt => null;

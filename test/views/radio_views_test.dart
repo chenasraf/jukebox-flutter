@@ -13,7 +13,6 @@ import 'package:jukebox/views/player/player_bar.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/radio/radio_controller.dart';
-import 'package:jukebox/views/radio/radio_search_view.dart';
 import 'package:jukebox/views/radio/radio_section_view.dart';
 import 'package:jukebox/views/radio/radio_widgets.dart';
 import 'package:jukebox_core/models/nav_section.dart';
@@ -47,6 +46,7 @@ void main() {
       kinds: PlayableKinds([
         RadioKind(
           stream: (uuid) => (uri: Uri.parse('https://x/r/$uuid'), headers: {}),
+          gone: (_) async => false,
         ),
       ]),
       sleepFade: Duration.zero,
@@ -92,7 +92,11 @@ void main() {
 
     tearDown(() => controller.dispose());
 
-    Future<void> pumpSection(WidgetTester tester, {bool asGrid = true}) async {
+    Future<void> pumpSection(
+      WidgetTester tester, {
+      bool asGrid = true,
+      bool playing = false,
+    }) async {
       if (!asGrid) {
         addTearDown(() => PrefsService.instance.setRadioAsGrid(true));
         await PrefsService.instance.setRadioAsGrid(false);
@@ -108,7 +112,14 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      if (!playing) {
+        await tester.pumpAndSettle();
+        return;
+      }
+      // Its playing bars never settle.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
     }
 
     testWidgets('shows the favourites first, then every station', (
@@ -125,7 +136,7 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Your stations')).dy),
       );
       expect(find.text('Netherlands · dutch'), findsWidgets);
-      expect(appBar.value?.actions, hasLength(2));
+      expect(appBar.value?.actions, hasLength(1));
     });
 
     testWidgets(
@@ -243,25 +254,63 @@ void main() {
       await pumpSection(tester);
 
       expect(find.text('No stations yet'), findsOneWidget);
-      await tester.tap(find.text('Search stations'));
-      await tester.pumpAndSettle();
-      expect(find.byType(RadioSearchView), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Search stations'));
+      await tester.pump();
+      final field = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(const ValueKey('radio-search-field')),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(field.focusNode?.hasFocus, isTrue);
+    });
+
+    testWidgets('an unsaved station playing shows above the saved ones, '
+        'until it is saved', (tester) async {
+      const other = '00000000-0000-0000-0000-00000000000e';
+      await player.playItem(
+        RadioPlayable(station(other, 'Lofi Beats', id: null)),
+      );
+      await pumpSection(tester, asGrid: false, playing: true);
+
+      expect(find.text('Now playing'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Now playing')).dy,
+        lessThan(tester.getTopLeft(find.text('Favorites')).dy),
+      );
+      await tester.tap(find.byKey(const ValueKey('now-playing-save-$other')));
+      await tester.pump();
+      await tester.pump();
+
+      expect(service.calls.where((c) => c == 'add:$other'), hasLength(1));
+      expect(find.text('Now playing'), findsNothing);
+      expect(namesIn(tester, 'station'), contains(other));
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('a saved station playing gets no Now playing card', (
+      tester,
+    ) async {
+      await player.playItem(RadioPlayable(station(jazzUuid, 'Jazz FM')));
+      await pumpSection(tester, playing: true);
+      expect(find.text('Now playing'), findsNothing);
     });
   });
 
   group('station search', () {
     late FakeRadioService service;
     late RadioController controller;
+    const other = '00000000-0000-0000-0000-00000000000d';
+    final field = find.descendant(
+      of: find.byKey(const ValueKey('radio-search-field')),
+      matching: find.byType(TextField),
+    );
 
     setUp(() {
       service = FakeRadioService(
         results: [
           station(jazzUuid, 'Smooth Jazz FM', id: null),
-          station(
-            '00000000-0000-0000-0000-00000000000d',
-            'Smooth Jazz 24',
-            id: null,
-          ),
+          station(other, 'Smooth Jazz 24', id: null),
         ],
       );
       controller = RadioController(service: service);
@@ -269,79 +318,175 @@ void main() {
 
     tearDown(() => controller.dispose());
 
-    Future<void> pumpSearch(WidgetTester tester) async {
+    Future<void> pumpSection(WidgetTester tester, {bool asGrid = false}) async {
+      addTearDown(() => PrefsService.instance.setRadioAsGrid(true));
+      await PrefsService.instance.setRadioAsGrid(asGrid);
       phone(tester);
-      await controller.load();
-      await tester.pumpWidget(host(RadioSearchView(controller: controller)));
+      await tester.pumpWidget(
+        host(
+          RadioSectionView(
+            scrollController: ScrollController(),
+            controller: controller,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> search(WidgetTester tester, String text) async {
+      await tester.enterText(field, text);
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
     }
 
-    testWidgets('searches the words typed once typing pauses', (tester) async {
-      await pumpSearch(tester);
-      expect(
-        find.text('Search for stations from around the world by name.'),
-        findsOneWidget,
-      );
+    testWidgets('searches the words typed once typing pauses, in place of '
+        'the saved stations until cleared', (tester) async {
+      await pumpSection(tester);
+      expect(find.text('Your stations'), findsOneWidget);
 
-      await tester.enterText(
-        find.byKey(const ValueKey('radio-search-field')),
-        'smooth',
-      );
+      await tester.enterText(field, 'smooth');
       await tester.pump(const Duration(milliseconds: 200));
-      await tester.enterText(
-        find.byKey(const ValueKey('radio-search-field')),
-        'smooth jazz',
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
+      await search(tester, 'smooth jazz');
 
       expect(service.calls.where((c) => c.startsWith('search:')), [
         'search:smooth jazz',
       ]);
-      expect(find.text('Smooth Jazz FM'), findsOneWidget);
-      expect(find.text('Smooth Jazz 24'), findsOneWidget);
+      expect(namesIn(tester, 'result'), [jazzUuid, other]);
+      expect(find.text('Your stations'), findsNothing);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pump();
+      expect(namesIn(tester, 'result'), isEmpty);
+      expect(find.text('Your stations'), findsOneWidget);
     });
 
-    testWidgets('a saved station shows as saved; another can be added', (
+    testWidgets('a result plays without being saved', (tester) async {
+      await pumpSection(tester);
+      await search(tester, 'smooth jazz');
+      await tester.tap(find.byKey(const ValueKey('result-$other')));
+      await tester.pump();
+
+      expect(player.current?.key, RadioPlayable.keyOf(other));
+      expect(engine.loads.single.uri.toString(), 'https://x/r/$other');
+      expect(service.calls.where((c) => c.startsWith('add:')), isEmpty);
+    });
+
+    testWidgets('a saved station shows as saved; another can be saved once', (
       tester,
     ) async {
-      await pumpSearch(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('radio-search-field')),
-        'smooth jazz',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pump();
+      await pumpSection(tester);
+      await search(tester, 'smooth jazz');
 
       // Jazz FM's id is already among the saved stations.
       expect(find.byTooltip('Saved'), findsOneWidget);
-      const added = '00000000-0000-0000-0000-00000000000d';
-      await tester.tap(find.byKey(const ValueKey('add-$added')));
+      await tester.tap(find.byKey(const ValueKey('save-$other')));
       await tester.pump();
       await tester.pump();
 
-      expect(service.calls, contains('add:$added'));
-      expect(controller.isSaved(added), isTrue);
+      expect(service.calls.where((c) => c == 'add:$other'), hasLength(1));
+      expect(controller.isSaved(other), isTrue);
       expect(find.byTooltip('Saved'), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('save-$other')), findsNothing);
       expect(find.text('Added Smooth Jazz 24'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('a failed search offers to try again', (tester) async {
-      await pumpSearch(tester);
-      service.failing = true;
-      await tester.enterText(
-        find.byKey(const ValueKey('radio-search-field')),
-        'jazz',
+    testWidgets('a result in the grid has a Save button too', (tester) async {
+      await pumpSection(tester, asGrid: true);
+      await search(tester, 'smooth jazz');
+
+      expect(find.byType(StationTile), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('save-$other')), findsOneWidget);
+    });
+
+    testWidgets('a result\'s menu queues it or saves it', (tester) async {
+      await pumpSection(tester);
+      await search(tester, 'smooth jazz');
+      final context = tester.element(
+        find.byKey(const ValueKey('result-$other')),
       );
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pump();
+      final labels = [
+        for (final a in unsavedStationMenuActions(
+          context,
+          station(other, 'Smooth Jazz 24', id: null),
+          controller: controller,
+        ))
+          a.label,
+      ];
+      expect(labels, ['Play next', 'Add to queue', 'Save station']);
+    });
+
+    testWidgets('a failed search offers to try again', (tester) async {
+      await pumpSection(tester);
+      service.failing = true;
+      await search(tester, 'jazz');
 
       expect(find.text("Couldn't search for stations"), findsOneWidget);
       service.failing = false;
       await tester.tap(find.text('Retry'));
       await tester.pump();
       expect(find.text('Smooth Jazz FM'), findsOneWidget);
+    });
+  });
+
+  group('the player\'s Save station button', () {
+    late FakeRadioService service;
+    late RadioController controller;
+    const other = '00000000-0000-0000-0000-00000000000e';
+
+    setUp(() async {
+      service = FakeRadioService();
+      controller = RadioController(service: service);
+      await controller.load();
+    });
+
+    tearDown(() => controller.dispose());
+
+    Future<void> pumpBar(WidgetTester tester) async {
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => SavePlayingStation(
+              player: PlayerScope.maybeOf(context)!,
+              controller: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('saves the unsaved station playing', (tester) async {
+      await player.playItem(
+        RadioPlayable(station(other, 'Lofi Beats', id: null)),
+      );
+      await pumpBar(tester);
+
+      expect(find.byTooltip('Save station'), findsOneWidget);
+      await tester.tap(find.byTooltip('Save station'));
+      await tester.pump();
+      await tester.pump();
+      expect(service.calls, contains('add:$other'));
+      expect(find.byTooltip('Save station'), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('is not there for a saved station', (tester) async {
+      await player.playItem(RadioPlayable(station(jazzUuid, 'Jazz FM')));
+      await pumpBar(tester);
+      expect(find.byTooltip('Save station'), findsNothing);
+    });
+
+    testWidgets('sits in the mini player', (tester) async {
+      phone(tester, size: const Size(400, 860));
+      await player.playItem(
+        RadioPlayable(station(other, 'Lofi Beats', id: null)),
+      );
+      await tester.pumpWidget(
+        host(const PlayerDock(wide: false, child: SizedBox.expand())),
+      );
+      await tester.pump();
+      expect(find.byTooltip('Save station'), findsOneWidget);
     });
   });
 
@@ -431,6 +576,42 @@ void main() {
       expect(dead.isLoading, isTrue, reason: 'trying again');
 
       await dead.pause();
+    });
+
+    testWidgets('a station gone from the directory stops, with no Retry', (
+      tester,
+    ) async {
+      phone(tester, size: const Size(400, 860));
+      final asked = <String>[];
+      final dead = PlayerController(
+        engine: _UnreachableEngine(),
+        cache: MemoryCacheStore(),
+        kinds: PlayableKinds([
+          RadioKind(
+            stream: (uuid) =>
+                (uri: Uri.parse('https://x/r/$uuid'), headers: {}),
+            gone: (uuid) async {
+              asked.add(uuid);
+              return true;
+            },
+          ),
+        ]),
+        sleepFade: Duration.zero,
+      );
+      addTearDown(dead.dispose);
+      await dead.playItem(RadioPlayable(station(jazzUuid, 'Jazz FM')));
+      await tester.pumpWidget(
+        PlayerScope(player: dead, child: wrapForTest(const NowPlayingView())),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(asked, [jazzUuid]);
+      expect(dead.failed, isTrue);
+      expect(dead.gone, isTrue);
+      expect(dead.isLoading, isFalse, reason: 'not trying again');
+      expect(find.text("Jazz FM isn't available any more"), findsWidgets);
+      expect(find.byKey(const ValueKey('live-retry')), findsNothing);
     });
   });
 }

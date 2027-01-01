@@ -143,6 +143,7 @@ class PlayerController extends ChangeNotifier {
 
   EngineState _engineState = EngineState.idle;
   bool _failed = false;
+  bool _gone = false;
   double _speed = 1;
   SkipSettings _skips = SkipSettings.defaults;
 
@@ -283,6 +284,10 @@ class PlayerController extends ChangeNotifier {
                   _engineState.status == EngineStatus.loading ||
                   _engineState.status == EngineStatus.buffering));
   bool get failed => _failed;
+
+  /// Whether playing failed because the live item is gone for good, such as
+  /// a station its directory no longer lists.
+  bool get gone => _failed && _gone;
   EngineStatus get status => _engineState.status;
 
   /// Whether the current item is a live broadcast: no length, no position to
@@ -540,6 +545,7 @@ class PlayerController extends ChangeNotifier {
     _order.reset();
     _unload();
     _failed = false;
+    _gone = false;
     _line = null;
     _resetPosition();
     sleepTimer.cancel();
@@ -783,6 +789,7 @@ class PlayerController extends ChangeNotifier {
     _loadGeneration++;
     _unload();
     _failed = false;
+    _gone = false;
     _line = null;
     _resetPosition();
     _changed();
@@ -834,6 +841,7 @@ class PlayerController extends ChangeNotifier {
     _loadGeneration++;
     _unload();
     _failed = false;
+    _gone = false;
     _swapEngine(engine);
     await previous.stop();
     if (current == null) return notifyListeners();
@@ -855,6 +863,7 @@ class PlayerController extends ChangeNotifier {
     _loadGeneration++;
     _unload();
     _failed = false;
+    _gone = false;
     _swapEngine(localEngine);
     position.value = at;
     _changed();
@@ -910,6 +919,7 @@ class PlayerController extends ChangeNotifier {
     _loaded = item;
     _line = PlayableTimeline(item);
     _failed = false;
+    _gone = false;
     _completionHandled = false;
     _heard.reset();
     position.value = start;
@@ -972,6 +982,7 @@ class PlayerController extends ChangeNotifier {
       _stopReconnecting();
       return false;
     }
+    if (_liveTries == 0) unawaited(_checkGone(item));
     final delay = liveRetryDelay(_liveTries++);
     DiagnosticLog.instance.info(
       'player',
@@ -983,6 +994,27 @@ class PlayerController extends ChangeNotifier {
       unawaited(_open(autoplay: true, start: Duration.zero, reconnect: true));
     });
     return true;
+  }
+
+  /// Stops reopening the dropped live [item] once its kind says it is gone.
+  Future<void> _checkGone(Playable item) async {
+    bool gone;
+    try {
+      gone = await kinds.of(item).gone(item);
+    } catch (e) {
+      DiagnosticLog.instance.info('player', '${item.key} not checked: $e');
+      return;
+    }
+    // Still reconnecting to it, rather than paused or moved on.
+    if (!gone || current?.key != item.key || !_liveWanted) return;
+    DiagnosticLog.instance.warning('player', '${item.key} is gone');
+    _stopReconnecting();
+    _loadGeneration++;
+    _unload();
+    _failed = true;
+    _gone = true;
+    notifyListeners();
+    await _engine.pause();
   }
 
   void _stopReconnecting() {

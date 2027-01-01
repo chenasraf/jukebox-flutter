@@ -1005,25 +1005,9 @@ class RadioMessagesFr extends RadioMessages {
   String get loadFailed => """Impossible de charger vos stations de radio""";
 
   /// ```dart
-  /// "Ajouter une station"
-  /// ```
-  String get addStation => """Ajouter une station""";
-
-  /// ```dart
   /// "Rechercher des stations"
   /// ```
   String get search => """Rechercher des stations""";
-
-  /// ```dart
-  /// "Nom de la station"
-  /// ```
-  String get searchHint => """Nom de la station""";
-
-  /// ```dart
-  /// "Recherchez des stations du monde entier par leur nom."
-  /// ```
-  String get searchPrompt =>
-      """Recherchez des stations du monde entier par leur nom.""";
 
   /// ```dart
   /// "Impossible de rechercher des stations"
@@ -1039,6 +1023,21 @@ class RadioMessagesFr extends RadioMessages {
   /// "Enregistrée"
   /// ```
   String get saved => """Enregistrée""";
+
+  /// ```dart
+  /// "Enregistrer"
+  /// ```
+  String get save => """Enregistrer""";
+
+  /// ```dart
+  /// "Enregistrer la station"
+  /// ```
+  String get saveStation => """Enregistrer la station""";
+
+  /// ```dart
+  /// "En cours de lecture"
+  /// ```
+  String get nowPlaying => """En cours de lecture""";
 
   /// ```dart
   /// "${name} ajoutée"
@@ -1984,6 +1983,11 @@ class PlayerMessagesFr extends PlayerMessages {
   /// "La connexion à la station a été perdue"
   /// ```
   String get liveFailed => """La connexion à la station a été perdue""";
+
+  /// ```dart
+  /// "${name} n'est plus disponible"
+  /// ```
+  String liveGone(String name) => """${name} n'est plus disponible""";
 }
 
 class CastMessagesFr extends CastMessages {
@@ -3830,14 +3834,13 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """radio.emptyBody""":
       """Trouvez des stations de radio du monde entier et gardez ici celles qui vous plaisent.""",
   """radio.loadFailed""": """Impossible de charger vos stations de radio""",
-  """radio.addStation""": """Ajouter une station""",
   """radio.search""": """Rechercher des stations""",
-  """radio.searchHint""": """Nom de la station""",
-  """radio.searchPrompt""":
-      """Recherchez des stations du monde entier par leur nom.""",
   """radio.searchFailed""": """Impossible de rechercher des stations""",
   """radio.noResults""": """Aucune station ne correspond""",
   """radio.saved""": """Enregistrée""",
+  """radio.save""": """Enregistrer""",
+  """radio.saveStation""": """Enregistrer la station""",
+  """radio.nowPlaying""": """En cours de lecture""",
   """radio.remove""": """Retirer la station""",
   """radio.favorite""": """Ajouter aux favoris""",
   """radio.unfavorite""": """Retirer des favoris""",

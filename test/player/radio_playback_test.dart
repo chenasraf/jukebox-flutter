@@ -30,6 +30,11 @@ void main() {
   late FakeClock clock;
   late PlayerController player;
 
+  /// What the server says when asked whether a station is gone, and who
+  /// asked.
+  late bool goneAnswer;
+  late List<String> goneAsked;
+
   PlayerController build() => PlayerController(
     engine: engine,
     cache: cache,
@@ -43,6 +48,10 @@ void main() {
           uri: Uri.parse('https://cloud.example/radio/$uuid/stream'),
           headers: const {'Authorization': 'Basic abc'},
         ),
+        gone: (uuid) async {
+          goneAsked.add(uuid);
+          return goneAnswer;
+        },
       ),
     ]),
     createTimer: clock.create,
@@ -53,6 +62,8 @@ void main() {
     engine = FakeAudioEngine()..loadedDuration = null;
     cache = MemoryCacheStore();
     clock = FakeClock();
+    goneAnswer = false;
+    goneAsked = [];
     player = build();
   });
 
@@ -165,6 +176,21 @@ void main() {
       expect(restored.current?.key, 'radio:$jazzUuid');
       expect(restored.position.value, Duration.zero);
       expect(restored.isPlaying, isFalse);
+    });
+
+    test('an unsaved station comes back from a restart', () async {
+      await player.playItem(
+        RadioPlayable(station(jazzUuid, 'Jazz FM', id: null)),
+      );
+      final restored = PlayerController(
+        engine: FakeAudioEngine(),
+        cache: cache,
+        kinds: player.kinds,
+      )..restore();
+      addTearDown(restored.dispose);
+      expect(restored.current?.key, 'radio:$jazzUuid');
+      expect(restored.currentStation?.saved, isFalse);
+      expect(restored.currentStation?.name, 'Jazz FM');
     });
   });
 
@@ -285,6 +311,55 @@ void main() {
       expect(player.isLoading, isFalse);
       expect(player.failed, isFalse);
       expect(engine.loads, hasLength(1));
+    });
+
+    test(
+      'the first drop asks whether the station is gone, only once',
+      () async {
+        await player.playItem(radio(jazzUuid, 'Jazz FM'));
+        engine.fail(Exception('connection reset'));
+        await pumpEventQueue();
+        expect(goneAsked, [jazzUuid]);
+        expect(player.gone, isFalse);
+
+        engine.failNextLoad = Exception('unreachable');
+        clock.active.single.fire();
+        await pumpEventQueue();
+        expect(goneAsked, [jazzUuid]);
+        expect(player.isLoading, isTrue, reason: 'still reconnecting');
+      },
+    );
+
+    test('a station gone from the directory stops at once', () async {
+      goneAnswer = true;
+      await player.playItem(radio(jazzUuid, 'Jazz FM'));
+      engine.fail(Exception('404'));
+      await pumpEventQueue();
+
+      expect(player.failed, isTrue);
+      expect(player.gone, isTrue);
+      expect(player.isLoading, isFalse);
+      expect(clock.active, isEmpty);
+      expect(
+        PlayerViewModel.of(player, Duration.zero).failedMessage,
+        "Jazz FM isn't available any more",
+      );
+
+      // Playing it again tries afresh.
+      goneAnswer = false;
+      await player.play();
+      expect(player.failed, isFalse);
+      expect(player.gone, isFalse);
+    });
+
+    test('a pause before the answer keeps the station as it was', () async {
+      goneAnswer = true;
+      await player.playItem(radio(jazzUuid, 'Jazz FM'));
+      engine.fail(Exception('404'));
+      await player.pause();
+      await pumpEventQueue();
+      expect(player.failed, isFalse);
+      expect(player.gone, isFalse);
     });
 
     test('a track that fails is not reopened', () async {

@@ -5,6 +5,7 @@ import 'package:jukebox_core/models/radio.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
+import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/radio_kind.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/utils/cover_source.dart';
@@ -82,7 +83,41 @@ List<ContextMenuAction> stationMenuActions(
   BuildContext context,
   RadioStation station, {
   required RadioController controller,
-}) {
+}) => [
+  ..._queueActions(context, station),
+  ContextMenuAction(
+    icon: station.favorited ? Icons.star_outline_rounded : Icons.star_rounded,
+    label: station.favorited ? m.radio.unfavorite : m.radio.favorite,
+    onSelected: () => toggleFavorite(controller, station),
+  ),
+  ContextMenuAction(
+    icon: Icons.delete_outline_rounded,
+    label: m.radio.remove,
+    destructive: true,
+    onSelected: () => removeStation(controller, station),
+  ),
+];
+
+/// An unsaved station's menu, for a search result or the one playing: play
+/// next, add to queue, and save.
+List<ContextMenuAction> unsavedStationMenuActions(
+  BuildContext context,
+  RadioStation station, {
+  required RadioController controller,
+}) => [
+  ..._queueActions(context, station),
+  if (!controller.isSaved(station.remoteUuid))
+    ContextMenuAction(
+      icon: Icons.add_circle_outline_rounded,
+      label: m.radio.saveStation,
+      onSelected: () => saveStation(controller, station),
+    ),
+];
+
+List<ContextMenuAction> _queueActions(
+  BuildContext context,
+  RadioStation station,
+) {
   final player = PlayerScope.read(context);
   return [
     if (player != null) ...[
@@ -108,18 +143,19 @@ List<ContextMenuAction> stationMenuActions(
         },
       ),
     ],
-    ContextMenuAction(
-      icon: station.favorited ? Icons.star_outline_rounded : Icons.star_rounded,
-      label: station.favorited ? m.radio.unfavorite : m.radio.favorite,
-      onSelected: () => toggleFavorite(controller, station),
-    ),
-    ContextMenuAction(
-      icon: Icons.delete_outline_rounded,
-      label: m.radio.remove,
-      destructive: true,
-      onSelected: () => removeStation(controller, station),
-    ),
   ];
+}
+
+Future<void> saveStation(
+  RadioController controller,
+  RadioStation station,
+) async {
+  final name = stationName(station);
+  final saved = await controller.add(station);
+  showAppToast(
+    message: saved != null ? m.radio.added(name) : m.radio.addFailed(name),
+    kind: saved != null ? ToastKind.success : ToastKind.error,
+  );
 }
 
 Future<void> toggleFavorite(
@@ -166,7 +202,7 @@ class StationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final key = RadioPlayable.keyOf(station.remoteUuid);
-    final state = station.saved ? playState(context, key) : null;
+    final state = playState(context, key);
     final song = state == null ? null : PlayerScope.maybeOf(context)?.liveTitle;
     final subtitle = song ?? station.byline;
     final picture = StationPicture(station: station, radius: 6, iconSize: 22);
@@ -214,11 +250,12 @@ class StationRow extends StatelessWidget {
   }
 }
 
-/// One station in a grid: its picture, a star on it when it's a favourite,
-/// and its name beneath.
+/// One station in a grid: its picture, a star on it when it's a favourite
+/// (or [badge] in the star's place), and its name beneath.
 class StationTile extends StatelessWidget {
   final RadioStation station;
   final VoidCallback? onTap;
+  final Widget? badge;
 
   /// The tile's menu, from a long-press or a right-click; none when null.
   final List<ContextMenuAction> Function()? actions;
@@ -227,6 +264,7 @@ class StationTile extends StatelessWidget {
     super.key,
     required this.station,
     this.onTap,
+    this.badge,
     this.actions,
   });
 
@@ -265,7 +303,7 @@ class StationTile extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final key = RadioPlayable.keyOf(station.remoteUuid);
-    final playing = station.saved && playState(context, key) != null;
+    final playing = playState(context, key) != null;
     final name = stationName(station);
     final tile = InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -284,7 +322,19 @@ class StationTile extends StatelessWidget {
                   iconSize: 48,
                 ),
               ),
-              if (station.favorited)
+              if (badge != null)
+                PositionedDirectional(
+                  top: 4,
+                  end: 4,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: cs.surface.withValues(alpha: 0.85),
+                      shape: BoxShape.circle,
+                    ),
+                    child: badge,
+                  ),
+                )
+              else if (station.favorited)
                 PositionedDirectional(
                   top: 6,
                   end: 6,
@@ -351,6 +401,74 @@ class FavoriteStationButton extends StatelessWidget {
           : () => toggleFavorite(controller, station),
       icon: Icon(on ? Icons.star_rounded : Icons.star_outline_rounded),
       color: on ? Theme.of(context).colorScheme.primary : null,
+    );
+  }
+}
+
+/// Saves a station found by a search or playing unsaved: a button while it
+/// isn't saved, a spinner while it is being, and once saved a check where
+/// [showSaved], else nothing.
+class SaveStationButton extends StatelessWidget {
+  final RadioStation station;
+  final RadioController controller;
+  final bool showSaved;
+
+  const SaveStationButton({
+    super.key,
+    required this.station,
+    required this.controller,
+    this.showSaved = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      final uuid = station.remoteUuid;
+      final cs = Theme.of(context).colorScheme;
+      if (controller.isSaved(uuid)) {
+        if (!showSaved) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsetsDirectional.all(8),
+          child: Tooltip(
+            message: m.radio.saved,
+            child: Icon(Icons.check_circle_rounded, color: cs.primary),
+          ),
+        );
+      }
+      if (controller.isBusy(uuid)) {
+        return const Padding(
+          padding: EdgeInsetsDirectional.all(10),
+          child: SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        );
+      }
+      return IconButton(
+        key: ValueKey('save-$uuid'),
+        tooltip: m.radio.saveStation,
+        icon: const Icon(Icons.add_circle_outline_rounded),
+        onPressed: () => saveStation(controller, station),
+      );
+    },
+  );
+}
+
+/// The player's Save station button, while the station playing isn't saved.
+class SavePlayingStation extends StatelessWidget {
+  final PlayerController player;
+  final RadioController? controller;
+
+  const SavePlayingStation({super.key, required this.player, this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final station = player.currentStation;
+    if (station == null) return const SizedBox.shrink();
+    return SaveStationButton(
+      station: station,
+      controller: controller ?? RadioController.instance,
     );
   }
 }

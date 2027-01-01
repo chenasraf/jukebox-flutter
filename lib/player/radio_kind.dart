@@ -9,6 +9,7 @@ import 'package:jukebox/player/playable_kinds.dart';
 import 'package:jukebox/player/playback_settings.dart';
 import 'package:jukebox/player/player_controller.dart';
 import 'package:jukebox/player/sleep_timer.dart';
+import 'package:jukebox/services/radio_service.dart';
 
 /// Where a station streams from, with the headers that sign it in.
 typedef StationStream = StreamSource Function(String remoteUuid);
@@ -19,6 +20,19 @@ StreamSource serverStationStream(String remoteUuid) {
     uri: api.buildUri('/radio/$remoteUuid/stream'),
     headers: api.authHeaders,
   );
+}
+
+/// Whether the server no longer knows the station: not saved, and not
+/// listed by Radio Browser any more.
+typedef StationGone = Future<bool> Function(String remoteUuid);
+
+Future<bool> serverStationGone(String remoteUuid) async {
+  try {
+    await RadioService.instance.nowPlaying(remoteUuid);
+    return false;
+  } on ApiException catch (e) {
+    return e.statusCode == 404;
+  }
 }
 
 /// A station as the player has it: one endless stream, by the station's
@@ -56,9 +70,14 @@ RadioStation? stationOf(Playable? item) =>
 /// station's stream. Nothing to seek, skip or speed up, nothing to resume
 /// and nothing reported; each play joins the broadcast where it is.
 class RadioKind extends PlayableKindSupport {
-  RadioKind({StationStream stream = serverStationStream}) : _stream = stream;
+  RadioKind({
+    StationStream stream = serverStationStream,
+    StationGone gone = serverStationGone,
+  }) : _stream = stream,
+       _gone = gone;
 
   final StationStream _stream;
+  final StationGone _gone;
 
   @override
   PlayableKind get kind => PlayableKind.radio;
@@ -74,6 +93,9 @@ class RadioKind extends PlayableKindSupport {
 
   @override
   bool get live => true;
+
+  @override
+  Future<bool> gone(Playable item) => _gone(item.files.first.ref);
 
   @override
   Playable? decode(Map<String, dynamic> json) {

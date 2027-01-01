@@ -1007,25 +1007,9 @@ class RadioMessagesDe extends RadioMessages {
   String get loadFailed => """Deine Radiosender konnten nicht geladen werden""";
 
   /// ```dart
-  /// "Sender hinzufügen"
-  /// ```
-  String get addStation => """Sender hinzufügen""";
-
-  /// ```dart
   /// "Sender suchen"
   /// ```
   String get search => """Sender suchen""";
-
-  /// ```dart
-  /// "Sendername"
-  /// ```
-  String get searchHint => """Sendername""";
-
-  /// ```dart
-  /// "Suche Sender aus aller Welt nach ihrem Namen."
-  /// ```
-  String get searchPrompt =>
-      """Suche Sender aus aller Welt nach ihrem Namen.""";
 
   /// ```dart
   /// "Die Suche nach Sendern ist fehlgeschlagen"
@@ -1041,6 +1025,21 @@ class RadioMessagesDe extends RadioMessages {
   /// "Gespeichert"
   /// ```
   String get saved => """Gespeichert""";
+
+  /// ```dart
+  /// "Speichern"
+  /// ```
+  String get save => """Speichern""";
+
+  /// ```dart
+  /// "Sender speichern"
+  /// ```
+  String get saveStation => """Sender speichern""";
+
+  /// ```dart
+  /// "Läuft gerade"
+  /// ```
+  String get nowPlaying => """Läuft gerade""";
 
   /// ```dart
   /// "${name} hinzugefügt"
@@ -1989,6 +1988,11 @@ class PlayerMessagesDe extends PlayerMessages {
   /// "Die Verbindung zum Sender ist abgebrochen"
   /// ```
   String get liveFailed => """Die Verbindung zum Sender ist abgebrochen""";
+
+  /// ```dart
+  /// "${name} ist nicht mehr verfügbar"
+  /// ```
+  String liveGone(String name) => """${name} ist nicht mehr verfügbar""";
 }
 
 class CastMessagesDe extends CastMessages {
@@ -3836,13 +3840,13 @@ Bitte melde dich in deinem Browser an.""",
   """radio.emptyBody""":
       """Finde Radiosender aus aller Welt und behalte die, die dir gefallen, hier.""",
   """radio.loadFailed""": """Deine Radiosender konnten nicht geladen werden""",
-  """radio.addStation""": """Sender hinzufügen""",
   """radio.search""": """Sender suchen""",
-  """radio.searchHint""": """Sendername""",
-  """radio.searchPrompt""": """Suche Sender aus aller Welt nach ihrem Namen.""",
   """radio.searchFailed""": """Die Suche nach Sendern ist fehlgeschlagen""",
   """radio.noResults""": """Keine passenden Sender""",
   """radio.saved""": """Gespeichert""",
+  """radio.save""": """Speichern""",
+  """radio.saveStation""": """Sender speichern""",
+  """radio.nowPlaying""": """Läuft gerade""",
   """radio.remove""": """Sender entfernen""",
   """radio.favorite""": """Zu Favoriten hinzufügen""",
   """radio.unfavorite""": """Aus Favoriten entfernen""",

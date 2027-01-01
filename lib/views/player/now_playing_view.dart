@@ -41,6 +41,7 @@ import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
+import 'package:jukebox/views/radio/radio_widgets.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 
 /// Height of the bar Now Playing shrinks into once its tabs reach the top.
@@ -1070,6 +1071,7 @@ class _PlayerSection extends StatelessWidget {
                     ),
                   ),
                 ),
+                SavePlayingStation(player: player),
                 CastButton(color: cs.onSurfaceVariant),
                 _NowPlayingMenu(player: player),
               ],
@@ -1568,7 +1570,7 @@ class NowPlayingTitle extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: cs.error),
           ),
           // A broadcast that kept dropping is offered again outright.
-          if (view.live)
+          if (view.live && !view.gone)
             TextButton.icon(
               key: const ValueKey('live-retry'),
               onPressed: PlayerScope.read(context)?.play,

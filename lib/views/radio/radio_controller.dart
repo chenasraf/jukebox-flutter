@@ -7,9 +7,14 @@ import 'package:jukebox/services/radio_service.dart';
 
 /// The Radio section's stations: painted from the cache first, then read
 /// afresh from the server; saved, removed and favourited through it.
+///
+/// One [instance] serves the Radio section and the player's Save buttons, so
+/// a station saved in either place shows as saved in both.
 class RadioController extends ChangeNotifier {
   RadioController({RadioService? service})
     : service = service ?? RadioService.instance;
+
+  static final RadioController instance = RadioController();
 
   final RadioService service;
 
@@ -33,13 +38,18 @@ class RadioController extends ChangeNotifier {
   final Set<String> _busy = {};
   bool isBusy(String remoteUuid) => _busy.contains(remoteUuid);
 
+  /// Whether the station is among the saved ones; before they have loaded,
+  /// among the ones last kept on disk.
   bool isSaved(String remoteUuid) =>
-      _stations?.any((s) => s.remoteUuid == remoteUuid) ?? false;
+      (_stations ?? service.cachedStations())?.any(
+        (s) => s.remoteUuid == remoteUuid,
+      ) ??
+      false;
 
   bool _disposed = false;
 
   Future<void> load() {
-    _stations = service.cachedStations() ?? _stations;
+    _stations = service.cachedStations();
     _notify();
     return refresh();
   }
@@ -59,12 +69,12 @@ class RadioController extends ChangeNotifier {
     _notify();
   }
 
-  /// Saves a station found by a search. Answers it as saved, or null when
-  /// that failed.
+  /// Saves a station found by a search or playing unsaved. Answers it as
+  /// saved, or null when that failed.
   Future<RadioStation?> add(RadioStation station) => _while(station, () async {
     final saved = await service.add(station);
     _stations = sortStations([
-      for (final s in _stations ?? const <RadioStation>[])
+      for (final s in _stations ?? service.cachedStations() ?? const [])
         if (s.remoteUuid != saved.remoteUuid) s,
       saved,
     ]);

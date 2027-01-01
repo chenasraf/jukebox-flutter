@@ -34,6 +34,9 @@ class PlayerViewModel {
   final bool loading;
   final bool failed;
 
+  /// Whether it failed because the live item is gone for good.
+  final bool gone;
+
   /// Into the whole item.
   final Duration position;
   final Duration? duration;
@@ -72,6 +75,7 @@ class PlayerViewModel {
     required this.playing,
     required this.loading,
     required this.failed,
+    required this.gone,
     required this.position,
     required this.duration,
     required this.chapter,
@@ -95,6 +99,7 @@ class PlayerViewModel {
     required bool playing,
     required bool loading,
     required bool failed,
+    bool gone = false,
     required Duration position,
     required Duration? duration,
     required bool hasPrevious,
@@ -137,6 +142,7 @@ class PlayerViewModel {
       playing: playing && !failed,
       loading: loading && !failed,
       failed: failed,
+      gone: failed && gone,
       position: at,
       duration: known,
       chapter: chapter,
@@ -174,6 +180,7 @@ class PlayerViewModel {
       playing: player.isPlaying,
       loading: player.isLoading,
       failed: player.failed,
+      gone: player.gone,
       position: position,
       duration: player.duration,
       hasPrevious: player.hasPrevious,
@@ -199,7 +206,11 @@ class PlayerViewModel {
   bool get hasItem => item != null;
 
   /// What to say once playing has failed.
-  String get failedMessage => live ? m.player.liveFailed : m.player.playFailed;
+  String get failedMessage => gone
+      ? m.player.liveGone(item?.displayTitle ?? '')
+      : live
+      ? m.player.liveFailed
+      : m.player.playFailed;
 
   /// Whether the seek bar covers the chapter playing rather than the whole
   /// item: for an item with chapters, unless set to the whole item.

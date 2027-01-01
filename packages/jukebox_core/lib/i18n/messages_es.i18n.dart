@@ -1004,25 +1004,9 @@ class RadioMessagesEs extends RadioMessages {
   String get loadFailed => """No se pudieron cargar tus emisoras de radio""";
 
   /// ```dart
-  /// "Añadir emisora"
-  /// ```
-  String get addStation => """Añadir emisora""";
-
-  /// ```dart
   /// "Buscar emisoras"
   /// ```
   String get search => """Buscar emisoras""";
-
-  /// ```dart
-  /// "Nombre de la emisora"
-  /// ```
-  String get searchHint => """Nombre de la emisora""";
-
-  /// ```dart
-  /// "Busca emisoras de todo el mundo por su nombre."
-  /// ```
-  String get searchPrompt =>
-      """Busca emisoras de todo el mundo por su nombre.""";
 
   /// ```dart
   /// "No se pudieron buscar emisoras"
@@ -1038,6 +1022,21 @@ class RadioMessagesEs extends RadioMessages {
   /// "Guardada"
   /// ```
   String get saved => """Guardada""";
+
+  /// ```dart
+  /// "Guardar"
+  /// ```
+  String get save => """Guardar""";
+
+  /// ```dart
+  /// "Guardar emisora"
+  /// ```
+  String get saveStation => """Guardar emisora""";
+
+  /// ```dart
+  /// "Sonando ahora"
+  /// ```
+  String get nowPlaying => """Sonando ahora""";
 
   /// ```dart
   /// "${name} añadida"
@@ -1978,6 +1977,11 @@ class PlayerMessagesEs extends PlayerMessages {
   /// "Se perdió la conexión con la emisora"
   /// ```
   String get liveFailed => """Se perdió la conexión con la emisora""";
+
+  /// ```dart
+  /// "${name} ya no está disponible"
+  /// ```
+  String liveGone(String name) => """${name} ya no está disponible""";
 }
 
 class CastMessagesEs extends CastMessages {
@@ -3819,14 +3823,13 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """radio.emptyBody""":
       """Encuentra emisoras de radio de todo el mundo y guarda aquí las que te gusten.""",
   """radio.loadFailed""": """No se pudieron cargar tus emisoras de radio""",
-  """radio.addStation""": """Añadir emisora""",
   """radio.search""": """Buscar emisoras""",
-  """radio.searchHint""": """Nombre de la emisora""",
-  """radio.searchPrompt""":
-      """Busca emisoras de todo el mundo por su nombre.""",
   """radio.searchFailed""": """No se pudieron buscar emisoras""",
   """radio.noResults""": """Ninguna emisora coincide""",
   """radio.saved""": """Guardada""",
+  """radio.save""": """Guardar""",
+  """radio.saveStation""": """Guardar emisora""",
+  """radio.nowPlaying""": """Sonando ahora""",
   """radio.remove""": """Quitar emisora""",
   """radio.favorite""": """Añadir a favoritas""",
   """radio.unfavorite""": """Quitar de favoritas""",

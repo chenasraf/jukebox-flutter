@@ -17,6 +17,7 @@ class SearchField extends StatefulWidget {
   /// Holds the text for a screen that shows the field in more than one place,
   /// so it reads the same in each. The field keeps its own otherwise.
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final bool autofocus;
 
   const SearchField({
@@ -24,6 +25,7 @@ class SearchField extends StatefulWidget {
     required this.onChanged,
     this.hintText,
     this.controller,
+    this.focusNode,
     this.autofocus = false,
   });
 
@@ -55,6 +57,7 @@ class _SearchFieldState extends State<SearchField> {
         valueListenable: _controller,
         builder: (context, value, _) => TextField(
           controller: _controller,
+          focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           textDirection: detectTextDirection(value.text),
           textInputAction: TextInputAction.search,

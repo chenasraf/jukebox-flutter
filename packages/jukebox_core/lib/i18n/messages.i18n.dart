@@ -1000,25 +1000,9 @@ class RadioMessages {
   String get loadFailed => """Couldn't load your radio stations""";
 
   /// ```dart
-  /// "Add station"
-  /// ```
-  String get addStation => """Add station""";
-
-  /// ```dart
   /// "Search stations"
   /// ```
   String get search => """Search stations""";
-
-  /// ```dart
-  /// "Station name"
-  /// ```
-  String get searchHint => """Station name""";
-
-  /// ```dart
-  /// "Search for stations from around the world by name."
-  /// ```
-  String get searchPrompt =>
-      """Search for stations from around the world by name.""";
 
   /// ```dart
   /// "Couldn't search for stations"
@@ -1034,6 +1018,21 @@ class RadioMessages {
   /// "Saved"
   /// ```
   String get saved => """Saved""";
+
+  /// ```dart
+  /// "Save"
+  /// ```
+  String get save => """Save""";
+
+  /// ```dart
+  /// "Save station"
+  /// ```
+  String get saveStation => """Save station""";
+
+  /// ```dart
+  /// "Now playing"
+  /// ```
+  String get nowPlaying => """Now playing""";
 
   /// ```dart
   /// "Added ${name}"
@@ -1971,6 +1970,11 @@ class PlayerMessages {
   /// "Lost the connection to the station"
   /// ```
   String get liveFailed => """Lost the connection to the station""";
+
+  /// ```dart
+  /// "${name} isn't available any more"
+  /// ```
+  String liveGone(String name) => """${name} isn't available any more""";
 }
 
 class CastMessages {
@@ -3797,14 +3801,13 @@ Please complete login in your browser.""",
   """radio.emptyBody""":
       """Find radio stations from around the world and keep the ones you like here.""",
   """radio.loadFailed""": """Couldn't load your radio stations""",
-  """radio.addStation""": """Add station""",
   """radio.search""": """Search stations""",
-  """radio.searchHint""": """Station name""",
-  """radio.searchPrompt""":
-      """Search for stations from around the world by name.""",
   """radio.searchFailed""": """Couldn't search for stations""",
   """radio.noResults""": """No stations match""",
   """radio.saved""": """Saved""",
+  """radio.save""": """Save""",
+  """radio.saveStation""": """Save station""",
+  """radio.nowPlaying""": """Now playing""",
   """radio.remove""": """Remove station""",
   """radio.favorite""": """Add to favorites""",
   """radio.unfavorite""": """Remove from favorites""",

@@ -1001,25 +1001,9 @@ class RadioMessagesNn extends RadioMessages {
   String get loadFailed => """Kunne ikkje laste radiokanalane dine""";
 
   /// ```dart
-  /// "Legg til kanal"
-  /// ```
-  String get addStation => """Legg til kanal""";
-
-  /// ```dart
   /// "Søk etter kanalar"
   /// ```
   String get search => """Søk etter kanalar""";
-
-  /// ```dart
-  /// "Namnet på kanalen"
-  /// ```
-  String get searchHint => """Namnet på kanalen""";
-
-  /// ```dart
-  /// "Søk etter kanalar frå heile verda etter namn."
-  /// ```
-  String get searchPrompt =>
-      """Søk etter kanalar frå heile verda etter namn.""";
 
   /// ```dart
   /// "Kunne ikkje søkje etter kanalar"
@@ -1035,6 +1019,21 @@ class RadioMessagesNn extends RadioMessages {
   /// "Lagra"
   /// ```
   String get saved => """Lagra""";
+
+  /// ```dart
+  /// "Lagre"
+  /// ```
+  String get save => """Lagre""";
+
+  /// ```dart
+  /// "Lagre kanalen"
+  /// ```
+  String get saveStation => """Lagre kanalen""";
+
+  /// ```dart
+  /// "Spelar no"
+  /// ```
+  String get nowPlaying => """Spelar no""";
 
   /// ```dart
   /// "La til ${name}"
@@ -1976,6 +1975,11 @@ class PlayerMessagesNn extends PlayerMessages {
   /// "Mista sambandet med kanalen"
   /// ```
   String get liveFailed => """Mista sambandet med kanalen""";
+
+  /// ```dart
+  /// "${name} er ikkje tilgjengeleg lenger"
+  /// ```
+  String liveGone(String name) => """${name} er ikkje tilgjengeleg lenger""";
 }
 
 class CastMessagesNn extends CastMessages {
@@ -3810,13 +3814,13 @@ Fullfør innlogginga i nettlesaren din.""",
   """radio.emptyBody""":
       """Finn radiokanalar frå heile verda og ta vare på dei du likar her.""",
   """radio.loadFailed""": """Kunne ikkje laste radiokanalane dine""",
-  """radio.addStation""": """Legg til kanal""",
   """radio.search""": """Søk etter kanalar""",
-  """radio.searchHint""": """Namnet på kanalen""",
-  """radio.searchPrompt""": """Søk etter kanalar frå heile verda etter namn.""",
   """radio.searchFailed""": """Kunne ikkje søkje etter kanalar""",
   """radio.noResults""": """Ingen kanalar passar""",
   """radio.saved""": """Lagra""",
+  """radio.save""": """Lagre""",
+  """radio.saveStation""": """Lagre kanalen""",
+  """radio.nowPlaying""": """Spelar no""",
   """radio.remove""": """Fjern kanalen""",
   """radio.favorite""": """Legg til i favorittar""",
   """radio.unfavorite""": """Fjern frå favorittar""",

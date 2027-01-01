@@ -76,6 +76,7 @@ class HttpDownloadTransport implements DownloadTransport {
     final run = _runs.remove(jobId);
     if (run == null) return;
     await run.stop();
+    await run.writing;
     if (!keepPartial) await _delete(partialOf(run.job.target));
     _updates.add(TransportCanceled(jobId));
   }
@@ -174,6 +175,10 @@ class HttpDownloadTransport implements DownloadTransport {
         ? 256 * 1024
         : (total ~/ 200).clamp(64 * 1024, 4 * 1024 * 1024);
     _updates.add(TransportProgress(job.id, received: received, total: total));
+    // A cancel waits on this, so a kept partial holds every byte received
+    // before the next start reads its length and appends to it.
+    final written = Completer<void>();
+    run.writing = written.future;
     try {
       await run.pipe(response.stream.timeout(idleTimeout), (chunk) {
         sink.add(chunk);
@@ -186,8 +191,12 @@ class HttpDownloadTransport implements DownloadTransport {
         }
       });
     } finally {
-      await sink.flush();
-      await sink.close();
+      try {
+        await sink.flush();
+        await sink.close();
+      } finally {
+        written.complete();
+      }
     }
     if (run.stopped) return null;
     if (total != null && received < total) {
@@ -247,6 +256,7 @@ class _Run {
 
   final DownloadJob job;
   bool stopped = false;
+  Future<void>? writing;
   StreamSubscription<List<int>>? _subscription;
   Completer<void>? _receiving;
   Completer<void>? _waiting;

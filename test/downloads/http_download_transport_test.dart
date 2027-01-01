@@ -117,7 +117,11 @@ void main() {
       );
     });
     final transport = HttpDownloadTransport(client: () => client);
+    final receiving = transport.updates.firstWhere(
+      (u) => u is TransportProgress,
+    );
     await transport.start(job());
+    await receiving;
     first.add(file.sublist(0, 300));
     await pumpEventQueue();
 

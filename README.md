@@ -56,7 +56,7 @@ your device.
 
 ### App Store (iOS/macOS)
 
-[Install from the App Store](https://apps.apple.com/us/app/jukebox-for-nextcloud/idXXX)
+[Install from the App Store](https://apps.apple.com/us/app/jukebox-for-nextcloud/id6855270066)
 
 ### Linux
 

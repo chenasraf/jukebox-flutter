@@ -24,7 +24,6 @@ import 'package:jukebox/services/podcast_service.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
 import 'package:jukebox/views/downloads/book_download_widgets.dart';
 import 'package:jukebox/views/downloads/download_widgets.dart';
-import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/cover_colors.dart';
@@ -37,6 +36,7 @@ import 'package:jukebox/views/player/player_controls.dart';
 import 'package:jukebox/views/player/player_glide_paint.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/player_sheet.dart';
+import 'package:jukebox/views/player/playing_info.dart';
 import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/podcasts/episode_details_sheet.dart';
@@ -382,7 +382,7 @@ class _NowPlayingBodyState extends State<_NowPlayingBody>
                               showPlaybackButtons: false,
                               scrolls: false,
                             )
-                          : BookInfo(player: player, service: widget.books),
+                          : PlayingInfo(player: player, service: widget.books),
                     ),
                   },
                 ),

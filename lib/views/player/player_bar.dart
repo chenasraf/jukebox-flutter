@@ -14,10 +14,10 @@ import 'package:jukebox/views/player/lyrics_view.dart';
 import 'package:jukebox_core/models/podcast.dart';
 import 'package:jukebox_core/utils/platform_info.dart';
 import 'package:jukebox/views/audiobooks/bookmark_widgets.dart';
-import 'package:jukebox/views/player/book_info.dart';
 import 'package:jukebox/views/player/cast_button.dart';
 import 'package:jukebox/views/player/chapter_list.dart';
 import 'package:jukebox/views/player/player_controls.dart';
+import 'package:jukebox/views/player/playing_info.dart';
 import 'package:jukebox/views/player/queue_list.dart';
 import 'package:jukebox/views/player/video_area.dart';
 import 'package:jukebox/views/player/volume_control.dart';
@@ -457,7 +457,7 @@ class PlayerSidePanel extends StatelessWidget {
                         PlayerPanelTab.info =>
                           episode == null
                               ? SingleChildScrollView(
-                                  child: BookInfo(player: player),
+                                  child: PlayingInfo(player: player),
                                 )
                               : EpisodeDetails(
                                   key: ValueKey(episode.id),

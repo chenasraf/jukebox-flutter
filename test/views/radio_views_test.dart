@@ -12,6 +12,7 @@ import 'package:jukebox/views/player/now_playing_view.dart';
 import 'package:jukebox/views/player/player_bar.dart';
 import 'package:jukebox/views/player/player_dock.dart';
 import 'package:jukebox/views/player/player_scope.dart';
+import 'package:jukebox/services/radio_service.dart';
 import 'package:jukebox/views/radio/radio_controller.dart';
 import 'package:jukebox/views/radio/radio_section_view.dart';
 import 'package:jukebox/views/radio/radio_widgets.dart';
@@ -371,21 +372,21 @@ void main() {
       expect(service.calls.where((c) => c.startsWith('add:')), isEmpty);
     });
 
-    testWidgets('a saved station shows as saved; another can be saved once', (
-      tester,
-    ) async {
+    testWidgets('a saved station shows as the saved copy, with its star; '
+        'another can be saved once', (tester) async {
       await pumpSection(tester);
       await search(tester, 'smooth jazz');
 
-      // Jazz FM's id is already among the saved stations.
-      expect(find.byTooltip('Saved'), findsOneWidget);
+      // Jazz FM's id is already among the saved stations, as a favourite.
+      expect(find.byKey(const ValueKey('star-$jazzUuid')), findsOneWidget);
+      expect(find.byKey(const ValueKey('save-$jazzUuid')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('save-$other')));
       await tester.pump();
       await tester.pump();
 
       expect(service.calls.where((c) => c == 'add:$other'), hasLength(1));
       expect(controller.isSaved(other), isTrue);
-      expect(find.byTooltip('Saved'), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('star-$other')), findsOneWidget);
       expect(find.byKey(const ValueKey('save-$other')), findsNothing);
       expect(find.text('Added Smooth Jazz 24'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
@@ -433,7 +434,129 @@ void main() {
       service.failing = false;
       await tester.tap(find.text('Retry'));
       await tester.pump();
-      expect(find.text('Smooth Jazz FM'), findsOneWidget);
+      expect(find.text('Smooth Jazz 24'), findsOneWidget);
+    });
+  });
+
+  group('browsing', () {
+    late FakeRadioService service;
+    late RadioController controller;
+    const lofi = '00000000-0000-0000-0000-0000000000f1';
+    const kexp = '00000000-0000-0000-0000-0000000000f2';
+
+    setUp(() {
+      service = FakeRadioService(
+        popular: PopularStations(
+          country: 'DE',
+          nearby: [station(lofi, 'Lofi Berlin', id: null)],
+          worldwide: [
+            station(kexp, 'KEXP', id: null),
+            station(jazzUuid, 'Jazz FM', id: null),
+          ],
+        ),
+        tagged: {
+          'hip hop': [station(lofi, 'Lofi Berlin', id: null)],
+        },
+      );
+      controller = RadioController(service: service);
+    });
+
+    tearDown(() => controller.dispose());
+
+    Future<void> pumpSection(WidgetTester tester) async {
+      phone(tester, size: const Size(400, 2000));
+      await tester.pumpWidget(
+        host(
+          RadioSectionView(
+            scrollController: ScrollController(),
+            controller: controller,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows popular stations near the listener and worldwide, '
+        'then genres, above the saved stations', (tester) async {
+      await pumpSection(tester);
+
+      expect(namesIn(tester, 'nearby'), [lofi]);
+      expect(namesIn(tester, 'worldwide'), [kexp, jazzUuid]);
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Popular near you'), lessThan(top('Popular stations')));
+      expect(top('Popular stations'), lessThan(top('Genres')));
+      expect(top('Genres'), lessThan(top('Favorites')));
+      // Jazz FM is saved, and shows as saved; KEXP can be saved.
+      expect(find.byKey(const ValueKey('save-$kexp')), findsOneWidget);
+      expect(find.byKey(const ValueKey('save-$jazzUuid')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('worldwide-$kexp')));
+      await tester.pump();
+      expect(player.current?.key, RadioPlayable.keyOf(kexp));
+    });
+
+    testWidgets('with no country, there is no row of stations near', (
+      tester,
+    ) async {
+      service.popular = PopularStations(
+        worldwide: [station(kexp, 'KEXP', id: null)],
+      );
+      await pumpSection(tester);
+      expect(find.text('Popular near you'), findsNothing);
+      expect(find.text('Popular stations'), findsOneWidget);
+    });
+
+    testWidgets('popular stations that fail to load offer to try again, '
+        'the saved stations shown as ever', (tester) async {
+      service.failingPopular = true;
+      await pumpSection(tester);
+
+      expect(find.text("Couldn't load popular stations"), findsOneWidget);
+      expect(namesIn(tester, 'station'), [jazzUuid, newsUuid, rockUuid]);
+
+      service.failingPopular = false;
+      await tester.tap(find.byKey(const ValueKey('radio-popular-retry')));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't load popular stations"), findsNothing);
+      expect(namesIn(tester, 'worldwide'), [kexp, jazzUuid]);
+    });
+
+    testWidgets('a genre shows its stations under its name, until cleared', (
+      tester,
+    ) async {
+      await pumpSection(tester);
+      await tester.tap(find.byKey(const ValueKey('genre-hip hop')));
+      await tester.pumpAndSettle();
+
+      expect(service.calls, contains('tag:hip hop'));
+      expect(find.text('Hip hop'), findsOneWidget);
+      expect(namesIn(tester, 'result'), [lofi]);
+      expect(find.text('Your stations'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('radio-genre-clear')));
+      await tester.pumpAndSettle();
+      expect(namesIn(tester, 'result'), isEmpty);
+      expect(find.text('Your stations'), findsOneWidget);
+    });
+
+    testWidgets('typing a name replaces the genre', (tester) async {
+      service.results = [station(kexp, 'KEXP', id: null)];
+      await pumpSection(tester);
+      await tester.tap(find.byKey(const ValueKey('genre-jazz')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('radio-search-field')),
+          matching: find.byType(TextField),
+        ),
+        'kexp',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(service.calls.last, 'search:kexp');
+      expect(find.byKey(const ValueKey('radio-genre-clear')), findsNothing);
+      expect(namesIn(tester, 'result'), [kexp]);
     });
   });
 

@@ -10,6 +10,7 @@ import 'package:jukebox_core/services/diagnostic_log.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/player/radio_kind.dart';
+import 'package:jukebox/services/radio_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/home/home_app_bar_spec.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
@@ -23,9 +24,30 @@ import 'package:jukebox/widgets/search_field.dart';
 /// A [DeepLink] to a saved station, by its Radio Browser id, which plays it.
 const kStationLinkType = 'station';
 
-/// The Radio section: the favourites, then every saved station, as on the
-/// web. The search above them finds more on Radio Browser, which play as
-/// they are and are saved only when asked.
+/// A genre to browse: a Radio Browser tag, lowercase English whatever the
+/// language, and what it is called.
+typedef RadioGenre = ({String tag, String Function() label});
+
+/// The genres offered to browse, the same as the web's.
+final List<RadioGenre> radioGenres = [
+  (tag: 'pop', label: () => m.radio.genrePop),
+  (tag: 'rock', label: () => m.radio.genreRock),
+  (tag: 'jazz', label: () => m.radio.genreJazz),
+  (tag: 'classical', label: () => m.radio.genreClassical),
+  (tag: 'news', label: () => m.radio.genreNews),
+  (tag: 'talk', label: () => m.radio.genreTalk),
+  (tag: 'electronic', label: () => m.radio.genreElectronic),
+  (tag: 'hip hop', label: () => m.radio.genreHipHop),
+  (tag: 'country', label: () => m.radio.genreCountry),
+  (tag: 'oldies', label: () => m.radio.genreOldies),
+  (tag: 'ambient', label: () => m.radio.genreAmbient),
+  (tag: 'chillout', label: () => m.radio.genreChillout),
+];
+
+/// The Radio section, as on the web: popular stations and genres to browse,
+/// then the favourites and every saved station. The search above them finds
+/// more on Radio Browser. Whatever is found or browsed plays as it is, and is
+/// saved only when asked.
 class RadioSectionView extends StatefulWidget {
   final ScrollController scrollController;
   final ValueNotifier<Future<void> Function()?>? refreshHolder;
@@ -63,20 +85,27 @@ class _RadioSectionViewState extends State<RadioSectionView> {
   bool _searching = false;
   bool _searchFailed = false;
 
+  /// The genre being browsed, in place of a typed search.
+  RadioGenre? _genre;
+
   /// Bumped by each search, so only the latest one writes its results.
   int _latestSearch = 0;
+
+  PopularStations? _popular;
+  bool _popularFailed = false;
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
     _controller.load();
+    unawaited(_loadPopular());
     widget.deepLink?.addListener(_followLink);
     PrefsService.instance.addListener(_onPrefs);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _followLink();
-      widget.refreshHolder?.value = _controller.refresh;
+      widget.refreshHolder?.value = _refresh;
       _offerAppBar();
     });
   }
@@ -112,7 +141,7 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     _controller.removeListener(_onChanged);
     PrefsService.instance.removeListener(_onPrefs);
     widget.deepLink?.removeListener(_followLink);
-    if (widget.refreshHolder?.value == _controller.refresh) {
+    if (widget.refreshHolder?.value == _refresh) {
       widget.refreshHolder?.value = null;
     }
     super.dispose();
@@ -147,30 +176,64 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     if (station != null) playStation(context, station);
   }
 
+  Future<void> _refresh() async {
+    await Future.wait([_controller.refresh(), _loadPopular()]);
+  }
+
   Future<void> _pullToRefresh() async {
-    await _controller.refresh();
+    await _refresh();
     if (_controller.failed) {
       showAppToast(message: m.radio.loadFailed, kind: ToastKind.error);
     }
   }
 
+  Future<void> _loadPopular() async {
+    if (_popularFailed) setState(() => _popularFailed = false);
+    try {
+      final popular = await _controller.service.fetchPopular();
+      if (mounted) setState(() => _popular = popular);
+    } catch (e) {
+      DiagnosticLog.instance.warning('radio', 'Popular not read: $e');
+      if (mounted) setState(() => _popularFailed = true);
+    }
+  }
+
   String get _term => _query.text.trim();
+
+  /// Whether results take the saved stations' place: while there's a search
+  /// term or a genre.
+  bool get _showingResults => _term.isNotEmpty || _genre != null;
 
   void _onTyped() {
     _debounce?.cancel();
-    if (_term.isEmpty) {
-      _search();
-    } else {
+    if (_term.isNotEmpty) {
+      // Typing a name replaces the genre being browsed.
+      _genre = null;
       _debounce = Timer(widget.debounce, _search);
+    } else if (_genre == null) {
+      _search();
     }
     setState(() {});
+  }
+
+  void _browse(RadioGenre genre) {
+    _query.clear();
+    _genre = genre;
+    _search();
+  }
+
+  void _clearSearch() {
+    _query.clear();
+    _genre = null;
+    _search();
   }
 
   Future<void> _search() async {
     _debounce?.cancel();
     final term = _term;
+    final genre = _genre;
     final search = ++_latestSearch;
-    if (term.isEmpty) {
+    if (term.isEmpty && genre == null) {
       setState(() {
         _results = null;
         _searching = false;
@@ -183,7 +246,9 @@ class _RadioSectionViewState extends State<RadioSectionView> {
       _searchFailed = false;
     });
     try {
-      final found = await _controller.service.search(term);
+      final found = genre != null
+          ? await _controller.service.byTag(genre.tag)
+          : await _controller.service.search(term);
       if (!mounted || search != _latestSearch) return;
       setState(() {
         _results = found;
@@ -217,79 +282,12 @@ class _RadioSectionViewState extends State<RadioSectionView> {
             ? 0.0
             : math.max(0.0, (width - kReadableWidth) / 2);
         final tileWidth = wide ? 180.0 : 140.0;
-
-        Widget grid(
-          String group,
-          List<RadioStation> items, {
-          required bool saved,
-        }) => SliverPadding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
-          sliver: SliverLayoutBuilder(
-            // The first frame can come before the window has a width
-            builder: (context, constraints) => constraints.crossAxisExtent <= 0
-                ? const SliverToBoxAdapter()
-                : SliverGrid(
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: tileWidth,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      mainAxisExtent: StationTile.extentFor(
-                        context,
-                        crossAxisExtent: constraints.crossAxisExtent,
-                        maxTileWidth: tileWidth,
-                        spacing: 16,
-                      ),
-                    ),
-                    delegate: SliverChildBuilderDelegate((context, i) {
-                      final station = items[i];
-                      return StationTile(
-                        key: ValueKey('$group-${station.remoteUuid}'),
-                        station: station,
-                        onTap: () => playStation(context, station),
-                        badge: saved
-                            ? null
-                            : SaveStationButton(
-                                station: station,
-                                controller: _controller,
-                                showSaved: true,
-                              ),
-                        actions: () => _menu(context, station, saved: saved),
-                      );
-                    }, childCount: items.length),
-                  ),
-          ),
+        final stationList = _StationList(
+          controller: _controller,
+          asGrid: asGrid,
+          gutter: gutter,
+          tileWidth: tileWidth,
         );
-        Widget list(
-          String group,
-          List<RadioStation> items, {
-          bool saved = true,
-        }) => asGrid
-            ? grid(group, items, saved: saved)
-            : SliverPadding(
-                padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
-                sliver: SliverList.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, i) {
-                    final station = items[i];
-                    return StationRow(
-                      key: ValueKey('$group-${station.remoteUuid}'),
-                      station: station,
-                      onTap: () => playStation(context, station),
-                      actions: () => _menu(context, station, saved: saved),
-                      trailing: saved
-                          ? FavoriteStationButton(
-                              station: station,
-                              controller: _controller,
-                            )
-                          : SaveStationButton(
-                              station: station,
-                              controller: _controller,
-                              showSaved: true,
-                            ),
-                    );
-                  },
-                ),
-              );
 
         final searchBar = SliverToBoxAdapter(
           child: Padding(
@@ -319,10 +317,10 @@ class _RadioSectionViewState extends State<RadioSectionView> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               searchBar,
-              if (_term.isNotEmpty)
-                ..._resultSlivers(list, gutter)
+              if (_showingResults)
+                ..._resultSlivers(stationList, gutter)
               else
-                ..._stationSlivers(stations, list, gutter),
+                ..._stationSlivers(stations, stationList, gutter, tileWidth),
               SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
             ],
           ),
@@ -331,31 +329,46 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     );
   }
 
-  List<ContextMenuAction> _menu(
-    BuildContext context,
-    RadioStation station, {
-    required bool saved,
-  }) => saved
-      ? stationMenuActions(context, station, controller: _controller)
-      : unsavedStationMenuActions(context, station, controller: _controller);
-
-  List<Widget> _resultSlivers(
-    Widget Function(String, List<RadioStation>, {bool saved}) list,
-    double gutter,
-  ) {
+  List<Widget> _resultSlivers(_StationList list, double gutter) {
+    final genre = _genre;
+    final heading = genre == null
+        ? MusicHeader(title: m.radio.results, start: gutter + 16)
+        : SliverPadding(
+            padding: EdgeInsetsDirectional.only(start: gutter, end: gutter),
+            sliver: SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        genre.label(),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('radio-genre-clear'),
+                      tooltip: m.common.clearSearch,
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: _clearSearch,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
     final results = _results;
-    if (_searching && results == null) {
-      return const [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ];
-    }
     Widget message(Widget child) =>
         SliverFillRemaining(hasScrollBody: false, child: child);
+    if (_searching && results == null) {
+      return [
+        heading,
+        message(const Center(child: CircularProgressIndicator())),
+      ];
+    }
     if (_searchFailed) {
       return [
+        heading,
         message(
           MusicMessage(
             icon: Icons.cloud_off_outlined,
@@ -365,9 +378,10 @@ class _RadioSectionViewState extends State<RadioSectionView> {
         ),
       ];
     }
-    if (results == null) return const [];
+    if (results == null) return [heading];
     if (results.isEmpty) {
       return [
+        heading,
         message(
           MusicMessage(
             icon: Icons.search_off_rounded,
@@ -377,24 +391,98 @@ class _RadioSectionViewState extends State<RadioSectionView> {
       ];
     }
     return [
+      heading,
       if (_searching)
         const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
-      list('result', results, saved: false),
+      list.sliver(context, 'result', results),
+    ];
+  }
+
+  List<Widget> _browseSlivers(
+    _StationList list,
+    double gutter,
+    double tileWidth,
+  ) {
+    final popular = _popular;
+    return [
+      if (_popularFailed)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              gutter + 16,
+              12,
+              gutter + 16,
+              4,
+            ),
+            child: _ReadableStart(
+              child: Card.filled(
+                child: ListTile(
+                  leading: const Icon(Icons.cloud_off_outlined),
+                  title: Text(m.radio.popularFailed),
+                  trailing: TextButton(
+                    key: const ValueKey('radio-popular-retry'),
+                    onPressed: _loadPopular,
+                    child: Text(m.common.retry),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        )
+      else if (popular == null)
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsetsDirectional.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        )
+      else
+        for (final (key, title, items) in [
+          ('nearby', m.radio.popularNearby, popular.nearby),
+          ('worldwide', m.radio.popularWorldwide, popular.worldwide),
+        ])
+          if (items.isNotEmpty) ...[
+            MusicHeader(title: title, start: gutter + 16),
+            SliverToBoxAdapter(
+              child: list.row(context, key, items, gutter: gutter),
+            ),
+          ],
+      MusicHeader(title: m.radio.genres, start: gutter + 16),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsetsDirectional.symmetric(horizontal: gutter + 16),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final genre in radioGenres)
+                ActionChip(
+                  key: ValueKey('genre-${genre.tag}'),
+                  label: Text(genre.label()),
+                  onPressed: () => _browse(genre),
+                ),
+            ],
+          ),
+        ),
+      ),
     ];
   }
 
   List<Widget> _stationSlivers(
     List<RadioStation>? stations,
-    Widget Function(String, List<RadioStation>, {bool saved}) list,
+    _StationList list,
     double gutter,
+    double tileWidth,
   ) {
     final nowPlaying = _UnsavedNowPlaying(
       controller: _controller,
       gutter: gutter,
     );
+    final browse = _browseSlivers(list, gutter, tileWidth);
     if (stations == null) {
       return [
         nowPlaying,
+        ...browse,
         SliverFillRemaining(
           hasScrollBody: false,
           child: _controller.failed
@@ -413,6 +501,7 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     if (stations.isEmpty) {
       return [
         nowPlaying,
+        ...browse,
         SliverFillRemaining(
           hasScrollBody: false,
           child: MusicMessage(
@@ -431,13 +520,132 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     final favorites = _controller.favorites;
     return [
       nowPlaying,
+      ...browse,
       if (favorites.isNotEmpty) ...[
         MusicHeader(title: m.radio.favorites, start: gutter + 16),
-        list('favorite', favorites),
+        list.sliver(context, 'favorite', favorites),
       ],
       MusicHeader(title: m.radio.stations, start: gutter + 16),
-      list('station', stations),
+      list.sliver(context, 'station', stations),
     ];
+  }
+}
+
+/// Lays out stations as a list, a grid or a row, saved or not: a station the
+/// user saved shows as their saved copy, with its star and full menu, and
+/// any other with a button that saves it.
+class _StationList {
+  final RadioController controller;
+  final bool asGrid;
+  final double gutter;
+  final double tileWidth;
+
+  const _StationList({
+    required this.controller,
+    required this.asGrid,
+    required this.gutter,
+    required this.tileWidth,
+  });
+
+  List<ContextMenuAction> _menu(
+    BuildContext context,
+    RadioStation station, {
+    required bool saved,
+  }) => saved
+      ? stationMenuActions(context, station, controller: controller)
+      : unsavedStationMenuActions(context, station, controller: controller);
+
+  Widget _tile(BuildContext context, String group, RadioStation found) {
+    final copy = controller.savedCopy(found.remoteUuid);
+    final station = copy ?? found;
+    return StationTile(
+      key: ValueKey('$group-${station.remoteUuid}'),
+      station: station,
+      onTap: () => playStation(context, station),
+      badge: copy != null
+          ? null
+          : SaveStationButton(station: station, controller: controller),
+      actions: () => _menu(context, station, saved: copy != null),
+    );
+  }
+
+  Widget _row(BuildContext context, String group, RadioStation found) {
+    final copy = controller.savedCopy(found.remoteUuid);
+    final station = copy ?? found;
+    return StationRow(
+      key: ValueKey('$group-${station.remoteUuid}'),
+      station: station,
+      onTap: () => playStation(context, station),
+      actions: () => _menu(context, station, saved: copy != null),
+      trailing: copy != null
+          ? FavoriteStationButton(station: station, controller: controller)
+          : SaveStationButton(station: station, controller: controller),
+    );
+  }
+
+  /// [items] as the list or grid the layout picks.
+  Widget sliver(BuildContext context, String group, List<RadioStation> items) {
+    if (!asGrid) {
+      return SliverPadding(
+        padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
+        sliver: SliverList.builder(
+          itemCount: items.length,
+          itemBuilder: (context, i) => _row(context, group, items[i]),
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+      sliver: SliverLayoutBuilder(
+        // The first frame can come before the window has a width
+        builder: (context, constraints) => constraints.crossAxisExtent <= 0
+            ? const SliverToBoxAdapter()
+            : SliverGrid(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: tileWidth,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  mainAxisExtent: StationTile.extentFor(
+                    context,
+                    crossAxisExtent: constraints.crossAxisExtent,
+                    maxTileWidth: tileWidth,
+                    spacing: 16,
+                  ),
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => _tile(context, group, items[i]),
+                  childCount: items.length,
+                ),
+              ),
+      ),
+    );
+  }
+
+  /// [items] as one row of tiles that scrolls sideways, whatever the layout.
+  Widget row(
+    BuildContext context,
+    String group,
+    List<RadioStation> items, {
+    required double gutter,
+  }) {
+    final height = StationTile.extentFor(
+      context,
+      crossAxisExtent: tileWidth,
+      maxTileWidth: tileWidth,
+      spacing: 16,
+    );
+    return SizedBox(
+      height: height,
+      child: ListView.separated(
+        key: PageStorageKey('radio-row-$group'),
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsetsDirectional.symmetric(horizontal: gutter + 16),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 16),
+        itemBuilder: (context, i) =>
+            SizedBox(width: tileWidth, child: _tile(context, group, items[i])),
+      ),
+    );
   }
 }
 

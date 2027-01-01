@@ -74,6 +74,27 @@ class RadioService {
     );
   }
 
+  /// The stations played most, near the listener and worldwide. The country
+  /// comes from the listener's Nextcloud locale; with none in it, there is
+  /// nothing near.
+  Future<PopularStations> fetchPopular() =>
+      _api.get<Map<String, dynamic>, PopularStations>(
+        '/radio/browse/popular',
+        fromJson: (data) => PopularStations(
+          country: data['country'] is String ? data['country'] as String : null,
+          nearby: _stations({'stations': data['nearby']}),
+          worldwide: _stations({'stations': data['worldwide']}),
+        ),
+      );
+
+  /// Radio Browser's stations carrying [tag], a lowercase tag such as
+  /// `hip hop`, most played first.
+  Future<List<RadioStation>> byTag(String tag) =>
+      _api.get<Map<String, dynamic>, List<RadioStation>>(
+        '/radio/browse/tags/${Uri.encodeComponent(tag)}',
+        fromJson: _stations,
+      );
+
   /// Saves a station found by [search], answering it as saved.
   Future<RadioStation> add(RadioStation station) async {
     final saved = await _api.post<Map<String, dynamic>, RadioStation>(
@@ -157,4 +178,19 @@ class RadioService {
     for (final item in (data['stations'] as List?) ?? const [])
       if (item is Map) RadioStation.fromJson(item.cast<String, dynamic>()),
   ]..removeWhere((s) => s.remoteUuid.isEmpty);
+}
+
+/// The stations played most, as `GET /radio/browse/popular` lists them.
+class PopularStations {
+  /// The listener's country code, such as `DE`, or null when their locale
+  /// names none.
+  final String? country;
+  final List<RadioStation> nearby;
+  final List<RadioStation> worldwide;
+
+  const PopularStations({
+    this.country,
+    this.nearby = const [],
+    this.worldwide = const [],
+  });
 }

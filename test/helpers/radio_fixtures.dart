@@ -81,13 +81,18 @@ class FakeRadioService extends RadioService {
   FakeRadioService({
     List<RadioStation>? stations,
     this.results = const [],
+    this.popular = const PopularStations(),
+    this.tagged = const {},
     this.failing = false,
   }) : stations = stations ?? savedStations(),
        super(cache: CacheStore('fake_radio_cache.json'));
 
   List<RadioStation> stations;
   List<RadioStation> results;
+  PopularStations popular;
+  Map<String, List<RadioStation>> tagged;
   bool failing;
+  bool failingPopular = false;
   final calls = <String>[];
 
   Future<T> _answer<T>(String call, T Function() value) async {
@@ -106,6 +111,16 @@ class FakeRadioService extends RadioService {
   @override
   Future<List<RadioStation>> search(String query) =>
       _answer('search:$query', () => results);
+
+  @override
+  Future<PopularStations> fetchPopular() => _answer('popular', () {
+    if (failingPopular) throw Exception('radio-browser unreachable');
+    return popular;
+  });
+
+  @override
+  Future<List<RadioStation>> byTag(String tag) =>
+      _answer('tag:$tag', () => tagged[tag] ?? const []);
 
   @override
   Future<RadioStation> add(RadioStation station) =>

@@ -1042,6 +1042,92 @@ class RadioMessagesDe extends RadioMessages {
   String get nowPlaying => """Läuft gerade""";
 
   /// ```dart
+  /// "Genres"
+  /// ```
+  String get genres => """Genres""";
+
+  /// ```dart
+  /// "Beliebt in deiner Nähe"
+  /// ```
+  String get popularNearby => """Beliebt in deiner Nähe""";
+
+  /// ```dart
+  /// "Beliebte Sender"
+  /// ```
+  String get popularWorldwide => """Beliebte Sender""";
+
+  /// ```dart
+  /// "Beliebte Sender konnten nicht geladen werden"
+  /// ```
+  String get popularFailed =>
+      """Beliebte Sender konnten nicht geladen werden""";
+
+  /// ```dart
+  /// "Sender"
+  /// ```
+  String get results => """Sender""";
+
+  /// ```dart
+  /// "Pop"
+  /// ```
+  String get genrePop => """Pop""";
+
+  /// ```dart
+  /// "Rock"
+  /// ```
+  String get genreRock => """Rock""";
+
+  /// ```dart
+  /// "Jazz"
+  /// ```
+  String get genreJazz => """Jazz""";
+
+  /// ```dart
+  /// "Klassik"
+  /// ```
+  String get genreClassical => """Klassik""";
+
+  /// ```dart
+  /// "Nachrichten"
+  /// ```
+  String get genreNews => """Nachrichten""";
+
+  /// ```dart
+  /// "Talk"
+  /// ```
+  String get genreTalk => """Talk""";
+
+  /// ```dart
+  /// "Elektronisch"
+  /// ```
+  String get genreElectronic => """Elektronisch""";
+
+  /// ```dart
+  /// "Hip-Hop"
+  /// ```
+  String get genreHipHop => """Hip-Hop""";
+
+  /// ```dart
+  /// "Country"
+  /// ```
+  String get genreCountry => """Country""";
+
+  /// ```dart
+  /// "Oldies"
+  /// ```
+  String get genreOldies => """Oldies""";
+
+  /// ```dart
+  /// "Ambient"
+  /// ```
+  String get genreAmbient => """Ambient""";
+
+  /// ```dart
+  /// "Chillout"
+  /// ```
+  String get genreChillout => """Chillout""";
+
+  /// ```dart
   /// "${name} hinzugefügt"
   /// ```
   String added(String name) => """${name} hinzugefügt""";
@@ -3852,6 +3938,23 @@ Bitte melde dich in deinem Browser an.""",
   """radio.save""": """Speichern""",
   """radio.saveStation""": """Sender speichern""",
   """radio.nowPlaying""": """Läuft gerade""",
+  """radio.genres""": """Genres""",
+  """radio.popularNearby""": """Beliebt in deiner Nähe""",
+  """radio.popularWorldwide""": """Beliebte Sender""",
+  """radio.popularFailed""": """Beliebte Sender konnten nicht geladen werden""",
+  """radio.results""": """Sender""",
+  """radio.genrePop""": """Pop""",
+  """radio.genreRock""": """Rock""",
+  """radio.genreJazz""": """Jazz""",
+  """radio.genreClassical""": """Klassik""",
+  """radio.genreNews""": """Nachrichten""",
+  """radio.genreTalk""": """Talk""",
+  """radio.genreElectronic""": """Elektronisch""",
+  """radio.genreHipHop""": """Hip-Hop""",
+  """radio.genreCountry""": """Country""",
+  """radio.genreOldies""": """Oldies""",
+  """radio.genreAmbient""": """Ambient""",
+  """radio.genreChillout""": """Chillout""",
   """radio.remove""": """Sender entfernen""",
   """radio.favorite""": """Zu Favoriten hinzufügen""",
   """radio.unfavorite""": """Aus Favoriten entfernen""",

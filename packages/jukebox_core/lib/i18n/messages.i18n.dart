@@ -1035,6 +1035,91 @@ class RadioMessages {
   String get nowPlaying => """Now playing""";
 
   /// ```dart
+  /// "Genres"
+  /// ```
+  String get genres => """Genres""";
+
+  /// ```dart
+  /// "Popular near you"
+  /// ```
+  String get popularNearby => """Popular near you""";
+
+  /// ```dart
+  /// "Popular stations"
+  /// ```
+  String get popularWorldwide => """Popular stations""";
+
+  /// ```dart
+  /// "Couldn't load popular stations"
+  /// ```
+  String get popularFailed => """Couldn't load popular stations""";
+
+  /// ```dart
+  /// "Stations"
+  /// ```
+  String get results => """Stations""";
+
+  /// ```dart
+  /// "Pop"
+  /// ```
+  String get genrePop => """Pop""";
+
+  /// ```dart
+  /// "Rock"
+  /// ```
+  String get genreRock => """Rock""";
+
+  /// ```dart
+  /// "Jazz"
+  /// ```
+  String get genreJazz => """Jazz""";
+
+  /// ```dart
+  /// "Classical"
+  /// ```
+  String get genreClassical => """Classical""";
+
+  /// ```dart
+  /// "News"
+  /// ```
+  String get genreNews => """News""";
+
+  /// ```dart
+  /// "Talk"
+  /// ```
+  String get genreTalk => """Talk""";
+
+  /// ```dart
+  /// "Electronic"
+  /// ```
+  String get genreElectronic => """Electronic""";
+
+  /// ```dart
+  /// "Hip hop"
+  /// ```
+  String get genreHipHop => """Hip hop""";
+
+  /// ```dart
+  /// "Country"
+  /// ```
+  String get genreCountry => """Country""";
+
+  /// ```dart
+  /// "Oldies"
+  /// ```
+  String get genreOldies => """Oldies""";
+
+  /// ```dart
+  /// "Ambient"
+  /// ```
+  String get genreAmbient => """Ambient""";
+
+  /// ```dart
+  /// "Chillout"
+  /// ```
+  String get genreChillout => """Chillout""";
+
+  /// ```dart
   /// "Added ${name}"
   /// ```
   String added(String name) => """Added ${name}""";
@@ -3813,6 +3898,23 @@ Please complete login in your browser.""",
   """radio.save""": """Save""",
   """radio.saveStation""": """Save station""",
   """radio.nowPlaying""": """Now playing""",
+  """radio.genres""": """Genres""",
+  """radio.popularNearby""": """Popular near you""",
+  """radio.popularWorldwide""": """Popular stations""",
+  """radio.popularFailed""": """Couldn't load popular stations""",
+  """radio.results""": """Stations""",
+  """radio.genrePop""": """Pop""",
+  """radio.genreRock""": """Rock""",
+  """radio.genreJazz""": """Jazz""",
+  """radio.genreClassical""": """Classical""",
+  """radio.genreNews""": """News""",
+  """radio.genreTalk""": """Talk""",
+  """radio.genreElectronic""": """Electronic""",
+  """radio.genreHipHop""": """Hip hop""",
+  """radio.genreCountry""": """Country""",
+  """radio.genreOldies""": """Oldies""",
+  """radio.genreAmbient""": """Ambient""",
+  """radio.genreChillout""": """Chillout""",
   """radio.remove""": """Remove station""",
   """radio.favorite""": """Add to favorites""",
   """radio.unfavorite""": """Remove from favorites""",

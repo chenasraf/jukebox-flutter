@@ -1036,6 +1036,91 @@ class RadioMessagesNn extends RadioMessages {
   String get nowPlaying => """Spelar no""";
 
   /// ```dart
+  /// "Sjangrar"
+  /// ```
+  String get genres => """Sjangrar""";
+
+  /// ```dart
+  /// "Populært nær deg"
+  /// ```
+  String get popularNearby => """Populært nær deg""";
+
+  /// ```dart
+  /// "Populære kanalar"
+  /// ```
+  String get popularWorldwide => """Populære kanalar""";
+
+  /// ```dart
+  /// "Klarte ikkje å laste populære kanalar"
+  /// ```
+  String get popularFailed => """Klarte ikkje å laste populære kanalar""";
+
+  /// ```dart
+  /// "Kanalar"
+  /// ```
+  String get results => """Kanalar""";
+
+  /// ```dart
+  /// "Pop"
+  /// ```
+  String get genrePop => """Pop""";
+
+  /// ```dart
+  /// "Rock"
+  /// ```
+  String get genreRock => """Rock""";
+
+  /// ```dart
+  /// "Jazz"
+  /// ```
+  String get genreJazz => """Jazz""";
+
+  /// ```dart
+  /// "Klassisk"
+  /// ```
+  String get genreClassical => """Klassisk""";
+
+  /// ```dart
+  /// "Nyheiter"
+  /// ```
+  String get genreNews => """Nyheiter""";
+
+  /// ```dart
+  /// "Prat"
+  /// ```
+  String get genreTalk => """Prat""";
+
+  /// ```dart
+  /// "Elektronisk"
+  /// ```
+  String get genreElectronic => """Elektronisk""";
+
+  /// ```dart
+  /// "Hiphop"
+  /// ```
+  String get genreHipHop => """Hiphop""";
+
+  /// ```dart
+  /// "Country"
+  /// ```
+  String get genreCountry => """Country""";
+
+  /// ```dart
+  /// "Gamle godbitar"
+  /// ```
+  String get genreOldies => """Gamle godbitar""";
+
+  /// ```dart
+  /// "Ambient"
+  /// ```
+  String get genreAmbient => """Ambient""";
+
+  /// ```dart
+  /// "Chillout"
+  /// ```
+  String get genreChillout => """Chillout""";
+
+  /// ```dart
   /// "La til ${name}"
   /// ```
   String added(String name) => """La til ${name}""";
@@ -3826,6 +3911,23 @@ Fullfør innlogginga i nettlesaren din.""",
   """radio.save""": """Lagre""",
   """radio.saveStation""": """Lagre kanalen""",
   """radio.nowPlaying""": """Spelar no""",
+  """radio.genres""": """Sjangrar""",
+  """radio.popularNearby""": """Populært nær deg""",
+  """radio.popularWorldwide""": """Populære kanalar""",
+  """radio.popularFailed""": """Klarte ikkje å laste populære kanalar""",
+  """radio.results""": """Kanalar""",
+  """radio.genrePop""": """Pop""",
+  """radio.genreRock""": """Rock""",
+  """radio.genreJazz""": """Jazz""",
+  """radio.genreClassical""": """Klassisk""",
+  """radio.genreNews""": """Nyheiter""",
+  """radio.genreTalk""": """Prat""",
+  """radio.genreElectronic""": """Elektronisk""",
+  """radio.genreHipHop""": """Hiphop""",
+  """radio.genreCountry""": """Country""",
+  """radio.genreOldies""": """Gamle godbitar""",
+  """radio.genreAmbient""": """Ambient""",
+  """radio.genreChillout""": """Chillout""",
   """radio.remove""": """Fjern kanalen""",
   """radio.favorite""": """Legg til i favorittar""",
   """radio.unfavorite""": """Fjern frå favorittar""",

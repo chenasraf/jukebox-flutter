@@ -1040,6 +1040,92 @@ class RadioMessagesFr extends RadioMessages {
   String get nowPlaying => """En cours de lecture""";
 
   /// ```dart
+  /// "Genres"
+  /// ```
+  String get genres => """Genres""";
+
+  /// ```dart
+  /// "Populaires près de chez vous"
+  /// ```
+  String get popularNearby => """Populaires près de chez vous""";
+
+  /// ```dart
+  /// "Stations populaires"
+  /// ```
+  String get popularWorldwide => """Stations populaires""";
+
+  /// ```dart
+  /// "Impossible de charger les stations populaires"
+  /// ```
+  String get popularFailed =>
+      """Impossible de charger les stations populaires""";
+
+  /// ```dart
+  /// "Stations"
+  /// ```
+  String get results => """Stations""";
+
+  /// ```dart
+  /// "Pop"
+  /// ```
+  String get genrePop => """Pop""";
+
+  /// ```dart
+  /// "Rock"
+  /// ```
+  String get genreRock => """Rock""";
+
+  /// ```dart
+  /// "Jazz"
+  /// ```
+  String get genreJazz => """Jazz""";
+
+  /// ```dart
+  /// "Classique"
+  /// ```
+  String get genreClassical => """Classique""";
+
+  /// ```dart
+  /// "Actualités"
+  /// ```
+  String get genreNews => """Actualités""";
+
+  /// ```dart
+  /// "Débats"
+  /// ```
+  String get genreTalk => """Débats""";
+
+  /// ```dart
+  /// "Électronique"
+  /// ```
+  String get genreElectronic => """Électronique""";
+
+  /// ```dart
+  /// "Hip-hop"
+  /// ```
+  String get genreHipHop => """Hip-hop""";
+
+  /// ```dart
+  /// "Country"
+  /// ```
+  String get genreCountry => """Country""";
+
+  /// ```dart
+  /// "Oldies"
+  /// ```
+  String get genreOldies => """Oldies""";
+
+  /// ```dart
+  /// "Ambient"
+  /// ```
+  String get genreAmbient => """Ambient""";
+
+  /// ```dart
+  /// "Chill-out"
+  /// ```
+  String get genreChillout => """Chill-out""";
+
+  /// ```dart
   /// "${name} ajoutée"
   /// ```
   String added(String name) => """${name} ajoutée""";
@@ -3846,6 +3932,24 @@ Veuillez terminer la connexion dans votre navigateur.""",
   """radio.save""": """Enregistrer""",
   """radio.saveStation""": """Enregistrer la station""",
   """radio.nowPlaying""": """En cours de lecture""",
+  """radio.genres""": """Genres""",
+  """radio.popularNearby""": """Populaires près de chez vous""",
+  """radio.popularWorldwide""": """Stations populaires""",
+  """radio.popularFailed""":
+      """Impossible de charger les stations populaires""",
+  """radio.results""": """Stations""",
+  """radio.genrePop""": """Pop""",
+  """radio.genreRock""": """Rock""",
+  """radio.genreJazz""": """Jazz""",
+  """radio.genreClassical""": """Classique""",
+  """radio.genreNews""": """Actualités""",
+  """radio.genreTalk""": """Débats""",
+  """radio.genreElectronic""": """Électronique""",
+  """radio.genreHipHop""": """Hip-hop""",
+  """radio.genreCountry""": """Country""",
+  """radio.genreOldies""": """Oldies""",
+  """radio.genreAmbient""": """Ambient""",
+  """radio.genreChillout""": """Chill-out""",
   """radio.remove""": """Retirer la station""",
   """radio.favorite""": """Ajouter aux favoris""",
   """radio.unfavorite""": """Retirer des favoris""",

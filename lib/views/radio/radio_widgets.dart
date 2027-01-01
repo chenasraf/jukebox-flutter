@@ -413,18 +413,15 @@ class FavoriteStationButton extends StatelessWidget {
 }
 
 /// Saves a station found by a search or playing unsaved: a button while it
-/// isn't saved, a spinner while it is being, and once saved a check where
-/// [showSaved], else nothing.
+/// isn't saved, a spinner while it is being, and nothing once it is.
 class SaveStationButton extends StatelessWidget {
   final RadioStation station;
   final RadioController controller;
-  final bool showSaved;
 
   const SaveStationButton({
     super.key,
     required this.station,
     required this.controller,
-    this.showSaved = false,
   });
 
   @override
@@ -432,17 +429,7 @@ class SaveStationButton extends StatelessWidget {
     listenable: controller,
     builder: (context, _) {
       final uuid = station.remoteUuid;
-      final cs = Theme.of(context).colorScheme;
-      if (controller.isSaved(uuid)) {
-        if (!showSaved) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsetsDirectional.all(8),
-          child: Tooltip(
-            message: m.radio.saved,
-            child: Icon(Icons.check_circle_rounded, color: cs.primary),
-          ),
-        );
-      }
+      if (controller.isSaved(uuid)) return const SizedBox.shrink();
       if (controller.isBusy(uuid)) {
         return const Padding(
           padding: EdgeInsetsDirectional.all(10),

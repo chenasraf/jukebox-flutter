@@ -38,6 +38,13 @@ class RadioController extends ChangeNotifier {
   final Set<String> _busy = {};
   bool isBusy(String remoteUuid) => _busy.contains(remoteUuid);
 
+  /// The saved station with [remoteUuid], with its star, or null when it
+  /// isn't saved.
+  RadioStation? savedCopy(String remoteUuid) =>
+      (_stations ?? service.cachedStations())
+          ?.where((s) => s.remoteUuid == remoteUuid)
+          .firstOrNull;
+
   /// Whether the station is among the saved ones; before they have loaded,
   /// among the ones last kept on disk.
   bool isSaved(String remoteUuid) =>

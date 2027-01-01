@@ -1034,6 +1034,91 @@ class RadioMessagesHe extends RadioMessages {
   String get nowPlaying => """מתנגן עכשיו""";
 
   /// ```dart
+  /// "ז'אנרים"
+  /// ```
+  String get genres => """ז'אנרים""";
+
+  /// ```dart
+  /// "פופולריות באזורך"
+  /// ```
+  String get popularNearby => """פופולריות באזורך""";
+
+  /// ```dart
+  /// "תחנות פופולריות"
+  /// ```
+  String get popularWorldwide => """תחנות פופולריות""";
+
+  /// ```dart
+  /// "לא ניתן היה לטעון תחנות פופולריות"
+  /// ```
+  String get popularFailed => """לא ניתן היה לטעון תחנות פופולריות""";
+
+  /// ```dart
+  /// "תחנות"
+  /// ```
+  String get results => """תחנות""";
+
+  /// ```dart
+  /// "פופ"
+  /// ```
+  String get genrePop => """פופ""";
+
+  /// ```dart
+  /// "רוק"
+  /// ```
+  String get genreRock => """רוק""";
+
+  /// ```dart
+  /// "ג'אז"
+  /// ```
+  String get genreJazz => """ג'אז""";
+
+  /// ```dart
+  /// "קלאסית"
+  /// ```
+  String get genreClassical => """קלאסית""";
+
+  /// ```dart
+  /// "חדשות"
+  /// ```
+  String get genreNews => """חדשות""";
+
+  /// ```dart
+  /// "שיחות"
+  /// ```
+  String get genreTalk => """שיחות""";
+
+  /// ```dart
+  /// "אלקטרונית"
+  /// ```
+  String get genreElectronic => """אלקטרונית""";
+
+  /// ```dart
+  /// "היפ הופ"
+  /// ```
+  String get genreHipHop => """היפ הופ""";
+
+  /// ```dart
+  /// "קאנטרי"
+  /// ```
+  String get genreCountry => """קאנטרי""";
+
+  /// ```dart
+  /// "נוסטלגיה"
+  /// ```
+  String get genreOldies => """נוסטלגיה""";
+
+  /// ```dart
+  /// "אמביינט"
+  /// ```
+  String get genreAmbient => """אמביינט""";
+
+  /// ```dart
+  /// "צ'ילאאוט"
+  /// ```
+  String get genreChillout => """צ'ילאאוט""";
+
+  /// ```dart
   /// "${name} נוספה"
   /// ```
   String added(String name) => """${name} נוספה""";
@@ -3801,6 +3886,23 @@ Map<String, String> get messagesHeMap => {
   """radio.save""": """שמירה""",
   """radio.saveStation""": """שמירת התחנה""",
   """radio.nowPlaying""": """מתנגן עכשיו""",
+  """radio.genres""": """ז'אנרים""",
+  """radio.popularNearby""": """פופולריות באזורך""",
+  """radio.popularWorldwide""": """תחנות פופולריות""",
+  """radio.popularFailed""": """לא ניתן היה לטעון תחנות פופולריות""",
+  """radio.results""": """תחנות""",
+  """radio.genrePop""": """פופ""",
+  """radio.genreRock""": """רוק""",
+  """radio.genreJazz""": """ג'אז""",
+  """radio.genreClassical""": """קלאסית""",
+  """radio.genreNews""": """חדשות""",
+  """radio.genreTalk""": """שיחות""",
+  """radio.genreElectronic""": """אלקטרונית""",
+  """radio.genreHipHop""": """היפ הופ""",
+  """radio.genreCountry""": """קאנטרי""",
+  """radio.genreOldies""": """נוסטלגיה""",
+  """radio.genreAmbient""": """אמביינט""",
+  """radio.genreChillout""": """צ'ילאאוט""",
   """radio.remove""": """הסרת התחנה""",
   """radio.favorite""": """הוספה למועדפים""",
   """radio.unfavorite""": """הסרה מהמועדפים""",

@@ -1039,6 +1039,92 @@ class RadioMessagesEs extends RadioMessages {
   String get nowPlaying => """Sonando ahora""";
 
   /// ```dart
+  /// "Géneros"
+  /// ```
+  String get genres => """Géneros""";
+
+  /// ```dart
+  /// "Populares cerca de ti"
+  /// ```
+  String get popularNearby => """Populares cerca de ti""";
+
+  /// ```dart
+  /// "Emisoras populares"
+  /// ```
+  String get popularWorldwide => """Emisoras populares""";
+
+  /// ```dart
+  /// "No se pudieron cargar las emisoras populares"
+  /// ```
+  String get popularFailed =>
+      """No se pudieron cargar las emisoras populares""";
+
+  /// ```dart
+  /// "Emisoras"
+  /// ```
+  String get results => """Emisoras""";
+
+  /// ```dart
+  /// "Pop"
+  /// ```
+  String get genrePop => """Pop""";
+
+  /// ```dart
+  /// "Rock"
+  /// ```
+  String get genreRock => """Rock""";
+
+  /// ```dart
+  /// "Jazz"
+  /// ```
+  String get genreJazz => """Jazz""";
+
+  /// ```dart
+  /// "Clásica"
+  /// ```
+  String get genreClassical => """Clásica""";
+
+  /// ```dart
+  /// "Noticias"
+  /// ```
+  String get genreNews => """Noticias""";
+
+  /// ```dart
+  /// "Tertulia"
+  /// ```
+  String get genreTalk => """Tertulia""";
+
+  /// ```dart
+  /// "Electrónica"
+  /// ```
+  String get genreElectronic => """Electrónica""";
+
+  /// ```dart
+  /// "Hip hop"
+  /// ```
+  String get genreHipHop => """Hip hop""";
+
+  /// ```dart
+  /// "Country"
+  /// ```
+  String get genreCountry => """Country""";
+
+  /// ```dart
+  /// "Oldies"
+  /// ```
+  String get genreOldies => """Oldies""";
+
+  /// ```dart
+  /// "Ambient"
+  /// ```
+  String get genreAmbient => """Ambient""";
+
+  /// ```dart
+  /// "Chillout"
+  /// ```
+  String get genreChillout => """Chillout""";
+
+  /// ```dart
   /// "${name} añadida"
   /// ```
   String added(String name) => """${name} añadida""";
@@ -3835,6 +3921,23 @@ Por favor, completa el inicio de sesión en tu navegador.""",
   """radio.save""": """Guardar""",
   """radio.saveStation""": """Guardar emisora""",
   """radio.nowPlaying""": """Sonando ahora""",
+  """radio.genres""": """Géneros""",
+  """radio.popularNearby""": """Populares cerca de ti""",
+  """radio.popularWorldwide""": """Emisoras populares""",
+  """radio.popularFailed""": """No se pudieron cargar las emisoras populares""",
+  """radio.results""": """Emisoras""",
+  """radio.genrePop""": """Pop""",
+  """radio.genreRock""": """Rock""",
+  """radio.genreJazz""": """Jazz""",
+  """radio.genreClassical""": """Clásica""",
+  """radio.genreNews""": """Noticias""",
+  """radio.genreTalk""": """Tertulia""",
+  """radio.genreElectronic""": """Electrónica""",
+  """radio.genreHipHop""": """Hip hop""",
+  """radio.genreCountry""": """Country""",
+  """radio.genreOldies""": """Oldies""",
+  """radio.genreAmbient""": """Ambient""",
+  """radio.genreChillout""": """Chillout""",
   """radio.remove""": """Quitar emisora""",
   """radio.favorite""": """Añadir a favoritas""",
   """radio.unfavorite""": """Quitar de favoritas""",

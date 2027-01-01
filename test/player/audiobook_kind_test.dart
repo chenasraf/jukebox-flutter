@@ -331,11 +331,14 @@ void main() {
       expect(await resolver()(item, minute * 12), minute * 12);
     });
 
-    test('a chapter on its own starts at the book\'s place inside it', () async {
-      server = () => details(progress: at(0, 1500000));
-      final clip = chapterPlayable(details(), 1);
-      expect(await resolver()(clip, Duration.zero), minute * 5);
-    });
+    test(
+      'a chapter on its own starts at the book\'s place inside it',
+      () async {
+        server = () => details(progress: at(0, 1500000));
+        final clip = chapterPlayable(details(), 1);
+        expect(await resolver()(clip, Duration.zero), minute * 5);
+      },
+    );
 
     test('a chapter on its own the book\'s place is not in starts where the '
         'player kept it', () async {

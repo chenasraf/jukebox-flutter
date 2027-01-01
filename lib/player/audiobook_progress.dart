@@ -439,11 +439,7 @@ class BookStartResolver {
                 positionMs: positionMs,
               ) ??
               saved
-        : bookStartPosition(
-            item,
-            fileIndex: fileIndex,
-            positionMs: positionMs,
-          );
+        : bookStartPosition(item, fileIndex: fileIndex, positionMs: positionMs);
     if (!hasUnsent(bookId)) {
       try {
         final details = await _fetch(bookId).timeout(timeout);

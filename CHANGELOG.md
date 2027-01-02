@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/chenasraf/jukebox-flutter/compare/v1.0.0...v1.1.0) (2027-01-02)
+
+
+### Features
+
+* **library:** allow sorting every library list ([4081454](https://github.com/chenasraf/jukebox-flutter/commit/40814549faf48c6b8491a7c9eefda197d40dc344))
+
 ## 1.0.0 (2027-01-02)
 
 

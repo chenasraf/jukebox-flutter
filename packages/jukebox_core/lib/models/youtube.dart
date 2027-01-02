@@ -1,3 +1,5 @@
+import 'package:jukebox_core/utils/sorting.dart';
+
 /// The server counts a YouTube video watched once a save reaches this share
 /// of its length; it then forgets the position, so the end screen needn't
 /// play out.
@@ -234,6 +236,41 @@ class YouTubeLibrary {
 List<YouTubeVideo> channelVideos(List<YouTubeVideo> videos, int channelId) =>
     videos.where((v) => v.channel == channelId).toList()
       ..sort((a, b) => (b.published ?? 0).compareTo(a.published ?? 0));
+
+/// The orders the YouTube tab lists videos in.
+enum YouTubeSort {
+  /// By when YouTube published it, else when it was added; newest first.
+  newest,
+  recentlyAdded,
+  title,
+  channel;
+
+  String get id => name;
+
+  static YouTubeSort fromId(String? id) => YouTubeSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => YouTubeSort.newest,
+  );
+}
+
+List<YouTubeVideo> sortYouTubeVideos(
+  Iterable<YouTubeVideo> videos,
+  YouTubeSort sort,
+) {
+  final newest = thenBy<YouTubeVideo>([
+    byNumber((v) => v.published ?? v.added, descending: true),
+    byNumber((v) => v.id, descending: true),
+  ]);
+  return stableSorted(videos, switch (sort) {
+    YouTubeSort.newest => newest,
+    YouTubeSort.recentlyAdded => thenBy([
+      byNumber((v) => v.added, descending: true),
+      byNumber((v) => v.id, descending: true),
+    ]),
+    YouTubeSort.title => thenBy([byText((v) => v.displayTitle), newest]),
+    YouTubeSort.channel => thenBy([byText((v) => v.channelName), newest]),
+  });
+}
 
 /// How many of channel [channelId]'s videos are new to the user.
 int newVideoCount(List<YouTubeVideo> videos, int channelId) =>

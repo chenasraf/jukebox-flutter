@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/youtube.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
 
 import 'package:jukebox/utils/app_toast.dart';
 import 'package:jukebox/views/music/music_widgets.dart';
@@ -9,6 +11,7 @@ import 'package:jukebox/views/videos/video_widgets.dart';
 import 'package:jukebox/views/videos/youtube_channels_view.dart';
 import 'package:jukebox/views/videos/youtube_controller.dart';
 import 'package:jukebox/views/videos/youtube_widgets.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
 
 /// The YouTube tab, as on the web: the channels the user follows, what to
 /// continue watching, then every video, newest first.
@@ -28,6 +31,8 @@ class YouTubeTab extends StatefulWidget {
 
 class _YouTubeTabState extends State<YouTubeTab> {
   YouTubeController get _controller => widget.controller;
+
+  static const _sortPref = 'youtube';
 
   @override
   void initState() {
@@ -76,6 +81,10 @@ class _YouTubeTabState extends State<YouTubeTab> {
       }
       return const Center(child: CircularProgressIndicator());
     }
+    final sort = YouTubeSort.fromId(
+      context.select<PrefsService, String?>((p) => p.sortPref(_sortPref)),
+    );
+    final videos = sortYouTubeVideos(library.videos, sort);
     final bottom = MediaQuery.paddingOf(context).bottom;
     final channels = _controller.channels;
     return LayoutBuilder(
@@ -142,13 +151,43 @@ class _YouTubeTabState extends State<YouTubeTab> {
                   ),
                 ],
                 MusicHeader(title: m.youtube.allVideos),
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SortChip(
+                        options: [
+                          (
+                            key: YouTubeSort.newest.id,
+                            label: m.common.sortNewest,
+                          ),
+                          (
+                            key: YouTubeSort.recentlyAdded.id,
+                            label: m.common.sortRecentlyAdded,
+                          ),
+                          (
+                            key: YouTubeSort.title.id,
+                            label: m.common.sortTitle,
+                          ),
+                          (
+                            key: YouTubeSort.channel.id,
+                            label: m.common.sortChannel,
+                          ),
+                        ],
+                        selected: sort.id,
+                        onSorted: (id) =>
+                            PrefsService.instance.setSortPref(_sortPref, id),
+                      ),
+                    ),
+                  ),
+                ),
                 VideoGrid(
-                  count: library.videos.length,
+                  count: videos.length,
                   tileWidth: wide ? 260 : 200,
                   builder: (context, i) => YouTubeTile(
-                    video: library.videos[i],
-                    onTap: () =>
-                        playYouTubeVideos(context, library.videos, index: i),
+                    video: videos[i],
+                    onTap: () => playYouTubeVideos(context, videos, index: i),
                     onRemove: _remove,
                   ),
                 ),

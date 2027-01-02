@@ -48,9 +48,12 @@ class _ArtistViewState extends State<ArtistView> {
     label: 'MusicArtist',
   );
 
+  static const _sortPref = 'artist_tracks_sort';
+
   @override
   Widget build(BuildContext context) {
     final service = widget.service;
+    final sort = TrackSortBar.of(context, _sortPref, TrackSort.album);
     return MusicPage<MusicArtistDetails>(
       title: widget.name,
       loader: _loader,
@@ -80,7 +83,7 @@ class _ArtistViewState extends State<ArtistView> {
                           ? AlignmentDirectional.centerStart
                           : Alignment.center,
                       child: PlayShuffleButtons(
-                        tracks: sortTracks(details.tracks, TrackSort.album),
+                        tracks: sortTracks(details.tracks, sort),
                         service: service,
                       ),
                     ),
@@ -92,7 +95,7 @@ class _ArtistViewState extends State<ArtistView> {
       ],
       content: (context, details, layout) {
         final albums = sortAlbums(details.albums, AlbumSort.year);
-        final tracks = sortTracks(details.tracks, TrackSort.album);
+        final tracks = sortTracks(details.tracks, sort);
         return [
           if (albums.isNotEmpty) ...[
             MusicHeader(title: m.music.albums, start: layout.gutter + 16),
@@ -109,6 +112,11 @@ class _ArtistViewState extends State<ArtistView> {
           ],
           if (tracks.isNotEmpty) ...[
             MusicHeader(title: m.music.tracks, start: layout.gutter + 16),
+            TrackSortBar(
+              pref: _sortPref,
+              fallback: TrackSort.album,
+              start: layout.gutter + 16,
+            ),
             readable(
               layout,
               SliverList.builder(

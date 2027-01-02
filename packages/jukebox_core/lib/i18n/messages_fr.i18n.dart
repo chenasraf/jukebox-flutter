@@ -175,6 +175,66 @@ class CommonMessagesFr extends CommonMessages {
   String get sort => """Trier""";
 
   /// ```dart
+  /// "Nom"
+  /// ```
+  String get sortName => """Nom""";
+
+  /// ```dart
+  /// "Titre"
+  /// ```
+  String get sortTitle => """Titre""";
+
+  /// ```dart
+  /// "Artiste"
+  /// ```
+  String get sortArtist => """Artiste""";
+
+  /// ```dart
+  /// "Auteur"
+  /// ```
+  String get sortAuthor => """Auteur""";
+
+  /// ```dart
+  /// "Chaîne"
+  /// ```
+  String get sortChannel => """Chaîne""";
+
+  /// ```dart
+  /// "Pays"
+  /// ```
+  String get sortCountry => """Pays""";
+
+  /// ```dart
+  /// "Plus récents d'abord"
+  /// ```
+  String get sortNewest => """Plus récents d'abord""";
+
+  /// ```dart
+  /// "Plus de titres"
+  /// ```
+  String get sortMostSongs => """Plus de titres""";
+
+  /// ```dart
+  /// "Plus d'éléments"
+  /// ```
+  String get sortMostItems => """Plus d'éléments""";
+
+  /// ```dart
+  /// "Ajoutés récemment"
+  /// ```
+  String get sortRecentlyAdded => """Ajoutés récemment""";
+
+  /// ```dart
+  /// "Modifiés récemment"
+  /// ```
+  String get sortRecentlyChanged => """Modifiés récemment""";
+
+  /// ```dart
+  /// "Année"
+  /// ```
+  String get sortYear => """Année""";
+
+  /// ```dart
   /// "Vous n'avez pas la permission de faire cela"
   /// ```
   String get permissionDenied =>
@@ -3769,6 +3829,18 @@ Map<String, String> get messagesFrMap => {
   """common.clear""": """Effacer""",
   """common.more""": """Plus""",
   """common.sort""": """Trier""",
+  """common.sortName""": """Nom""",
+  """common.sortTitle""": """Titre""",
+  """common.sortArtist""": """Artiste""",
+  """common.sortAuthor""": """Auteur""",
+  """common.sortChannel""": """Chaîne""",
+  """common.sortCountry""": """Pays""",
+  """common.sortNewest""": """Plus récents d'abord""",
+  """common.sortMostSongs""": """Plus de titres""",
+  """common.sortMostItems""": """Plus d'éléments""",
+  """common.sortRecentlyAdded""": """Ajoutés récemment""",
+  """common.sortRecentlyChanged""": """Modifiés récemment""",
+  """common.sortYear""": """Année""",
   """common.permissionDenied""":
       """Vous n'avez pas la permission de faire cela""",
   """common.sessionExpiredTitle""": """Connexion expirée""",

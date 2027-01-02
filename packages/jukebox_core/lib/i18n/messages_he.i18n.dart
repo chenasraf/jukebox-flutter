@@ -175,6 +175,66 @@ class CommonMessagesHe extends CommonMessages {
   String get sort => """מיון""";
 
   /// ```dart
+  /// "שם"
+  /// ```
+  String get sortName => """שם""";
+
+  /// ```dart
+  /// "כותרת"
+  /// ```
+  String get sortTitle => """כותרת""";
+
+  /// ```dart
+  /// "אמן"
+  /// ```
+  String get sortArtist => """אמן""";
+
+  /// ```dart
+  /// "מחבר"
+  /// ```
+  String get sortAuthor => """מחבר""";
+
+  /// ```dart
+  /// "ערוץ"
+  /// ```
+  String get sortChannel => """ערוץ""";
+
+  /// ```dart
+  /// "מדינה"
+  /// ```
+  String get sortCountry => """מדינה""";
+
+  /// ```dart
+  /// "החדשים ביותר קודם"
+  /// ```
+  String get sortNewest => """החדשים ביותר קודם""";
+
+  /// ```dart
+  /// "הכי הרבה שירים"
+  /// ```
+  String get sortMostSongs => """הכי הרבה שירים""";
+
+  /// ```dart
+  /// "הכי הרבה פריטים"
+  /// ```
+  String get sortMostItems => """הכי הרבה פריטים""";
+
+  /// ```dart
+  /// "נוספו לאחרונה"
+  /// ```
+  String get sortRecentlyAdded => """נוספו לאחרונה""";
+
+  /// ```dart
+  /// "שונו לאחרונה"
+  /// ```
+  String get sortRecentlyChanged => """שונו לאחרונה""";
+
+  /// ```dart
+  /// "שנה"
+  /// ```
+  String get sortYear => """שנה""";
+
+  /// ```dart
   /// "אין לך הרשאה לבצע פעולה זו"
   /// ```
   String get permissionDenied => """אין לך הרשאה לבצע פעולה זו""";
@@ -3728,6 +3788,18 @@ Map<String, String> get messagesHeMap => {
   """common.clear""": """נקה""",
   """common.more""": """עוד""",
   """common.sort""": """מיון""",
+  """common.sortName""": """שם""",
+  """common.sortTitle""": """כותרת""",
+  """common.sortArtist""": """אמן""",
+  """common.sortAuthor""": """מחבר""",
+  """common.sortChannel""": """ערוץ""",
+  """common.sortCountry""": """מדינה""",
+  """common.sortNewest""": """החדשים ביותר קודם""",
+  """common.sortMostSongs""": """הכי הרבה שירים""",
+  """common.sortMostItems""": """הכי הרבה פריטים""",
+  """common.sortRecentlyAdded""": """נוספו לאחרונה""",
+  """common.sortRecentlyChanged""": """שונו לאחרונה""",
+  """common.sortYear""": """שנה""",
   """common.permissionDenied""": """אין לך הרשאה לבצע פעולה זו""",
   """common.sessionExpiredTitle""": """ההתחברות פגה""",
   """common.sessionExpiredBody""":

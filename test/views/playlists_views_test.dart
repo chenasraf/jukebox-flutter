@@ -160,6 +160,11 @@ void main() {
   }
 
   group('section', () {
+    final roadTripMenu = find.descendant(
+      of: find.byKey(const ValueKey('playlist-1')),
+      matching: find.byType(ContextMenuButton),
+    );
+
     testWidgets('lists your playlists, then the ones shared with you', (
       tester,
     ) async {
@@ -188,10 +193,9 @@ void main() {
       tester,
     ) async {
       final service = await pumpSection(tester);
-      final menus = find.byType(ContextMenuButton);
-      expect(menus, findsNWidgets(2));
+      expect(find.byType(ContextMenuButton), findsNWidgets(2));
 
-      await tester.tap(menus.first);
+      await tester.tap(roadTripMenu);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rename'));
       await tester.pumpAndSettle();
@@ -204,7 +208,7 @@ void main() {
 
     testWidgets('deleting asks first', (tester) async {
       final service = await pumpSection(tester);
-      await tester.tap(find.byType(ContextMenuButton).first);
+      await tester.tap(roadTripMenu);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete playlist'));
       await tester.pumpAndSettle();
@@ -214,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(service.calls, ['list']);
 
-      await tester.tap(find.byType(ContextMenuButton).first);
+      await tester.tap(roadTripMenu);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete playlist'));
       await tester.pumpAndSettle();

@@ -174,6 +174,66 @@ class CommonMessages {
   String get sort => """Sort""";
 
   /// ```dart
+  /// "Name"
+  /// ```
+  String get sortName => """Name""";
+
+  /// ```dart
+  /// "Title"
+  /// ```
+  String get sortTitle => """Title""";
+
+  /// ```dart
+  /// "Artist"
+  /// ```
+  String get sortArtist => """Artist""";
+
+  /// ```dart
+  /// "Author"
+  /// ```
+  String get sortAuthor => """Author""";
+
+  /// ```dart
+  /// "Channel"
+  /// ```
+  String get sortChannel => """Channel""";
+
+  /// ```dart
+  /// "Country"
+  /// ```
+  String get sortCountry => """Country""";
+
+  /// ```dart
+  /// "Newest first"
+  /// ```
+  String get sortNewest => """Newest first""";
+
+  /// ```dart
+  /// "Most songs"
+  /// ```
+  String get sortMostSongs => """Most songs""";
+
+  /// ```dart
+  /// "Most items"
+  /// ```
+  String get sortMostItems => """Most items""";
+
+  /// ```dart
+  /// "Recently added"
+  /// ```
+  String get sortRecentlyAdded => """Recently added""";
+
+  /// ```dart
+  /// "Recently changed"
+  /// ```
+  String get sortRecentlyChanged => """Recently changed""";
+
+  /// ```dart
+  /// "Year"
+  /// ```
+  String get sortYear => """Year""";
+
+  /// ```dart
   /// "You don't have permission to do that"
   /// ```
   String get permissionDenied => """You don't have permission to do that""";
@@ -3738,6 +3798,18 @@ Map<String, String> get messagesMap => {
   """common.clear""": """Clear""",
   """common.more""": """More""",
   """common.sort""": """Sort""",
+  """common.sortName""": """Name""",
+  """common.sortTitle""": """Title""",
+  """common.sortArtist""": """Artist""",
+  """common.sortAuthor""": """Author""",
+  """common.sortChannel""": """Channel""",
+  """common.sortCountry""": """Country""",
+  """common.sortNewest""": """Newest first""",
+  """common.sortMostSongs""": """Most songs""",
+  """common.sortMostItems""": """Most items""",
+  """common.sortRecentlyAdded""": """Recently added""",
+  """common.sortRecentlyChanged""": """Recently changed""",
+  """common.sortYear""": """Year""",
   """common.permissionDenied""": """You don't have permission to do that""",
   """common.sessionExpiredTitle""": """Sign-in expired""",
   """common.sessionExpiredBody""":

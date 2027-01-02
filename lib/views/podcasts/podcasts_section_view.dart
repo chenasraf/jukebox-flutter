@@ -26,6 +26,7 @@ import 'package:jukebox/views/podcasts/podcast_view.dart';
 import 'package:jukebox/views/podcasts/podcast_widgets.dart';
 import 'package:jukebox/views/podcasts/podcasts_controller.dart';
 import 'package:jukebox/widgets/readable_width.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
 
 /// The object type of a notification about one podcast, its object id the
 /// subscription's.
@@ -131,12 +132,25 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
     if (_controller.subscriptions == null && _controller.failed) _onChanged();
   }
 
+  static const _sortPref = 'podcasts';
+
   void _offerAppBar() {
     final holder = widget.appBarSpec;
     if (holder == null || !mounted) return;
     final grid = PrefsService.instance.podcastsAsGrid;
     holder.value = HomeAppBarSpec(
       actions: [
+        SortButton(
+          key: const ValueKey('podcasts-sort'),
+          options: [
+            (key: PodcastSort.title.id, label: m.common.sortTitle),
+            (key: PodcastSort.author.id, label: m.common.sortAuthor),
+          ],
+          selected: PodcastSort.fromId(
+            PrefsService.instance.sortPref(_sortPref),
+          ).id,
+          onSorted: (id) => PrefsService.instance.setSortPref(_sortPref, id),
+        ),
         if (DownloadManager.maybeInstance != null)
           IconButton(
             tooltip: m.downloads.title,
@@ -175,7 +189,11 @@ class _PodcastsSectionViewState extends State<PodcastsSectionView> {
 
   @override
   Widget build(BuildContext context) {
-    final subs = _controller.subscriptions;
+    final sort = PodcastSort.fromId(
+      context.select<PrefsService, String?>((p) => p.sortPref(_sortPref)),
+    );
+    final loaded = _controller.subscriptions;
+    final subs = loaded == null ? null : sortPodcasts(loaded, sort);
     if (subs == null) {
       final downloaded = DownloadManager.maybeInstance?.entries ?? const [];
       if (_controller.failed && downloaded.isNotEmpty) {

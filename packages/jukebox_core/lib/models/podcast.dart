@@ -1,3 +1,29 @@
+import 'package:jukebox_core/utils/sorting.dart';
+
+/// The orders the Podcasts section lists subscriptions in.
+enum PodcastSort {
+  title,
+  author;
+
+  String get id => name;
+
+  static PodcastSort fromId(String? id) => PodcastSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => PodcastSort.title,
+  );
+}
+
+List<PodcastSubscription> sortPodcasts(
+  Iterable<PodcastSubscription> podcasts,
+  PodcastSort sort,
+) {
+  final byTitle = byText<PodcastSubscription>((p) => p.displayTitle);
+  return stableSorted(podcasts, switch (sort) {
+    PodcastSort.title => byTitle,
+    PodcastSort.author => thenBy([byText((p) => p.author), byTitle]),
+  });
+}
+
 /// The order a podcast's episodes are listed and played in.
 enum EpisodeOrder {
   newest,

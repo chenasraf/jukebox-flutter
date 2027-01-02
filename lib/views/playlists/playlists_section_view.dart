@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/playlist.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox_core/utils/text_direction.dart';
 
 import 'package:jukebox/utils/app_toast.dart';
@@ -15,6 +17,7 @@ import 'package:jukebox/views/playlists/playlist_widgets.dart';
 import 'package:jukebox/views/playlists/playlists_controller.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
 
 /// The Playlists section: the listener's playlists, then the ones shared
 /// with them, each with a mosaic of its first items' covers.
@@ -111,8 +114,12 @@ class _PlaylistsSectionViewState extends State<PlaylistsSectionView> {
             : const CircularProgressIndicator(),
       );
     }
-    final own = _controller.own;
-    final shared = _controller.shared;
+    final sort = PlaylistSort.fromId(
+      context.select<PrefsService, String?>((p) => p.sortPref(_sortPref)),
+    );
+    final own = sortPlaylists(_controller.own, sort);
+    final shared = sortPlaylists(_controller.shared, sort);
+    _sort = sort;
     return LayoutBuilder(
       builder: (context, constraints) {
         _gutter = math.max(0.0, (constraints.maxWidth - kReadableWidth) / 2);
@@ -123,6 +130,15 @@ class _PlaylistsSectionViewState extends State<PlaylistsSectionView> {
 
   /// Keeps rows readable on a wide window.
   double _gutter = 0;
+
+  static const _sortPref = 'playlists';
+  PlaylistSort _sort = PlaylistSort.alphabetical;
+
+  static List<SortOption> get _sortOptions => [
+    (key: PlaylistSort.alphabetical.id, label: m.common.sortName),
+    (key: PlaylistSort.recentlyChanged.id, label: m.common.sortRecentlyChanged),
+    (key: PlaylistSort.mostItems.id, label: m.common.sortMostItems),
+  ];
 
   Widget _readable(Widget sliver) => SliverPadding(
     padding: EdgeInsetsDirectional.symmetric(horizontal: _gutter),
@@ -151,6 +167,23 @@ class _PlaylistsSectionViewState extends State<PlaylistsSectionView> {
                   onPressed: _create,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(m.playlists.newPlaylist),
+                ),
+              ),
+            )
+          else
+            _readable(
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SortChip(
+                      options: _sortOptions,
+                      selected: _sort.id,
+                      onSorted: (id) =>
+                          PrefsService.instance.setSortPref(_sortPref, id),
+                    ),
+                  ),
                 ),
               ),
             ),

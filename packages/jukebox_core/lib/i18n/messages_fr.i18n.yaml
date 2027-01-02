@@ -15,6 +15,18 @@ common:
   clear: Effacer
   more: Plus
   sort: Trier
+  sortName: "Nom"
+  sortTitle: "Titre"
+  sortArtist: "Artiste"
+  sortAuthor: "Auteur"
+  sortChannel: "Chaîne"
+  sortCountry: "Pays"
+  sortNewest: "Plus récents d'abord"
+  sortMostSongs: "Plus de titres"
+  sortMostItems: "Plus d'éléments"
+  sortRecentlyAdded: "Ajoutés récemment"
+  sortRecentlyChanged: "Modifiés récemment"
+  sortYear: "Année"
   permissionDenied: Vous n'avez pas la permission de faire cela
   sessionExpiredTitle: Connexion expirée
   sessionExpiredBody: Le serveur n'accepte plus votre connexion. Vos données sont toujours là, et toute modification attendra que vous vous reconnectiez.

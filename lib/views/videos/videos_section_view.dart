@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/video.dart';
@@ -15,6 +16,7 @@ import 'package:jukebox/views/videos/youtube_channels_view.dart';
 import 'package:jukebox/views/videos/youtube_controller.dart';
 import 'package:jukebox/views/videos/youtube_tab.dart';
 import 'package:jukebox/views/videos/youtube_widgets.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
 
 /// A [DeepLink] to a video, by its id, which plays it.
 const kVideoLinkType = 'video';
@@ -293,6 +295,8 @@ class _VideosTabView extends StatelessWidget {
     required this.onOpenShow,
   });
 
+  static const _sortPref = 'videos';
+
   Future<void> _pullToRefresh() async {
     await controller.refresh();
     if (controller.failed) {
@@ -316,6 +320,11 @@ class _VideosTabView extends StatelessWidget {
       }
       return const Center(child: CircularProgressIndicator());
     }
+    final sort = VideoSort.fromId(
+      context.select<PrefsService, String?>((p) => p.sortPref(_sortPref)),
+    );
+    final shows = sortShows(library.shows, sort);
+    final others = sortVideos(library.others, sort);
     final bottom = MediaQuery.paddingOf(context).bottom;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -347,13 +356,34 @@ class _VideosTabView extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (library.shows.isNotEmpty) ...[
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SortChip(
+                        options: [
+                          (key: VideoSort.title.id, label: m.common.sortTitle),
+                          (
+                            key: VideoSort.recentlyAdded.id,
+                            label: m.common.sortRecentlyAdded,
+                          ),
+                          (key: VideoSort.year.id, label: m.common.sortYear),
+                        ],
+                        selected: sort.id,
+                        onSorted: (id) =>
+                            PrefsService.instance.setSortPref(_sortPref, id),
+                      ),
+                    ),
+                  ),
+                ),
+                if (shows.isNotEmpty) ...[
                   MusicHeader(title: m.videos.shows),
                   VideoGrid(
-                    count: library.shows.length,
+                    count: shows.length,
                     tileWidth: tileWidth,
                     builder: (context, i) {
-                      final show = library.shows[i];
+                      final show = shows[i];
                       return ShowTile(
                         show: show,
                         onTap: () => onOpenShow(show.name),
@@ -361,18 +391,17 @@ class _VideosTabView extends StatelessWidget {
                     },
                   ),
                 ],
-                if (library.others.isNotEmpty) ...[
-                  if (library.shows.isNotEmpty)
-                    MusicHeader(title: m.videos.otherVideos),
-                  if (library.shows.isEmpty && library.continueWatching.isEmpty)
+                if (others.isNotEmpty) ...[
+                  if (shows.isNotEmpty)
+                    MusicHeader(title: m.videos.otherVideos)
+                  else
                     const SliverPadding(padding: EdgeInsets.only(top: 16)),
                   VideoGrid(
-                    count: library.others.length,
+                    count: others.length,
                     tileWidth: tileWidth,
                     builder: (context, i) => VideoTile(
-                      video: library.others[i],
-                      onTap: () =>
-                          playVideos(context, library.others, index: i),
+                      video: others[i],
+                      onTap: () => playVideos(context, others, index: i),
                     ),
                   ),
                 ],

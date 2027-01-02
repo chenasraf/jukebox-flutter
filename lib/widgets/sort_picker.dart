@@ -87,6 +87,38 @@ class _SortPanel extends StatelessWidget {
   }
 }
 
+/// A chip above a list that names the current sort and opens
+/// [showSortPicker] anchored to itself.
+class SortChip extends StatelessWidget {
+  final List<SortOption> options;
+  final String selected;
+  final ValueChanged<String> onSorted;
+
+  const SortChip({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSorted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: const Icon(Icons.sort, size: 18),
+      label: Text(sortLabelOf(options, selected)),
+      tooltip: m.common.sort,
+      onPressed: () async {
+        final picked = await showSortPicker(
+          context,
+          options: options,
+          selected: selected,
+        );
+        if (picked != null) onSorted(picked);
+      },
+    );
+  }
+}
+
 /// A toolbar sort button: its tooltip names the current sort, and it opens
 /// [showSortPicker] anchored to itself.
 class SortButton extends StatelessWidget {

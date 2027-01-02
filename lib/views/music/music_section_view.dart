@@ -7,6 +7,7 @@ import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/music.dart';
 import 'package:jukebox_core/services/deep_link_service.dart';
 import 'package:jukebox_core/services/prefs_service.dart';
+import 'package:jukebox_core/services/server_version_service.dart';
 
 import 'package:jukebox/services/music_service.dart';
 import 'package:jukebox/utils/app_toast.dart';
@@ -47,6 +48,15 @@ abstract final class MusicPrefs {
   static const tab = 'tab';
   static const albumsSort = 'albums_sort';
   static const tracksSort = 'tracks_sort';
+  static const artistsSort = 'artists_sort';
+  static const genresSort = 'genres_sort';
+
+  static String sort(MusicTab tab) => switch (tab) {
+    MusicTab.albums => albumsSort,
+    MusicTab.artists => artistsSort,
+    MusicTab.tracks => tracksSort,
+    MusicTab.genres => genresSort,
+  };
 
   /// Whether [tab] shows as a grid, for the tabs that have one.
   static String grid(MusicTab tab) => '${tab.id}_grid';
@@ -305,6 +315,20 @@ class _MusicTabViewState extends State<_MusicTabView> {
     (key: TrackSort.album.id, label: m.music.sortAlbum),
   ];
 
+  // Older servers don't say how many tracks an artist has or when they came in
+  static List<SortOption> get _artistSorts => [
+    (key: ArtistSort.alphabetical.id, label: m.common.sortName),
+    if (ServerFeature.artistCounts) ...[
+      (key: ArtistSort.mostTracks.id, label: m.common.sortMostSongs),
+      (key: ArtistSort.recentlyAdded.id, label: m.common.sortRecentlyAdded),
+    ],
+  ];
+
+  static List<SortOption> get _genreSorts => [
+    (key: GenreSort.alphabetical.id, label: m.common.sortName),
+    (key: GenreSort.mostTracks.id, label: m.common.sortMostSongs),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final items = _loader.value;
@@ -327,10 +351,7 @@ class _MusicTabViewState extends State<_MusicTabView> {
     context.select<PrefsService, (String?, String?)>(
       (p) => (
         p.musicPref(MusicPrefs.grid(widget.tab)),
-        p.musicPref(switch (widget.tab) {
-          MusicTab.albums => MusicPrefs.albumsSort,
-          _ => MusicPrefs.tracksSort,
-        }),
+        p.musicPref(MusicPrefs.sort(widget.tab)),
       ),
     );
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -425,8 +446,15 @@ class _MusicTabViewState extends State<_MusicTabView> {
             ),
         ];
       case MusicTab.artists:
+        final options = _artistSorts;
+        final picked = ArtistSort.fromId(
+          prefs.musicPref(MusicPrefs.artistsSort),
+        );
+        final sort = options.any((o) => o.key == picked.id)
+            ? picked
+            : ArtistSort.alphabetical;
         final all = controller.artists.value!;
-        final artists = _sortedOnce(all, 'name', () => sortArtists(all));
+        final artists = _sortedOnce(all, sort, () => sortArtists(all, sort));
         void open(MusicArtist artist) => ArtistView.open(
           context,
           artist.name,
@@ -434,7 +462,15 @@ class _MusicTabViewState extends State<_MusicTabView> {
           service: service,
         );
         return [
-          const SliverPadding(padding: EdgeInsetsDirectional.only(top: 12)),
+          if (options.length > 1)
+            _SortBar(
+              start: grid ? 16 : listGutter + 16,
+              options: options,
+              selected: sort.id,
+              onPicked: (id) => prefs.setMusicPref(MusicPrefs.artistsSort, id),
+            )
+          else
+            const SliverPadding(padding: EdgeInsetsDirectional.only(top: 12)),
           if (grid)
             CoverGrid(
               itemCount: artists.length,
@@ -500,12 +536,18 @@ class _MusicTabViewState extends State<_MusicTabView> {
           ),
         ];
       case MusicTab.genres:
+        final sort = GenreSort.fromId(prefs.musicPref(MusicPrefs.genresSort));
         final all = controller.genres.value!;
-        final genres = _sortedOnce(all, 'name', () => sortGenres(all));
+        final genres = _sortedOnce(all, sort, () => sortGenres(all, sort));
         void open(MusicGenre genre) =>
             GenreView.open(context, genre, service: service);
         return [
-          const SliverPadding(padding: EdgeInsetsDirectional.only(top: 12)),
+          _SortBar(
+            start: grid ? 16 : listGutter + 16,
+            options: _genreSorts,
+            selected: sort.id,
+            onPicked: (id) => prefs.setMusicPref(MusicPrefs.genresSort, id),
+          ),
           if (grid)
             CoverGrid(
               itemCount: genres.length,
@@ -580,21 +622,7 @@ class _SortBar extends StatelessWidget {
   Widget _chip() {
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: Builder(
-        builder: (anchor) => ActionChip(
-          avatar: const Icon(Icons.sort, size: 18),
-          label: Text(sortLabelOf(options, selected)),
-          tooltip: m.common.sort,
-          onPressed: () async {
-            final picked = await showSortPicker(
-              anchor,
-              options: options,
-              selected: selected,
-            );
-            if (picked != null) onPicked(picked);
-          },
-        ),
-      ),
+      child: SortChip(options: options, selected: selected, onSorted: onPicked),
     );
   }
 }

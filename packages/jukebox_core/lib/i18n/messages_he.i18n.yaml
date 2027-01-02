@@ -15,6 +15,18 @@ common:
   clear: נקה
   more: עוד
   sort: מיון
+  sortName: "שם"
+  sortTitle: "כותרת"
+  sortArtist: "אמן"
+  sortAuthor: "מחבר"
+  sortChannel: "ערוץ"
+  sortCountry: "מדינה"
+  sortNewest: "החדשים ביותר קודם"
+  sortMostSongs: "הכי הרבה שירים"
+  sortMostItems: "הכי הרבה פריטים"
+  sortRecentlyAdded: "נוספו לאחרונה"
+  sortRecentlyChanged: "שונו לאחרונה"
+  sortYear: "שנה"
   permissionDenied: אין לך הרשאה לבצע פעולה זו
   sessionExpiredTitle: ההתחברות פגה
   sessionExpiredBody: השרת כבר לא מקבל את ההתחברות שלך. הנתונים שלך עדיין כאן, וכל שינוי ימתין עד שתתחבר מחדש.

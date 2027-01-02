@@ -47,6 +47,7 @@ class PrefsService extends ChangeNotifier {
   static const _audiobooksSortKey = 'audiobooks_sort';
   static const _audiobooksBySeriesKey = 'audiobooks_by_series';
   static const _musicKeyPrefix = 'music_';
+  static const _sortKeyPrefix = 'sort_';
   static const _videosTabKey = 'videos_tab';
   static const _downloadOverMobileDataKey = 'download_over_mobile_data';
 
@@ -222,6 +223,19 @@ class PrefsService extends ChangeNotifier {
     await _storage.write(key: '$_musicKeyPrefix$name', value: value);
   }
 
+  /// The order each list outside Music and Audiobooks shows in, by the
+  /// list's name. Per device, like [podcastsAsGrid].
+  final Map<String, String> _sorts = {};
+
+  String? sortPref(String name) => _sorts[name];
+
+  Future<void> setSortPref(String name, String value) async {
+    if (_sorts[name] == value) return;
+    _sorts[name] = value;
+    notifyListeners();
+    await _storage.write(key: '$_sortKeyPrefix$name', value: value);
+  }
+
   /// The Videos section's tab showing, by its id. Per device, like
   /// [podcastsAsGrid].
   String? _videosTab;
@@ -316,6 +330,8 @@ class PrefsService extends ChangeNotifier {
     for (final e in all.entries) {
       if (e.key.startsWith(_musicKeyPrefix)) {
         _music[e.key.substring(_musicKeyPrefix.length)] = e.value;
+      } else if (e.key.startsWith(_sortKeyPrefix)) {
+        _sorts[e.key.substring(_sortKeyPrefix.length)] = e.value;
       }
     }
     _videosTab = all[_videosTabKey];
@@ -423,10 +439,13 @@ class PrefsService extends ChangeNotifier {
     _audiobooksBySeries = false;
     final musicKeys = [for (final name in _music.keys) '$_musicKeyPrefix$name'];
     _music.clear();
+    final sortKeys = [for (final name in _sorts.keys) '$_sortKeyPrefix$name'];
+    _sorts.clear();
     _videosTab = null;
     _downloadOverMobileData = false;
     final keys = [
       ...musicKeys,
+      ...sortKeys,
       _videosTabKey,
       _notificationsEnabledKey,
       _pollIntervalMinutesKey,

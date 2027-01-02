@@ -16,6 +16,18 @@ common:
   clear: Tøm
   more: Meir
   sort: Sorter
+  sortName: "Namn"
+  sortTitle: "Tittel"
+  sortArtist: "Artist"
+  sortAuthor: "Forfattar"
+  sortChannel: "Kanal"
+  sortCountry: "Land"
+  sortNewest: "Nyaste først"
+  sortMostSongs: "Flest songar"
+  sortMostItems: "Flest element"
+  sortRecentlyAdded: "Nyleg lagt til"
+  sortRecentlyChanged: "Nyleg endra"
+  sortYear: "År"
   permissionDenied: Du har ikkje tilgang til å gjere det
   sessionExpiredTitle: Innlogginga har gått ut
   sessionExpiredBody:

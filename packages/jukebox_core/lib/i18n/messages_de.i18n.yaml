@@ -15,6 +15,18 @@ common:
   clear: Leeren
   more: Mehr
   sort: Sortieren
+  sortName: "Name"
+  sortTitle: "Titel"
+  sortArtist: "Künstler"
+  sortAuthor: "Autor"
+  sortChannel: "Kanal"
+  sortCountry: "Land"
+  sortNewest: "Neueste zuerst"
+  sortMostSongs: "Meiste Titel"
+  sortMostItems: "Meiste Einträge"
+  sortRecentlyAdded: "Zuletzt hinzugefügt"
+  sortRecentlyChanged: "Zuletzt geändert"
+  sortYear: "Jahr"
   permissionDenied: "Dazu hast du keine Berechtigung"
   sessionExpiredTitle: "Anmeldung abgelaufen"
   sessionExpiredBody: "Der Server akzeptiert deine Anmeldung nicht mehr. Deine Daten sind weiterhin vorhanden, und alle Änderungen warten, bis du dich erneut anmeldest."

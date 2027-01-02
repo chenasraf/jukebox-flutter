@@ -15,6 +15,18 @@ common:
   clear: Clear
   more: More
   sort: Sort
+  sortName: "Name"
+  sortTitle: "Title"
+  sortArtist: "Artist"
+  sortAuthor: "Author"
+  sortChannel: "Channel"
+  sortCountry: "Country"
+  sortNewest: "Newest first"
+  sortMostSongs: "Most songs"
+  sortMostItems: "Most items"
+  sortRecentlyAdded: "Recently added"
+  sortRecentlyChanged: "Recently changed"
+  sortYear: "Year"
   permissionDenied: You don't have permission to do that
   sessionExpiredTitle: Sign-in expired
   sessionExpiredBody: The server is no longer accepting your sign-in. Your data is still here, and any changes you make wait until you sign in again.

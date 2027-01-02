@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:jukebox_core/utils/sorting.dart';
+
 /// The server counts a video watched once a save reaches this share of its
 /// length; it then forgets the position.
 const double kVideoWatchedAt = 0.92;
@@ -262,6 +264,65 @@ class VideoLibrary {
   }
 
   bool get isEmpty => shows.isEmpty && others.isEmpty;
+}
+
+/// The orders the Videos section lists its shows and other videos in.
+enum VideoSort {
+  title,
+
+  /// Newest first; a show counts from its newest episode.
+  recentlyAdded,
+
+  /// Newest first; a show counts from its latest episode's year.
+  year;
+
+  String get id => name;
+
+  static VideoSort fromId(String? id) => VideoSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => VideoSort.title,
+  );
+}
+
+typedef _VideoOrder = ({String title, int added, int? year});
+
+Compare<_VideoOrder> _videoCompare(VideoSort sort) {
+  final byTitle = byText<_VideoOrder>((o) => o.title);
+  return switch (sort) {
+    VideoSort.title => byTitle,
+    VideoSort.recentlyAdded => thenBy([
+      byNumber((o) => o.added, descending: true),
+      byTitle,
+    ]),
+    VideoSort.year => thenBy([
+      byNumber((o) => o.year, descending: true),
+      byTitle,
+    ]),
+  };
+}
+
+List<Video> sortVideos(Iterable<Video> videos, VideoSort sort) {
+  final compare = _videoCompare(sort);
+  _VideoOrder order(Video v) =>
+      (title: v.displayTitle, added: v.mtime, year: v.year);
+  return stableSorted(videos, (a, b) => compare(order(a), order(b)));
+}
+
+List<VideoShow> sortShows(Iterable<VideoShow> shows, VideoSort sort) {
+  final compare = _videoCompare(sort);
+  _VideoOrder order(VideoShow s) {
+    final years = [for (final v in s.videos) ?v.year];
+    return (
+      title: s.name,
+      added: s.videos.fold(
+        0,
+        (newest, v) => v.mtime > newest ? v.mtime : newest,
+      ),
+      year: years.isEmpty ? null : years.reduce((a, b) => a > b ? a : b),
+    );
+  }
+
+  return stableSorted(shows, (a, b) => compare(order(a), order(b)));
 }
 
 /// [episodes] by season, then episode, then file, as the server orders a

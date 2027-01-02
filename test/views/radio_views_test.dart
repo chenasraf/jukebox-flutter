@@ -137,7 +137,7 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Your stations')).dy),
       );
       expect(find.text('Netherlands · dutch'), findsWidgets);
-      expect(appBar.value?.actions, hasLength(1));
+      expect(appBar.value?.actions, hasLength(2));
     });
 
     testWidgets(

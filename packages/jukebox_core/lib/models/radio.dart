@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:jukebox_core/utils/sorting.dart';
+
 /// A radio station: one of the user's saved stations, or a Radio Browser
 /// search result that isn't saved yet.
 class RadioStation {
@@ -161,6 +163,32 @@ int compareStations(RadioStation a, RadioStation b) {
 /// The favourites among [stations], by name.
 List<RadioStation> favoriteStations(Iterable<RadioStation> stations) =>
     sortStations(stations.where((s) => s.favorited));
+
+/// The orders the Radio section lists the user's stations in.
+enum StationSort {
+  alphabetical,
+  country;
+
+  String get id => name;
+
+  static StationSort fromId(String? id) => StationSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => StationSort.alphabetical,
+  );
+}
+
+/// [stations] in [sort]: by country, stations with none last, keeps each
+/// country's stations by name.
+List<RadioStation> sortStationsBy(
+  Iterable<RadioStation> stations,
+  StationSort sort,
+) => switch (sort) {
+  StationSort.alphabetical => sortStations(stations),
+  StationSort.country => stableSorted(
+    sortStations(stations),
+    byText((s) => s.country),
+  ),
+};
 
 String? _text(Object? value) {
   if (value is String) return value.trim().isEmpty ? null : value;

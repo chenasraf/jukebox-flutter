@@ -167,18 +167,35 @@ class MusicArtist {
   final String? cover;
   final String? genre;
 
-  const MusicArtist({required this.name, this.cover, this.genre});
+  /// How many tracks the artist has; null from a server that doesn't say.
+  final int? trackCount;
+
+  /// When the artist's newest file last changed, in unix seconds; null from
+  /// a server that doesn't say.
+  final int? added;
+
+  const MusicArtist({
+    required this.name,
+    this.cover,
+    this.genre,
+    this.trackCount,
+    this.added,
+  });
 
   factory MusicArtist.fromJson(Map<String, dynamic> json) => MusicArtist(
     name: (json['name'] as String?) ?? '',
     cover: _text(json['cover']),
     genre: _text(json['genre']),
+    trackCount: _int(json['trackCount']),
+    added: _int(json['added']),
   );
 
   Map<String, dynamic> toJson() => {
     'name': name,
     'cover': cover,
     'genre': genre,
+    'trackCount': trackCount,
+    'added': added,
   };
 }
 
@@ -400,11 +417,70 @@ List<MusicTrack> sortTracks(Iterable<MusicTrack> tracks, TrackSort sort) {
   });
 }
 
-List<MusicArtist> sortArtists(Iterable<MusicArtist> artists) =>
-    _stableSorted(artists.toList(), (a, b) => _compareText(a.name, b.name));
+/// The orders the Artists tab lists artists in.
+enum ArtistSort {
+  alphabetical,
 
-List<MusicGenre> sortGenres(Iterable<MusicGenre> genres) =>
-    _stableSorted(genres.toList(), (a, b) => _compareText(a.name, b.name));
+  /// Most first.
+  mostTracks,
+
+  /// Newest first.
+  recentlyAdded;
+
+  String get id => name;
+
+  static ArtistSort fromId(String? id) => ArtistSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => ArtistSort.alphabetical,
+  );
+}
+
+/// The orders the Genres tab lists genres in.
+enum GenreSort {
+  alphabetical,
+
+  /// Most first.
+  mostTracks;
+
+  String get id => name;
+
+  static GenreSort fromId(String? id) => GenreSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => GenreSort.alphabetical,
+  );
+}
+
+List<MusicArtist> sortArtists(
+  Iterable<MusicArtist> artists, [
+  ArtistSort sort = ArtistSort.alphabetical,
+]) {
+  int byName(MusicArtist a, MusicArtist b) => _compareText(a.name, b.name);
+  return _stableSorted(artists.toList(), switch (sort) {
+    ArtistSort.alphabetical => byName,
+    ArtistSort.mostTracks => (a, b) {
+      final c = (b.trackCount ?? 0).compareTo(a.trackCount ?? 0);
+      return c != 0 ? c : byName(a, b);
+    },
+    ArtistSort.recentlyAdded => (a, b) {
+      final c = (b.added ?? 0).compareTo(a.added ?? 0);
+      return c != 0 ? c : byName(a, b);
+    },
+  });
+}
+
+List<MusicGenre> sortGenres(
+  Iterable<MusicGenre> genres, [
+  GenreSort sort = GenreSort.alphabetical,
+]) {
+  int byName(MusicGenre a, MusicGenre b) => _compareText(a.name, b.name);
+  return _stableSorted(genres.toList(), switch (sort) {
+    GenreSort.alphabetical => byName,
+    GenreSort.mostTracks => (a, b) {
+      final c = b.trackCount.compareTo(a.trackCount);
+      return c != 0 ? c : byName(a, b);
+    },
+  });
+}
 
 /// [tracks] in album order: by disc, then track number, then title. Untagged
 /// discs count as the first and untagged tracks go last, as the server orders

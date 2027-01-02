@@ -38,10 +38,13 @@ class _GenreViewState extends State<GenreView> {
     label: 'MusicGenre',
   );
 
+  static const _sortPref = 'genre_tracks_sort';
+
   @override
   Widget build(BuildContext context) {
     final service = widget.service;
     final genre = widget.genre;
+    final sort = TrackSortBar.of(context, _sortPref, TrackSort.artist);
     return MusicPage<MusicGenreDetails>(
       title: genre.name,
       loader: _loader,
@@ -75,7 +78,7 @@ class _GenreViewState extends State<GenreView> {
                           ? AlignmentDirectional.centerStart
                           : Alignment.center,
                       child: PlayShuffleButtons(
-                        tracks: sortTracks(details.tracks, TrackSort.artist),
+                        tracks: sortTracks(details.tracks, sort),
                         service: service,
                       ),
                     ),
@@ -87,7 +90,7 @@ class _GenreViewState extends State<GenreView> {
       ],
       content: (context, details, layout) {
         final albums = sortAlbums(details.albums, AlbumSort.title);
-        final tracks = sortTracks(details.tracks, TrackSort.artist);
+        final tracks = sortTracks(details.tracks, sort);
         return [
           if (albums.isNotEmpty) ...[
             MusicHeader(title: m.music.albums, start: layout.gutter + 16),
@@ -104,6 +107,11 @@ class _GenreViewState extends State<GenreView> {
           ],
           if (tracks.isNotEmpty) ...[
             MusicHeader(title: m.music.tracks, start: layout.gutter + 16),
+            TrackSortBar(
+              pref: _sortPref,
+              fallback: TrackSort.artist,
+              start: layout.gutter + 16,
+            ),
             readable(
               layout,
               SliverList.builder(

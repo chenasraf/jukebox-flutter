@@ -314,6 +314,9 @@ bool isServerJukeboxVersion(String op, String version) =>
 /// Server-dependent Jukebox features, each gated on the first Jukebox release
 /// that shipped it. A gate reads `static bool get feature => _since('x.y.z');`.
 abstract final class ServerFeature {
-  // ignore: unused_element
   static bool _since(String version) => isServerJukeboxVersion('>=', version);
+
+  /// The artists list says how many tracks each artist has and when they
+  /// were last added to.
+  static bool get artistCounts => _since('1.1.0');
 }

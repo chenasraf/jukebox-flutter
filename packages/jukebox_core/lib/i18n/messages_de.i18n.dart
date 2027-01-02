@@ -175,6 +175,66 @@ class CommonMessagesDe extends CommonMessages {
   String get sort => """Sortieren""";
 
   /// ```dart
+  /// "Name"
+  /// ```
+  String get sortName => """Name""";
+
+  /// ```dart
+  /// "Titel"
+  /// ```
+  String get sortTitle => """Titel""";
+
+  /// ```dart
+  /// "Künstler"
+  /// ```
+  String get sortArtist => """Künstler""";
+
+  /// ```dart
+  /// "Autor"
+  /// ```
+  String get sortAuthor => """Autor""";
+
+  /// ```dart
+  /// "Kanal"
+  /// ```
+  String get sortChannel => """Kanal""";
+
+  /// ```dart
+  /// "Land"
+  /// ```
+  String get sortCountry => """Land""";
+
+  /// ```dart
+  /// "Neueste zuerst"
+  /// ```
+  String get sortNewest => """Neueste zuerst""";
+
+  /// ```dart
+  /// "Meiste Titel"
+  /// ```
+  String get sortMostSongs => """Meiste Titel""";
+
+  /// ```dart
+  /// "Meiste Einträge"
+  /// ```
+  String get sortMostItems => """Meiste Einträge""";
+
+  /// ```dart
+  /// "Zuletzt hinzugefügt"
+  /// ```
+  String get sortRecentlyAdded => """Zuletzt hinzugefügt""";
+
+  /// ```dart
+  /// "Zuletzt geändert"
+  /// ```
+  String get sortRecentlyChanged => """Zuletzt geändert""";
+
+  /// ```dart
+  /// "Jahr"
+  /// ```
+  String get sortYear => """Jahr""";
+
+  /// ```dart
   /// "Dazu hast du keine Berechtigung"
   /// ```
   String get permissionDenied => """Dazu hast du keine Berechtigung""";
@@ -3771,6 +3831,18 @@ Map<String, String> get messagesDeMap => {
   """common.clear""": """Leeren""",
   """common.more""": """Mehr""",
   """common.sort""": """Sortieren""",
+  """common.sortName""": """Name""",
+  """common.sortTitle""": """Titel""",
+  """common.sortArtist""": """Künstler""",
+  """common.sortAuthor""": """Autor""",
+  """common.sortChannel""": """Kanal""",
+  """common.sortCountry""": """Land""",
+  """common.sortNewest""": """Neueste zuerst""",
+  """common.sortMostSongs""": """Meiste Titel""",
+  """common.sortMostItems""": """Meiste Einträge""",
+  """common.sortRecentlyAdded""": """Zuletzt hinzugefügt""",
+  """common.sortRecentlyChanged""": """Zuletzt geändert""",
+  """common.sortYear""": """Jahr""",
   """common.permissionDenied""": """Dazu hast du keine Berechtigung""",
   """common.sessionExpiredTitle""": """Anmeldung abgelaufen""",
   """common.sessionExpiredBody""":

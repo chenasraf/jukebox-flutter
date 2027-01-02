@@ -15,6 +15,18 @@ common:
   clear: Borrar
   more: Más
   sort: Ordenar
+  sortName: "Nombre"
+  sortTitle: "Título"
+  sortArtist: "Artista"
+  sortAuthor: "Autor"
+  sortChannel: "Canal"
+  sortCountry: "País"
+  sortNewest: "Más recientes primero"
+  sortMostSongs: "Más canciones"
+  sortMostItems: "Más elementos"
+  sortRecentlyAdded: "Añadidos recientemente"
+  sortRecentlyChanged: "Modificados recientemente"
+  sortYear: "Año"
   permissionDenied: No tienes permiso para hacer eso
   sessionExpiredTitle: Sesión caducada
   sessionExpiredBody: El servidor ya no acepta tu inicio de sesión. Tus datos siguen aquí, y cualquier cambio esperará hasta que vuelvas a iniciar sesión.

@@ -20,6 +20,7 @@ import 'package:jukebox/views/radio/radio_widgets.dart';
 import 'package:jukebox/widgets/context_menu.dart';
 import 'package:jukebox/widgets/readable_width.dart';
 import 'package:jukebox/widgets/search_field.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
 
 /// A [DeepLink] to a saved station, by its Radio Browser id, which plays it.
 const kStationLinkType = 'station';
@@ -115,12 +116,26 @@ class _RadioSectionViewState extends State<RadioSectionView> {
     if (mounted) setState(() {});
   }
 
+  static const _sortPref = 'stations';
+
+  StationSort get _sort =>
+      StationSort.fromId(PrefsService.instance.sortPref(_sortPref));
+
   void _offerAppBar() {
     final holder = widget.appBarSpec;
     if (holder == null || !mounted) return;
     final grid = PrefsService.instance.radioAsGrid;
     holder.value = HomeAppBarSpec(
       actions: [
+        SortButton(
+          key: const ValueKey('radio-sort'),
+          options: [
+            (key: StationSort.alphabetical.id, label: m.common.sortName),
+            (key: StationSort.country.id, label: m.common.sortCountry),
+          ],
+          selected: _sort.id,
+          onSorted: (id) => PrefsService.instance.setSortPref(_sortPref, id),
+        ),
         IconButton(
           key: const ValueKey('radio-layout'),
           tooltip: grid ? m.radio.showAsList : m.radio.showAsGrid,
@@ -517,7 +532,8 @@ class _RadioSectionViewState extends State<RadioSectionView> {
         ),
       ];
     }
-    final favorites = _controller.favorites;
+    final sort = _sort;
+    final favorites = sortStationsBy(_controller.favorites, sort);
     return [
       nowPlaying,
       ...browse,
@@ -526,7 +542,7 @@ class _RadioSectionViewState extends State<RadioSectionView> {
         list.sliver(context, 'favorite', favorites),
       ],
       MusicHeader(title: m.radio.stations, start: gutter + 16),
-      list.sliver(context, 'station', stations),
+      list.sliver(context, 'station', sortStationsBy(stations, sort)),
     ];
   }
 }

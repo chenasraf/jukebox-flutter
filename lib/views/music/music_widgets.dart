@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'package:jukebox_core/i18n.dart';
 import 'package:jukebox_core/models/music.dart';
 import 'package:jukebox_core/services/auth_service.dart';
+import 'package:jukebox_core/services/prefs_service.dart';
 import 'package:jukebox_core/widgets/avif_image.dart';
 
 import 'package:jukebox/player/track_kind.dart';
@@ -12,6 +14,7 @@ import 'package:jukebox/views/music/track_actions.dart';
 import 'package:jukebox/views/player/player_scope.dart';
 import 'package:jukebox/views/player/playing_indicator.dart';
 import 'package:jukebox/widgets/context_menu.dart';
+import 'package:jukebox/widgets/sort_picker.dart';
 
 String albumTitle(MusicAlbum album) =>
     album.album.isEmpty ? m.music.unknownAlbum : album.album;
@@ -472,6 +475,49 @@ class TrackRow extends StatelessWidget {
     );
     if (!hasMenu) return tile;
     return ContextMenuArea(actions: actions, child: tile);
+  }
+}
+
+/// The sort chip above a page's tracks. The choice is kept per device under
+/// [pref] among the Music prefs, [fallback] until one is picked.
+class TrackSortBar extends StatelessWidget {
+  final String pref;
+  final TrackSort fallback;
+  final double start;
+
+  const TrackSortBar({
+    super.key,
+    required this.pref,
+    required this.fallback,
+    this.start = 16,
+  });
+
+  /// The sort [pref] holds.
+  static TrackSort of(BuildContext context, String pref, TrackSort fallback) {
+    final id = context.select<PrefsService, String?>((p) => p.musicPref(pref));
+    return id == null ? fallback : TrackSort.fromId(id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sort = of(context, pref, fallback);
+    return SliverPadding(
+      padding: EdgeInsetsDirectional.fromSTEB(start, 0, 16, 8),
+      sliver: SliverToBoxAdapter(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SortChip(
+            options: [
+              (key: TrackSort.title.id, label: m.music.sortTitle),
+              (key: TrackSort.artist.id, label: m.music.sortArtist),
+              (key: TrackSort.album.id, label: m.music.sortAlbum),
+            ],
+            selected: sort.id,
+            onSorted: (id) => PrefsService.instance.setMusicPref(pref, id),
+          ),
+        ),
+      ),
+    );
   }
 }
 

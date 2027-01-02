@@ -175,6 +175,66 @@ class CommonMessagesNn extends CommonMessages {
   String get sort => """Sorter""";
 
   /// ```dart
+  /// "Namn"
+  /// ```
+  String get sortName => """Namn""";
+
+  /// ```dart
+  /// "Tittel"
+  /// ```
+  String get sortTitle => """Tittel""";
+
+  /// ```dart
+  /// "Artist"
+  /// ```
+  String get sortArtist => """Artist""";
+
+  /// ```dart
+  /// "Forfattar"
+  /// ```
+  String get sortAuthor => """Forfattar""";
+
+  /// ```dart
+  /// "Kanal"
+  /// ```
+  String get sortChannel => """Kanal""";
+
+  /// ```dart
+  /// "Land"
+  /// ```
+  String get sortCountry => """Land""";
+
+  /// ```dart
+  /// "Nyaste først"
+  /// ```
+  String get sortNewest => """Nyaste først""";
+
+  /// ```dart
+  /// "Flest songar"
+  /// ```
+  String get sortMostSongs => """Flest songar""";
+
+  /// ```dart
+  /// "Flest element"
+  /// ```
+  String get sortMostItems => """Flest element""";
+
+  /// ```dart
+  /// "Nyleg lagt til"
+  /// ```
+  String get sortRecentlyAdded => """Nyleg lagt til""";
+
+  /// ```dart
+  /// "Nyleg endra"
+  /// ```
+  String get sortRecentlyChanged => """Nyleg endra""";
+
+  /// ```dart
+  /// "År"
+  /// ```
+  String get sortYear => """År""";
+
+  /// ```dart
   /// "Du har ikkje tilgang til å gjere det"
   /// ```
   String get permissionDenied => """Du har ikkje tilgang til å gjere det""";
@@ -3752,6 +3812,18 @@ Map<String, String> get messagesNnMap => {
   """common.clear""": """Tøm""",
   """common.more""": """Meir""",
   """common.sort""": """Sorter""",
+  """common.sortName""": """Namn""",
+  """common.sortTitle""": """Tittel""",
+  """common.sortArtist""": """Artist""",
+  """common.sortAuthor""": """Forfattar""",
+  """common.sortChannel""": """Kanal""",
+  """common.sortCountry""": """Land""",
+  """common.sortNewest""": """Nyaste først""",
+  """common.sortMostSongs""": """Flest songar""",
+  """common.sortMostItems""": """Flest element""",
+  """common.sortRecentlyAdded""": """Nyleg lagt til""",
+  """common.sortRecentlyChanged""": """Nyleg endra""",
+  """common.sortYear""": """År""",
   """common.permissionDenied""": """Du har ikkje tilgang til å gjere det""",
   """common.sessionExpiredTitle""": """Innlogginga har gått ut""",
   """common.sessionExpiredBody""":

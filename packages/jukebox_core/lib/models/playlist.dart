@@ -1,3 +1,41 @@
+import 'package:jukebox_core/utils/sorting.dart';
+
+/// The orders the Playlists section lists playlists in.
+enum PlaylistSort {
+  alphabetical,
+
+  /// The most recently changed first.
+  recentlyChanged,
+
+  /// The most items first.
+  mostItems;
+
+  String get id => name;
+
+  static PlaylistSort fromId(String? id) => PlaylistSort.values.firstWhere(
+    (s) => s.id == id,
+    orElse: () => PlaylistSort.alphabetical,
+  );
+}
+
+List<PlaylistSummary> sortPlaylists(
+  Iterable<PlaylistSummary> playlists,
+  PlaylistSort sort,
+) {
+  final byName = byText<PlaylistSummary>((p) => p.name);
+  return stableSorted(playlists, switch (sort) {
+    PlaylistSort.alphabetical => byName,
+    PlaylistSort.recentlyChanged => thenBy([
+      byNumber((p) => p.updated, descending: true),
+      byName,
+    ]),
+    PlaylistSort.mostItems => thenBy([
+      byNumber((p) => p.itemCount, descending: true),
+      byName,
+    ]),
+  });
+}
+
 /// A playlist as the server lists it: the user's own, or one shared with
 /// them, with how many items it holds.
 class PlaylistSummary {

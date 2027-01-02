@@ -1,0 +1,3 @@
+The first release of Jukebox: your podcasts, audiobooks, music, radio, videos, YouTube and playlists from the Jukebox app on your Nextcloud. Pick up where you left off on any device, download for offline listening, follow lyrics as songs play, search your whole library and cast to a Chromecast.
+
+Full notes: https://github.com/chenasraf/jukebox-flutter/releases/tag/v1.0.0
